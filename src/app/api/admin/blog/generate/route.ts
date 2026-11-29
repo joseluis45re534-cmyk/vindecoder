@@ -23,7 +23,7 @@ export async function POST(request: Request) {
 
   if (!env.ANTHROPIC_API_KEY) {
     return NextResponse.json(
-      { error: 'Content generation needs ANTHROPIC_API_KEY. Add it in Settings.', configured: false },
+      { error: 'Content generation needs ANTHROPIC_API_KEY. Add it as a secret on the Cloudflare Pages project (Settings → Variables and Secrets), then redeploy.', configured: false },
       { status: 503 }
     );
   }

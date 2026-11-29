@@ -4,6 +4,7 @@ import { loadPosts } from '@/lib/admin-data';
 import BlogStudio from '@/components/admin/BlogStudio';
 import BlogAutomation from '@/components/admin/BlogAutomation';
 import PostActions from '@/components/admin/PostActions';
+import BlogReadiness from '@/components/admin/BlogReadiness';
 
 export const runtime = 'edge';
 
@@ -30,6 +31,8 @@ export default async function AdminBlogPage() {
           {live ? 'Live (D1)' : 'Demo data'}
         </span>
       </div>
+
+      <BlogReadiness />
 
       <BlogAutomation />
 

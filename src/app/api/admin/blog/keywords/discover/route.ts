@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   // Surface a misconfiguration clearly (button should tell the operator to set keys).
   if (!summary.configured) {
-    return NextResponse.json({ ...summary, error: 'DataForSEO not configured.' }, { status: 503 });
+    return NextResponse.json({ ...summary, error: 'DataForSEO not configured — add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD as secrets on the Cloudflare Pages project, then redeploy.' }, { status: 503 });
   }
   return NextResponse.json({ ok: true, ...summary });
 }
