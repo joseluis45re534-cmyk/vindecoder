@@ -1,0 +1,15 @@
+#:schema ../../node_modules/wrangler/config-schema.json
+# Blog automation heartbeat (separate from the Pages site). See README.md here.
+name = "carvinlookup-blog-cron"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+[vars]
+SITE_URL = "https://carvinlookup.us"
+
+[triggers]
+# Hourly heartbeat for /api/cron/blog (the site decides whether a run is due),
+# and Monday 06:15 UTC for /api/cron/keywords. If you change the second one,
+# update KEYWORDS_CRON in worker.js to match.
+crons = ["7 * * * *", "15 6 * * 1"]

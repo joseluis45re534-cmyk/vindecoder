@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Sparkles, Loader2, CheckCircle2, AlertTriangle, Copy } from 'lucide-react';
 
 interface GeneratedPost {
@@ -26,11 +27,38 @@ export default function BlogStudio() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [post, setPost] = useState<GeneratedPost | null>(null);
+  const [saving, setSaving] = useState<'review' | 'publish' | null>(null);
+  const [saved, setSaved] = useState<{ slug: string; status: string } | null>(null);
+  const router = useRouter();
+
+  // Save the draft as a post: "in review" (publish later from the Posts table) or published now.
+  const save = async (publish: boolean) => {
+    if (!post) return;
+    setSaving(publish ? 'publish' : 'review');
+    setError('');
+    try {
+      const res = await fetch('/api/admin/blog/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...post, publish }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { slug?: string; status?: string; error?: string };
+      if (res.ok && data.slug) {
+        setSaved({ slug: data.slug, status: data.status || '' });
+        router.refresh();
+      } else setError(data.error || 'Saving failed');
+    } catch {
+      setError('Network error');
+    } finally {
+      setSaving(null);
+    }
+  };
 
   const generate = async (kw: string) => {
     setLoading(true);
     setError('');
     setPost(null);
+    setSaved(null);
     try {
       const res = await fetch('/api/admin/blog/generate', {
         method: 'POST',
@@ -55,7 +83,7 @@ export default function BlogStudio() {
       </div>
       <p className="text-sm text-slate-500 mb-5">
         Enter a target keyword. The pipeline drafts an original, E-E-A-T-focused article and runs a quality gate.
-        Drafts are held for your review — nothing publishes automatically.
+        Save the draft for review, or publish it once you&apos;ve read it.
       </p>
 
       <form
@@ -146,9 +174,41 @@ export default function BlogStudio() {
           <pre className="bg-slate-50 border border-slate-100 rounded-xl p-4 text-xs text-slate-700 whitespace-pre-wrap max-h-96 overflow-y-auto font-mono leading-relaxed">
             {post.body}
           </pre>
-          <p className="text-xs text-slate-400 mt-3">
-            Review, edit, and publish from your CMS / D1. AI-assisted drafts are disclosed via post metadata.
-          </p>
+          {saved ? (
+            <p className="text-sm text-emerald-700 mt-4">
+              Saved as <strong>{saved.status === 'published' ? 'published' : 'in review'}</strong>
+              {saved.status === 'published' ? (
+                <>
+                  {' '}—{' '}
+                  <a href={`/blog/${saved.slug}`} target="_blank" rel="noreferrer" className="underline">
+                    view post
+                  </a>
+                </>
+              ) : (
+                ' — publish it from the Posts table below when ready.'
+              )}
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => save(false)}
+                disabled={!!saving}
+                className="text-sm font-semibold px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                {saving === 'review' ? 'Saving…' : 'Save for review'}
+              </button>
+              <button
+                type="button"
+                onClick={() => save(true)}
+                disabled={!!saving}
+                className="text-sm font-semibold px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
+              >
+                {saving === 'publish' ? 'Publishing…' : 'Publish now'}
+              </button>
+              <span className="text-xs text-slate-400">Read it first — publishing marks it as reviewed by an editor.</span>
+            </div>
+          )}
         </div>
       )}
     </div>

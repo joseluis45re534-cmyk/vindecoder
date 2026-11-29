@@ -29,7 +29,7 @@ const MAX_QTY = 10;
 type Db = ReturnType<typeof getDb>;
 
 // Ensure a unique slug (posts.slug is UNIQUE): base, base-2, base-3, …
-async function uniqueSlug(db: Db, base: string): Promise<string> {
+export async function uniqueSlug(db: Db, base: string): Promise<string> {
   const root = base || 'post';
   for (let n = 1; n <= 50; n++) {
     const candidate = n === 1 ? root : `${root}-${n}`;
