@@ -6,6 +6,7 @@ import { getDb, type Env } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { generatePost } from '@/lib/content-pipeline';
 import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
+import { isRetiredBlogSlug } from '@/lib/retired-blog-slugs';
 
 export interface RunResult {
   keyword: string;
@@ -32,6 +33,8 @@ async function uniqueSlug(db: Db, base: string): Promise<string> {
   const root = base || 'post';
   for (let n = 1; n <= 50; n++) {
     const candidate = n === 1 ? root : `${root}-${n}`;
+    // Old blog URLs that now redirect elsewhere are reserved.
+    if (isRetiredBlogSlug(candidate)) continue;
     const exists = await db.select().from(posts).where(eq(posts.slug, candidate)).limit(1);
     if (!exists.length) return candidate;
   }

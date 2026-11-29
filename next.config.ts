@@ -25,14 +25,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  images: {
-    // AutoSEO serves article/OG images from its own domain — allow it (also for
-    // any <img> usage; next/image would otherwise throw at runtime).
-    remotePatterns: [{ protocol: "https", hostname: "autoseo.it.com" }],
-  },
   async redirects() {
     return [
-      // Retired demo blog posts → their live topical pages (blog is now AutoSEO).
+      // Retired demo blog posts → their live topical pages.
       // Keeps old links + any indexed URLs on a permanent redirect, no 404.
       { source: "/blog/how-to-read-a-vin-number", destination: "/how-to/read-vin-report", permanent: true },
       { source: "/blog/salvage-title-vs-rebuilt-title", destination: "/salvage-check", permanent: true },
@@ -61,7 +56,7 @@ const nextConfig: NextConfig = {
       { source: "/refund-policy", destination: "/refund", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       // ClearVin became a data partner (Nov 2026): its competitor pages are
-      // retired. (The AutoSEO comparison post redirects via CONSOLIDATED_POSTS.)
+      // retired. (The old blog comparison post redirects via src/lib/retired-blog-slugs.ts.)
       { source: "/clearvin-alternative", destination: "/compare", permanent: true },
       { source: "/compare/carvinlookup-vs-clearvin", destination: "/compare", permanent: true },
     ];

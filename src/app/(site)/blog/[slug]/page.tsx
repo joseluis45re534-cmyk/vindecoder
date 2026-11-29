@@ -3,13 +3,16 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, ShieldCheck, Search, Calculator } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
-import { getArticle, consolidatedDestination } from '@/lib/autoseo';
+import { getPublishedPost, listPublishedPosts, type BlogPost } from '@/lib/blog-posts';
+import { isRetiredBlogSlug, RETIRED_BLOG_SLUGS } from '@/lib/retired-blog-slugs';
+import { renderMarkdown } from '@/lib/markdown';
+import { blogPostingLd, breadcrumbLd } from '@/lib/structured-data';
+import { pageMetadata } from '@/lib/seo';
 import { CHECK_PAGES } from '@/lib/checks';
 import { SITE_URL } from '@/lib/site';
-import { OG_IMAGE } from '@/lib/seo';
 
 export const runtime = 'edge';
-export const dynamic = 'force-dynamic'; // always-fresh; AutoSEO fetched per request
+export const dynamic = 'force-dynamic'; // always fresh: edits and unpublishing show immediately
 
 // Topic -> check page, for the "Check a VIN for..." block under every post
 // (internal links from the blog into the money pages).
@@ -40,53 +43,48 @@ const TOOLS = [
   { href: '/lease-calculator', label: 'Lease calculator' },
 ];
 
+// Our own post first; if there is none, an old URL from the retired blog feed
+// 308s to its closest hand-written page. Throws only if D1 is unreachable.
+async function resolve(slug: string): Promise<BlogPost | null> {
+  let post: BlogPost | null;
+  try {
+    post = await getPublishedPost(slug);
+  } catch (err) {
+    // Database unreachable: old URLs still redirect; anything else surfaces the error.
+    if (isRetiredBlogSlug(slug)) permanentRedirect(RETIRED_BLOG_SLUGS[slug]);
+    throw err;
+  }
+  if (!post && isRetiredBlogSlug(slug)) permanentRedirect(RETIRED_BLOG_SLUGS[slug]);
+  return post;
+}
+
+// next/navigation's redirects throw a control-flow error that must propagate.
+function isRedirectError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'digest' in err &&
+    String((err as { digest?: unknown }).digest).startsWith('NEXT_REDIRECT')
+  );
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const moved = consolidatedDestination(slug);
-  if (moved) permanentRedirect(moved);
-  let a: Awaited<ReturnType<typeof getArticle>>;
+  let p: BlogPost | null;
   try {
-    a = await getArticle(slug);
-  } catch {
-    // API error / missing key — don't crash metadata; keep the page out of the index.
+    p = await resolve(slug);
+  } catch (err) {
+    if (isRedirectError(err)) throw err;
     return { title: 'Guide', robots: { index: false, follow: true } };
   }
-  if (!a) return { title: 'Not found', robots: { index: false, follow: false } };
-
-  // Canonical comes straight from AutoSEO (built from our baseUrl). Only fall
-  // back to composing it if the API returned null (shouldn't happen — we pass baseUrl).
-  const canonical = a.seo.canonical || `${SITE_URL}/blog/${a.slug}`;
-  // Social cards can't render SVG — keep AutoSEO's raster image, else our default.
-  const RASTER = /\.(jpe?g|png|webp|gif)(\?|$)/i;
-  const ogImage = [a.seo.ogImage, a.image].find((u) => u && RASTER.test(u)) ?? OG_IMAGE.url;
-  // AutoSEO meta titles are sometimes cut mid-phrase; prefer the full H1 when it
-  // fits, and always spell the brand correctly.
-  const brand = (t: string) => t.replace(/carvinlookup(?!\.us)/gi, 'CarVinLookup');
-  const h1 = a.title.replace(/\s*\(\d{4}(?: Guide)?\)\s*$/, '');
-  const seoTitle = brand(h1.length <= 60 ? h1 : a.metaTitle || a.title);
-
-  return {
-    // `absolute` so AutoSEO's SEO title is used verbatim (no "| CarVinLookup" suffix).
-    title: { absolute: seoTitle },
-    description: a.metaDescription || a.excerpt || undefined,
-    alternates: { canonical },
-    robots: a.seo.noindex ? { index: false, follow: true } : undefined,
-    openGraph: {
-      type: 'article',
-      title: seoTitle,
-      description: a.metaDescription || a.excerpt || undefined,
-      url: canonical,
-      publishedTime: a.publishedAt,
-      modifiedTime: a.updatedAt || a.publishedAt,
-      images: [{ url: ogImage, alt: a.title }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: seoTitle,
-      description: a.metaDescription || a.excerpt || undefined,
-      images: [ogImage],
-    },
-  };
+  if (!p) return { title: 'Not found', robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: p.title,
+    description: p.description,
+    path: `/blog/${p.slug}`,
+    type: 'article',
+    ogAlt: p.title,
+  });
 }
 
 function fmtDate(iso: string) {
@@ -96,15 +94,12 @@ function fmtDate(iso: string) {
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  // Duplicate / retired topics -> their canonical page (see CONSOLIDATED_POSTS).
-  const moved = consolidatedDestination(slug);
-  if (moved) permanentRedirect(moved);
-  let a: Awaited<ReturnType<typeof getArticle>>;
+  let a: BlogPost | null;
   try {
-    a = await getArticle(slug);
+    a = await resolve(slug);
   } catch (err) {
-    // API error / missing key — degrade gracefully instead of a raw 500.
-    console.error('[blog] article fetch failed:', (err as Error).message);
+    if (isRedirectError(err)) throw err;
+    console.error('[blog] post fetch failed:', (err as Error).message);
     return (
       <main className="min-h-screen bg-white">
         <div className="max-w-3xl mx-auto px-4 py-24 text-center">
@@ -119,15 +114,30 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   }
   if (!a) notFound();
 
+  const { html, headings } = renderMarkdown(a.body);
+  const related = (await listPublishedPosts()).posts.filter((r) => r.slug !== a.slug).slice(0, 3);
+  const updated = a.updatedAt.slice(0, 10) !== a.publishedAt.slice(0, 10);
+
   return (
     <main className="min-h-screen bg-white">
-      {/* Structured data straight from AutoSEO (Article + BreadcrumbList + FAQPage).
-          Never write our own here — it would duplicate. */}
-      {a.seo.jsonLdBlocks?.length ? (
-        <JsonLd data={a.seo.jsonLdBlocks} />
-      ) : a.seo.jsonLd ? (
-        <div dangerouslySetInnerHTML={{ __html: a.seo.jsonLd }} />
-      ) : null}
+      <JsonLd
+        data={[
+          blogPostingLd({
+            slug: a.slug,
+            title: a.title,
+            description: a.description,
+            publishedAt: a.publishedAt,
+            updatedAt: a.updatedAt,
+            image: a.coverImage,
+            keyword: a.keyword,
+          }),
+          breadcrumbLd([
+            { name: 'Home', url: SITE_URL },
+            { name: 'Blog', url: `${SITE_URL}/blog` },
+            { name: a.title, url: `${SITE_URL}/blog/${a.slug}` },
+          ]),
+        ]}
+      />
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <nav aria-label="Breadcrumb" className="mb-8">
@@ -140,42 +150,41 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </ol>
         </nav>
 
-        <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-8">
-          <ArrowLeft className="w-4 h-4" /> All guides
-        </Link>
-
-        <div className="flex items-center gap-2 text-sm text-slate-400 mb-4">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400 mb-4">
           <time dateTime={a.publishedAt}>{fmtDate(a.publishedAt)}</time>
-          {a.readingTimeMinutes ? (
+          {updated && (
             <>
               <span aria-hidden="true">·</span>
-              <span>{a.readingTimeMinutes} min read</span>
+              <span>
+                Updated <time dateTime={a.updatedAt}>{fmtDate(a.updatedAt)}</time>
+              </span>
             </>
-          ) : null}
+          )}
+          <span aria-hidden="true">·</span>
+          <span>{a.readingMinutes} min read</span>
         </div>
 
         {/* The body carries no H1 — render the title exactly once, here. */}
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
-          {a.title}
-        </h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">{a.title}</h1>
+        <p className="text-sm text-slate-500 mb-8">
+          By the {a.author}
+          {a.aiAssisted
+            ? a.reviewedBy
+              ? ', drafted with AI assistance and reviewed by our editors.'
+              : ', drafted with AI assistance.'
+            : '.'}
+        </p>
 
-        {a.image && (
+        {a.coverImage && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={a.image}
-            alt={a.title}
-            width={1200}
-            height={630}
-            className="w-full rounded-2xl mb-10 aspect-[16/9] object-cover"
-          />
+          <img src={a.coverImage} alt={a.title} width={1200} height={630} className="w-full rounded-2xl mb-10 aspect-[16/9] object-cover" />
         )}
 
-        {/* Table of contents from AutoSEO headings — ids already exist in the body. */}
-        {a.headings?.length > 1 && (
+        {headings.length > 1 && (
           <nav aria-label="On this page" className="mb-10 rounded-2xl border border-slate-100 bg-slate-50 p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-3">On this page</p>
             <ul className="space-y-1.5">
-              {a.headings.map((h) => (
+              {headings.map((h) => (
                 <li key={h.id} style={{ paddingLeft: `${Math.max(0, h.level - 2) * 14}px` }}>
                   <a href={`#${h.id}`} className="text-sm text-slate-600 hover:text-blue-600">{h.text}</a>
                 </li>
@@ -184,8 +193,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </nav>
         )}
 
-        {/* Body HTML from AutoSEO — render as-is (already HTML, absolute image URLs). */}
-        <div className="prose-content" dangerouslySetInnerHTML={{ __html: a.html }} />
+        {/* Safe HTML from our Markdown renderer (everything escaped; see src/lib/markdown.ts). */}
+        <div className="prose-content" dangerouslySetInnerHTML={{ __html: html }} />
 
         {/* Conversion CTA */}
         <div className="mt-12 bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl p-8 text-center">
@@ -220,20 +229,19 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </div>
         </section>
 
-        {/* Read next — real internal links between our own articles. */}
-        {a.related?.length > 0 && (
+        {/* Read next — our other published posts. */}
+        {related.length > 0 && (
           <section className="mt-12" aria-label="Read next">
             <h2 className="text-xl font-extrabold text-slate-900 mb-5">Read next</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {a.related.map((r) => (
-                <Link key={r.slug} href={`/blog/${r.slug}`} className="block rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden bg-white">
-                  {r.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.image} alt={r.title} loading="lazy" className="w-full h-28 object-cover" />
-                  )}
-                  <div className="p-4">
-                    <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-3">{r.title}</p>
-                  </div>
+              {related.map((r) => (
+                <Link
+                  key={r.slug}
+                  href={`/blog/${r.slug}`}
+                  className="block rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white p-4"
+                >
+                  <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-3">{r.title}</p>
+                  <p className="mt-2 text-xs text-slate-500 line-clamp-2">{r.excerpt}</p>
                 </Link>
               ))}
             </div>

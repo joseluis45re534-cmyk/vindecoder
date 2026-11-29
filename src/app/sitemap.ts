@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, CONTENT_REVISED as CONTENT_REVISED_ISO, isIsoDate } from "@/lib/site";
-import { getBlogSitemap } from "@/lib/autoseo";
+import { listPublishedPosts } from "@/lib/blog-posts";
 import { allGuides } from "@/lib/how-to";
 import { COMPETITORS, comparisonSlug } from "@/lib/comparisons";
 import { allCheckPages } from "@/lib/checks";
@@ -53,12 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  // Blog posts come from AutoSEO's content API (slugs + updatedAt). Never throws
-  // (returns [] on failure/unconfigured) so the sitemap always renders.
-  const blogEntries = await getBlogSitemap();
+  // Our own published posts (D1, same source as /blog). Never throws — an
+  // unreachable database just leaves the blog out of this response.
+  const { posts: blogEntries } = await listPublishedPosts();
   const posts: MetadataRoute.Sitemap = blogEntries.map((e) => ({
     url: `${SITE_URL}/blog/${e.slug}`,
-    lastModified: e.updatedAt ? new Date(e.updatedAt) : now,
+    lastModified: new Date(e.updatedAt),
     changeFrequency: "weekly",
     priority: 0.6,
   }));

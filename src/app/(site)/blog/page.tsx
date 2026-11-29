@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { listAllArticlesWithStatus } from '@/lib/autoseo';
+import { listPublishedPosts } from '@/lib/blog-posts';
 
 export const runtime = 'edge';
-export const dynamic = 'force-dynamic'; // always-fresh; AutoSEO fetched per request
+export const dynamic = 'force-dynamic'; // always fresh: new posts appear the moment they're published
 
 function pageNumber(raw?: string): number {
   return Math.max(1, Math.floor(Number(raw)) || 1);
@@ -15,10 +15,10 @@ function pageNumber(raw?: string): number {
 // page 1 — canonicalizing it to /blog tells Google to ignore those posts' links).
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string }> }): Promise<Metadata> {
   const page = pageNumber((await searchParams).page);
-  // With no publishable posts (every AutoSEO post hidden), the index is an empty
-  // shell: keep it out of search results until real posts exist (the sitemap
-  // drops it too). An API outage (ok=false) does not flip this.
-  const { articles, ok } = await listAllArticlesWithStatus();
+  // With no published posts the index is an empty shell: keep it out of search
+  // results until real posts exist (the sitemap drops it too). A database outage
+  // (ok=false) does not flip this.
+  const { posts: articles, ok } = await listPublishedPosts();
   return pageMetadata({
     title: page > 1 ? `VIN & Used-Car Buying Guides – Page ${page}` : 'VIN & Used-Car Buying Guides',
     description:
@@ -35,9 +35,8 @@ function fmtDate(iso: string) {
 
 export default async function BlogIndex({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = pageNumber((await searchParams).page);
-  // Filter hidden posts FIRST, then paginate locally — paginating the API and
-  // filtering afterwards left pages short (or empty soft-404s).
-  const { articles: all, ok } = await listAllArticlesWithStatus();
+  // Our own published posts (D1), newest first, paginated locally.
+  const { posts: all, ok } = await listPublishedPosts();
   const PER_PAGE = 12;
   const totalPages = Math.max(1, Math.ceil(all.length / PER_PAGE));
   // A page past the end is a real 404, not an empty 200 (a soft-404 to Google).
@@ -76,11 +75,11 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {articles.map((p) => (
                 <article key={p.slug} className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden flex flex-col">
-                  {p.image && (
+                  {p.coverImage && (
                     <Link href={`/blog/${p.slug}`} className="block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={p.image}
+                        src={p.coverImage}
                         alt={p.title}
                         width={1200}
                         height={630}
@@ -92,12 +91,8 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                   <div className="p-6 flex flex-col flex-1">
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-3">
                       <time dateTime={p.publishedAt}>{fmtDate(p.publishedAt)}</time>
-                      {p.readingTimeMinutes ? (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>{p.readingTimeMinutes} min read</span>
-                        </>
-                      ) : null}
+                      <span aria-hidden="true">·</span>
+                      <span>{p.readingMinutes} min read</span>
                     </div>
                     <h2 className="text-xl font-bold text-slate-900 mb-2 leading-snug">
                       <Link href={`/blog/${p.slug}`} className="hover:text-blue-600 transition-colors">{p.title}</Link>

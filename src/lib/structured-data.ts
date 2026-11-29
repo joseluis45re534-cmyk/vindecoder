@@ -220,6 +220,36 @@ export function breadcrumbLd(items: { name: string; url: string }[]): Json {
   };
 }
 
+/** BlogPosting for one of our own blog posts. Author and publisher are the Organization (no invented people). */
+export function blogPostingLd(post: {
+  slug: string;
+  title: string;
+  description: string;
+  publishedAt: string;
+  updatedAt: string;
+  image?: string | null;
+  keyword?: string | null;
+}): Json {
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: post.title,
+    description: post.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: { '@id': ORG_ID },
+    publisher: { '@id': ORG_ID },
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    inLanguage: 'en-US',
+    ...(post.image ? { image: post.image } : {}),
+    ...(post.keyword ? { keywords: post.keyword } : {}),
+  };
+}
+
 /** DefinedTermSet + DefinedTerm for /glossary — one citable definition per term. */
 export function definedTermSetLd(terms: { term: string; definition: string }[]): Json {
   return {

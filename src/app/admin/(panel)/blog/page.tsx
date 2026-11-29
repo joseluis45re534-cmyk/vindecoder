@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { loadPosts } from '@/lib/admin-data';
 import BlogStudio from '@/components/admin/BlogStudio';
 import BlogAutomation from '@/components/admin/BlogAutomation';
+import PostActions from '@/components/admin/PostActions';
 
 export const runtime = 'edge';
 
@@ -42,7 +43,7 @@ export default async function AdminBlogPage() {
           </Link>
         </div>
         <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
+        <table className="w-full text-sm min-w-[820px]">
           <thead className="bg-slate-50 text-slate-500 text-left">
             <tr>
               <th className="px-5 py-3 font-semibold">Title</th>
@@ -50,6 +51,7 @@ export default async function AdminBlogPage() {
               <th className="px-5 py-3 font-semibold">Quality</th>
               <th className="px-5 py-3 font-semibold">Status</th>
               <th className="px-5 py-3 font-semibold">Published</th>
+              <th className="px-5 py-3 font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -64,6 +66,9 @@ export default async function AdminBlogPage() {
                   </span>
                 </td>
                 <td className="px-5 py-3 text-slate-500">{p.published_at || '—'}</td>
+                <td className="px-5 py-3">
+                  <PostActions id={p.id} slug={p.slug} status={p.status || 'draft'} live={live} />
+                </td>
               </tr>
             ))}
           </tbody>

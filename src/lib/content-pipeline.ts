@@ -46,8 +46,11 @@ Write genuinely helpful articles for used-car buyers. Requirements:
 - Plain, direct American English. No fluff, no keyword stuffing, no "in today's world" filler.
 - Demonstrate experience and expertise (E-E-A-T). Be honest about limitations.
 - Output GitHub-flavored Markdown. Use ## and ### headings, short paragraphs, bullet lists, and at most one comparison table when it genuinely helps.
-- Naturally link to "/#vin-search" once where a VIN check is the obvious next step. Do not over-link.
-- Do NOT fabricate statistics or cite sources you are unsure of. Prefer durable, verifiable claims.`;
+- Naturally link to "/#vin-search" once where a VIN check is the obvious next step. Do not over-link. Where relevant you may also link our guides: /salvage-check, /odometer-check, /lien-check, /flood-damage-check, /stolen-vehicle-check, /recalls, /vin-decoder, /how-to.
+- Do NOT fabricate statistics or cite sources you are unsure of. Prefer durable, verifiable claims.
+- NEVER invent people, quotes, testimonials, reviews, "case studies", or anecdotes about named or unnamed buyers presented as real. Use clearly hypothetical examples ("For example, if a seller…") instead.
+- Do not state prices, fees, or features of CarVinLookup or of any competitor, and do not write comparisons against named competitors.
+- Do not claim the report includes NICB data, and never call any data "official".`;
 
 async function callClaude(
   env: Partial<Env>,
@@ -174,6 +177,18 @@ export function scoreQuality(body: string, keyword: string): { score: number; no
   if (!authority) {
     score -= 12;
     notes.push('Missing authoritative U.S. data references (NMVTIS/NICB/DMV).');
+  }
+
+  // Invented people / testimonials / case studies are banned site-wide (CLAUDE.md).
+  // Flag likely ones hard enough that the draft can't auto-publish.
+  if (/case stud(y|ies)|testimonial|\b(buyer|customer|consumer|reader|driver) named [A-Z]|["“][^"”]{10,}["”]\s*[—–-]\s*[A-Z][a-z]+(\s+[A-Z]\.)?/i.test(body)) {
+    score -= 40;
+    notes.push('Possible invented testimonial, quote, or case study — rewrite as a clearly hypothetical example.');
+  }
+  // Prices or "statistics" without any source link need a human check.
+  if (/\$\d|\b\d{1,3}(\.\d+)?\s?%/.test(body) && !/\]\(https?:\/\//.test(body)) {
+    score -= 15;
+    notes.push('Prices or percentages with no cited source link — verify or remove.');
   }
 
   // Penalize obvious filler.
