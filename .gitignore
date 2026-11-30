@@ -47,3 +47,6 @@ _pwtest.mjs
 _*.png
 _*.jpg
 _*.mjs
+
+# local wrangler state (local D1 database, miniflare cache)
+.wrangler/

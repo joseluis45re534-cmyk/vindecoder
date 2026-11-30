@@ -63,7 +63,7 @@ export default function AdminLayout({
       </aside>
 
       {/* Content */}
-      <div className="flex-1 md:ml-60">
+      <div className="flex-1 min-w-0 md:ml-60">
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-2">
             <AdminMobileNav />

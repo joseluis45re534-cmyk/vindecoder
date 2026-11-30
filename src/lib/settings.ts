@@ -71,6 +71,19 @@ export async function setBlogSchedule(env: Partial<Env>, patch: Partial<BlogSche
   return next;
 }
 
+// ---------- Blog automation: competitor domains ----------
+// Domains whose Google rankings feed keyword discovery (see keyword-discovery.ts).
+
+export async function getCompetitorDomains(env: Partial<Env>): Promise<string[]> {
+  const stored = await readSetting<{ domains?: unknown }>(env, 'blog_competitors');
+  const list = Array.isArray(stored?.domains) ? stored.domains : [];
+  return list.filter((d): d is string => typeof d === 'string' && d.length > 0);
+}
+
+export async function setCompetitorDomains(env: Partial<Env>, domains: string[]): Promise<boolean> {
+  return writeSetting(env, 'blog_competitors', { domains });
+}
+
 // ---------- Payment credentials ----------
 
 export interface PaymentConfig {

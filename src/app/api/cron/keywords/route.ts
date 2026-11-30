@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
-import { discoverKeywords } from '@/lib/keyword-discovery';
+import { discoverCompetitorKeywords, discoverKeywords } from '@/lib/keyword-discovery';
+import { getCompetitorDomains } from '@/lib/settings';
 
 export const runtime = 'edge';
 
-// Scheduled keyword discovery. Point a weekly scheduler (Cloudflare Cron Trigger
-// / external cron) at this with `Authorization: Bearer <CRON_SECRET>`. Mines all
-// category clusters and stores new terms as review candidates for the admin.
+// Scheduled keyword discovery. Called weekly by the workers/blog-cron Worker with
+// `Authorization: Bearer <CRON_SECRET>`. Mines all category clusters, then the
+// saved competitor domains (if any), and stores new terms as review candidates.
 export async function POST(request: Request) {
   const env = await getEnv();
   const auth = request.headers.get('authorization') || '';
@@ -20,7 +21,11 @@ export async function POST(request: Request) {
 
   try {
     const summary = await discoverKeywords(env, { minVolume, maxDifficulty });
-    return NextResponse.json({ ok: true, ...summary });
+    const domains = await getCompetitorDomains(env);
+    const competitors = domains.length
+      ? await discoverCompetitorKeywords(env, { domains, minVolume, maxDifficulty })
+      : null;
+    return NextResponse.json({ ok: true, ...summary, competitors });
   } catch (err) {
     console.error('[cron/keywords] failed:', err);
     return NextResponse.json({ error: 'Discovery failed' }, { status: 500 });

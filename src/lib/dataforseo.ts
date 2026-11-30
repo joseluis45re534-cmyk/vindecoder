@@ -1,8 +1,9 @@
 // DataForSEO Labs adapter — SEO keyword discovery for the automated content
-// pipeline. Two endpoints (verified against docs.dataforseo.com):
+// pipeline. Three endpoints (verified against docs.dataforseo.com and live calls):
 //   • keyword_ideas       — seed keywords → related ideas by category/relevance
 //   • keyword_suggestions — one seed → long-tail terms containing that phrase
-// Both return search_volume, keyword_difficulty, and search intent per term.
+//   • ranked_keywords     — a competitor domain → the Google terms it ranks for
+// All return search_volume, keyword_difficulty, and search intent per term.
 //
 // Auth: HTTP Basic (base64 of "login:password"). Server-side only — the key
 // never touches the browser. Config-guarded like the VinCheck adapter: when
@@ -74,7 +75,10 @@ function mapItem(raw: unknown): DiscoveredKeyword | null {
   };
 }
 
-async function post(env: Partial<Env>, path: string, task: AnyObj, timeoutMs = 30000): Promise<DiscoveredKeyword[]> {
+const mapItems = (items: unknown[]) => items.map(mapItem).filter((x): x is DiscoveredKeyword => x !== null);
+
+/** POST one task to a DataForSEO "live" endpoint and return its raw result items. */
+async function postTask(env: Partial<Env>, path: string, task: AnyObj, timeoutMs = 30000): Promise<unknown[]> {
   if (!isConfigured(env)) throw new DataForSeoError('DATAFORSEO_LOGIN/PASSWORD not configured');
   const base = (env.DATAFORSEO_BASE || DEFAULT_BASE).replace(/\/$/, '');
   const ctrl = new AbortController();
@@ -103,8 +107,7 @@ async function post(env: Partial<Env>, path: string, task: AnyObj, timeoutMs = 3
       throw new DataForSeoError(`DataForSEO task ${taskStatus}: ${String(task0.status_message || 'error')}`, taskStatus);
     }
     const result0 = obj(arr(task0.result)[0]);
-    const items = arr(result0.items);
-    return items.map(mapItem).filter((x): x is DiscoveredKeyword => x !== null);
+    return arr(result0.items);
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') throw new DataForSeoError('DataForSEO timed out');
     throw err;
@@ -131,7 +134,7 @@ export async function keywordIdeas(env: Partial<Env>, seeds: string[], opts: Ide
     order_by: ['keyword_info.search_volume,desc'],
   };
   if (opts.minVolume) task.filters = [['keyword_info.search_volume', '>=', opts.minVolume]];
-  return post(env, '/v3/dataforseo_labs/google/keyword_ideas/live', task);
+  return mapItems(await postTask(env, '/v3/dataforseo_labs/google/keyword_ideas/live', task));
 }
 
 /** Long-tail suggestions that CONTAIN the seed phrase. */
@@ -146,7 +149,63 @@ export async function keywordSuggestions(env: Partial<Env>, seed: string, opts: 
     order_by: ['keyword_info.search_volume,desc'],
   };
   if (opts.minVolume) task.filters = [['keyword_info.search_volume', '>=', opts.minVolume]];
-  return post(env, '/v3/dataforseo_labs/google/keyword_suggestions/live', task);
+  return mapItems(await postTask(env, '/v3/dataforseo_labs/google/keyword_suggestions/live', task));
+}
+
+const MAX_API_REGEX = 1000;
+
+export interface RankedKeyword extends DiscoveredKeyword {
+  position: number; // the domain's organic rank (rank_group) for this term
+  url: string; //      the domain's ranking page
+}
+
+export interface RankedOptions {
+  limit?: number; //          max results (<=1000), highest search volume first
+  minVolume?: number;
+  maxPosition?: number; //    only terms the domain ranks in the top N for (default 20)
+  maxDifficulty?: number; //  API-side filter (terms with unknown difficulty are dropped)
+  excludeNavigational?: boolean; // default true
+  includeRegex?: string; //   keyword must match (applied by DataForSEO, so `limit` is spent on usable terms)
+  excludeRegex?: string; //   keyword must not match
+  locationCode?: number;
+}
+
+/** Google organic keywords a domain ranks for (DataForSEO Labs ranked_keywords). */
+export async function rankedKeywords(env: Partial<Env>, target: string, opts: RankedOptions = {}): Promise<RankedKeyword[]> {
+  const domain = target.trim().toLowerCase();
+  if (!domain) return [];
+  // At most 8 conditions, joined with "and" (DataForSEO filter syntax).
+  const conds: unknown[] = [['ranked_serp_element.serp_item.rank_group', '<=', opts.maxPosition ?? 20]];
+  if (opts.minVolume) conds.push(['keyword_data.keyword_info.search_volume', '>=', opts.minVolume]);
+  if (opts.maxDifficulty != null && opts.maxDifficulty < 100) {
+    conds.push(['keyword_data.keyword_properties.keyword_difficulty', '<=', opts.maxDifficulty]);
+  }
+  if (opts.excludeNavigational ?? true) conds.push(['keyword_data.search_intent_info.main_intent', '<>', 'navigational']);
+  // DataForSEO rejects a regex over ~1,000 chars (task 40501); callers re-check locally, so skip one that long.
+  const fits = (re?: string): re is string => !!re && re.length <= MAX_API_REGEX;
+  if (fits(opts.includeRegex)) conds.push(['keyword_data.keyword', 'regex', opts.includeRegex]);
+  if (fits(opts.excludeRegex)) conds.push(['keyword_data.keyword', 'not_regex', opts.excludeRegex]);
+  const filters = conds.flatMap((c, i) => (i ? ['and', c] : [c]));
+
+  const task: AnyObj = {
+    target: domain,
+    location_code: opts.locationCode ?? US_LOCATION_CODE,
+    language_code: EN_LANGUAGE,
+    item_types: ['organic'],
+    limit: Math.min(opts.limit ?? 200, 1000),
+    order_by: ['keyword_data.keyword_info.search_volume,desc'],
+    filters,
+  };
+  const items = await postTask(env, '/v3/dataforseo_labs/google/ranked_keywords/live', task, 45000);
+  const out: RankedKeyword[] = [];
+  for (const raw of items) {
+    const it = obj(raw);
+    const base = mapItem(it.keyword_data);
+    if (!base) continue;
+    const serp = obj(obj(it.ranked_serp_element).serp_item);
+    out.push({ ...base, position: num(serp.rank_group, 0), url: String(serp.url || '') });
+  }
+  return out;
 }
 
 /** Lightweight connectivity/credential check (cheap single-result call). */

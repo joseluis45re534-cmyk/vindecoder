@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Trash2, Play, Save, CalendarClock, ListPlus, Database, Sparkles, Check, X } from 'lucide-react';
+import { Loader2, Trash2, Play, Save, CalendarClock, ListPlus, Database, Sparkles, Check, X, Globe } from 'lucide-react';
 
 interface KeywordRow {
   id: string;
@@ -77,6 +77,15 @@ export default function BlogAutomation() {
   const [discovering, setDiscovering] = useState(false);
   const [discoverMsg, setDiscoverMsg] = useState('');
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
+  // Competitor keyword mining (DataForSEO ranked keywords)
+  const [competitors, setCompetitors] = useState<string[]>([]);
+  const [maxCompetitors, setMaxCompetitors] = useState(15);
+  const [compText, setCompText] = useState('');
+  const [savingComp, setSavingComp] = useState(false);
+  const [maxPosition, setMaxPosition] = useState(20);
+  const [onTopicOnly, setOnTopicOnly] = useState(true);
+  const [mining, setMining] = useState(false);
+  const [compMsg, setCompMsg] = useState('');
 
   const loadKeywords = useCallback(async () => {
     try {
@@ -102,10 +111,89 @@ export default function BlogAutomation() {
     }
   }, []);
 
+  const loadCompetitors = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/blog/competitors');
+      if (!res.ok) return;
+      const d = (await res.json()) as { domains?: string[]; max?: number };
+      setCompetitors(d.domains || []);
+      if (d.max) setMaxCompetitors(d.max);
+    } catch {
+      /* noop */
+    }
+  }, []);
+
   useEffect(() => {
     loadKeywords();
     loadSchedule();
-  }, [loadKeywords, loadSchedule]);
+    loadCompetitors();
+  }, [loadKeywords, loadSchedule, loadCompetitors]);
+
+  // Save the whole list; the server normalizes ("https://www.x.com/a" → "x.com").
+  const saveCompetitors = async (domains: string[]) => {
+    setSavingComp(true);
+    setCompMsg('');
+    try {
+      const res = await fetch('/api/admin/blog/competitors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domains }),
+      });
+      const d = (await res.json()) as { domains?: string[]; rejected?: string[]; error?: string };
+      if (res.ok && d.domains) {
+        setCompetitors(d.domains);
+        setCompMsg(d.rejected?.length ? `Not a valid competitor domain: ${d.rejected.join(', ')}` : '');
+        return true;
+      }
+      setCompMsg(d.error || 'Could not save competitors.');
+    } catch {
+      setCompMsg('Could not save competitors — network error.');
+    } finally {
+      setSavingComp(false);
+    }
+    return false;
+  };
+
+  const addCompetitors = async () => {
+    const parts = compText.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+    if (!parts.length || savingComp) return;
+    if (await saveCompetitors([...competitors, ...parts])) setCompText('');
+  };
+
+  const removeCompetitor = (domain: string) => saveCompetitors(competitors.filter((c) => c !== domain));
+
+  const mineCompetitors = async () => {
+    if (mining || !competitors.length) return;
+    setMining(true);
+    setCompMsg(`Pulling rankings for ${competitors.length} domain(s)…`);
+    try {
+      const res = await fetch('/api/admin/blog/keywords/competitors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ minVolume, maxDifficulty, maxPosition, onTopicOnly }),
+      });
+      const d = (await res.json()) as {
+        inserted?: number; candidates?: number; fetched?: number; skippedExisting?: number; skippedFiltered?: number;
+        skippedDuplicate?: number; domains?: { domain: string; fetched: number; error?: string }[]; error?: string; errors?: string[];
+      };
+      const perDomain = (d.domains || []).map((x) => `${x.domain}: ${x.error ? 'error' : x.fetched}`).join(' · ');
+      if (res.ok) {
+        const warn = d.errors?.length ? ` Problems: ${d.errors.join('; ')}` : '';
+        setCompMsg(
+          `Added ${d.inserted ?? 0} candidate(s) from ${d.fetched ?? 0} ranking terms (${perDomain}). Dropped: ` +
+            `${d.skippedFiltered ?? 0} off-topic/brand, ${d.skippedDuplicate ?? 0} same-intent duplicates, ` +
+            `${d.skippedExisting ?? 0} already tracked or covered by a page.${warn}`,
+        );
+        await loadKeywords();
+      } else {
+        setCompMsg(d.error || d.errors?.[0] || 'Competitor discovery failed.');
+      }
+    } catch {
+      setCompMsg('Competitor discovery failed — network error.');
+    } finally {
+      setMining(false);
+    }
+  };
 
   const addKeywords = async () => {
     if (!text.trim() || adding) return;
@@ -141,11 +229,19 @@ export default function BlogAutomation() {
       const res = await fetch('/api/admin/blog/keywords/discover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clusters: selClusters, minVolume, maxDifficulty }),
+        body: JSON.stringify({ clusters: selClusters, minVolume, maxDifficulty, onTopicOnly }),
       });
-      const d = (await res.json()) as { inserted?: number; candidates?: number; apiCalls?: number; skippedExisting?: number; error?: string; errors?: string[] };
+      const d = (await res.json()) as {
+        inserted?: number; candidates?: number; apiCalls?: number; fetched?: number; skippedExisting?: number;
+        skippedFiltered?: number; skippedDuplicate?: number; error?: string; errors?: string[];
+      };
       if (res.ok) {
-        setDiscoverMsg(`Found ${d.candidates ?? 0} new terms, added ${d.inserted ?? 0} candidate(s) (${d.apiCalls ?? 0} API calls, ${d.skippedExisting ?? 0} already tracked).`);
+        const warn = d.errors?.length ? ` Problems: ${d.errors.join('; ')}` : '';
+        setDiscoverMsg(
+          `Added ${d.inserted ?? 0} candidate(s) from ${d.fetched ?? 0} terms (${d.apiCalls ?? 0} API calls). Dropped: ` +
+            `${d.skippedFiltered ?? 0} off-topic/brand, ${d.skippedDuplicate ?? 0} same-intent duplicates, ` +
+            `${d.skippedExisting ?? 0} already tracked or covered by a page.${warn}`,
+        );
         await loadKeywords();
       } else {
         setDiscoverMsg(d.error || d.errors?.[0] || 'Discovery failed.');
@@ -263,6 +359,10 @@ export default function BlogAutomation() {
             <span className="text-xs font-medium text-slate-600">Max difficulty ({maxDifficulty})</span>
             <input type="range" min={0} max={100} value={maxDifficulty} onChange={(e) => setMaxDifficulty(Number(e.target.value))} className="mt-2 w-40 accent-violet-600 block" />
           </label>
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 pb-2">
+            <input type="checkbox" checked={onTopicOnly} onChange={(e) => setOnTopicOnly(e.target.checked)} className="h-4 w-4 accent-violet-600" />
+            VIN / vehicle-history topics only
+          </label>
           <button
             type="button"
             onClick={discover}
@@ -271,8 +371,83 @@ export default function BlogAutomation() {
           >
             {discovering ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} Discover
           </button>
-          {discoverMsg && <span className="text-xs text-slate-500 max-w-xs">{discoverMsg}</span>}
+          {discoverMsg && <span className="text-xs text-slate-500 max-w-md">{discoverMsg}</span>}
         </div>
+      </div>
+
+      {/* Competitor keywords (DataForSEO ranked keywords) */}
+      <div className={card}>
+        <div className="flex items-center gap-2 mb-1">
+          <Globe className="w-5 h-5 text-violet-600" aria-hidden="true" />
+          <h3 className="font-bold text-slate-900">Competitor keywords</h3>
+          <span className="ml-auto text-xs text-slate-400">{competitors.length}/{maxCompetitors}</span>
+        </div>
+        <p className="text-sm text-slate-500 mb-3">
+          Add competitor domains to pull the Google keywords they rank for. We keep VIN and vehicle-history topics, drop brand names
+          and local/shopping terms, and add the rest below as review candidates. Approved ones are written up by the schedule. Saved
+          competitors are also re-checked every Monday.
+        </p>
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          {competitors.map((c) => (
+            <span key={c} className="inline-flex items-center gap-1 text-xs font-semibold bg-violet-50 text-violet-700 pl-3 pr-1.5 py-1 rounded-full">
+              {c}
+              <button
+                type="button"
+                onClick={() => removeCompetitor(c)}
+                disabled={savingComp || mining}
+                aria-label={`Remove ${c}`}
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-violet-100 disabled:opacity-50"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
+          {!competitors.length && <span className="text-xs text-slate-400">No competitors yet.</span>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <input
+            type="text"
+            value={compText}
+            onChange={(e) => setCompText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addCompetitors();
+              }
+            }}
+            placeholder="competitor.com, another-site.com"
+            aria-label="Competitor domains"
+            className={`${input} max-w-sm`}
+          />
+          <button
+            type="button"
+            onClick={addCompetitors}
+            disabled={savingComp || !compText.trim() || competitors.length >= maxCompetitors}
+            className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-violet-300 disabled:opacity-50 text-slate-700 font-semibold text-sm px-4 py-2 rounded-xl"
+          >
+            {savingComp ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListPlus className="w-4 h-4" />} Add
+          </button>
+        </div>
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="block">
+            <span className="text-xs font-medium text-slate-600">They rank in</span>
+            <select value={maxPosition} onChange={(e) => setMaxPosition(Number(e.target.value))} className={`mt-1 w-32 ${input}`}>
+              <option value={10}>Top 10</option>
+              <option value={20}>Top 20</option>
+              <option value={50}>Top 50</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={mineCompetitors}
+            disabled={mining || savingComp || !competitors.length}
+            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-semibold text-sm px-4 py-2 rounded-xl"
+          >
+            {mining ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} Find competitor keywords
+          </button>
+        </div>
+        <p className="text-[11px] text-slate-400 mt-2">Uses the Min volume, Max difficulty and topic filter set above.</p>
+        {compMsg && <p className="text-xs text-slate-600 mt-2" role="status">{compMsg}</p>}
       </div>
 
       {/* Candidate review */}
@@ -306,7 +481,7 @@ export default function BlogAutomation() {
                   <th className="py-2 px-2 font-semibold">Vol/mo</th>
                   <th className="py-2 px-2 font-semibold">Diff.</th>
                   <th className="py-2 px-2 font-semibold">Intent</th>
-                  <th className="py-2 px-2 font-semibold">Cluster</th>
+                  <th className="py-2 px-2 font-semibold">Source</th>
                   <th className="py-2 pl-2 font-semibold text-right">Review</th>
                 </tr>
               </thead>
@@ -317,7 +492,9 @@ export default function BlogAutomation() {
                     <td className="py-2 px-2 text-slate-600">{k.search_volume?.toLocaleString() ?? '—'}</td>
                     <td className="py-2 px-2 text-slate-600">{k.difficulty ?? '—'}</td>
                     <td className="py-2 px-2 text-slate-500 capitalize">{k.intent || '—'}</td>
-                    <td className="py-2 px-2 text-slate-400">{k.cluster || '—'}</td>
+                    <td className="py-2 px-2 text-slate-400">
+                      {k.source?.startsWith('competitor:') ? k.source.slice('competitor:'.length).replace(/,/g, ', ') : k.cluster || '—'}
+                    </td>
                     <td className="py-2 pl-2">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
@@ -473,8 +650,9 @@ export default function BlogAutomation() {
             {schedMsg && <span className="text-xs text-slate-500">{schedMsg}</span>}
           </div>
           <p className="text-[11px] text-slate-400 mt-3">
-            Last run: {schedule.lastRunAt ? new Date(schedule.lastRunAt).toLocaleString() : 'never'}. An external cron trigger must
-            POST <code className="font-mono">/api/cron/blog</code> (Bearer <code className="font-mono">CRON_SECRET</code>) for scheduled runs to fire.
+            Last run: {schedule.lastRunAt ? new Date(schedule.lastRunAt).toLocaleString() : 'never'}. Scheduled runs fire from the
+            <code className="font-mono"> workers/blog-cron</code> Worker, which calls <code className="font-mono">/api/cron/blog</code> hourly
+            with the <code className="font-mono">CRON_SECRET</code>.
           </p>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
 import { getEnv } from '@/lib/cf';
 import { requireAdmin } from '@/lib/auth';
 import { getDb } from '@/db';
@@ -13,12 +13,16 @@ export async function GET(request: Request) {
   if (!env.DB) return NextResponse.json({ live: false, rows: [], counts: { queued: 0, drafting: 0, done: 0 } });
 
   const db = getDb(env as { DB: D1Database });
-  const rows = await db.select().from(keywords).orderBy(desc(keywords.created_at)).limit(200);
-  const counts = rows.reduce<Record<string, number>>((acc, r) => {
-    const k = r.status || 'queued';
-    acc[k] = (acc[k] || 0) + 1;
-    return acc;
-  }, {});
+  // Candidates first (highest opportunity first) so a big discovery run can't
+  // push the review list out of the window; counts come from the whole table.
+  const [rows, grouped] = await Promise.all([
+    db.select().from(keywords)
+      .orderBy(sql`CASE WHEN ${keywords.status} = 'candidate' THEN 0 ELSE 1 END`, desc(keywords.priority), desc(keywords.created_at))
+      .limit(500),
+    db.select({ status: keywords.status, n: sql<number>`count(*)` }).from(keywords).groupBy(keywords.status),
+  ]);
+  const counts: Record<string, number> = {};
+  for (const g of grouped) counts[g.status || 'queued'] = Number(g.n);
   return NextResponse.json({ live: true, rows, counts });
 }
 
