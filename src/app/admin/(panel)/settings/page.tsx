@@ -14,6 +14,8 @@ export default async function SettingsPage() {
         { key: 'ADMIN_PASSWORD', set: Boolean(env.ADMIN_PASSWORD) },
         { key: 'ADMIN_SESSION_SECRET', set: Boolean(env.ADMIN_SESSION_SECRET) },
         { key: 'ANTHROPIC_API_KEY', set: Boolean(env.ANTHROPIC_API_KEY) },
+        { key: 'OPENAI_API_KEY (blog writer)', set: Boolean(env.OPENAI_API_KEY) },
+        { key: 'OPENAI_BASE_URL', set: Boolean(env.OPENAI_BASE_URL) },
         { key: 'CRON_SECRET', set: Boolean(env.CRON_SECRET) },
       ],
     },

@@ -3,6 +3,7 @@ import { getEnv } from '@/lib/cf';
 import { getBlogSchedule } from '@/lib/settings';
 import { isDue } from '@/lib/blog-schedule';
 import { runBatch } from '@/lib/blog-runner';
+import { writerStatus } from '@/lib/ai-writer';
 
 export const runtime = 'edge';
 
@@ -17,7 +18,8 @@ export async function POST(request: Request) {
   if (!env.CRON_SECRET || auth !== `Bearer ${env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (!env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'ANTHROPIC_API_KEY not set' }, { status: 503 });
+  const writer = writerStatus(env);
+  if (!writer.configured) return NextResponse.json({ error: writer.problem }, { status: 503 });
   if (!env.DB) return NextResponse.json({ error: 'D1 not bound' }, { status: 503 });
 
   const force = new URL(request.url).searchParams.get('force') === '1';

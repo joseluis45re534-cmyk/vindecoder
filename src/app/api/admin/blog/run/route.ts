@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { requireAdmin } from '@/lib/auth';
 import { runBatch } from '@/lib/blog-runner';
+import { writerStatus } from '@/lib/ai-writer';
 
 export const runtime = 'edge';
 
@@ -11,8 +12,9 @@ export async function POST(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  if (!env.ANTHROPIC_API_KEY) {
-    return NextResponse.json({ error: 'ANTHROPIC_API_KEY not set — add it as a secret on the Cloudflare Pages project (Settings → Variables and Secrets), then redeploy.' }, { status: 503 });
+  const writer = writerStatus(env);
+  if (!writer.configured) {
+    return NextResponse.json({ error: writer.problem }, { status: 503 });
   }
   if (!env.DB) {
     return NextResponse.json({ error: 'D1 database not bound.' }, { status: 503 });

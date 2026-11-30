@@ -23,10 +23,18 @@ DATAFORSEO_LOGIN=you@example.com
 DATAFORSEO_PASSWORD=...
 # DATAFORSEO_BASE=https://api.dataforseo.com   # optional override
 
-# --- Blog automation (Claude) ---
+# --- Blog automation: the draft writer (src/lib/ai-writer.ts) ---
+# Option A — Codex/GPT models via an OpenAI-compatible Responses API, e.g. the
+# VNAI Pro gateway. Used whenever OPENAI_API_KEY is set (unless BLOG_AI_PROVIDER says otherwise).
+# OPENAI_API_KEY=sk-...
+# OPENAI_BASE_URL=https://vibi.top/v1          # default https://api.openai.com/v1
+# OPENAI_MODEL=gpt-6.1-sol                     # default gpt-6.1-sol
+# OPENAI_REASONING_EFFORT=medium               # none|minimal|low|medium|high|xhigh
+# Option B — Claude. Also powers the support chat, so keep it set either way.
 ANTHROPIC_API_KEY=sk-ant-...
 # Optional model override (defaults to claude-opus-4-8)
 # ANTHROPIC_MODEL=claude-opus-4-8
+# BLOG_AI_PROVIDER=openai                      # force "openai" or "anthropic" for blog drafts
 # Bearer token required to trigger /api/cron/blog from a scheduler
 CRON_SECRET=replace-with-random-token
 

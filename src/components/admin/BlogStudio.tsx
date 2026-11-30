@@ -12,6 +12,7 @@ interface GeneratedPost {
   body: string;
   qualityScore: number;
   qualityNotes: string[];
+  model?: string;
 }
 
 const SUGGESTED = [
@@ -149,6 +150,7 @@ export default function BlogStudio() {
                 Quality {post.qualityScore}/100
               </span>
               <span className="text-xs text-slate-400 font-mono">/{post.slug}</span>
+              {post.model && <span className="text-xs text-slate-400">Written by {post.model}</span>}
             </div>
             <button
               onClick={() => navigator.clipboard.writeText(post.body)}

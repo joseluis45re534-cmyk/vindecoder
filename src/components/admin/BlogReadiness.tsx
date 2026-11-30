@@ -4,6 +4,7 @@ import { getEnv } from '@/lib/cf';
 import { getDb } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { getBlogSchedule } from '@/lib/settings';
+import { writerStatus } from '@/lib/ai-writer';
 
 // Server component: a checklist of what the blog pipeline needs before it can
 // publish anything. Shows only yes/no and counts — never a secret's value.
@@ -32,11 +33,12 @@ export default async function BlogReadiness() {
     }
   }
 
+  const writer = writerStatus(env);
   const steps: { done: boolean; label: string; fix: string }[] = [
     {
-      done: Boolean(env.ANTHROPIC_API_KEY),
-      label: 'ANTHROPIC_API_KEY secret',
-      fix: 'Writes the drafts. Add it on the Cloudflare Pages project (Settings → Variables and Secrets), then redeploy.',
+      done: writer.configured,
+      label: writer.configured ? `Writer AI: ${writer.label}` : 'Writer AI key (OPENAI_API_KEY or ANTHROPIC_API_KEY)',
+      fix: `Writes the drafts. ${writer.problem || ''}`.trim(),
     },
     {
       done: Boolean(env.DATAFORSEO_LOGIN && env.DATAFORSEO_PASSWORD),

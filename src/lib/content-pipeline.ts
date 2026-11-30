@@ -5,11 +5,11 @@
 // quality scorer + human review. That is what Google's "scaled content abuse"
 // policy rewards and what gets a page cited by LLMs — the durable strategy.
 //
-// Calls Claude via fetch (edge/Workers compatible). Default model is configurable.
+// The writing model is configurable — an OpenAI-compatible Responses API (e.g.
+// Codex models via the VNAI Pro gateway) or Claude; see src/lib/ai-writer.ts.
 
 import type { Env } from '@/db';
-
-export const DEFAULT_MODEL = 'claude-opus-4-8';
+import { writeText } from '@/lib/ai-writer';
 
 export interface ContentBrief {
   keyword: string;
@@ -27,6 +27,8 @@ export interface GeneratedPost {
   body: string; // markdown
   qualityScore: number;
   qualityNotes: string[];
+  /** Which model wrote it, e.g. "gpt-6.1-sol via vibi.top". */
+  model?: string;
 }
 
 function slugify(s: string): string {
@@ -52,46 +54,19 @@ Write genuinely helpful articles for used-car buyers. Requirements:
 - Do not state prices, fees, or features of CarVinLookup or of any competitor, and do not write comparisons against named competitors.
 - Do not claim the report includes NICB data, and never call any data "official".`;
 
-async function callClaude(
-  env: Partial<Env>,
-  opts: { system: string; user: string; maxTokens: number }
-): Promise<string> {
-  if (!env.ANTHROPIC_API_KEY) {
-    throw new Error('ANTHROPIC_API_KEY is not configured');
-  }
-  const model = (env as { ANTHROPIC_MODEL?: string }).ANTHROPIC_MODEL || DEFAULT_MODEL;
-
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': env.ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
+const POST_SCHEMA = {
+  name: 'blog_post',
+  schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['title', 'description', 'body'],
+    properties: {
+      title: { type: 'string' },
+      description: { type: 'string' },
+      body: { type: 'string' },
     },
-    body: JSON.stringify({
-      model,
-      max_tokens: opts.maxTokens,
-      system: opts.system,
-      messages: [{ role: 'user', content: opts.user }],
-    }),
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Claude API error ${res.status}: ${text.slice(0, 300)}`);
-  }
-
-  const data = (await res.json()) as {
-    content?: { type: string; text?: string }[];
-    stop_reason?: string;
-  };
-  const text = (data.content || [])
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text || '')
-    .join('');
-  if (!text) throw new Error('Claude returned no text content');
-  return text;
-}
+  },
+};
 
 /** Generate a draft article from a keyword. */
 export async function generatePost(
@@ -110,7 +85,12 @@ Return your answer as JSON with exactly these keys and nothing else:
   "body": "the full article in GitHub-flavored Markdown, 700-1100 words, starting at ## (no H1 in the body)"
 }`;
 
-  const raw = await callClaude(env, { system: SYSTEM_PROMPT, user, maxTokens: 4096 });
+  const { text: raw, model } = await writeText(env, {
+    system: SYSTEM_PROMPT,
+    user,
+    maxTokens: 6000,
+    jsonSchema: POST_SCHEMA,
+  });
 
   // Tolerant JSON extraction (model may wrap in prose or fences).
   const jsonStart = raw.indexOf('{');
@@ -133,6 +113,7 @@ Return your answer as JSON with exactly these keys and nothing else:
     body: parsed.body || '',
     qualityScore: score,
     qualityNotes: notes,
+    model,
   };
 }
 

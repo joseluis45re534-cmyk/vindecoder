@@ -24,6 +24,15 @@ export interface Env {
     SUPABASE_SERVICE_ROLE_KEY?: string;
     ANTHROPIC_API_KEY?: string;
     ANTHROPIC_MODEL?: string;
+    // Blog-draft writer (src/lib/ai-writer.ts). OPENAI_* = any OpenAI-compatible
+    // Responses API — e.g. Codex models via the VNAI Pro gateway
+    // (OPENAI_BASE_URL=https://vibi.top/v1). Used instead of Claude when
+    // OPENAI_API_KEY is set, unless BLOG_AI_PROVIDER says otherwise.
+    BLOG_AI_PROVIDER?: string; // "openai" | "anthropic" (optional)
+    OPENAI_API_KEY?: string; // secret
+    OPENAI_BASE_URL?: string; // default https://api.openai.com/v1
+    OPENAI_MODEL?: string; // default gpt-6.1-sol
+    OPENAI_REASONING_EFFORT?: string; // none|minimal|low|medium|high|xhigh (default medium)
     CRON_SECRET?: string;
     NEXT_PUBLIC_SITE_URL?: string;
     // Analytics (public — inlined into the client bundle at build time).

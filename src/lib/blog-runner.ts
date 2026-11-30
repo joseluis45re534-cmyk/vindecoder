@@ -5,6 +5,7 @@ import { eq, desc } from 'drizzle-orm';
 import { getDb, type Env } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { generatePost } from '@/lib/content-pipeline';
+import { writerStatus } from '@/lib/ai-writer';
 import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
 import { isRetiredBlogSlug } from '@/lib/retired-blog-slugs';
 
@@ -47,7 +48,8 @@ export async function uniqueSlug(db: Db, base: string): Promise<string> {
  * for review. Stamps `lastRunAt`. Throws only on missing prerequisites.
  */
 export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: boolean } = {}): Promise<BatchSummary> {
-  if (!env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
+  const writer = writerStatus(env);
+  if (!writer.configured) throw new Error(writer.problem || 'Blog-writing AI is not configured');
   if (!env.DB) throw new Error('D1 not bound');
 
   const db = getDb(env as { DB: D1Database });
