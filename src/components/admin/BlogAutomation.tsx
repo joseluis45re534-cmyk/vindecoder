@@ -299,9 +299,21 @@ export default function BlogAutomation() {
     setRunMsg('');
     try {
       const res = await fetch('/api/admin/blog/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const d = (await res.json()) as { message?: string; generated?: number; published?: number; inReview?: number; error?: string };
+      const d = (await res.json()) as {
+        message?: string;
+        generated?: number;
+        published?: number;
+        inReview?: number;
+        error?: string;
+        results?: { keyword: string; error?: string }[];
+      };
       if (res.ok) {
-        setRunMsg(d.message || `Generated ${d.generated} — ${d.published} published, ${d.inReview} in review.`);
+        // A failed draft is re-queued and reported per keyword — show why.
+        const failed = (d.results || []).filter((r) => r.error);
+        const problems = failed.length
+          ? ` Failed: ${failed.map((r) => `"${r.keyword}" — ${r.error}`).join(' | ')}`
+          : '';
+        setRunMsg((d.message || `Generated ${d.generated} — ${d.published} published, ${d.inReview} in review.`) + problems);
         await loadKeywords();
         await loadSchedule();
       } else setRunMsg(d.error || 'Run failed.');

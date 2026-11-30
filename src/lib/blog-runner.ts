@@ -98,7 +98,9 @@ export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: 
     } catch (err) {
       // Re-queue so the keyword is retried next run.
       await db.update(keywords).set({ status: 'queued' }).where(eq(keywords.id, kw.id));
-      results.push({ keyword: kw.term, error: String(err instanceof Error ? err.message : err) });
+      const message = String(err instanceof Error ? err.message : err);
+      console.error(`Blog draft failed for "${kw.term}" (${writer.label}): ${message}`);
+      results.push({ keyword: kw.term, error: message });
     }
   }
 

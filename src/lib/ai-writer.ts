@@ -51,11 +51,40 @@ export interface WriteRequest {
   jsonSchema?: { name: string; schema: Record<string, unknown> };
 }
 
+/** Strip what people paste around a secret: whitespace, quotes, a "Bearer " prefix. */
+function cleanSecret(v: string | undefined): string {
+  return (v || '').trim().replace(/^["']|["']$/g, '').trim().replace(/^Bearer\s+/i, '').trim();
+}
+
+function openaiKey(env: Partial<Env>): string {
+  return cleanSecret(env.OPENAI_API_KEY);
+}
+
 function openaiBase(env: Partial<Env>): string {
-  let base = (env.OPENAI_BASE_URL || DEFAULT_OPENAI_BASE).trim().replace(/\/+$/, '');
+  let base = (cleanSecret(env.OPENAI_BASE_URL) || DEFAULT_OPENAI_BASE).replace(/\/+$/, '');
   // Accept a full request path pasted by mistake.
   base = base.replace(/\/(responses|chat\/completions)$/, '');
+  // A bare gateway root ("https://vibi.top") → its API base ("https://vibi.top/v1").
+  try {
+    if (new URL(base).pathname === '/') base += '/v1';
+  } catch {
+    /* invalid URL — writerStatus reports it */
+  }
   return base;
+}
+
+/** A one-line fix for the usual gateway failures, appended to the raw error. */
+export function hintFor(status: number, body: string): string {
+  if (/quota|balance|insufficient|credit/i.test(body)) {
+    return " — the AI account is out of credit: top up the gateway wallet (VNAI Pro: https://vibi.top/wallet) and check the key's quota.";
+  }
+  if (status === 401) return ' — the key was rejected: check OPENAI_API_KEY (paste the key only, no "Bearer").';
+  if (status === 404) return ' — wrong endpoint: OPENAI_BASE_URL should end in /v1 (e.g. https://vibi.top/v1).';
+  if (status === 429) return ' — rate-limited: try again later or post fewer per run.';
+  if (status === 403 || /model/i.test(body)) {
+    return ' — the key may not have access to this model: check its group/model list, or set OPENAI_MODEL.';
+  }
+  return '';
 }
 
 function hostOf(url: string): string {
@@ -81,9 +110,9 @@ export function writerStatus(env: Partial<Env>): WriterStatus {
   let problem: string | null = null;
   if (pick && !wantOpenai && !wantAnthropic) {
     problem = `BLOG_AI_PROVIDER="${pick}" is not recognized — use "openai" or "anthropic".`;
-  } else if (wantOpenai || (!wantAnthropic && env.OPENAI_API_KEY)) {
+  } else if (wantOpenai || (!wantAnthropic && openaiKey(env))) {
     provider = 'openai';
-    if (!env.OPENAI_API_KEY) problem = 'BLOG_AI_PROVIDER is "openai" but OPENAI_API_KEY is not set.';
+    if (!openaiKey(env)) problem = 'BLOG_AI_PROVIDER is "openai" but OPENAI_API_KEY is not set.';
   } else if (wantAnthropic || env.ANTHROPIC_API_KEY) {
     provider = 'anthropic';
     if (!env.ANTHROPIC_API_KEY) problem = 'BLOG_AI_PROVIDER is "anthropic" but ANTHROPIC_API_KEY is not set.';
@@ -108,9 +137,21 @@ export function writerStatus(env: Partial<Env>): WriterStatus {
 }
 
 /** Error text from a provider, trimmed and with anything key-shaped masked. */
-function safeError(prefix: string, status: number, body: string): Error {
-  const clean = body.replace(/\b(sk|sk-ant|sk-proj)-[A-Za-z0-9_-]{8,}/g, '[redacted]').slice(0, 300);
-  return new Error(`${prefix} ${status}: ${clean}`);
+function safeError(prefix: string, status: number, body: string, hint = ''): Error {
+  let detail = body;
+  try {
+    // Gateways wrap the reason as {"error":{"message":"..."}} — show just that.
+    const j = JSON.parse(body) as { error?: { message?: string } | string; message?: string };
+    detail = (typeof j.error === 'string' ? j.error : j.error?.message) || j.message || body;
+  } catch {
+    detail = body.replace(/<[^>]+>/g, ' ');
+  }
+  const clean = detail
+    .replace(/\s+/g, ' ')
+    .replace(/\b(sk|sk-ant|sk-proj)-[A-Za-z0-9_-]{8,}/g, '[redacted]')
+    .trim()
+    .slice(0, 300);
+  return new Error(`${prefix} ${status}: ${clean}${hint}`);
 }
 
 async function callOpenAI(env: Partial<Env>, req: WriteRequest, model: string): Promise<string> {
@@ -134,12 +175,18 @@ async function callOpenAI(env: Partial<Env>, req: WriteRequest, model: string): 
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: `Bearer ${env.OPENAI_API_KEY}`,
+      authorization: `Bearer ${openaiKey(env)}`,
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch((err: unknown) => {
+    const why = err instanceof Error && err.name === 'TimeoutError' ? `no answer within ${TIMEOUT_MS / 1000}s` : String(err);
+    throw new Error(`AI API unreachable (${hostOf(base)}): ${why}`);
   });
-  if (!res.ok) throw safeError(`AI API error (${hostOf(base)})`, res.status, await res.text());
+  if (!res.ok) {
+    const text = await res.text();
+    throw safeError(`AI API error (${hostOf(base)})`, res.status, text, hintFor(res.status, text));
+  }
 
   const data = (await res.json()) as {
     status?: string;
