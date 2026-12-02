@@ -98,7 +98,7 @@ export function imagesStatus(env: Partial<Env>): ImagesStatus {
 // FLUX has no negative prompt: naming something ("no text, no plates") tends to
 // draw it, and "no faces" smeared them. Say only what should be in the frame.
 const STYLE =
-  'Documentary photograph, 35mm lens, natural daylight, true-to-life color, realistic materials and everyday wear.';
+  'Documentary photograph, 35mm lens, bright even daylight, well exposed, true-to-life color, realistic materials and everyday wear.';
 const FRAME = 'Plain, unbranded vehicles with smooth blank surfaces. One clear subject, simple believable setting.';
 
 /** The writer's scene description wrapped in our house style. */
