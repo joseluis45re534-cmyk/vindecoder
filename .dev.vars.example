@@ -27,7 +27,7 @@ DATAFORSEO_PASSWORD=...
 # Option A — Codex/GPT models via an OpenAI-compatible Responses API, e.g. the
 # VNAI Pro gateway. Used whenever OPENAI_API_KEY is set (unless BLOG_AI_PROVIDER says otherwise).
 # OPENAI_API_KEY=sk-...
-# OPENAI_BASE_URL=https://vibi.top/v1          # default https://api.openai.com/v1
+# OPENAI_BASE_URL=https://api.vibi.top/v1      # default https://api.openai.com/v1
 # OPENAI_MODEL=gpt-6.1-sol                     # default gpt-6.1-sol
 # OPENAI_REASONING_EFFORT=medium               # none|minimal|low|medium|high|xhigh
 # Option B — Claude. Also powers the support chat, so keep it set either way.

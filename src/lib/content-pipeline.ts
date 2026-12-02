@@ -27,7 +27,7 @@ export interface GeneratedPost {
   body: string; // markdown
   qualityScore: number;
   qualityNotes: string[];
-  /** Which model wrote it, e.g. "gpt-6.1-sol via vibi.top". */
+  /** Which model wrote it, e.g. "gpt-6.1-sol via api.vibi.top". */
   model?: string;
 }
 

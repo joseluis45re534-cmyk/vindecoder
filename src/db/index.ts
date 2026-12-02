@@ -26,7 +26,7 @@ export interface Env {
     ANTHROPIC_MODEL?: string;
     // Blog-draft writer (src/lib/ai-writer.ts). OPENAI_* = any OpenAI-compatible
     // Responses API — e.g. Codex models via the VNAI Pro gateway
-    // (OPENAI_BASE_URL=https://vibi.top/v1). Used instead of Claude when
+    // (OPENAI_BASE_URL=https://api.vibi.top/v1). Used instead of Claude when
     // OPENAI_API_KEY is set, unless BLOG_AI_PROVIDER says otherwise.
     BLOG_AI_PROVIDER?: string; // "openai" | "anthropic" (optional)
     OPENAI_API_KEY?: string; // secret

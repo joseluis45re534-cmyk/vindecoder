@@ -3,7 +3,7 @@
 //
 //  - "openai": any OpenAI-compatible Responses API (POST {base}/responses). This
 //    is how Codex models are reached through a gateway such as VNAI Pro
-//    (OPENAI_BASE_URL=https://vibi.top/v1, model gpt-6.1-sol), or OpenAI itself.
+//    (OPENAI_BASE_URL=https://api.vibi.top/v1, model gpt-6.1-sol), or OpenAI itself.
 //  - "anthropic": Claude via the Anthropic Messages API.
 //
 // Selection: BLOG_AI_PROVIDER ("openai" | "anthropic") when set; otherwise
@@ -29,11 +29,11 @@ const REASONING_HEADROOM = 16000;
 const TIMEOUT_MS = 240_000;
 
 export const WRITER_SETUP_HINT =
-  'Set OPENAI_API_KEY (plus OPENAI_BASE_URL=https://vibi.top/v1 for the VNAI Pro gateway) or ANTHROPIC_API_KEY as a secret on the Cloudflare Pages project (Settings → Variables and Secrets), then redeploy.';
+  'Set OPENAI_API_KEY (plus OPENAI_BASE_URL=https://api.vibi.top/v1 for the VNAI Pro gateway) or ANTHROPIC_API_KEY as a secret on the Cloudflare Pages project (Settings → Variables and Secrets), then redeploy.';
 
 export interface WriterStatus {
   provider: WriterProvider | null;
-  /** Human label, e.g. "gpt-6.1-sol via vibi.top". No secrets. */
+  /** Human label, e.g. "gpt-6.1-sol via api.vibi.top". No secrets. */
   label: string;
   model: string;
   host: string;
@@ -64,7 +64,7 @@ function openaiBase(env: Partial<Env>): string {
   let base = (cleanSecret(env.OPENAI_BASE_URL) || DEFAULT_OPENAI_BASE).replace(/\/+$/, '');
   // Accept a full request path pasted by mistake.
   base = base.replace(/\/(responses|chat\/completions)$/, '');
-  // A bare gateway root ("https://vibi.top") → its API base ("https://vibi.top/v1").
+  // A bare gateway root ("https://api.vibi.top") → its API base ("https://api.vibi.top/v1").
   try {
     if (new URL(base).pathname === '/') base += '/v1';
   } catch {
@@ -76,10 +76,13 @@ function openaiBase(env: Partial<Env>): string {
 /** A one-line fix for the usual gateway failures, appended to the raw error. */
 export function hintFor(status: number, body: string): string {
   if (/quota|balance|insufficient|credit/i.test(body)) {
-    return " — the AI account is out of credit: top up the gateway wallet (VNAI Pro: https://vibi.top/wallet) and check the key's quota.";
+    return " — the AI account is out of credit: top up the gateway account's Wallet page and check the key's quota.";
+  }
+  if (status === 410 || /moved/i.test(body)) {
+    return ' — the gateway moved: set OPENAI_BASE_URL to its new address (ending in /v1) and OPENAI_API_KEY to a key issued there.';
   }
   if (status === 401) return ' — the key was rejected: check OPENAI_API_KEY (paste the key only, no "Bearer").';
-  if (status === 404) return ' — wrong endpoint: OPENAI_BASE_URL should end in /v1 (e.g. https://vibi.top/v1).';
+  if (status === 404) return ' — wrong endpoint: OPENAI_BASE_URL should end in /v1 (e.g. https://api.vibi.top/v1).';
   if (status === 429) return ' — rate-limited: try again later or post fewer per run.';
   if (status === 403 || /model/i.test(body)) {
     return ' — the key may not have access to this model: check its group/model list, or set OPENAI_MODEL.';
@@ -123,7 +126,7 @@ export function writerStatus(env: Partial<Env>): WriterStatus {
   if (provider === 'openai') {
     const base = openaiBase(env);
     if (!problem && !/^https:\/\//.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base)) {
-      problem = 'OPENAI_BASE_URL must be an https:// URL ending in /v1 (e.g. https://vibi.top/v1).';
+      problem = 'OPENAI_BASE_URL must be an https:// URL ending in /v1 (e.g. https://api.vibi.top/v1).';
     }
     const model = (env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL).trim();
     const host = hostOf(base);
