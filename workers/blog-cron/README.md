@@ -5,13 +5,16 @@ own blog automation on a timer:
 
 | When | Calls | What happens |
 |---|---|---|
-| Every hour (minute 7) | `POST /api/cron/blog` | Runs the blog batch **only when it is due** under the schedule set in `/admin/blog` (enabled, time of day, posts per run, quality threshold). Otherwise it just answers "not due". |
+| Every hour (minute 7) | `POST /api/cron/blog` | Starts a batch of drafts **only when one is due** under the schedule set in `/admin/blog`, writes the next article of that batch (one per call, 2 to 5 minutes), then draws pictures for upcoming posts inside the daily picture budget. With nothing to do it answers right away. |
 | Mondays 06:15 UTC | `POST /api/cron/keywords` | DataForSEO keyword discovery; new keywords wait for your approval in `/admin/blog`. |
+
+Publishing needs no call at all: a scheduled post carries its publishing time and
+the public pages show it from that moment on.
 
 ## One-time setup
 
-The site's Pages project must already have `CRON_SECRET`, `ANTHROPIC_API_KEY`,
-`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` set.
+The site's Pages project must already have `CRON_SECRET`, `OPENAI_API_KEY` (or
+`ANTHROPIC_API_KEY`), `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` set.
 
 From the repository root:
 
@@ -22,4 +25,6 @@ npx wrangler secret put CRON_SECRET -c workers/blog-cron/wrangler.toml   # paste
 
 Then check it in the Cloudflare dashboard: Workers & Pages → `carvinlookup-blog-cron`
 → Settings → Triggers shows both cron schedules, and Logs shows each call's
-result. Changing posting times or quantities needs no redeploy — do it in `/admin/blog`.
+result (the draft written, pictures drawn, or the error). The site answers HTTP 200
+even when a draft failed: read `error` in the logged text. Changing posting times
+or quantities needs no redeploy — do it in `/admin/blog`.

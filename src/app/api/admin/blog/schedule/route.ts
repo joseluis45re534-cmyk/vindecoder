@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { requireAdmin } from '@/lib/auth';
+import { getDb } from '@/db';
 import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
-import type { BlogSchedule, ScheduleMode } from '@/lib/blog-schedule';
+import { relayCalendar } from '@/lib/blog-calendar';
+import { neuronsUsedToday } from '@/lib/blog-image-queue';
+import { MAX_POSTS_PER_DAY, type BlogSchedule, type ScheduleMode } from '@/lib/blog-schedule';
 
 export const runtime = 'edge';
 
@@ -12,7 +15,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, M
 export async function GET(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  return NextResponse.json({ live: !!env.DB, schedule: await getBlogSchedule(env) });
+  return NextResponse.json({ live: !!env.DB, schedule: await getBlogSchedule(env), neuronsUsedToday: await neuronsUsedToday(env) });
 }
 
 export async function POST(request: Request) {
@@ -32,7 +35,20 @@ export async function POST(request: Request) {
   if (typeof b.timezone === 'string' && b.timezone.length <= 64) patch.timezone = b.timezone;
   if (typeof b.qtyPerRun === 'number') patch.qtyPerRun = clamp(b.qtyPerRun, 1, 10);
   if (typeof b.minQualityToPublish === 'number') patch.minQualityToPublish = clamp(b.minQualityToPublish, 0, 100);
+  if (typeof b.postsPerDay === 'number') patch.postsPerDay = clamp(b.postsPerDay, 1, MAX_POSTS_PER_DAY);
+  if (typeof b.imageNeuronsPerDay === 'number') patch.imageNeuronsPerDay = clamp(b.imageNeuronsPerDay, 0, 200_000);
+  if (patch.timezone) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: patch.timezone });
+    } catch {
+      return NextResponse.json({ error: 'Unknown timezone.' }, { status: 400 });
+    }
+  }
 
+  const before = await getBlogSchedule(env);
   const updated = await setBlogSchedule(env, patch);
-  return NextResponse.json({ ok: true, schedule: updated });
+  // Posts already on the calendar follow the new pace.
+  const moved = (['postsPerDay', 'timeOfDay', 'timezone'] as const).some((k) => before[k] !== updated[k]);
+  const calendar = moved ? (await relayCalendar(getDb(env as { DB: D1Database }), updated)).length : null;
+  return NextResponse.json({ ok: true, schedule: updated, rescheduled: calendar });
 }

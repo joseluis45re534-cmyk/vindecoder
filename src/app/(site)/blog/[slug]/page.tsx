@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, ShieldCheck, Search, Calculator } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
-import { getPublishedPost, listPublishedPosts, type BlogPost } from '@/lib/blog-posts';
+import { getPublishedPost, listPublishedPosts, relatedPosts, type BlogPost } from '@/lib/blog-posts';
 import { isRetiredBlogSlug, RETIRED_BLOG_SLUGS } from '@/lib/retired-blog-slugs';
-import { renderMarkdown } from '@/lib/markdown';
-import { blogPostingLd, breadcrumbLd } from '@/lib/structured-data';
+import { faqItems, renderMarkdown } from '@/lib/markdown';
+import { FAQ_HEADING } from '@/lib/article-quality';
+import { blogPostingLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
 import { CHECK_PAGES } from '@/lib/checks';
 import { SITE_URL } from '@/lib/site';
@@ -120,7 +121,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   if (!a) notFound();
 
   const { html, headings } = renderMarkdown(a.body);
-  const related = (await listPublishedPosts()).posts.filter((r) => r.slug !== a.slug).slice(0, 3);
+  // A long article lists its main sections only: every ### would bury them.
+  const sections = headings.filter((h) => h.level === 2);
+  const contents = sections.length >= 5 ? sections : headings;
+  const faq = faqItems(a.body, FAQ_HEADING);
+  const related = relatedPosts(a, (await listPublishedPosts()).posts);
   const updated = a.updatedAt.slice(0, 10) !== a.publishedAt.slice(0, 10);
 
   return (
@@ -136,6 +141,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             image: absolute(a.coverImage),
             keyword: a.keyword,
           }),
+          ...(faq.length ? [faqPageLd(faq)] : []),
           breadcrumbLd([
             { name: 'Home', url: SITE_URL },
             { name: 'Blog', url: `${SITE_URL}/blog` },
@@ -192,12 +198,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           />
         )}
 
-        {headings.length > 1 && (
+        {contents.length > 1 && (
           <nav aria-label="On this page" className="mb-10 rounded-2xl border border-slate-100 bg-slate-50 p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-3">On this page</p>
-            <ul className="space-y-1.5">
-              {headings.map((h) => (
-                <li key={h.id} style={{ paddingLeft: `${Math.max(0, h.level - 2) * 14}px` }}>
+            <ul className={`space-y-1.5 ${contents.length > 7 ? 'sm:columns-2 sm:gap-8' : ''}`}>
+              {contents.map((h) => (
+                <li key={h.id} className="break-inside-avoid" style={{ paddingLeft: `${Math.max(0, h.level - 2) * 14}px` }}>
                   <a href={`#${h.id}`} className="text-sm text-slate-600 hover:text-blue-600">{h.text}</a>
                 </li>
               ))}
@@ -253,7 +259,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   className="block rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white p-4"
                 >
                   <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-3">{r.title}</p>
-                  <p className="mt-2 text-xs text-slate-500 line-clamp-2">{r.excerpt}</p>
+                  <p className="mt-2 text-xs text-slate-500 line-clamp-2">{r.description}</p>
                 </Link>
               ))}
             </div>

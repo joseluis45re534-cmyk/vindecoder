@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { DEFAULT_SCHEDULE, MAX_POSTS_PER_DAY, publishTimes, type BlogSchedule } from '@/lib/blog-schedule';
 import { Loader2, Trash2, Play, Save, CalendarClock, ListPlus, Database, Sparkles, Check, X, Globe } from 'lucide-react';
 
 interface KeywordRow {
@@ -22,31 +24,13 @@ const CLUSTERS: { key: string; label: string }[] = [
   { key: 'how-to', label: 'How-to / informational' },
   { key: 'problems', label: 'Problems + comparisons' },
 ];
-interface Schedule {
-  enabled: boolean;
-  mode: 'on_trigger' | 'daily' | 'weekly' | 'interval';
-  timeOfDay: string;
-  weekday: number;
-  intervalHours: number;
-  timezone: string;
-  qtyPerRun: number;
-  autoPublish: boolean;
-  minQualityToPublish: number;
-  lastRunAt: string | null;
-}
 
-const DEFAULT_SCHEDULE: Schedule = {
-  enabled: false,
-  mode: 'daily',
-  timeOfDay: '09:00',
-  weekday: 1,
-  intervalHours: 24,
-  timezone: 'America/New_York',
-  qtyPerRun: 1,
-  autoPublish: true,
-  minQualityToPublish: 80,
-  lastRunAt: null,
-};
+/** Neurons of one FLUX.2 [dev] picture (blog-images.ts), for the budget hint only. */
+const PER_PICTURE = 2423;
+const FREE_NEURONS = 10_000;
+
+const clock = (minutes: number) =>
+  `${((Math.floor(minutes / 60) + 11) % 12) + 1}:${String(minutes % 60).padStart(2, '0')} ${minutes < 720 ? 'am' : 'pm'}`;
 
 const TIMEZONES = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'UTC'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -65,11 +49,15 @@ export default function BlogAutomation() {
   const [text, setText] = useState('');
   const [adding, setAdding] = useState(false);
   const [kwMsg, setKwMsg] = useState('');
-  const [schedule, setSchedule] = useState<Schedule>(DEFAULT_SCHEDULE);
+  const [schedule, setSchedule] = useState<BlogSchedule>(DEFAULT_SCHEDULE);
+  const [neuronsToday, setNeuronsToday] = useState(0);
   const [savingSched, setSavingSched] = useState(false);
   const [schedMsg, setSchedMsg] = useState('');
   const [running, setRunning] = useState(false);
-  const [runMsg, setRunMsg] = useState('');
+  const [runQty, setRunQty] = useState(1);
+  const [runLog, setRunLog] = useState<string[]>([]);
+  const stopRun = useRef(false);
+  const router = useRouter();
   // Keyword discovery (DataForSEO)
   const [selClusters, setSelClusters] = useState<string[]>(CLUSTERS.map((c) => c.key));
   const [minVolume, setMinVolume] = useState(50);
@@ -104,8 +92,9 @@ export default function BlogAutomation() {
     try {
       const res = await fetch('/api/admin/blog/schedule');
       if (!res.ok) return;
-      const d = (await res.json()) as { schedule?: Schedule };
+      const d = (await res.json()) as { schedule?: BlogSchedule; neuronsUsedToday?: number };
       if (d.schedule) setSchedule(d.schedule);
+      setNeuronsToday(d.neuronsUsedToday || 0);
     } catch {
       /* noop */
     }
@@ -271,7 +260,7 @@ export default function BlogAutomation() {
   const toggleCluster = (key: string) =>
     setSelClusters((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
 
-  const upd = (patch: Partial<Schedule>) => setSchedule((s) => (s ? { ...s, ...patch } : s));
+  const upd = (patch: Partial<BlogSchedule>) => setSchedule((s) => (s ? { ...s, ...patch } : s));
 
   const saveSchedule = async () => {
     if (!schedule || savingSched) return;
@@ -283,48 +272,61 @@ export default function BlogAutomation() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(schedule),
       });
-      const d = (await res.json()) as { schedule?: Schedule; error?: string };
+      const d = (await res.json()) as { schedule?: BlogSchedule; rescheduled?: number | null; error?: string };
       if (res.ok && d.schedule) {
         setSchedule(d.schedule);
-        setSchedMsg('Schedule saved.');
+        setSchedMsg(d.rescheduled ? `Saved. ${d.rescheduled} scheduled post${d.rescheduled === 1 ? '' : 's'} moved to the new times.` : 'Schedule saved.');
+        router.refresh();
       } else setSchedMsg(d.error || 'Failed to save.');
     } finally {
       setSavingSched(false);
     }
   };
 
+  // One request per article: each takes a few minutes, and a closed tab stops after the current one.
   const runNow = async () => {
     if (running) return;
     setRunning(true);
-    setRunMsg('');
+    stopRun.current = false;
+    const log: string[] = [];
+    const say = (line: string) => {
+      log.push(line);
+      setRunLog([...log]);
+    };
     try {
-      const res = await fetch('/api/admin/blog/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const d = (await res.json()) as {
-        message?: string;
-        generated?: number;
-        published?: number;
-        inReview?: number;
-        error?: string;
-        results?: { keyword: string; error?: string; images?: number; imagesReused?: number; imageErrors?: string[] }[];
-      };
-      if (res.ok) {
-        // A failed draft is re-queued and reported per keyword — show why.
-        const failed = (d.results || []).filter((r) => r.error);
-        const problems = failed.length
-          ? ` Failed: ${failed.map((r) => `"${r.keyword}" — ${r.error}`).join(' | ')}`
-          : '';
-        // Images never block a post; say how many were drawn and why any were not.
-        const drafted = (d.results || []).filter((r) => !r.error);
-        const pics = drafted.reduce((n, r) => n + (r.images || 0), 0);
-        const reused = drafted.reduce((n, r) => n + (r.imagesReused || 0), 0);
-        const picErr = drafted.flatMap((r) => r.imageErrors || []);
-        const images = drafted.length
-          ? ` Images: ${pics} of ${drafted.length * 3}${reused ? ` (${reused} from the library)` : ''}.${picErr.length ? ` Image problems: ${[...new Set(picErr)].join(' | ')}` : ''}`
-          : '';
-        setRunMsg((d.message || `Generated ${d.generated} — ${d.published} published, ${d.inReview} in review.`) + images + problems);
+      for (let n = 1; n <= runQty && !stopRun.current; n++) {
+        setRunLog([...log, `Writing article ${n} of ${runQty}… (2 to 5 minutes)`]);
+        const res = await fetch('/api/admin/blog/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = (await res.json().catch(() => ({ error: 'The connection was cut. Reload the page: the article may still arrive.' }))) as {
+          error?: string;
+          draft?: {
+            keyword: string; title?: string; words?: number; qualityScore?: number; status?: string; publishAt?: string;
+            notes?: string[]; error?: string; noCredit?: boolean;
+          } | null;
+        };
+        if (!res.ok || d.error) {
+          say(d.error || 'Failed.');
+          break;
+        }
+        if (!d.draft) {
+          say('No queued keywords left: approve or add some above.');
+          break;
+        }
+        if (d.draft.error) {
+          say(`"${d.draft.keyword}" failed: ${d.draft.error}`);
+          if (d.draft.noCredit) break;
+          continue;
+        }
+        const next =
+          d.draft.status === 'scheduled' && d.draft.publishAt
+            ? `goes live ${new Date(d.draft.publishAt).toLocaleString()}`
+            : `waits for review${d.draft.notes?.length ? `: ${d.draft.notes.join(' ')}` : ''}`;
+        say(`"${d.draft.title}": ${d.draft.words?.toLocaleString('en-US')} words, quality ${d.draft.qualityScore}/100, ${next}`);
         await loadKeywords();
-        await loadSchedule();
-      } else setRunMsg(d.error || 'Run failed.');
+        router.refresh();
+      }
+    } catch {
+      say('Network error.');
     } finally {
       setRunning(false);
     }
@@ -599,10 +601,12 @@ export default function BlogAutomation() {
             </label>
           </div>
 
+          <p className="text-sm font-semibold text-slate-900">Writing</p>
+          <p className="text-xs text-slate-500 mt-0.5 mb-3">When a batch of drafts starts. The hourly cron writes them one at a time, one per hour.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-sm font-medium text-slate-700">Frequency</span>
-              <select value={schedule.mode} onChange={(e) => upd({ mode: e.target.value as Schedule['mode'] })} className={`mt-1 ${input}`}>
+              <select value={schedule.mode} onChange={(e) => upd({ mode: e.target.value as BlogSchedule['mode'] })} className={`mt-1 ${input}`}>
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
                 <option value="interval">Every N hours</option>
@@ -611,16 +615,9 @@ export default function BlogAutomation() {
             </label>
 
             <label className="block">
-              <span className="text-sm font-medium text-slate-700">Posts per run</span>
+              <span className="text-sm font-medium text-slate-700">Drafts per batch</span>
               <input type="number" min={1} max={10} value={schedule.qtyPerRun} onChange={(e) => upd({ qtyPerRun: Number(e.target.value) })} className={`mt-1 ${input}`} />
             </label>
-
-            {(schedule.mode === 'daily' || schedule.mode === 'weekly') && (
-              <label className="block">
-                <span className="text-sm font-medium text-slate-700">Time of day</span>
-                <input type="time" value={schedule.timeOfDay} onChange={(e) => upd({ timeOfDay: e.target.value })} className={`mt-1 ${input}`} />
-              </label>
-            )}
 
             {schedule.mode === 'weekly' && (
               <label className="block">
@@ -639,8 +636,22 @@ export default function BlogAutomation() {
                 <input type="number" min={1} max={168} value={schedule.intervalHours} onChange={(e) => upd({ intervalHours: Number(e.target.value) })} className={`mt-1 ${input}`} />
               </label>
             )}
+          </div>
 
-            {(schedule.mode === 'daily' || schedule.mode === 'weekly') && (
+          <div className="mt-5 pt-5 border-t border-slate-100">
+            <p className="text-sm font-semibold text-slate-900">Publishing</p>
+            <p className="text-xs text-slate-500 mt-0.5 mb-3">
+              Scheduled posts go live at {publishTimes(schedule).map(clock).join(', ')}. Saving a new pace moves the posts already on the calendar.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <label className="block">
+                <span className="text-sm font-medium text-slate-700">Posts per day</span>
+                <input type="number" min={1} max={MAX_POSTS_PER_DAY} value={schedule.postsPerDay} onChange={(e) => upd({ postsPerDay: Number(e.target.value) })} className={`mt-1 ${input}`} />
+              </label>
+              <label className="block">
+                <span className="text-sm font-medium text-slate-700">First post (and writing) at</span>
+                <input type="time" value={schedule.timeOfDay} onChange={(e) => upd({ timeOfDay: e.target.value })} className={`mt-1 ${input}`} />
+              </label>
               <label className="block">
                 <span className="text-sm font-medium text-slate-700">Timezone</span>
                 <select value={schedule.timezone} onChange={(e) => upd({ timezone: e.target.value })} className={`mt-1 ${input}`}>
@@ -649,18 +660,32 @@ export default function BlogAutomation() {
                   ))}
                 </select>
               </label>
-            )}
+            </div>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                <input type="checkbox" checked={schedule.autoPublish} onChange={(e) => upd({ autoPublish: e.target.checked })} className="h-4 w-4 accent-blue-600" />
+                Put good drafts on the calendar by themselves (else hold for review)
+              </label>
+              <label className="block">
+                <span className="text-sm font-medium text-slate-700">Min quality to publish ({schedule.minQualityToPublish}/100)</span>
+                <input type="range" min={0} max={100} value={schedule.minQualityToPublish} onChange={(e) => upd({ minQualityToPublish: Number(e.target.value) })} className="mt-2 w-full accent-blue-600" disabled={!schedule.autoPublish} />
+              </label>
+            </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-              <input type="checkbox" checked={schedule.autoPublish} onChange={(e) => upd({ autoPublish: e.target.checked })} className="h-4 w-4 accent-blue-600" />
-              Auto-publish (else hold for review)
+          <div className="mt-5 pt-5 border-t border-slate-100">
+            <p className="text-sm font-semibold text-slate-900">Pictures</p>
+            <label className="block mt-3 max-w-xs">
+              <span className="text-sm font-medium text-slate-700">New pictures: neurons per day</span>
+              <input type="number" min={0} max={200000} step={1000} value={schedule.imageNeuronsPerDay} onChange={(e) => upd({ imageNeuronsPerDay: Number(e.target.value) })} className={`mt-1 ${input}`} />
             </label>
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Min quality to publish ({schedule.minQualityToPublish}/100)</span>
-              <input type="range" min={0} max={100} value={schedule.minQualityToPublish} onChange={(e) => upd({ minQualityToPublish: Number(e.target.value) })} className="mt-2 w-full accent-blue-600" disabled={!schedule.autoPublish} />
-            </label>
+            <p className="text-xs text-slate-500 mt-2">
+              About {Math.floor(schedule.imageNeuronsPerDay / PER_PICTURE)} new pictures a day ({PER_PICTURE.toLocaleString('en-US')} neurons each; {neuronsToday.toLocaleString('en-US')} used
+              today, UTC). Cloudflare gives {FREE_NEURONS.toLocaleString('en-US')} a day for free
+              {schedule.imageNeuronsPerDay > FREE_NEURONS
+                ? `; the rest needs the Workers Paid plan and costs about $${(((schedule.imageNeuronsPerDay - FREE_NEURONS) / 1000) * 0.011).toFixed(2)} a day.`
+                : '. Every post gets its own cover first; pictures inside the article come from the library when one fits.'}
+            </p>
           </div>
 
           <div className="flex items-center gap-3 mt-4">
@@ -670,26 +695,50 @@ export default function BlogAutomation() {
             {schedMsg && <span className="text-xs text-slate-500">{schedMsg}</span>}
           </div>
           <p className="text-[11px] text-slate-400 mt-3">
-            Last run: {schedule.lastRunAt ? new Date(schedule.lastRunAt).toLocaleString() : 'never'}. Scheduled runs fire from the
+            Last batch started: {schedule.lastRunAt ? new Date(schedule.lastRunAt).toLocaleString() : 'never'}
+            {schedule.pending > 0 ? ` (${schedule.pending} of its drafts still to write)` : ''}. Batches and pictures are driven by the
             <code className="font-mono"> workers/blog-cron</code> Worker, which calls <code className="font-mono">/api/cron/blog</code> hourly
             with the <code className="font-mono">CRON_SECRET</code>.
           </p>
         </div>
       )}
 
-      {/* Run now */}
+      {/* Write now */}
       <div className={card}>
         <div className="flex items-center gap-2 mb-1">
           <Play className="w-5 h-5 text-emerald-600" aria-hidden="true" />
-          <h3 className="font-bold text-slate-900">Run now</h3>
+          <h3 className="font-bold text-slate-900">Write now</h3>
         </div>
-        <p className="text-sm text-slate-500 mb-3">Generate and publish a batch immediately from the queued backlog (ignores the schedule timing).</p>
-        <div className="flex items-center gap-3">
+        <p className="text-sm text-slate-500 mb-3">
+          Write articles from the queued backlog right away, whatever the schedule says. Each costs roughly $0.08 of AI credit. Keep this tab open.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="number"
+            min={1}
+            max={20}
+            value={runQty}
+            onChange={(e) => setRunQty(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
+            disabled={running}
+            aria-label="Number of articles"
+            className={`w-20 ${input.replace('w-full ', '')}`}
+          />
           <button type="button" onClick={runNow} disabled={running} className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-sm px-4 py-2 rounded-xl">
-            {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} Run now
+            {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} Write {runQty === 1 ? '1 article' : `${runQty} articles`}
           </button>
-          {runMsg && <span className="text-xs text-slate-600">{runMsg}</span>}
+          {running && runQty > 1 && (
+            <button type="button" onClick={() => { stopRun.current = true; }} className="text-sm font-semibold text-slate-500 hover:text-slate-800">
+              Stop after this one
+            </button>
+          )}
         </div>
+        {runLog.length > 0 && (
+          <ul className="mt-3 space-y-1 text-xs text-slate-600" role="status">
+            {runLog.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

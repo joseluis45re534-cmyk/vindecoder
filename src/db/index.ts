@@ -37,7 +37,7 @@ export interface Env {
     // them (bucket carvinlookup-blog-images), /blog-img/<file> serves them.
     AI?: { run(model: string, input: unknown, options?: unknown): Promise<unknown> };
     BLOG_IMAGES?: R2Bucket;
-    BLOG_IMAGE_MODEL?: string; // default @cf/black-forest-labs/flux-2-klein-4b
+    BLOG_IMAGE_MODEL?: string; // default @cf/black-forest-labs/flux-2-dev
     BLOG_IMAGES_ENABLED?: string; // "false" turns images off
     CRON_SECRET?: string;
     NEXT_PUBLIC_SITE_URL?: string;

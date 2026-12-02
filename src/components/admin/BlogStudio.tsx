@@ -17,6 +17,9 @@ interface GeneratedPost {
   coverImage?: string | null;
   /** Why an illustration could not be drawn (missing binding, model error…). */
   imageNotes?: string[];
+  words?: number;
+  /** Picture briefs not drawn yet: they join the picture queue on save. */
+  images?: unknown[];
 }
 
 // Illustrations the pipeline placed in the body: ![alt](/blog-img/…).
@@ -75,8 +78,9 @@ export default function BlogStudio() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ keyword: kw }),
       });
+      // A long request answers 200 before the work is done, so check `error` too.
       const data = (await res.json()) as { post?: GeneratedPost; error?: string };
-      if (res.ok && data.post) setPost(data.post);
+      if (res.ok && data.post && !data.error) setPost(data.post);
       else setError(data.error || 'Generation failed');
     } catch {
       setError('Network error');
@@ -92,7 +96,7 @@ export default function BlogStudio() {
         <h3 className="font-bold text-slate-900">Content studio</h3>
       </div>
       <p className="text-sm text-slate-500 mb-5">
-        Enter a target keyword. The pipeline drafts an original, E-E-A-T-focused article and runs a quality gate.
+        Enter a target keyword. The pipeline writes a sourced article of 4,000+ words (2 to 5 minutes) and runs the quality gate.
         Save the draft for review, or publish it once you&apos;ve read it.
       </p>
 
@@ -158,6 +162,7 @@ export default function BlogStudio() {
               >
                 Quality {post.qualityScore}/100
               </span>
+              {post.words ? <span className="text-xs text-slate-500">{post.words.toLocaleString('en-US')} words</span> : null}
               <span className="text-xs text-slate-400 font-mono">/{post.slug}</span>
               {post.model && <span className="text-xs text-slate-400">Written by {post.model}</span>}
             </div>

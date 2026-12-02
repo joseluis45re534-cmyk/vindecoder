@@ -14,7 +14,7 @@ import { DEFAULT_PLANS, type Plan } from '@/lib/pricing';
 import { DEFAULT_SCHEDULE, type BlogSchedule } from '@/lib/blog-schedule';
 import { getEnv } from '@/lib/cf';
 
-async function readSetting<T>(env: Partial<Env>, key: string): Promise<T | null> {
+export async function readSetting<T>(env: Partial<Env>, key: string): Promise<T | null> {
   try {
     if (!env.DB) return null;
     const db = getDb(env as { DB: D1Database });
@@ -42,6 +42,11 @@ export async function writeSetting(env: Partial<Env>, key: string, value: unknow
     console.error('writeSetting failed:', err);
     return false;
   }
+}
+
+export async function deleteSetting(env: Partial<Env>, key: string): Promise<void> {
+  if (!env.DB) return;
+  await getDb(env as { DB: D1Database }).delete(settings).where(eq(settings.key, key));
 }
 
 // ---------- Pricing ----------

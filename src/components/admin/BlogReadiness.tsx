@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { getEnv } from '@/lib/cf';
 import { getDb } from '@/db';
@@ -14,20 +14,24 @@ export default async function BlogReadiness() {
   let queued = 0;
   let candidates = 0;
   let published = 0;
+  let scheduled = 0;
   let scheduleOn = false;
   if (env.DB) {
     try {
       const db = getDb(env as { DB: D1Database });
       const count = sql<number>`count(*)`;
-      const [[q], [c], [p], sched] = await Promise.all([
+      const now = new Date().toISOString();
+      const [[q], [c], [p], [f], sched] = await Promise.all([
         db.select({ n: count }).from(keywords).where(eq(keywords.status, 'queued')),
         db.select({ n: count }).from(keywords).where(eq(keywords.status, 'candidate')),
-        db.select({ n: count }).from(posts).where(eq(posts.status, 'published')),
+        db.select({ n: count }).from(posts).where(and(eq(posts.status, 'published'), lte(posts.published_at, now))),
+        db.select({ n: count }).from(posts).where(and(eq(posts.status, 'published'), gt(posts.published_at, now))),
         getBlogSchedule(env),
       ]);
       queued = Number(q?.n ?? 0);
       candidates = Number(c?.n ?? 0);
       published = Number(p?.n ?? 0);
+      scheduled = Number(f?.n ?? 0);
       scheduleOn = sched.enabled;
     } catch {
       /* show the secret checks even if a count fails */
@@ -46,7 +50,7 @@ export default async function BlogReadiness() {
       done: images.configured,
       label: images.configured ? `Images: ${images.model}` : 'Image bindings (AI + BLOG_IMAGES)',
       fix: images.configured
-        ? 'Draws a cover and two in-article illustrations per post.'
+        ? 'Adds a cover and two in-article illustrations per post, inside the daily picture budget.'
         : `Optional — posts publish without images. ${images.problem || ''}`.trim(),
     },
     {
@@ -67,12 +71,12 @@ export default async function BlogReadiness() {
     {
       done: scheduleOn,
       label: 'Schedule enabled',
-      fix: 'Turn the schedule on below (1–2 posts per run). The workers/blog-cron Worker must be deployed for it to fire.',
+      fix: 'Turn the schedule on below. The workers/blog-cron Worker must be deployed for it to fire.',
     },
     {
       done: published > 0,
-      label: `Published posts (${published})`,
-      fix: 'Click "Run now" or draft one in the studio, read it, and publish. /blog shows in Google once a post is live.',
+      label: `Live posts (${published})${scheduled ? `, ${scheduled} scheduled` : ''}`,
+      fix: 'Click "Write now" or draft one in the studio, read it, and publish. /blog shows in Google once a post is live.',
     },
   ];
   const ready = steps.filter((s) => s.done).length;

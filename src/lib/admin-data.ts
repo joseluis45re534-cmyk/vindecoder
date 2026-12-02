@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import { getEnv } from '@/lib/cf';
 import { getDb, type Env } from '@/db';
-import { orders, events, posts, lookups, contactMessages } from '@/db/schema';
+import { orders, events, posts, lookups, contactMessages, settings } from '@/db/schema';
 import { desc, like, or, eq, and, sql, type SQL } from 'drizzle-orm';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { mergePeople, type AccountInput, type ContactInput, type EmailAggregate, type PersonRow } from '@/lib/admin-people';
@@ -346,21 +346,56 @@ export interface PostRow {
   slug: string;
   title: string;
   keyword: string | null;
-  status: string | null;
+  /** review: not public yet. scheduled: goes live at `at`. live: public since `at`. */
+  state: 'review' | 'scheduled' | 'live';
+  at: string | null;
   quality_score: number | null;
-  published_at: string | null;
-  created_at: string | null;
-  body?: string | null;
-  cover_image?: string | null;
+  reviewed_by: string | null;
+  words: number;
+  /** Pictures in the post, and briefs still waiting in the picture queue. */
+  pictures: number;
+  briefs: number;
 }
 
+/** Every blog post for /admin/blog, without the article texts. */
 export async function loadPosts(): Promise<{ rows: PostRow[]; live: boolean }> {
   try {
     const env = await getEnv();
     if (!env.DB) throw new Error('no db');
     const db = getDb(env as { DB: D1Database });
-    const rows = await db.select().from(posts).orderBy(desc(posts.created_at)).limit(200);
-    return { rows: rows as unknown as PostRow[], live: true };
+    const [rows, queue] = await Promise.all([
+      db
+        .select({
+          id: posts.id,
+          slug: posts.slug,
+          title: posts.title,
+          keyword: posts.keyword,
+          status: posts.status,
+          published_at: posts.published_at,
+          quality_score: posts.quality_score,
+          reviewed_by: posts.reviewed_by,
+          words: sql<number>`length(${posts.body}) - length(replace(${posts.body}, ' ', ''))`,
+          pictures: sql<number>`(CASE WHEN coalesce(${posts.cover_image}, '') = '' THEN 0 ELSE 1 END) + (length(${posts.body}) - length(replace(${posts.body}, '](/blog-img/', ''))) / 12`,
+        })
+        .from(posts)
+        .orderBy(desc(posts.created_at))
+        .limit(2000),
+      db
+        .select({ key: settings.key, n: sql<number>`json_array_length(${settings.value}, '$.plans')` })
+        .from(settings)
+        .where(like(settings.key, 'blog_images:%')),
+    ]);
+    const briefs = new Map(queue.map((q) => [q.key.slice('blog_images:'.length), Number(q.n) || 0]));
+    const now = new Date().toISOString();
+    return {
+      live: true,
+      rows: rows.map(({ status, published_at, ...r }) => ({
+        ...r,
+        at: published_at,
+        state: status !== 'published' ? 'review' : (published_at || '') > now ? 'scheduled' : 'live',
+        briefs: briefs.get(r.id) || 0,
+      })),
+    };
   } catch {
     const { DEMO_POSTS } = await import('@/lib/blog');
     return {
@@ -369,10 +404,13 @@ export async function loadPosts(): Promise<{ rows: PostRow[]; live: boolean }> {
         slug: p.slug,
         title: p.title,
         keyword: p.keyword,
-        status: 'published',
+        state: 'live',
+        at: p.date,
         quality_score: p.qualityScore,
-        published_at: p.date,
-        created_at: p.date,
+        reviewed_by: null,
+        words: 0,
+        pictures: 0,
+        briefs: 0,
       })),
       live: false,
     };

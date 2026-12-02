@@ -1,33 +1,22 @@
 import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { requireAdmin } from '@/lib/auth';
-import { runBatch } from '@/lib/blog-runner';
+import { draftNext } from '@/lib/blog-runner';
 import { writerStatus } from '@/lib/ai-writer';
+import { longJson } from '@/lib/long-response';
 
 export const runtime = 'edge';
 
-// Manual "Run now" — generate + publish a batch immediately, bypassing the
-// schedule's timing (but still honoring the auto-publish/quality settings).
+// "Write now": one article from the keyword backlog, whatever the schedule says
+// (auto-publish and the quality threshold still apply). It takes a few minutes, so
+// the panel calls this once per article; `draft` is null when no keyword is queued.
 export async function POST(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const writer = writerStatus(env);
-  if (!writer.configured) {
-    return NextResponse.json({ error: writer.problem }, { status: 503 });
-  }
-  if (!env.DB) {
-    return NextResponse.json({ error: 'D1 database not bound.' }, { status: 503 });
-  }
+  if (!writer.configured) return NextResponse.json({ error: writer.problem }, { status: 503 });
+  if (!env.DB) return NextResponse.json({ error: 'D1 database not bound.' }, { status: 503 });
 
-  const body = (await request.json().catch(() => ({}))) as { qty?: number };
-  try {
-    const summary = await runBatch(env, { qty: body.qty, force: true });
-    if (summary.skipped) {
-      return NextResponse.json({ ok: true, ...summary, message: 'No queued keywords to run.' });
-    }
-    return NextResponse.json({ ok: true, ...summary });
-  } catch (err) {
-    return NextResponse.json({ error: String(err instanceof Error ? err.message : err) }, { status: 500 });
-  }
+  return longJson(async () => ({ ok: true, draft: await draftNext(env) }));
 }

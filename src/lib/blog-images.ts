@@ -5,23 +5,25 @@
 // matches a picture we already have reuses it (src/lib/image-library.ts).
 //
 // Images are optional: when the AI/R2 bindings are missing or a generation fails,
-// the post is still saved — without that image — and the reason is reported.
+// the post is still saved — without that image — and the reason is reported. The
+// automation draws a few a day inside Cloudflare's free allowance and keeps the
+// remaining briefs for later (src/lib/blog-image-queue.ts).
 // They are illustrations, not photos of a specific vehicle, and the page labels
 // each one "AI-generated illustration".
 
 import type { Env } from '@/db';
 
 export const DEFAULT_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-dev';
-export const IMAGE_WIDTH = 1280;
-export const IMAGE_HEIGHT = 720;
+export const IMAGE_WIDTH = 1200;
+export const IMAGE_HEIGHT = 672; // 16:9 in the multiples of 16 the model needs
 export const IMAGE_PATH = '/blog-img/';
 export const IMAGES_PER_POST = 3;
 const FILE_RE = /^[a-z0-9][a-z0-9-]{0,118}\.(jpg|png|webp)$/;
 const GEN_TIMEOUT_MS = 180_000;
-// FLUX.2 [dev] bills 37.5 neurons per 512x512 tile per step; 1280x720 counts as 4
-// tiles. 22 steps = 3,300 neurons an image, so one post (9,900) fits Cloudflare's
-// free 10,000 a day. Raising this (or the size) makes every post cost money.
-const DEV_STEPS = 22;
+// FLUX.2 [dev] bills 37.5 neurons per 512x512 pixels per step (measured: 1280x720
+// at 22 steps = 2,900). 1200x672 at 21 steps = 2,423, so four pictures a day fit
+// Cloudflare's free 10,000. A larger size or more steps means three.
+const DEV_STEPS = 21;
 /** A picture may appear in at most this many posts, so the blog doesn't look repetitive. */
 const MAX_USES = 3;
 /** Matches our image URLs inside Markdown; group 1 is the file name. */
@@ -35,6 +37,8 @@ export interface ImagePlan {
   section: string;
   /** Library file the writer chose because it already shows this scene. */
   reuse?: string;
+  /** The picture above the article (and in social previews). */
+  cover?: boolean;
 }
 
 export interface PostImage {
@@ -43,6 +47,7 @@ export interface PostImage {
   section: string;
   /** True when it came from the library instead of being drawn. */
   reused?: boolean;
+  cover?: boolean;
 }
 
 /** One stored picture (see src/lib/image-library.ts). */
@@ -57,6 +62,29 @@ export interface LibraryImage {
   uses: number;
   /** Already some post's cover: covers are never repeated. */
   isCover: boolean;
+}
+
+/** Workers AI neurons one picture costs (10,000 a day are free). */
+export function neuronsPerImage(model: string): number {
+  if (model.includes('flux-2-dev')) return Math.ceil((37.5 * DEV_STEPS * IMAGE_WIDTH * IMAGE_HEIGHT) / (512 * 512));
+  return 1400; // the smaller FLUX models: close enough for the daily budget
+}
+
+/** Briefs sent by the admin panel, checked and trimmed (they are stored and later drawn). */
+export function toImagePlans(raw: unknown): ImagePlan[] {
+  if (!Array.isArray(raw)) return [];
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  return raw
+    .filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object')
+    .map((x, i) => ({
+      prompt: str(x.prompt, 600),
+      alt: str(x.alt, 160),
+      section: str(x.section, 200),
+      ...(typeof x.reuse === 'string' && isBlogImageFile(x.reuse) ? { reuse: x.reuse } : {}),
+      cover: typeof x.cover === 'boolean' ? x.cover : i === 0,
+    }))
+    .filter((p) => p.prompt)
+    .slice(0, IMAGES_PER_POST);
 }
 
 /** Models whose pictures stay out of new posts (distorted cars, garbled lettering). */
@@ -217,20 +245,67 @@ function canUse(img: LibraryImage, asCover: boolean, taken: Set<string>): boolea
   return img.reusable && !taken.has(img.file) && img.uses < MAX_USES && !(asCover && img.isCover);
 }
 
+const EMBED_MODEL = '@cf/baai/bge-base-en-v1.5';
+// How close two descriptions must be in meaning (cosine similarity) to share a
+// picture: a cover needs practically the same scene, a picture inside an article
+// only a fitting one.
+const SIMILAR_INLINE = 0.8;
+const SIMILAR_COVER = 0.93;
+
+/**
+ * How closely each brief matches each stored picture in meaning, as
+ * result[brief].get(file). Costs a few neurons. Null when the model can't be
+ * reached: matching then falls back to shared words.
+ */
+export async function librarySimilarity(
+  env: Partial<Env>,
+  plans: ImagePlan[],
+  library: LibraryImage[],
+): Promise<Map<string, number>[] | null> {
+  if (!env.AI || !plans.length || !library.length) return null;
+  try {
+    const texts = [...plans.map((p) => p.alt || p.prompt), ...library.map((i) => i.alt)];
+    const vectors: number[][] = [];
+    for (let i = 0; i < texts.length; i += 100) {
+      const res = (await env.AI.run(EMBED_MODEL, { text: texts.slice(i, i + 100), pooling: 'cls' })) as { data?: number[][] };
+      if (!res.data) throw new Error('no embeddings returned');
+      for (const v of res.data) {
+        const length = Math.sqrt(v.reduce((sum, x) => sum + x * x, 0)) || 1;
+        vectors.push(v.map((x) => x / length));
+      }
+    }
+    return plans.map(
+      (_, p) =>
+        new Map(library.map((img, i) => [img.file, vectors[p].reduce((sum, x, d) => sum + x * vectors[plans.length + i][d], 0)])),
+    );
+  } catch (err) {
+    console.error('Picture matching fell back to words:', err);
+    return null;
+  }
+}
+
 /**
  * The stored picture to use for a brief, or null to draw a new one: the one the
- * writer picked from the library, else one described in nearly the same words
- * (the writer only sees the most relevant part of a large library).
+ * writer picked from the library, else one described in nearly the same words,
+ * else (with `similarity`) the closest one in meaning.
  */
 export function findLibraryImage(
   library: LibraryImage[],
   plan: ImagePlan,
   asCover: boolean,
   taken: Set<string> = new Set(),
+  similarity?: Map<string, number>,
 ): LibraryImage | null {
   const usable = library.filter((i) => canUse(i, asCover, taken));
   const picked = plan.reuse && usable.find((i) => i.file === plan.reuse);
   if (picked) return picked;
+  if (similarity) {
+    const close = usable
+      .map((i) => ({ i, score: similarity.get(i.file) ?? 0 }))
+      .filter((x) => x.score >= (asCover ? SIMILAR_COVER : SIMILAR_INLINE))
+      .sort((a, b) => b.score - a.score)[0];
+    if (close) return close.i;
+  }
   const want = words(plan.alt);
   if (want.size < 3) return null;
   let best: LibraryImage | null = null;
@@ -259,71 +334,87 @@ export function libraryFor(library: LibraryImage[], topic: string, max = 60): Li
     .map((x) => x.i);
 }
 
-function friendlyError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  if (/4006|daily free allocation/i.test(msg)) {
+/** Cloudflare refused because the account's free daily neurons are gone. */
+export const isAllowanceError = (err: unknown) => /4006|daily free allocation/i.test(String(err));
+
+export function friendlyImageError(err: unknown): string {
+  if (isAllowanceError(err)) {
     return "Cloudflare's free daily AI allowance is used up - it resets at 00:00 UTC, or turn on the Workers Paid plan.";
   }
-  return msg;
+  return (err instanceof Error ? err.message : String(err)).slice(0, 300);
+}
+
+/** Draw one brief and store it, which also adds it to the library. `n` only makes the file name tell them apart. */
+export async function drawImage(env: Partial<Env>, plan: ImagePlan, baseName: string, n: number): Promise<PostImage> {
+  const { model } = imagesStatus(env);
+  const draw = () => runModel(env, model, buildPrompt(plan.prompt), Math.floor(Math.random() * 2_147_483_647));
+  // "Capacity temporarily exceeded" (3040) happens on the big model: one retry.
+  const bytes = await draw().catch(async (err: unknown) => {
+    if (!/3040|capacity/i.test(String(err))) throw err;
+    await new Promise((r) => setTimeout(r, 3000));
+    return draw();
+  });
+  const type = detectImageType(bytes);
+  if (!type) throw new Error('the model returned an unknown image format');
+  const file = `${fileBase(baseName)}-${n}-${crypto.randomUUID().slice(0, 6)}.${type.ext}`;
+  const alt = cleanAlt(plan.alt || '') || 'Illustration for this guide';
+  await env.BLOG_IMAGES!.put(file, bytes, {
+    httpMetadata: { contentType: type.contentType, cacheControl: 'public, max-age=31536000, immutable' },
+    customMetadata: { alt: ascii(alt, 200), scene: ascii(plan.prompt, 600), model },
+  });
+  return { url: `${IMAGE_PATH}${file}`, alt, section: (plan.section || '').trim() };
+}
+
+export interface GeneratedImages {
+  images: PostImage[];
+  errors: string[];
+  /** Briefs without a picture yet: failed, or over `maxDraws`. */
+  pending: ImagePlan[];
+  /** Pictures drawn or attempted (each costs neurons). */
+  drawn: number;
 }
 
 /**
  * Up to three images, cover first: reused from the library when it already has
- * the scene, otherwise drawn and stored (which adds them to the library). A
- * failed image is skipped and its reason added to `errors`.
+ * the scene, otherwise drawn (at most `maxDraws`) and stored. A failed image is
+ * skipped, its reason added to `errors` and its brief to `pending`.
  */
 export async function generateImages(
   env: Partial<Env>,
   plans: ImagePlan[],
   baseName: string,
   library: LibraryImage[] = [],
-): Promise<{ images: PostImage[]; errors: string[] }> {
-  const status = imagesStatus(env);
-  if (!status.configured) return { images: [], errors: [status.problem || 'Images are not configured'] };
+  maxDraws = IMAGES_PER_POST,
+): Promise<GeneratedImages> {
   const wanted = plans.filter((p) => p && typeof p.prompt === 'string' && p.prompt.trim()).slice(0, IMAGES_PER_POST);
-  if (!wanted.length) return { images: [], errors: ['The writer returned no image descriptions'] };
+  const status = imagesStatus(env);
+  if (!status.configured) return { images: [], errors: [status.problem || 'Images are not configured'], pending: wanted, drawn: 0 };
+  if (!wanted.length) return { images: [], errors: ['The writer returned no image descriptions'], pending: [], drawn: 0 };
 
   // Pick reused pictures first, one by one, so a post never shows the same one twice.
+  const similarity = await librarySimilarity(env, wanted, library);
   const taken = new Set<string>();
-  const found = wanted.map((plan, i) => {
-    const hit = findLibraryImage(library, plan, i === 0, taken);
+  let draws = 0;
+  const jobs = wanted.map((plan, i) => {
+    const hit = findLibraryImage(library, plan, plan.cover ?? i === 0, taken, similarity?.[i]);
     if (hit) taken.add(hit.file);
-    return hit;
+    return { plan, hit, draw: !hit && draws++ < maxDraws };
   });
 
-  const base = fileBase(baseName);
   const settled = await Promise.allSettled(
-    wanted.map(async (plan, i): Promise<PostImage> => {
-      const section = (plan.section || '').trim();
-      const hit = found[i];
-      if (hit) return { url: `${IMAGE_PATH}${hit.file}`, alt: cleanAlt(hit.alt), section, reused: true };
-
-      const draw = () => runModel(env, status.model, buildPrompt(plan.prompt), Math.floor(Math.random() * 2_147_483_647));
-      // "Capacity temporarily exceeded" (3040) happens on the big model: one retry.
-      const bytes = await draw().catch(async (err: unknown) => {
-        if (!/3040|capacity/i.test(String(err))) throw err;
-        await new Promise((r) => setTimeout(r, 3000));
-        return draw();
-      });
-      const type = detectImageType(bytes);
-      if (!type) throw new Error('the model returned an unknown image format');
-      const file = `${base}-${i + 1}-${crypto.randomUUID().slice(0, 6)}.${type.ext}`;
-      const alt = cleanAlt(plan.alt || '') || 'Illustration for this guide';
-      await env.BLOG_IMAGES!.put(file, bytes, {
-        httpMetadata: { contentType: type.contentType, cacheControl: 'public, max-age=31536000, immutable' },
-        customMetadata: { alt: ascii(alt, 200), scene: ascii(plan.prompt, 600), model: status.model },
-      });
-      return { url: `${IMAGE_PATH}${file}`, alt, section };
+    jobs.map(async ({ plan, hit, draw }, i): Promise<PostImage | null> => {
+      if (hit) return { url: `${IMAGE_PATH}${hit.file}`, alt: cleanAlt(hit.alt), section: (plan.section || '').trim(), reused: true };
+      return draw ? drawImage(env, plan, baseName, i + 1) : null;
     }),
   );
 
-  const images: PostImage[] = [];
-  const errors: string[] = [];
+  const out: GeneratedImages = { images: [], errors: [], pending: [], drawn: jobs.filter((j) => j.draw).length };
   settled.forEach((r, i) => {
-    if (r.status === 'fulfilled') images.push(r.value);
-    else errors.push(`Image ${i + 1}: ${friendlyError(r.reason)}`.slice(0, 300));
+    if (r.status === 'fulfilled' && r.value) out.images.push({ ...r.value, cover: jobs[i].plan.cover ?? i === 0 });
+    else out.pending.push({ ...jobs[i].plan, cover: jobs[i].plan.cover ?? i === 0 });
+    if (r.status === 'rejected') out.errors.push(`Image ${i + 1}: ${friendlyImageError(r.reason)}`);
   });
-  return { images, errors };
+  return out;
 }
 
 /** The article without our illustrations (before drawing a fresh set). */
@@ -398,15 +489,15 @@ export function insertImages(body: string, inline: PostImage[]): string {
 }
 
 /**
- * Generate and place a post's images: the first becomes the cover (shown above
- * the article and used for social previews), the rest go inside the body.
+ * Generate and place a post's images: one becomes the cover (shown above the
+ * article and used for social previews), the rest go inside the body.
  */
 export async function illustrateDraft(
   env: Partial<Env>,
-  opts: { body: string; plans: ImagePlan[]; baseName: string; library?: LibraryImage[] },
-): Promise<{ body: string; coverImage: string | null; images: PostImage[]; errors: string[] }> {
-  const { images, errors } = await generateImages(env, opts.plans, opts.baseName, opts.library);
-  if (errors.length) console.error(`Blog images for "${opts.baseName}": ${errors.join(' | ')}`);
-  const [cover, ...inline] = images;
-  return { body: insertImages(opts.body, inline), coverImage: cover?.url ?? null, images, errors };
+  opts: { body: string; plans: ImagePlan[]; baseName: string; library?: LibraryImage[]; maxDraws?: number },
+): Promise<GeneratedImages & { body: string; coverImage: string | null }> {
+  const made = await generateImages(env, opts.plans, opts.baseName, opts.library, opts.maxDraws);
+  if (made.errors.length) console.error(`Blog images for "${opts.baseName}": ${made.errors.join(' | ')}`);
+  const cover = made.images.find((i) => i.cover);
+  return { ...made, body: insertImages(opts.body, made.images.filter((i) => i !== cover)), coverImage: cover?.url ?? null };
 }

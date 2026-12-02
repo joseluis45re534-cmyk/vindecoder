@@ -186,10 +186,10 @@ body {
 .prose-content li {
   margin: 0.4rem 0;
 }
-.prose-content ul li {
+.prose-content ul {
   list-style: disc;
 }
-.prose-content ol li {
+.prose-content ol {
   list-style: decimal;
 }
 .prose-content a {
@@ -215,13 +215,77 @@ body {
   border-radius: 0 0.5rem 0.5rem 0;
   margin: 1.4rem 0;
   color: #475569;
-  font-style: italic;
+}
+/* Callouts: "> **Tip:** …" in the Markdown (src/lib/markdown.ts) */
+.prose-content .callout {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.prose-content .callout > :last-child,
+.prose-content blockquote > :last-child {
+  margin-bottom: 0;
+}
+.prose-content .callout-answer {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  font-size: 1.1rem;
+  margin-top: 0;
+}
+.prose-content .callout-tip {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+.prose-content .callout-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.prose-content .callout-ask {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+/* Checklists a reader can tick at the car ("- [ ]" in the Markdown) */
+.prose-content .task-list {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-content .task-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  cursor: pointer;
+}
+.prose-content .task-list input {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.38rem;
+  accent-color: #2563eb;
+}
+.prose-content .task-list input:checked + span {
+  color: #64748b;
+  text-decoration: line-through;
+}
+.prose-content li > ul,
+.prose-content li > ol {
+  margin: 0.4rem 0 0.6rem;
 }
 .prose-content table {
   width: 100%;
   border-collapse: collapse;
   margin: 1.4rem 0;
   font-size: 0.95rem;
+}
+/* Markdown tables scroll sideways on a phone instead of squeezing their columns */
+.prose-content .table-wrap {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+.prose-content .table-wrap table {
+  min-width: 30rem;
+  margin: 0;
 }
 .prose-content th,
 .prose-content td {

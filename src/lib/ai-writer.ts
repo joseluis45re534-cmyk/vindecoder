@@ -26,7 +26,9 @@ const DEFAULT_EFFORT: Effort = 'medium';
 // Reasoning tokens count against max_output_tokens on reasoning models, so the
 // visible-text budget gets this much headroom on top.
 const REASONING_HEADROOM = 16000;
-const TIMEOUT_MS = 240_000;
+// Long drafts took up to 271 s when the gateway was busy, and it bills them even if we
+// hang up. The cron Worker may run 15 minutes, so there is room to wait.
+const TIMEOUT_MS = 540_000;
 
 export const WRITER_SETUP_HINT =
   'Set OPENAI_API_KEY (plus OPENAI_BASE_URL=https://api.vibi.top/v1 for the VNAI Pro gateway) or ANTHROPIC_API_KEY as a secret on the Cloudflare Pages project (Settings → Variables and Secrets), then redeploy.';
@@ -49,6 +51,22 @@ export interface WriteRequest {
   maxTokens: number;
   /** Optional JSON Schema the answer must match (used where the provider supports it). */
   jsonSchema?: { name: string; schema: Record<string, unknown> };
+  /** Extra room for reasoning tokens (default REASONING_HEADROOM). */
+  headroom?: number;
+}
+
+/** Tokens a call used, as billed (cached is part of input, reasoning part of output). */
+export interface WriterUsage {
+  input: number;
+  cached: number;
+  output: number;
+  reasoning: number;
+}
+
+export interface WriteResult {
+  text: string;
+  model: string;
+  usage: WriterUsage;
 }
 
 /** Strip what people paste around a secret: whitespace, quotes, a "Bearer " prefix. */
@@ -73,10 +91,15 @@ function openaiBase(env: Partial<Env>): string {
   return base;
 }
 
+const NO_CREDIT = 'the AI account is out of credit';
+
+/** True for an error message that says the AI account is empty (retrying won't help). */
+export const isNoCreditError = (message: string) => message.includes(NO_CREDIT);
+
 /** A one-line fix for the usual gateway failures, appended to the raw error. */
 export function hintFor(status: number, body: string): string {
   if (/quota|balance|insufficient|credit/i.test(body)) {
-    return " — the AI account is out of credit: top up the gateway account's Wallet page and check the key's quota.";
+    return ` — ${NO_CREDIT}: top up the gateway account's Wallet page and check the key's quota.`;
   }
   if (status === 410 || /moved/i.test(body)) {
     return ' — the gateway moved: set OPENAI_BASE_URL to its new address (ending in /v1) and OPENAI_API_KEY to a key issued there.';
@@ -160,14 +183,14 @@ function safeError(prefix: string, status: number, body: string, hint = ''): Err
   return new Error(`${prefix} ${status}: ${clean}${hint}`);
 }
 
-async function callOpenAI(env: Partial<Env>, req: WriteRequest, model: string): Promise<string> {
+async function callOpenAI(env: Partial<Env>, req: WriteRequest, model: string): Promise<Omit<WriteResult, 'model'>> {
   const base = openaiBase(env);
   const effort = effortOf(env);
   const body: Record<string, unknown> = {
     model,
     instructions: req.system,
     input: req.user,
-    max_output_tokens: req.maxTokens + (effort === 'none' ? 0 : REASONING_HEADROOM),
+    max_output_tokens: req.maxTokens + (effort === 'none' ? 0 : (req.headroom ?? REASONING_HEADROOM)),
     reasoning: { effort },
     store: false,
   };
@@ -200,31 +223,71 @@ async function callOpenAI(env: Partial<Env>, req: WriteRequest, model: string): 
 
   // A gateway that ignores "stream" answers with plain JSON.
   if (!(res.headers.get('content-type') || '').includes('text/event-stream')) {
-    return textOf((await res.json()) as OpenAIResponse, '');
+    return finish((await res.json()) as OpenAIResponse, () => '');
   }
 
-  let streamed = '';
-  let final: OpenAIResponse | null = null;
-  try {
-    for await (const ev of sseEvents(res.body)) {
-      const type = String(ev.type || '');
-      if (type === 'response.output_text.delta' && typeof ev.delta === 'string') streamed += ev.delta;
-      else if (type === 'response.completed' || type === 'response.incomplete' || type === 'response.failed') {
-        final = (ev.response as OpenAIResponse) || {};
-      } else if (type === 'error') {
-        const msg = String(ev.message || (ev.error as { message?: string } | undefined)?.message || 'stream error');
-        throw safeError(`AI API error (${hostOf(base)})`, Number(ev.status) || 0, JSON.stringify({ error: { message: msg } }), hintFor(0, msg));
-      }
+  // The last event repeats the whole answer, so only that one is parsed: a long
+  // article arrives as ten thousand small deltas, and parsing them all costs the
+  // Worker CPU time for nothing. They are the fallback if the last event has no text.
+  const blocks = (
+    await res.text().catch((err: unknown) => {
+      throw unreachable(base, err);
+    })
+  )
+    .replace(/\r\n?/g, '\n')
+    .split('\n\n');
+  for (let i = blocks.length - 1; i >= Math.max(0, blocks.length - 8); i--) {
+    const ev = parseEvent(blocks[i]);
+    const type = String(ev?.type || '');
+    if (type === 'response.completed' || type === 'response.incomplete' || type === 'response.failed') {
+      return finish((ev?.response as OpenAIResponse) || {}, () => deltasOf(blocks));
     }
-  } catch (err) {
-    if (err instanceof Error && err.message.startsWith('AI API error')) throw err;
-    throw unreachable(base, err);
+    if (type === 'error') {
+      const msg = String(ev?.message || (ev?.error as { message?: string } | undefined)?.message || 'stream error');
+      throw safeError(`AI API error (${hostOf(base)})`, Number(ev?.status) || 0, JSON.stringify({ error: { message: msg } }), hintFor(0, msg));
+    }
   }
-  if (!final) {
-    if (streamed) throw new Error('Model stopped early (stream closed) — the draft was cut off and was not saved.');
-    throw new Error(`AI API error (${hostOf(base)}): the stream ended without a response`);
+  if (deltasOf(blocks)) throw new Error('Model stopped early (stream closed) — the draft was cut off and was not saved.');
+  throw new Error(`AI API error (${hostOf(base)}): the stream ended without a response`);
+}
+
+/** One server-sent event's JSON payload; null for [DONE], comments and broken JSON. */
+function parseEvent(block: string): Record<string, unknown> | null {
+  const data = block
+    .split('\n')
+    .filter((l) => l.startsWith('data:'))
+    .map((l) => l.slice(5).trimStart())
+    .join('\n');
+  if (!data || data === '[DONE]') return null;
+  try {
+    const j = JSON.parse(data) as Record<string, unknown>;
+    return j && typeof j === 'object' ? j : null;
+  } catch {
+    return null;
   }
-  return textOf(final, streamed);
+}
+
+function deltasOf(blocks: string[]): string {
+  return blocks
+    .filter((b) => b.includes('response.output_text.delta'))
+    .map((b) => {
+      const d = parseEvent(b)?.delta;
+      return typeof d === 'string' ? d : '';
+    })
+    .join('');
+}
+
+function finish(data: OpenAIResponse, streamed: () => string): Omit<WriteResult, 'model'> {
+  const u = data.usage || {};
+  return {
+    text: textOf(data, streamed),
+    usage: {
+      input: u.input_tokens || 0,
+      cached: u.input_tokens_details?.cached_tokens || 0,
+      output: u.output_tokens || 0,
+      reasoning: u.output_tokens_details?.reasoning_tokens || 0,
+    },
+  };
 }
 
 interface OpenAIResponse {
@@ -233,6 +296,12 @@ interface OpenAIResponse {
   incomplete_details?: { reason?: string } | null;
   output_text?: string;
   output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[];
+  usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    input_tokens_details?: { cached_tokens?: number } | null;
+    output_tokens_details?: { reasoning_tokens?: number } | null;
+  } | null;
 }
 
 function unreachable(base: string, err: unknown): Error {
@@ -241,7 +310,7 @@ function unreachable(base: string, err: unknown): Error {
 }
 
 /** The answer text of a finished Responses API object (or the streamed text). */
-function textOf(data: OpenAIResponse, streamed: string): string {
+function textOf(data: OpenAIResponse, streamed: () => string): string {
   if (data.error?.message) throw new Error(`AI API error: ${data.error.message.slice(0, 300)}${hintFor(0, data.error.message)}`);
 
   const parts = (data.output || []).filter((o) => o.type === 'message').flatMap((o) => o.content || []);
@@ -253,7 +322,7 @@ function textOf(data: OpenAIResponse, streamed: string): string {
       .map((c) => c.text || '')
       .join('') ||
     data.output_text ||
-    streamed;
+    streamed();
 
   if (data.status === 'incomplete') {
     const why = data.incomplete_details?.reason || 'unknown';
@@ -264,42 +333,7 @@ function textOf(data: OpenAIResponse, streamed: string): string {
   return text;
 }
 
-/** Parse a server-sent-events body into its JSON "data:" payloads. */
-async function* sseEvents(body: ReadableStream<Uint8Array> | null): AsyncGenerator<Record<string, unknown>> {
-  if (!body) return;
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let buf = '';
-  const parse = (block: string): Record<string, unknown> | null => {
-    const data = block
-      .split('\n')
-      .filter((l) => l.startsWith('data:'))
-      .map((l) => l.slice(5).trimStart())
-      .join('\n');
-    if (!data || data === '[DONE]') return null;
-    try {
-      const j = JSON.parse(data) as Record<string, unknown>;
-      return j && typeof j === 'object' ? j : null;
-    } catch {
-      return null;
-    }
-  };
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (value) buf += decoder.decode(value, { stream: true }).replace(/\r\n?/g, '\n');
-    let i: number;
-    while ((i = buf.indexOf('\n\n')) >= 0) {
-      const ev = parse(buf.slice(0, i));
-      buf = buf.slice(i + 2);
-      if (ev) yield ev;
-    }
-    if (done) break;
-  }
-  const last = parse(buf.trim());
-  if (last) yield last;
-}
-
-async function callAnthropic(env: Partial<Env>, req: WriteRequest, model: string): Promise<string> {
+async function callAnthropic(env: Partial<Env>, req: WriteRequest, model: string): Promise<Omit<WriteResult, 'model'>> {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -317,7 +351,11 @@ async function callAnthropic(env: Partial<Env>, req: WriteRequest, model: string
   });
   if (!res.ok) throw safeError('Claude API error', res.status, await res.text());
 
-  const data = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
+  const data = (await res.json()) as {
+    content?: { type: string; text?: string }[];
+    stop_reason?: string;
+    usage?: { input_tokens?: number; cache_read_input_tokens?: number; output_tokens?: number };
+  };
   const text = (data.content || [])
     .filter((b) => b.type === 'text')
     .map((b) => b.text || '')
@@ -326,13 +364,17 @@ async function callAnthropic(env: Partial<Env>, req: WriteRequest, model: string
     throw new Error('Model stopped early (max_tokens) — the draft was cut off and was not saved.');
   }
   if (!text) throw new Error('Claude returned no text content');
-  return text;
+  const cached = data.usage?.cache_read_input_tokens || 0;
+  return {
+    text,
+    usage: { input: (data.usage?.input_tokens || 0) + cached, cached, output: data.usage?.output_tokens || 0, reasoning: 0 },
+  };
 }
 
-/** Run one prompt on the configured writer and return its text answer. */
-export async function writeText(env: Partial<Env>, req: WriteRequest): Promise<{ text: string; model: string }> {
+/** Run one prompt on the configured writer. */
+export async function writeText(env: Partial<Env>, req: WriteRequest): Promise<WriteResult> {
   const s = writerStatus(env);
   if (!s.configured || !s.provider) throw new Error(s.problem || 'Blog-writing AI is not configured');
-  const text = s.provider === 'openai' ? await callOpenAI(env, req, s.model) : await callAnthropic(env, req, s.model);
-  return { text, model: s.label };
+  const out = s.provider === 'openai' ? await callOpenAI(env, req, s.model) : await callAnthropic(env, req, s.model);
+  return { ...out, model: s.label };
 }

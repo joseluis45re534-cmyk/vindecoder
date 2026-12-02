@@ -97,7 +97,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                     <h2 className="text-xl font-bold text-slate-900 mb-2 leading-snug">
                       <Link href={`/blog/${p.slug}`} className="hover:text-blue-600 transition-colors">{p.title}</Link>
                     </h2>
-                    <p className="text-slate-500 text-sm leading-relaxed flex-1">{p.excerpt}</p>
+                    <p className="text-slate-500 text-sm leading-relaxed flex-1">{p.description}</p>
                     <Link href={`/blog/${p.slug}`} className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1">
                       Read guide <span aria-hidden="true">→</span>
                     </Link>

@@ -7,11 +7,22 @@
 // and no database migration. D1 `posts` says where each picture is used.
 
 import type { Env } from '@/db';
-import { getDb } from '@/db';
-import { posts } from '@/db/schema';
-import { BLOG_IMAGE_URL_RE, IMAGE_PATH, isBlogImageFile, isLowQualityModel, type LibraryImage } from '@/lib/blog-images';
+import { IMAGE_PATH, isBlogImageFile, isLowQualityModel, type LibraryImage } from '@/lib/blog-images';
 
 const MAX_PAGES = 5; // × 1,000 files
+
+// The pictures each post shows, read inside D1: the articles themselves (30 KB
+// each) never travel. Walks every "](/blog-img/" in a body, then adds the covers.
+const MARK = `](${IMAGE_PATH}`;
+const USED_PICTURES = `
+WITH RECURSIVE refs(post, rest) AS (
+  SELECT id, substr(body, instr(body, '${MARK}') + ${MARK.length}) FROM posts WHERE instr(body, '${MARK}') > 0
+  UNION ALL
+  SELECT post, substr(rest, instr(rest, '${MARK}') + ${MARK.length}) FROM refs WHERE instr(rest, '${MARK}') > 0
+)
+SELECT post, substr(rest, 1, instr(rest, ')') - 1) AS file, 0 AS cover FROM refs WHERE instr(rest, ')') > 1
+UNION ALL
+SELECT id, substr(cover_image, ${IMAGE_PATH.length + 1}), 1 FROM posts WHERE cover_image LIKE '${IMAGE_PATH}%'`;
 
 /** Everything in the bucket, newest first, with where it is used. Throws if R2 or D1 can't be read. */
 export async function listLibrary(env: Partial<Env>): Promise<LibraryImage[]> {
@@ -28,18 +39,12 @@ export async function listLibrary(env: Partial<Env>): Promise<LibraryImage[]> {
     cursor = res.cursor;
   }
 
-  const db = getDb(env as { DB: D1Database });
-  const rows = await db.select({ cover: posts.cover_image, body: posts.body }).from(posts);
-  const usedIn = new Map<string, number>();
+  const used = await env.DB.prepare(USED_PICTURES).all<{ post: string; file: string; cover: number }>();
+  const usedIn = new Map<string, Set<string>>();
   const covers = new Set<string>();
-  for (const r of rows) {
-    const files = new Set([...(r.body || '').matchAll(BLOG_IMAGE_URL_RE)].map((m) => m[1]));
-    if (r.cover?.startsWith(IMAGE_PATH)) {
-      const f = r.cover.slice(IMAGE_PATH.length);
-      covers.add(f);
-      files.add(f);
-    }
-    for (const f of files) usedIn.set(f, (usedIn.get(f) || 0) + 1);
+  for (const r of used.results) {
+    if (r.cover) covers.add(r.file);
+    usedIn.set(r.file, (usedIn.get(r.file) || new Set()).add(r.post));
   }
 
   return objects
@@ -54,7 +59,7 @@ export async function listLibrary(env: Partial<Env>): Promise<LibraryImage[]> {
         scene: meta.scene || '',
         model,
         reusable: meta.reuse !== 'no' && Boolean(meta.alt) && !isLowQualityModel(model),
-        uses: usedIn.get(o.key) || 0,
+        uses: usedIn.get(o.key)?.size || 0,
         isCover: covers.has(o.key),
       };
     });
