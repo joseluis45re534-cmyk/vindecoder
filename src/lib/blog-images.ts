@@ -84,7 +84,8 @@ export function toImagePlans(raw: unknown): ImagePlan[] {
       cover: typeof x.cover === 'boolean' ? x.cover : i === 0,
     }))
     .filter((p) => p.prompt)
-    .slice(0, IMAGES_PER_POST);
+    .slice(0, IMAGES_PER_POST)
+    .map(drawableBrief);
 }
 
 /** Models whose pictures stay out of new posts (distorted cars, garbled lettering). */
@@ -129,9 +130,81 @@ const STYLE =
   'Documentary photograph, 35mm lens, bright even daylight, well exposed, true-to-life color, realistic materials and everyday wear.';
 const FRAME = 'Plain, unbranded vehicles with smooth blank surfaces. One clear subject, simple believable setting.';
 
+const ABSENT =
+  /\b(?:no|not|without|never|avoid(?:ing)?|free of|nothing|(?:out of|outside|beyond|off) (?:the )?(?:frame|shot|view|picture))\b/i;
+/** A list item left over from "badges, plates and labels out of frame". */
+const LOOSE_ITEM =
+  /^(?:(?:and|with|but|keep|keeping|leave|leaving|any|all|the|license|visible|readable)\s+)*(?:faces?|badges?|plates?|labels?|screens?|documents?|phones?|lettering|logos?|text|writing|markings?|papers?|gauges?|signs?)$/i;
+
+/**
+ * The scene without the parts that say what is missing ("no readable plates",
+ * "badges out of frame"). The writer adds them to half the briefs although it is
+ * told not to. Keeps each sentence up to the clause that names something absent.
+ */
+export function frameOnly(scene: string): string {
+  return scene
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/(?<=[.!?;])\s+/)
+    .map((sentence) => {
+      if (!ABSENT.test(sentence)) return sentence;
+      const clauses = sentence.split(/,\s+(?:and\s+|but\s+)?|\s+(?=(?:and|with|but)\s)/i);
+      const kept = clauses.slice(0, clauses.findIndex((c) => ABSENT.test(c)));
+      while (kept.length && LOOSE_ITEM.test(kept[kept.length - 1])) kept.pop();
+      // Clauses that were joined by "and"/"with" still start with that word.
+      const text = kept.reduce((a, c) => (a ? a + (/^(?:and|with|but)\s/i.test(c) ? ' ' : ', ') + c : c), '');
+      return text ? text.replace(/[.,;\s]+$/, '') + '.' : '';
+    })
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Things the model covers in nonsense lettering, whatever the prompt says. */
+const LETTERED =
+  /\b(?:papers?|paperwork|documents?|receipts?|certificates?|clipboards?|notebooks?|checklists?|books?|booklets?|binders?|pages?|envelopes?|letters?|cards?|(?:smart)?phones?|tablets?|laptops?|computers?|monitors?|screens?|labels?|stickers?|signs?(?! of\b)|signage|odometers?|gauges?|(?:license|number|VIN) plates?|(?:vehicle|car|paper|plain) titles?)\b/i;
+const NUMBER_SPOT = /\b(?:(?:small|stamped|metal|engraved) )*(?:vehicle identification|identification|VIN) (?:number|area|mark)s?\b/gi;
+const VEHICLE =
+  /\b(?:motorcycle|dirt bike|scooter|ATV|travel trailer|utility trailer|trailer|motorhome|camper van|camper|RV|pickup truck|pickup|truck|minivan|van|SUV|crossover|station wagon|hatchback|coupe|convertible)\b/i;
+
+/** What to draw instead of a scene built around a document or a screen. */
+const STAND_INS: { prompt: (v: string) => string; alt: (v: string) => string }[] = [
+  {
+    prompt: (v) => `Medium side view of two people, shown from the shoulders down, shaking hands beside a parked ${v} in soft daylight.`,
+    alt: (v) => `Two people shaking hands beside a parked ${v}`,
+  },
+  {
+    prompt: (v) => `Close side view of one hand passing a plain key to another hand, a parked ${v} softly blurred behind them, natural daylight.`,
+    alt: (v) => `A hand passing a key to another hand, with a parked ${v} behind them`,
+  },
+  {
+    prompt: (v) => `Medium view of two people seen from behind, looking over a parked ${v} together on a quiet street, one of them pointing at its side.`,
+    alt: (v) => `Two people seen from behind looking over a parked ${v}`,
+  },
+  {
+    prompt: (v) => `Close side view of a hand running along the painted bodywork of a parked ${v}, warm afternoon light.`,
+    alt: (v) => `A hand running along the bodywork of a parked ${v}`,
+  },
+];
+
+/** A brief the model can draw: nothing absent is named, and nothing that needs lettering. */
+export function drawableBrief<T extends ImagePlan>(plan: T, n = 0): T {
+  const prompt = frameOnly(plan.prompt).replace(NUMBER_SPOT, 'metal surface');
+  if (prompt && !LETTERED.test(prompt)) return { ...plan, prompt };
+  const vehicle = VEHICLE.exec(plan.prompt)?.[0] ?? 'sedan';
+  if (plan.cover) {
+    return {
+      ...plan,
+      prompt: `Wide shot of a parked ${vehicle} on a quiet residential street, a person seen from behind walking around it, soft morning light.`,
+      alt: `A person walking around a parked ${vehicle} on a quiet street`,
+    };
+  }
+  const pick = STAND_INS[([...(plan.alt || prompt)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) + n) % STAND_INS.length];
+  return { ...plan, prompt: pick.prompt(vehicle), alt: pick.alt(vehicle) };
+}
+
 /** The writer's scene description wrapped in our house style. */
 export function buildPrompt(subject: string): string {
-  const scene = subject.replace(/\s+/g, ' ').trim().slice(0, 600);
+  const scene = frameOnly(subject).slice(0, 600);
   return `${STYLE} ${scene}${/[.!?]$/.test(scene) ? '' : '.'} ${FRAME}`;
 }
 

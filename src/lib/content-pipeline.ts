@@ -17,7 +17,7 @@
 
 import type { Env } from '@/db';
 import { writeText, type WriterUsage } from '@/lib/ai-writer';
-import { IMAGES_PER_POST, libraryFor, type ImagePlan, type LibraryImage } from '@/lib/blog-images';
+import { IMAGES_PER_POST, drawableBrief, libraryFor, type ImagePlan, type LibraryImage } from '@/lib/blog-images';
 import { factPack, isAllowedPath, relatedContext, relatedPages, type SourceKey } from '@/lib/article-facts';
 import { FAQ_HEADING, MIN_WORDS, SOURCES_HEADING, scoreQuality, visibleWords } from '@/lib/article-quality';
 import { SRC } from '@/lib/sources';
@@ -48,6 +48,8 @@ export interface GeneratedPost {
 /** What the writer is asked for; drafts usually land a little under. */
 const TARGET_WORDS = 4400;
 const MAX_EXTENSIONS = 2;
+/** Fewer sections than this is a broken answer, not a short article. */
+const MIN_SECTIONS = 6;
 
 export function slugify(s: string, max = 70): string {
   const full = s
@@ -189,7 +191,7 @@ function toPlans(raw: unknown, offered: LibraryImage[]): ImagePlan[] {
     }))
     .filter((p) => p.prompt)
     .slice(0, IMAGES_PER_POST)
-    .map((p, i) => ({ ...p, cover: i === 0 }));
+    .map((p, i) => drawableBrief({ ...p, cover: i === 0 }, i));
 }
 
 /** The JSON object in a model answer (Claude may wrap it in prose or fences). */
@@ -467,18 +469,31 @@ ${coverSetting(keyword)}
 
 ${libraryPrompt(offered)}`;
 
-  const first = await writeText(env, {
-    system: systemPrompt(topic),
-    user,
-    // A real draft uses about 8,000 tokens, thinking included. Prepaid gateways reserve
-    // credit for the whole budget before they start, so keep it close to that.
-    maxTokens: 12000,
-    headroom: 4000,
-    jsonSchema: ARTICLE_SCHEMA,
-  });
-  const parsed = parseJson(first.text);
+  const ask = () =>
+    writeText(env, {
+      system: systemPrompt(topic),
+      user,
+      // A real draft uses about 8,000 tokens, thinking included. Prepaid gateways reserve
+      // credit for the whole budget before they start, so keep it close to that.
+      maxTokens: 12000,
+      headroom: 4000,
+      jsonSchema: ARTICLE_SCHEMA,
+    });
+  let first = await ask();
+  let parsed = parseJson(first.text);
   let article = toArticle(parsed);
   let usage = first.usage;
+  // About once in fifty drafts the writer plans ten sections and returns one. There is nothing to extend, so ask again.
+  if (article.sections.length < MIN_SECTIONS) {
+    console.error(`"${keyword}": only ${article.sections.length} section(s) came back; asking again.`);
+    first = await ask();
+    parsed = parseJson(first.text);
+    article = toArticle(parsed);
+    usage = addUsage(usage, first.usage);
+    if (article.sections.length < MIN_SECTIONS) {
+      throw new Error(`The writer returned only ${article.sections.length} of 10 sections, twice; nothing was saved.`);
+    }
+  }
   let body = assemble(article);
 
   for (let round = 0; round < MAX_EXTENSIONS && visibleWords(body) < MIN_WORDS; round++) {
