@@ -8,6 +8,7 @@ import { getEnv } from '@/lib/cf';
 import { getDb } from '@/db';
 import { posts } from '@/db/schema';
 import { excerpt, readingMinutes } from '@/lib/markdown';
+import { isBlogImageUrl } from '@/lib/blog-images';
 
 export interface BlogPost {
   slug: string;
@@ -43,7 +44,8 @@ function toPost(r: Row): BlogPost | null {
     description: r.description || excerpt(r.body, 155),
     keyword: r.keyword ?? null,
     body: r.body,
-    coverImage: r.cover_image && /^https:\/\//.test(r.cover_image) ? r.cover_image : null,
+    // Our own stored illustration (/blog-img/…) or an absolute https URL.
+    coverImage: r.cover_image && (/^https:\/\//.test(r.cover_image) || isBlogImageUrl(r.cover_image)) ? r.cover_image : null,
     author: r.author || 'CarVinLookup Editorial',
     aiAssisted: r.ai_assisted !== false,
     reviewedBy: r.reviewed_by ?? null,

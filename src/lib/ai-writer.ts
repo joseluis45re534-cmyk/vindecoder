@@ -84,6 +84,9 @@ export function hintFor(status: number, body: string): string {
   if (status === 401) return ' — the key was rejected: check OPENAI_API_KEY (paste the key only, no "Bearer").';
   if (status === 404) return ' — wrong endpoint: OPENAI_BASE_URL should end in /v1 (e.g. https://api.vibi.top/v1).';
   if (status === 429) return ' — rate-limited: try again later or post fewer per run.';
+  if (status === 524 || status === 504 || /timed? ?out/i.test(body)) {
+    return ' — the gateway timed out before the model finished: try again, or set OPENAI_REASONING_EFFORT=low.';
+  }
   if (status === 403 || /model/i.test(body)) {
     return ' — the key may not have access to this model: check its group/model list, or set OPENAI_MODEL.';
   }
@@ -174,46 +177,126 @@ async function callOpenAI(env: Partial<Env>, req: WriteRequest, model: string): 
     };
   }
 
+  // Streamed: gateways behind Cloudflare (e.g. api.vibi.top) cut a request off
+  // with HTTP 524 when no bytes arrive for 100 s, and a full draft with
+  // reasoning can take longer than that. A stream starts sending at once.
+  body.stream = true;
   const res = await fetch(`${base}/responses`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
+      accept: 'text/event-stream',
       authorization: `Bearer ${openaiKey(env)}`,
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   }).catch((err: unknown) => {
-    const why = err instanceof Error && err.name === 'TimeoutError' ? `no answer within ${TIMEOUT_MS / 1000}s` : String(err);
-    throw new Error(`AI API unreachable (${hostOf(base)}): ${why}`);
+    throw unreachable(base, err);
   });
   if (!res.ok) {
     const text = await res.text();
     throw safeError(`AI API error (${hostOf(base)})`, res.status, text, hintFor(res.status, text));
   }
 
-  const data = (await res.json()) as {
-    status?: string;
-    error?: { message?: string } | null;
-    incomplete_details?: { reason?: string } | null;
-    output_text?: string;
-    output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[];
-  };
-  if (data.error?.message) throw new Error(`AI API error: ${data.error.message.slice(0, 300)}`);
+  // A gateway that ignores "stream" answers with plain JSON.
+  if (!(res.headers.get('content-type') || '').includes('text/event-stream')) {
+    return textOf((await res.json()) as OpenAIResponse, '');
+  }
+
+  let streamed = '';
+  let final: OpenAIResponse | null = null;
+  try {
+    for await (const ev of sseEvents(res.body)) {
+      const type = String(ev.type || '');
+      if (type === 'response.output_text.delta' && typeof ev.delta === 'string') streamed += ev.delta;
+      else if (type === 'response.completed' || type === 'response.incomplete' || type === 'response.failed') {
+        final = (ev.response as OpenAIResponse) || {};
+      } else if (type === 'error') {
+        const msg = String(ev.message || (ev.error as { message?: string } | undefined)?.message || 'stream error');
+        throw safeError(`AI API error (${hostOf(base)})`, Number(ev.status) || 0, JSON.stringify({ error: { message: msg } }), hintFor(0, msg));
+      }
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith('AI API error')) throw err;
+    throw unreachable(base, err);
+  }
+  if (!final) {
+    if (streamed) throw new Error('Model stopped early (stream closed) — the draft was cut off and was not saved.');
+    throw new Error(`AI API error (${hostOf(base)}): the stream ended without a response`);
+  }
+  return textOf(final, streamed);
+}
+
+interface OpenAIResponse {
+  status?: string;
+  error?: { message?: string } | null;
+  incomplete_details?: { reason?: string } | null;
+  output_text?: string;
+  output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[];
+}
+
+function unreachable(base: string, err: unknown): Error {
+  const why = err instanceof Error && err.name === 'TimeoutError' ? `no answer within ${TIMEOUT_MS / 1000}s` : String(err);
+  return new Error(`AI API unreachable (${hostOf(base)}): ${why}`);
+}
+
+/** The answer text of a finished Responses API object (or the streamed text). */
+function textOf(data: OpenAIResponse, streamed: string): string {
+  if (data.error?.message) throw new Error(`AI API error: ${data.error.message.slice(0, 300)}${hintFor(0, data.error.message)}`);
 
   const parts = (data.output || []).filter((o) => o.type === 'message').flatMap((o) => o.content || []);
   const refusal = parts.find((c) => c.type === 'refusal');
   if (refusal) throw new Error(`Model declined: ${(refusal.refusal || '').slice(0, 200)}`);
-  const text = parts
-    .filter((c) => c.type === 'output_text')
-    .map((c) => c.text || '')
-    .join('') || data.output_text || '';
+  const text =
+    parts
+      .filter((c) => c.type === 'output_text')
+      .map((c) => c.text || '')
+      .join('') ||
+    data.output_text ||
+    streamed;
 
   if (data.status === 'incomplete') {
     const why = data.incomplete_details?.reason || 'unknown';
     throw new Error(`Model stopped early (${why}) — the draft was cut off and was not saved.`);
   }
+  if (data.status === 'failed') throw new Error('AI API error: the model run failed');
   if (!text) throw new Error('Model returned no text');
   return text;
+}
+
+/** Parse a server-sent-events body into its JSON "data:" payloads. */
+async function* sseEvents(body: ReadableStream<Uint8Array> | null): AsyncGenerator<Record<string, unknown>> {
+  if (!body) return;
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  const parse = (block: string): Record<string, unknown> | null => {
+    const data = block
+      .split('\n')
+      .filter((l) => l.startsWith('data:'))
+      .map((l) => l.slice(5).trimStart())
+      .join('\n');
+    if (!data || data === '[DONE]') return null;
+    try {
+      const j = JSON.parse(data) as Record<string, unknown>;
+      return j && typeof j === 'object' ? j : null;
+    } catch {
+      return null;
+    }
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) buf += decoder.decode(value, { stream: true }).replace(/\r\n?/g, '\n');
+    let i: number;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const ev = parse(buf.slice(0, i));
+      buf = buf.slice(i + 2);
+      if (ev) yield ev;
+    }
+    if (done) break;
+  }
+  const last = parse(buf.trim());
+  if (last) yield last;
 }
 
 async function callAnthropic(env: Partial<Env>, req: WriteRequest, model: string): Promise<string> {

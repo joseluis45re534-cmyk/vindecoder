@@ -10,6 +10,7 @@
 
 import type { Env } from '@/db';
 import { writeText } from '@/lib/ai-writer';
+import { IMAGES_PER_POST, type ImagePlan } from '@/lib/blog-images';
 
 export interface ContentBrief {
   keyword: string;
@@ -29,6 +30,11 @@ export interface GeneratedPost {
   qualityNotes: string[];
   /** Which model wrote it, e.g. "gpt-6.1-sol via api.vibi.top". */
   model?: string;
+  /** The writer's three illustration briefs (cover first). */
+  images: ImagePlan[];
+  /** Set once the images are drawn (src/lib/blog-images.ts). */
+  coverImage?: string | null;
+  imageNotes?: string[];
 }
 
 function slugify(s: string): string {
@@ -54,19 +60,99 @@ Write genuinely helpful articles for used-car buyers. Requirements:
 - Do not state prices, fees, or features of CarVinLookup or of any competitor, and do not write comparisons against named competitors.
 - Do not claim the report includes NICB data, and never call any data "official".`;
 
+const IMAGES_JSON_SCHEMA = {
+  type: 'array',
+  items: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['prompt', 'alt', 'section'],
+    properties: {
+      prompt: { type: 'string' },
+      alt: { type: 'string' },
+      section: { type: 'string' },
+    },
+  },
+};
+
 const POST_SCHEMA = {
   name: 'blog_post',
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['title', 'description', 'body'],
+    required: ['title', 'description', 'body', 'images'],
     properties: {
       title: { type: 'string' },
       description: { type: 'string' },
       body: { type: 'string' },
+      images: IMAGES_JSON_SCHEMA,
     },
   },
 };
+
+const IMAGE_PLAN_SCHEMA = {
+  name: 'blog_images',
+  schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['images'],
+    properties: { images: IMAGES_JSON_SCHEMA },
+  },
+};
+
+// What the writer must follow when it describes the illustrations. The image
+// model gets these scenes wrapped in a house style plus hard "no text / no
+// logos / no faces" rules (buildPrompt in blog-images.ts).
+const IMAGE_RULES = `"images" — exactly ${IMAGES_PER_POST} illustrations:
+- images[0] is the cover for the whole article: set "section" to "".
+- images[1] and images[2] each illustrate a DIFFERENT ## section: set "section" to that heading's exact text.
+- "prompt": one or two sentences describing a concrete, realistic scene a photographer could shoot for that part of the article (vehicles, parts, a dashboard, a car lot, a mechanic's bay, hands holding a phone or a flashlight, an auction yard, flood-damaged interior…). Generic vehicles only: never name a real brand or model. Nothing that must be read: no text, numbers, VIN characters, license plates, screens with writing, documents or logos. No recognizable faces.
+- "alt": a plain description of what the picture shows, under 120 characters, without "image of" or "photo of".`;
+
+function toPlans(raw: unknown): ImagePlan[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object')
+    .map((x) => ({
+      prompt: typeof x.prompt === 'string' ? x.prompt.trim().slice(0, 600) : '',
+      alt: typeof x.alt === 'string' ? x.alt.trim().slice(0, 160) : '',
+      section: typeof x.section === 'string' ? x.section.trim().slice(0, 200) : '',
+    }))
+    .filter((p) => p.prompt)
+    .slice(0, IMAGES_PER_POST);
+}
+
+/**
+ * Image briefs for an article that already exists (e.g. posts published before
+ * images were added). The body's ## headings are what "section" refers to.
+ */
+export async function planImages(env: Partial<Env>, title: string, body: string): Promise<ImagePlan[]> {
+  const headings = body
+    .split('\n')
+    .map((l) => /^##\s+(.+?)\s*#*\s*$/.exec(l.trim())?.[1])
+    .filter((h): h is string => Boolean(h));
+  const user = `Plan the illustrations for this published article on CarVinLookup.
+
+Title: ${title}
+Its ## headings (use these exact texts for "section"):
+${headings.map((h) => `- ${h}`).join('\n') || '- (none)'}
+
+Article (Markdown):
+${body.slice(0, 12000)}
+
+Return JSON {"images": [...]} where:
+${IMAGE_RULES}`;
+  const { text } = await writeText(env, {
+    system: 'You are the photo editor for a U.S. used-car buying guide. You brief a photographer; you never invent facts.',
+    user,
+    maxTokens: 1500,
+    jsonSchema: IMAGE_PLAN_SCHEMA,
+  });
+  try {
+    return toPlans((JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as { images?: unknown }).images);
+  } catch {
+    return [];
+  }
+}
 
 /** Generate a draft article from a keyword. */
 export async function generatePost(
@@ -82,8 +168,11 @@ Return your answer as JSON with exactly these keys and nothing else:
 {
   "title": "compelling, specific H1 (50-60 chars, includes the topic naturally)",
   "description": "meta description, 150-160 chars, compelling, includes the keyword naturally",
-  "body": "the full article in GitHub-flavored Markdown, 700-1100 words, starting at ## (no H1 in the body)"
-}`;
+  "body": "the full article in GitHub-flavored Markdown, 700-1100 words, starting at ## (no H1 in the body)",
+  "images": [ { "prompt": "…", "alt": "…", "section": "" }, { … }, { … } ]
+}
+
+${IMAGE_RULES}`;
 
   const { text: raw, model } = await writeText(env, {
     system: SYSTEM_PROMPT,
@@ -95,7 +184,7 @@ Return your answer as JSON with exactly these keys and nothing else:
   // Tolerant JSON extraction (model may wrap in prose or fences).
   const jsonStart = raw.indexOf('{');
   const jsonEnd = raw.lastIndexOf('}');
-  let parsed: { title: string; description: string; body: string };
+  let parsed: { title: string; description: string; body: string; images?: unknown };
   try {
     parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
   } catch {
@@ -114,6 +203,7 @@ Return your answer as JSON with exactly these keys and nothing else:
     qualityScore: score,
     qualityNotes: notes,
     model,
+    images: toPlans(parsed.images),
   };
 }
 

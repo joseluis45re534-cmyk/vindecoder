@@ -5,6 +5,7 @@ import BlogStudio from '@/components/admin/BlogStudio';
 import BlogAutomation from '@/components/admin/BlogAutomation';
 import PostActions from '@/components/admin/PostActions';
 import BlogReadiness from '@/components/admin/BlogReadiness';
+import { hasBlogImages } from '@/lib/blog-images';
 
 export const runtime = 'edge';
 
@@ -70,7 +71,13 @@ export default async function AdminBlogPage() {
                 </td>
                 <td className="px-5 py-3 text-slate-500">{p.published_at || '—'}</td>
                 <td className="px-5 py-3">
-                  <PostActions id={p.id} slug={p.slug} status={p.status || 'draft'} live={live} />
+                  <PostActions
+                    id={p.id}
+                    slug={p.slug}
+                    status={p.status || 'draft'}
+                    live={live}
+                    hasImages={hasBlogImages(p.body || '', p.cover_image)}
+                  />
                 </td>
               </tr>
             ))}

@@ -5,6 +5,9 @@ import { requireAdmin } from '@/lib/auth';
 import { getDb } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { uniqueSlug } from '@/lib/blog-runner';
+import { hasBlogImages, illustrateDraft, imagesStatus, isBlogImageUrl } from '@/lib/blog-images';
+import { planImages } from '@/lib/content-pipeline';
+import { writerStatus } from '@/lib/ai-writer';
 
 export const runtime = 'edge';
 
@@ -22,6 +25,7 @@ export async function POST(request: Request) {
     keyword?: string;
     body?: string;
     qualityScore?: number;
+    coverImage?: string | null;
     publish?: boolean;
   };
   const title = (b.title || '').trim().slice(0, 200);
@@ -47,6 +51,8 @@ export async function POST(request: Request) {
     description: (b.description || '').trim().slice(0, 300) || null,
     keyword,
     body,
+    // Only our own stored illustrations (/blog-img/…) are accepted as a cover.
+    cover_image: typeof b.coverImage === 'string' && isBlogImageUrl(b.coverImage) ? b.coverImage : null,
     status: publish ? 'published' : 'in_review',
     ai_assisted: true,
     quality_score: typeof b.qualityScore === 'number' ? b.qualityScore : null,
@@ -60,15 +66,16 @@ export async function POST(request: Request) {
 }
 
 // Editorial actions on a post from /admin/blog: publish (a human approved it —
-// recorded in reviewed_by), unpublish (back to "in review"), or delete.
+// recorded in reviewed_by), unpublish (back to "in review"), delete, or
+// images (draw the three illustrations for a post that has none yet).
 export async function PATCH(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!env.DB) return NextResponse.json({ error: 'D1 database not bound.' }, { status: 503 });
 
   const body = (await request.json().catch(() => ({}))) as { id?: string; action?: string };
-  if (!body.id || !['publish', 'unpublish', 'delete'].includes(body.action || '')) {
-    return NextResponse.json({ error: 'id and action (publish | unpublish | delete) are required' }, { status: 400 });
+  if (!body.id || !['publish', 'unpublish', 'delete', 'images'].includes(body.action || '')) {
+    return NextResponse.json({ error: 'id and action (publish | unpublish | delete | images) are required' }, { status: 400 });
   }
 
   const db = getDb(env as { DB: D1Database });
@@ -76,6 +83,26 @@ export async function PATCH(request: Request) {
   if (!post) return NextResponse.json({ error: 'Post not found' }, { status: 404 });
 
   const now = new Date().toISOString();
+  if (body.action === 'images') {
+    if (hasBlogImages(post.body, post.cover_image)) {
+      return NextResponse.json({ error: 'This post already has images.' }, { status: 409 });
+    }
+    const img = imagesStatus(env);
+    if (!img.configured) return NextResponse.json({ error: img.problem }, { status: 503 });
+    const writer = writerStatus(env);
+    if (!writer.configured) return NextResponse.json({ error: writer.problem }, { status: 503 });
+    try {
+      const plans = await planImages(env, post.title, post.body);
+      const art = await illustrateDraft(env, { body: post.body, plans, baseName: post.slug });
+      if (!art.images.length) {
+        return NextResponse.json({ error: `No image was created. ${art.errors.join(' | ')}`.trim() }, { status: 502 });
+      }
+      await db.update(posts).set({ body: art.body, cover_image: art.coverImage, updated_at: now }).where(eq(posts.id, post.id));
+      return NextResponse.json({ ok: true, slug: post.slug, images: art.images.length, imageErrors: art.errors });
+    } catch (err) {
+      return NextResponse.json({ error: String(err instanceof Error ? err.message : err) }, { status: 500 });
+    }
+  }
   if (body.action === 'delete') {
     await db.delete(posts).where(eq(posts.id, post.id));
     return NextResponse.json({ ok: true, deleted: post.slug });

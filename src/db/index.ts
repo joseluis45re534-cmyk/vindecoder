@@ -33,6 +33,12 @@ export interface Env {
     OPENAI_BASE_URL?: string; // default https://api.openai.com/v1
     OPENAI_MODEL?: string; // default gpt-6.1-sol
     OPENAI_REASONING_EFFORT?: string; // none|minimal|low|medium|high|xhigh (default medium)
+    // Blog illustrations (src/lib/blog-images.ts): Workers AI draws them, R2 stores
+    // them (bucket carvinlookup-blog-images), /blog-img/<file> serves them.
+    AI?: { run(model: string, input: unknown, options?: unknown): Promise<unknown> };
+    BLOG_IMAGES?: R2Bucket;
+    BLOG_IMAGE_MODEL?: string; // default @cf/black-forest-labs/flux-2-klein-4b
+    BLOG_IMAGES_ENABLED?: string; // "false" turns images off
     CRON_SECRET?: string;
     NEXT_PUBLIC_SITE_URL?: string;
     // Analytics (public — inlined into the client bundle at build time).

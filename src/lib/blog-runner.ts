@@ -6,6 +6,7 @@ import { getDb, type Env } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { generatePost } from '@/lib/content-pipeline';
 import { writerStatus } from '@/lib/ai-writer';
+import { illustrateDraft } from '@/lib/blog-images';
 import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
 import { isRetiredBlogSlug } from '@/lib/retired-blog-slugs';
 
@@ -14,6 +15,10 @@ export interface RunResult {
   slug?: string;
   qualityScore?: number;
   status?: 'published' | 'in_review';
+  /** Illustrations placed in the post (cover included). */
+  images?: number;
+  /** Why an image is missing — the post is saved either way. */
+  imageErrors?: string[];
   error?: string;
 }
 
@@ -73,6 +78,8 @@ export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: 
     await db.update(keywords).set({ status: 'drafting' }).where(eq(keywords.id, kw.id));
     try {
       const draft = await generatePost(env, kw.term, kw.intent || 'informational');
+      // Images never block a post: on failure it is saved without them.
+      const art = await illustrateDraft(env, { body: draft.body, plans: draft.images, baseName: draft.slug });
       const slug = await uniqueSlug(db, draft.slug);
       const shouldPublish = sched.autoPublish && draft.qualityScore >= sched.minQualityToPublish;
       const status: 'published' | 'in_review' = shouldPublish ? 'published' : 'in_review';
@@ -84,7 +91,8 @@ export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: 
         title: draft.title,
         description: draft.description,
         keyword: kw.term,
-        body: draft.body,
+        body: art.body,
+        cover_image: art.coverImage,
         status,
         ai_assisted: true,
         quality_score: draft.qualityScore,
@@ -94,7 +102,14 @@ export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: 
 
       if (shouldPublish) published++;
       else inReview++;
-      results.push({ keyword: kw.term, slug, qualityScore: draft.qualityScore, status });
+      results.push({
+        keyword: kw.term,
+        slug,
+        qualityScore: draft.qualityScore,
+        status,
+        images: art.images.length,
+        ...(art.errors.length ? { imageErrors: art.errors } : {}),
+      });
     } catch (err) {
       // Re-queue so the keyword is retried next run.
       await db.update(keywords).set({ status: 'queued' }).where(eq(keywords.id, kw.id));

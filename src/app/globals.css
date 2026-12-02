@@ -234,3 +234,22 @@ body {
   font-weight: 700;
   color: #0f172a;
 }
+/* Blog illustrations (our own /blog-img/ files only — see src/lib/markdown.ts) */
+.prose-content figure {
+  margin: 1.8rem 0;
+}
+.prose-content figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 1rem;
+  background: #f1f5f9;
+}
+.prose-content figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #64748b;
+  text-align: center;
+}

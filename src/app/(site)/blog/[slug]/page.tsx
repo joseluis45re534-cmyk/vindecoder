@@ -10,6 +10,10 @@ import { blogPostingLd, breadcrumbLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
 import { CHECK_PAGES } from '@/lib/checks';
 import { SITE_URL } from '@/lib/site';
+import { IMAGE_HEIGHT, IMAGE_WIDTH } from '@/lib/blog-images';
+
+// Schema.org and social cards need an absolute image URL.
+const absolute = (u: string | null) => (u && u.startsWith('/') ? `${SITE_URL}${u}` : u);
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic'; // always fresh: edits and unpublishing show immediately
@@ -84,6 +88,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/blog/${p.slug}`,
     type: 'article',
     ogAlt: p.title,
+    image: p.coverImage ? { url: p.coverImage, width: IMAGE_WIDTH, height: IMAGE_HEIGHT } : null,
   });
 }
 
@@ -128,7 +133,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             description: a.description,
             publishedAt: a.publishedAt,
             updatedAt: a.updatedAt,
-            image: a.coverImage,
+            image: absolute(a.coverImage),
             keyword: a.keyword,
           }),
           breadcrumbLd([
@@ -177,7 +182,14 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         {a.coverImage && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.coverImage} alt={a.title} width={1200} height={630} className="w-full rounded-2xl mb-10 aspect-[16/9] object-cover" />
+          <img
+            src={a.coverImage}
+            alt={a.title}
+            width={IMAGE_WIDTH}
+            height={IMAGE_HEIGHT}
+            fetchPriority="high"
+            className="w-full rounded-2xl mb-10 aspect-[16/9] object-cover bg-slate-100"
+          />
         )}
 
         {headings.length > 1 && (

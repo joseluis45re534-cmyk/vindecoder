@@ -4,11 +4,15 @@
 // Safety: post bodies are AI-drafted, so nothing is trusted. All text is
 // HTML-escaped (raw HTML in the Markdown is shown as text, never rendered), and
 // links are kept only for http(s), mailto, site-relative ("/…") and in-page
-// ("#…") targets. Images are not rendered (alt text is kept).
+// ("#…") targets. Images render only when a line holds just one of our own
+// stored illustrations (/blog-img/…, see blog-images.ts) — as a <figure>;
+// any other image keeps its alt text only.
 //
 // Supports what the pipeline produces: ## / ### headings (with ids for the table
 // of contents), paragraphs, bold / italic / inline code, links, - / * / + and
 // 1. lists, > quotes, --- rules, ``` code fences and GFM pipe tables.
+
+import { IMAGE_HEIGHT, IMAGE_WIDTH, isBlogImageUrl } from '@/lib/blog-images';
 
 export interface Heading {
   id: string;
@@ -56,7 +60,16 @@ function inlineText(src: string): string {
     .replace(/(^|[^_\w])_(?=\S)([^_]*?\S)_(?!\w)/g, '$1<em>$2</em>');
 }
 
-const plain = (s: string) => s.replace(/[*_`]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+const IMAGE_MD = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+const plain = (s: string) =>
+  s.replace(IMAGE_MD, '').replace(/[*_`]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+
+/** A line that is exactly one of our illustrations → its figure HTML; otherwise null. */
+function figure(line: string): string | null {
+  const m = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(line);
+  if (!m || !isBlogImageUrl(m[2])) return null;
+  return `<figure class="post-figure"><img src="${esc(m[2])}" alt="${esc(m[1])}" width="${IMAGE_WIDTH}" height="${IMAGE_HEIGHT}" loading="lazy" decoding="async" /><figcaption>AI-generated illustration</figcaption></figure>`;
+}
 
 function slugify(s: string): string {
   return (
@@ -121,6 +134,14 @@ export function renderMarkdown(md: string): { html: string; headings: Heading[] 
       continue;
     }
 
+    // One of our illustrations on its own line.
+    const fig = figure(t);
+    if (fig) {
+      flushPara();
+      out.push(fig);
+      continue;
+    }
+
     // Horizontal rule.
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) {
       flushPara();
@@ -181,7 +202,7 @@ export function renderMarkdown(md: string): { html: string; headings: Heading[] 
 
 /** Rough reading time at ~220 words per minute (minimum 1). */
 export function readingMinutes(md: string): number {
-  return Math.max(1, Math.round(md.trim().split(/\s+/).filter(Boolean).length / 220));
+  return Math.max(1, Math.round(md.replace(IMAGE_MD, '').trim().split(/\s+/).filter(Boolean).length / 220));
 }
 
 /** Plain-text excerpt of the first paragraph, for cards and fallbacks. */
@@ -191,7 +212,7 @@ export function excerpt(md: string, max = 180): string {
       .replace(/\r\n?/g, '\n')
       .split(/\n\s*\n/)
       .map((b) => b.trim())
-      .find((b) => b && !/^(#|```|\||>|[-*+]\s|\d+[.)]\s)/.test(b)) || '';
+      .find((b) => b && !/^(#|```|\||>|[-*+]\s|\d+[.)]\s|!\[)/.test(b)) || '';
   const text = plain(firstPara).replace(/\s+/g, ' ');
   return text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : text;
 }

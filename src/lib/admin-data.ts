@@ -350,6 +350,8 @@ export interface PostRow {
   quality_score: number | null;
   published_at: string | null;
   created_at: string | null;
+  body?: string | null;
+  cover_image?: string | null;
 }
 
 export async function loadPosts(): Promise<{ rows: PostRow[]; live: boolean }> {

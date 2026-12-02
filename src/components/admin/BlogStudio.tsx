@@ -13,6 +13,15 @@ interface GeneratedPost {
   qualityScore: number;
   qualityNotes: string[];
   model?: string;
+  /** Our stored cover (/blog-img/…); the two inline images are already in the body. */
+  coverImage?: string | null;
+  /** Why an illustration could not be drawn (missing binding, model error…). */
+  imageNotes?: string[];
+}
+
+// Illustrations the pipeline placed in the body: ![alt](/blog-img/…).
+function inlineImages(body: string): { url: string; alt: string }[] {
+  return [...body.matchAll(/!\[([^\]]*)\]\((\/blog-img\/[^)\s]+)\)/g)].map((m) => ({ alt: m[1], url: m[2] }));
 }
 
 const SUGGESTED = [
@@ -172,6 +181,39 @@ export default function BlogStudio() {
               ))}
             </ul>
           )}
+
+          {(() => {
+            const pics = [
+              ...(post.coverImage ? [{ url: post.coverImage, alt: 'Cover' }] : []),
+              ...inlineImages(post.body),
+            ];
+            return (
+              <div className="mb-4">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
+                  Images: {pics.length} of 3{pics.length ? ' (cover first)' : ''}
+                </p>
+                {pics.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {pics.map((p) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={p.url}
+                        src={p.url}
+                        alt={p.alt}
+                        title={p.alt}
+                        className="w-full aspect-video object-cover rounded-lg bg-slate-100 border border-slate-100"
+                      />
+                    ))}
+                  </div>
+                )}
+                {post.imageNotes?.map((n, i) => (
+                  <p key={i} className="text-xs text-amber-700 mt-1.5 flex items-start gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" /> {n}
+                  </p>
+                ))}
+              </div>
+            );
+          })()}
 
           <pre className="bg-slate-50 border border-slate-100 rounded-xl p-4 text-xs text-slate-700 whitespace-pre-wrap max-h-96 overflow-y-auto font-mono leading-relaxed">
             {post.body}

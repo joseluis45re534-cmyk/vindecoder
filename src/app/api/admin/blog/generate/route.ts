@@ -3,6 +3,7 @@ import { getEnv } from '@/lib/cf';
 import { verifySession, COOKIE_NAME, adminSecret } from '@/lib/auth';
 import { generatePost } from '@/lib/content-pipeline';
 import { writerStatus } from '@/lib/ai-writer';
+import { illustrateDraft } from '@/lib/blog-images';
 
 export const runtime = 'edge';
 
@@ -36,8 +37,14 @@ export async function POST(request: Request) {
       body.keyword,
       (body.intent as 'informational') || 'informational'
     );
+    // Illustrations are drawn now (and stored) so the reviewer sees the real
+    // thing; a failed image leaves the draft without it, with the reason.
+    const art = await illustrateDraft(env, { body: post.body, plans: post.images, baseName: post.slug });
     // Drafts are returned for human review — never auto-published from here.
-    return NextResponse.json({ post, status: 'draft' });
+    return NextResponse.json({
+      post: { ...post, body: art.body, coverImage: art.coverImage, imageNotes: art.errors },
+      status: 'draft',
+    });
   } catch (err) {
     console.error('Blog generation error:', err);
     return NextResponse.json({ error: String(err instanceof Error ? err.message : err) }, { status: 500 });

@@ -5,6 +5,7 @@ import { getDb } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { getBlogSchedule } from '@/lib/settings';
 import { writerStatus } from '@/lib/ai-writer';
+import { imagesStatus } from '@/lib/blog-images';
 
 // Server component: a checklist of what the blog pipeline needs before it can
 // publish anything. Shows only yes/no and counts — never a secret's value.
@@ -34,11 +35,19 @@ export default async function BlogReadiness() {
   }
 
   const writer = writerStatus(env);
+  const images = imagesStatus(env);
   const steps: { done: boolean; label: string; fix: string }[] = [
     {
       done: writer.configured,
       label: writer.configured ? `Writer AI: ${writer.label}` : 'Writer AI key (OPENAI_API_KEY or ANTHROPIC_API_KEY)',
       fix: `Writes the drafts. ${writer.problem || ''}`.trim(),
+    },
+    {
+      done: images.configured,
+      label: images.configured ? `Images: ${images.model}` : 'Image bindings (AI + BLOG_IMAGES)',
+      fix: images.configured
+        ? 'Draws a cover and two in-article illustrations per post.'
+        : `Optional — posts publish without images. ${images.problem || ''}`.trim(),
     },
     {
       done: Boolean(env.DATAFORSEO_LOGIN && env.DATAFORSEO_PASSWORD),

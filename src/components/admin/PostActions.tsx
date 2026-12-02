@@ -3,29 +3,56 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-type Action = 'publish' | 'unpublish' | 'delete';
+type Action = 'publish' | 'unpublish' | 'delete' | 'images';
 
 /** Per-row editorial buttons for /admin/blog. */
-export default function PostActions({ id, slug, status, live }: { id: string; slug: string; status: string; live: boolean }) {
+export default function PostActions({
+  id,
+  slug,
+  status,
+  live,
+  hasImages = true,
+}: {
+  id: string;
+  slug: string;
+  status: string;
+  live: boolean;
+  /** False for posts written before illustrations existed: shows "Add images". */
+  hasImages?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState('');
+  const [note, setNote] = useState('');
 
   if (!live) return <span className="text-xs text-slate-400">Demo</span>;
 
   const run = async (action: Action) => {
     if (action === 'delete' && !window.confirm('Delete this post permanently? This cannot be undone.')) return;
+    if (
+      action === 'images' &&
+      status === 'published' &&
+      !window.confirm('Draw 3 AI illustrations and add them to this live post (cover + 2 in the article)?')
+    )
+      return;
     setBusy(action);
     setError('');
+    setNote('');
     try {
       const res = await fetch('/api/admin/blog/posts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; images?: number; imageErrors?: string[] };
       if (!res.ok) setError(data.error || 'Failed');
-      else router.refresh();
+      else {
+        if (action === 'images') {
+          const failed = data.imageErrors?.length ? ` — ${data.imageErrors.length} failed: ${data.imageErrors[0]}` : '';
+          setNote(`Added ${data.images ?? 0} image${data.images === 1 ? '' : 's'}${failed}`);
+        }
+        router.refresh();
+      }
     } catch {
       setError('Network error');
     } finally {
@@ -50,10 +77,22 @@ export default function PostActions({ id, slug, status, live }: { id: string; sl
           {busy === 'publish' ? '…' : 'Publish'}
         </button>
       )}
+      {!hasImages && (
+        <button
+          type="button"
+          disabled={!!busy}
+          onClick={() => run('images')}
+          title="Draw a cover and two in-article illustrations (takes up to a minute)"
+          className={`${btn} border-blue-200 text-blue-700 hover:bg-blue-50`}
+        >
+          {busy === 'images' ? 'Drawing…' : 'Add images'}
+        </button>
+      )}
       <button type="button" disabled={!!busy} onClick={() => run('delete')} className={`${btn} border-red-200 text-red-600 hover:bg-red-50`}>
         {busy === 'delete' ? '…' : 'Delete'}
       </button>
       {error && <span className="text-xs text-red-600">{error}</span>}
+      {note && <span className="text-xs text-emerald-700">{note}</span>}
     </div>
   );
 }

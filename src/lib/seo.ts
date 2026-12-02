@@ -18,10 +18,13 @@ export function pageMetadata(opts: {
   /** Set when `title` already names the brand (e.g. "CarVinLookup vs. Carfax"). */
   absoluteTitle?: boolean;
   ogAlt?: string;
+  /** A page-specific social image (e.g. a blog post's cover); defaults to the site card. */
+  image?: { url: string; width: number; height: number } | null;
   type?: 'website' | 'article';
   robots?: Metadata['robots'];
 }): Metadata {
   const { title, description, path, ogAlt, type = 'website', robots } = opts;
+  const og = opts.image || OG_IMAGE;
   // Google truncates titles past ~60 chars; rather than cut the page's own
   // words, drop the " | CarVinLookup" suffix when it would push past that.
   const absoluteTitle = opts.absoluteTitle || `${title} | ${SITE_NAME}`.length > 60;
@@ -38,9 +41,9 @@ export function pageMetadata(opts: {
       title: fullTitle,
       description,
       url,
-      images: [{ ...OG_IMAGE, alt: ogAlt ?? title }],
+      images: [{ ...og, alt: ogAlt ?? title }],
     },
-    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [OG_IMAGE.url] },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [og.url] },
     ...(robots ? { robots } : {}),
   };
 }
