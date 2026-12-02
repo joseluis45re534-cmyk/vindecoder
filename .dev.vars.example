@@ -36,7 +36,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 # ANTHROPIC_MODEL=claude-opus-4-8
 # BLOG_AI_PROVIDER=openai                      # force "openai" or "anthropic" for blog drafts
 # Blog illustrations use the AI (Workers AI) and BLOG_IMAGES (R2) bindings in wrangler.toml.
-# BLOG_IMAGE_MODEL=@cf/black-forest-labs/flux-2-klein-4b   # default
+# BLOG_IMAGE_MODEL=@cf/black-forest-labs/flux-2-dev        # default
 # BLOG_IMAGES_ENABLED=false                    # turn images off
 # Bearer token required to trigger /api/cron/blog from a scheduler
 CRON_SECRET=replace-with-random-token

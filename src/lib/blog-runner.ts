@@ -7,6 +7,7 @@ import { keywords, posts } from '@/db/schema';
 import { generatePost } from '@/lib/content-pipeline';
 import { writerStatus } from '@/lib/ai-writer';
 import { illustrateDraft } from '@/lib/blog-images';
+import { loadLibrary } from '@/lib/image-library';
 import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
 import { isRetiredBlogSlug } from '@/lib/retired-blog-slugs';
 
@@ -17,6 +18,8 @@ export interface RunResult {
   status?: 'published' | 'in_review';
   /** Illustrations placed in the post (cover included). */
   images?: number;
+  /** How many of them came from the library instead of being drawn. */
+  imagesReused?: number;
   /** Why an image is missing — the post is saved either way. */
   imageErrors?: string[];
   error?: string;
@@ -77,9 +80,11 @@ export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: 
   for (const kw of queued) {
     await db.update(keywords).set({ status: 'drafting' }).where(eq(keywords.id, kw.id));
     try {
-      const draft = await generatePost(env, kw.term, kw.intent || 'informational');
+      // Reloaded per post, so the second post of a run can reuse the first one's images.
+      const library = await loadLibrary(env);
+      const draft = await generatePost(env, kw.term, kw.intent || 'informational', library);
       // Images never block a post: on failure it is saved without them.
-      const art = await illustrateDraft(env, { body: draft.body, plans: draft.images, baseName: draft.slug });
+      const art = await illustrateDraft(env, { body: draft.body, plans: draft.images, baseName: draft.slug, library });
       const slug = await uniqueSlug(db, draft.slug);
       const shouldPublish = sched.autoPublish && draft.qualityScore >= sched.minQualityToPublish;
       const status: 'published' | 'in_review' = shouldPublish ? 'published' : 'in_review';
@@ -108,6 +113,7 @@ export async function runBatch(env: Partial<Env>, opts: { qty?: number; force?: 
         qualityScore: draft.qualityScore,
         status,
         images: art.images.length,
+        imagesReused: art.images.filter((i) => i.reused).length,
         ...(art.errors.length ? { imageErrors: art.errors } : {}),
       });
     } catch (err) {

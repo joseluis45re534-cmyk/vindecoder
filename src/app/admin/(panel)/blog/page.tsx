@@ -5,6 +5,7 @@ import BlogStudio from '@/components/admin/BlogStudio';
 import BlogAutomation from '@/components/admin/BlogAutomation';
 import PostActions from '@/components/admin/PostActions';
 import BlogReadiness from '@/components/admin/BlogReadiness';
+import ImageLibrary from '@/components/admin/ImageLibrary';
 import { hasBlogImages } from '@/lib/blog-images';
 
 export const runtime = 'edge';
@@ -85,6 +86,8 @@ export default async function AdminBlogPage() {
         </table>
         </div>
       </div>
+
+      <ImageLibrary />
 
       <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-sm text-amber-900">
         <p className="font-bold mb-1">On automation &amp; AI content</p>

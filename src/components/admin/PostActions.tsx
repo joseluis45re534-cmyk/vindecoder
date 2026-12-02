@@ -17,7 +17,7 @@ export default function PostActions({
   slug: string;
   status: string;
   live: boolean;
-  /** False for posts written before illustrations existed: shows "Add images". */
+  /** Shows "Add images" when false, "Redo images" when true. */
   hasImages?: boolean;
 }) {
   const router = useRouter();
@@ -31,8 +31,17 @@ export default function PostActions({
     if (action === 'delete' && !window.confirm('Delete this post permanently? This cannot be undone.')) return;
     if (
       action === 'images' &&
+      hasImages &&
+      !window.confirm(
+        'Replace the images in this post with a new set? The current ones stay in storage but are not offered to other posts.'
+      )
+    )
+      return;
+    if (
+      action === 'images' &&
+      !hasImages &&
       status === 'published' &&
-      !window.confirm('Draw 3 AI illustrations and add them to this live post (cover + 2 in the article)?')
+      !window.confirm('Add 3 AI illustrations to this live post (cover + 2 in the article)?')
     )
       return;
     setBusy(action);
@@ -42,14 +51,20 @@ export default function PostActions({
       const res = await fetch('/api/admin/blog/posts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, action }),
+        body: JSON.stringify({ id, action, ...(action === 'images' && hasImages ? { replace: true } : {}) }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; images?: number; imageErrors?: string[] };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        images?: number;
+        imagesReused?: number;
+        imageErrors?: string[];
+      };
       if (!res.ok) setError(data.error || 'Failed');
       else {
         if (action === 'images') {
           const failed = data.imageErrors?.length ? ` — ${data.imageErrors.length} failed: ${data.imageErrors[0]}` : '';
-          setNote(`Added ${data.images ?? 0} image${data.images === 1 ? '' : 's'}${failed}`);
+          const reused = data.imagesReused ? ` (${data.imagesReused} from the library)` : '';
+          setNote(`Added ${data.images ?? 0} image${data.images === 1 ? '' : 's'}${reused}${failed}`);
         }
         router.refresh();
       }
@@ -77,17 +92,15 @@ export default function PostActions({
           {busy === 'publish' ? '…' : 'Publish'}
         </button>
       )}
-      {!hasImages && (
-        <button
-          type="button"
-          disabled={!!busy}
-          onClick={() => run('images')}
-          title="Draw a cover and two in-article illustrations (takes up to a minute)"
-          className={`${btn} border-blue-200 text-blue-700 hover:bg-blue-50`}
-        >
-          {busy === 'images' ? 'Drawing…' : 'Add images'}
-        </button>
-      )}
+      <button
+        type="button"
+        disabled={!!busy}
+        onClick={() => run('images')}
+        title="A cover and two in-article illustrations, from the library or newly drawn (takes a minute or two)"
+        className={`${btn} border-blue-200 text-blue-700 hover:bg-blue-50`}
+      >
+        {busy === 'images' ? 'Drawing…' : hasImages ? 'Redo images' : 'Add images'}
+      </button>
       <button type="button" disabled={!!busy} onClick={() => run('delete')} className={`${btn} border-red-200 text-red-600 hover:bg-red-50`}>
         {busy === 'delete' ? '…' : 'Delete'}
       </button>

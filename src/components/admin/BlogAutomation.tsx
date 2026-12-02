@@ -305,7 +305,7 @@ export default function BlogAutomation() {
         published?: number;
         inReview?: number;
         error?: string;
-        results?: { keyword: string; error?: string; images?: number; imageErrors?: string[] }[];
+        results?: { keyword: string; error?: string; images?: number; imagesReused?: number; imageErrors?: string[] }[];
       };
       if (res.ok) {
         // A failed draft is re-queued and reported per keyword — show why.
@@ -316,9 +316,10 @@ export default function BlogAutomation() {
         // Images never block a post; say how many were drawn and why any were not.
         const drafted = (d.results || []).filter((r) => !r.error);
         const pics = drafted.reduce((n, r) => n + (r.images || 0), 0);
+        const reused = drafted.reduce((n, r) => n + (r.imagesReused || 0), 0);
         const picErr = drafted.flatMap((r) => r.imageErrors || []);
         const images = drafted.length
-          ? ` Images: ${pics} of ${drafted.length * 3}.${picErr.length ? ` Image problems: ${[...new Set(picErr)].join(' | ')}` : ''}`
+          ? ` Images: ${pics} of ${drafted.length * 3}${reused ? ` (${reused} from the library)` : ''}.${picErr.length ? ` Image problems: ${[...new Set(picErr)].join(' | ')}` : ''}`
           : '';
         setRunMsg((d.message || `Generated ${d.generated} — ${d.published} published, ${d.inReview} in review.`) + images + problems);
         await loadKeywords();

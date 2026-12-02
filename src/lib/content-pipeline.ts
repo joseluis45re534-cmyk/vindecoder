@@ -10,7 +10,7 @@
 
 import type { Env } from '@/db';
 import { writeText } from '@/lib/ai-writer';
-import { IMAGES_PER_POST, type ImagePlan } from '@/lib/blog-images';
+import { IMAGES_PER_POST, libraryFor, type ImagePlan, type LibraryImage } from '@/lib/blog-images';
 
 export interface ContentBrief {
   keyword: string;
@@ -65,11 +65,12 @@ const IMAGES_JSON_SCHEMA = {
   items: {
     type: 'object',
     additionalProperties: false,
-    required: ['prompt', 'alt', 'section'],
+    required: ['prompt', 'alt', 'section', 'reuse'],
     properties: {
       prompt: { type: 'string' },
       alt: { type: 'string' },
       section: { type: 'string' },
+      reuse: { type: 'string' },
     },
   },
 };
@@ -100,15 +101,23 @@ const IMAGE_PLAN_SCHEMA = {
 };
 
 // What the writer must follow when it describes the illustrations. The image
-// model gets these scenes wrapped in a house style plus hard "no text / no
-// logos / no faces" rules (buildPrompt in blog-images.ts).
+// model gets these scenes wrapped in a house style (buildPrompt in
+// blog-images.ts) and draws whatever is named, so briefs say only what IS there.
 const IMAGE_RULES = `"images" — exactly ${IMAGES_PER_POST} illustrations:
 - images[0] is the cover for the whole article: set "section" to "".
 - images[1] and images[2] each illustrate a DIFFERENT ## section: set "section" to that heading's exact text.
-- "prompt": one or two sentences describing a concrete, realistic scene a photographer could shoot for that part of the article (vehicles, parts, a dashboard, a car lot, a mechanic's bay, hands holding a phone or a flashlight, an auction yard, flood-damaged interior…). Generic vehicles only: never name a real brand or model. Nothing that must be read: no text, numbers, VIN characters, license plates, screens with writing, documents or logos. No recognizable faces.
-- "alt": a plain description of what the picture shows, under 120 characters, without "image of" or "photo of".`;
+- "prompt": one or two sentences a photographer could shoot: ONE clear subject in a simple, physically ordinary setting that shows what the section is about (a hand with a flashlight at a door jamb, water stains on a car's carpet, worn brake pedal rubber, rows of cars at an auction yard, a sedan parked on a driveway…). Prefer close-ups and side views, with badges and plates out of the shot. Any person appears only as hands or from behind. Ordinary unnamed vehicles: never a real brand or model. Pick scenes that make sense without anything readable in them.
+- Say only what is in the frame. Never write "no…", "without…" or "avoid…": the image model draws the things you name.
+- "alt": a plain description of what the picture shows, under 120 characters, without "image of" or "photo of".
+- "reuse": an id from the picture library below when that picture already shows what this section (or the cover) needs, else "". Reusing saves money, so prefer it when the picture truly fits the text; never force an unrelated one. Use each id at most once, and an id marked [cover taken] only for images[1] or images[2]. Always fill in prompt and alt too.`;
 
-function toPlans(raw: unknown): ImagePlan[] {
+/** The stored pictures the writer may reuse, as "P1: what it shows". */
+function libraryPrompt(offered: LibraryImage[]): string {
+  if (!offered.length) return 'Picture library: empty, so set every "reuse" to "".';
+  return `Picture library:\n${offered.map((i, n) => `P${n + 1}${i.isCover ? ' [cover taken]' : ''}: ${i.alt}`).join('\n')}`;
+}
+
+function toPlans(raw: unknown, offered: LibraryImage[]): ImagePlan[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object')
@@ -116,6 +125,7 @@ function toPlans(raw: unknown): ImagePlan[] {
       prompt: typeof x.prompt === 'string' ? x.prompt.trim().slice(0, 600) : '',
       alt: typeof x.alt === 'string' ? x.alt.trim().slice(0, 160) : '',
       section: typeof x.section === 'string' ? x.section.trim().slice(0, 200) : '',
+      reuse: typeof x.reuse === 'string' ? offered[Number(/^P(\d+)$/.exec(x.reuse.trim())?.[1]) - 1]?.file : undefined,
     }))
     .filter((p) => p.prompt)
     .slice(0, IMAGES_PER_POST);
@@ -125,7 +135,13 @@ function toPlans(raw: unknown): ImagePlan[] {
  * Image briefs for an article that already exists (e.g. posts published before
  * images were added). The body's ## headings are what "section" refers to.
  */
-export async function planImages(env: Partial<Env>, title: string, body: string): Promise<ImagePlan[]> {
+export async function planImages(
+  env: Partial<Env>,
+  title: string,
+  body: string,
+  library: LibraryImage[] = [],
+): Promise<ImagePlan[]> {
+  const offered = libraryFor(library, `${title} ${body.slice(0, 3000)}`);
   const headings = body
     .split('\n')
     .map((l) => /^##\s+(.+?)\s*#*\s*$/.exec(l.trim())?.[1])
@@ -140,7 +156,9 @@ Article (Markdown):
 ${body.slice(0, 12000)}
 
 Return JSON {"images": [...]} where:
-${IMAGE_RULES}`;
+${IMAGE_RULES}
+
+${libraryPrompt(offered)}`;
   const { text } = await writeText(env, {
     system: 'You are the photo editor for a U.S. used-car buying guide. You brief a photographer; you never invent facts.',
     user,
@@ -148,7 +166,7 @@ ${IMAGE_RULES}`;
     jsonSchema: IMAGE_PLAN_SCHEMA,
   });
   try {
-    return toPlans((JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as { images?: unknown }).images);
+    return toPlans((JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as { images?: unknown }).images, offered);
   } catch {
     return [];
   }
@@ -158,8 +176,10 @@ ${IMAGE_RULES}`;
 export async function generatePost(
   env: Partial<Env>,
   keyword: string,
-  intent: ContentBrief['intent'] = 'informational'
+  intent: ContentBrief['intent'] = 'informational',
+  library: LibraryImage[] = []
 ): Promise<GeneratedPost> {
+  const offered = libraryFor(library, keyword);
   const user = `Write a complete, publish-ready article targeting the search intent of: "${keyword}".
 
 Audience: U.S. used-car buyers. Intent: ${intent}.
@@ -169,10 +189,12 @@ Return your answer as JSON with exactly these keys and nothing else:
   "title": "compelling, specific H1 (50-60 chars, includes the topic naturally)",
   "description": "meta description, 150-160 chars, compelling, includes the keyword naturally",
   "body": "the full article in GitHub-flavored Markdown, 700-1100 words, starting at ## (no H1 in the body)",
-  "images": [ { "prompt": "…", "alt": "…", "section": "" }, { … }, { … } ]
+  "images": [ { "prompt": "…", "alt": "…", "section": "", "reuse": "" }, { … }, { … } ]
 }
 
-${IMAGE_RULES}`;
+${IMAGE_RULES}
+
+${libraryPrompt(offered)}`;
 
   const { text: raw, model } = await writeText(env, {
     system: SYSTEM_PROMPT,
@@ -203,7 +225,7 @@ ${IMAGE_RULES}`;
     qualityScore: score,
     qualityNotes: notes,
     model,
-    images: toPlans(parsed.images),
+    images: toPlans(parsed.images, offered),
   };
 }
 

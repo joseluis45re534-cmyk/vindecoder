@@ -1,23 +1,31 @@
 // Blog illustrations: three per post — a cover plus two inside the article —
-// drawn by Cloudflare Workers AI (FLUX.2 [klein] 4B by default) from prompts the
-// writer model returns with the draft, stored in R2 (binding BLOG_IMAGES) and
-// served from /blog-img/<file> on our own domain (src/app/blog-img/[file]).
+// drawn by Cloudflare Workers AI (FLUX.2 [dev] by default) from briefs the writer
+// model returns with the draft, stored in R2 (binding BLOG_IMAGES) and served
+// from /blog-img/<file> on our own domain (src/app/blog-img/[file]). A brief that
+// matches a picture we already have reuses it (src/lib/image-library.ts).
 //
 // Images are optional: when the AI/R2 bindings are missing or a generation fails,
 // the post is still saved — without that image — and the reason is reported.
-// They are illustrations, not photos of a specific vehicle: prompts forbid text,
-// VINs, plates, logos and recognizable people, and the page labels each one
-// "AI-generated illustration".
+// They are illustrations, not photos of a specific vehicle, and the page labels
+// each one "AI-generated illustration".
 
 import type { Env } from '@/db';
 
-export const DEFAULT_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
+export const DEFAULT_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-dev';
 export const IMAGE_WIDTH = 1280;
 export const IMAGE_HEIGHT = 720;
 export const IMAGE_PATH = '/blog-img/';
 export const IMAGES_PER_POST = 3;
 const FILE_RE = /^[a-z0-9][a-z0-9-]{0,118}\.(jpg|png|webp)$/;
-const GEN_TIMEOUT_MS = 90_000;
+const GEN_TIMEOUT_MS = 180_000;
+// FLUX.2 [dev] bills 37.5 neurons per 512x512 tile per step; 1280x720 counts as 4
+// tiles. 22 steps = 3,300 neurons an image, so one post (9,900) fits Cloudflare's
+// free 10,000 a day. Raising this (or the size) makes every post cost money.
+const DEV_STEPS = 22;
+/** A picture may appear in at most this many posts, so the blog doesn't look repetitive. */
+const MAX_USES = 3;
+/** Matches our image URLs inside Markdown; group 1 is the file name. */
+export const BLOG_IMAGE_URL_RE = /\]\(\/blog-img\/([a-z0-9-]+\.(?:jpg|png|webp))\)/g;
 
 /** What the writer model asks for: a scene, its alt text, and where it goes. */
 export interface ImagePlan {
@@ -25,12 +33,35 @@ export interface ImagePlan {
   alt: string;
   /** Exact text of the ## heading it illustrates; "" for the cover. */
   section: string;
+  /** Library file the writer chose because it already shows this scene. */
+  reuse?: string;
 }
 
 export interface PostImage {
   url: string;
   alt: string;
   section: string;
+  /** True when it came from the library instead of being drawn. */
+  reused?: boolean;
+}
+
+/** One stored picture (see src/lib/image-library.ts). */
+export interface LibraryImage {
+  file: string;
+  alt: string;
+  scene: string;
+  model: string;
+  /** False when an admin ruled it out or an older, weaker model drew it. */
+  reusable: boolean;
+  /** Number of posts showing it. */
+  uses: number;
+  /** Already some post's cover: covers are never repeated. */
+  isCover: boolean;
+}
+
+/** Models whose pictures stay out of new posts (distorted cars, garbled lettering). */
+export function isLowQualityModel(model: string): boolean {
+  return /klein-4b|schnell/.test(model);
 }
 
 /** A stored file name we serve, e.g. "how-to-check-a-vin-1-k3x9qa.jpg". */
@@ -64,17 +95,18 @@ export function imagesStatus(env: Partial<Env>): ImagesStatus {
   return { configured: !problem, model, problem };
 }
 
-const STYLE = 'Realistic editorial photograph for a U.S. used-car buying guide, natural light, sharp detail, 16:9 composition.';
-const RULES =
-  'No text, letters, numbers, VIN characters, license plates, logos, brand badges, watermarks or paperwork with writing. No recognizable people or faces.';
+// FLUX has no negative prompt: naming something ("no text, no plates") tends to
+// draw it, and "no faces" smeared them. Say only what should be in the frame.
+const STYLE =
+  'Documentary photograph, 35mm lens, natural daylight, true-to-life color, realistic materials and everyday wear.';
+const FRAME = 'Plain, unbranded vehicles with smooth blank surfaces. One clear subject, simple believable setting.';
 
-/** The writer's scene description wrapped in our house style and hard rules. */
+/** The writer's scene description wrapped in our house style. */
 export function buildPrompt(subject: string): string {
   const scene = subject.replace(/\s+/g, ' ').trim().slice(0, 600);
-  return `${STYLE} ${scene}${/[.!?]$/.test(scene) ? '' : '.'} ${RULES}`;
+  return `${STYLE} ${scene}${/[.!?]$/.test(scene) ? '' : '.'} ${FRAME}`;
 }
 
-/** Alt text that can't break out of Markdown image syntax. */
 export function cleanAlt(alt: string): string {
   return alt.replace(/[[\]()\n\r]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
 }
@@ -121,6 +153,7 @@ async function runModel(env: Partial<Env>, model: string, prompt: string, seed: 
     form.append('width', String(IMAGE_WIDTH));
     form.append('height', String(IMAGE_HEIGHT));
     form.append('seed', String(seed));
+    if (model.includes('flux-2-dev')) form.append('steps', String(DEV_STEPS)); // klein's steps are fixed
     const req = new Request('http://form.local', { method: 'POST', body: form });
     call = ai.run(model, { multipart: { body: req.body, contentType: req.headers.get('content-type') || 'multipart/form-data' } });
   } else if (model.includes('flux-1-schnell')) {
@@ -150,33 +183,137 @@ function fileBase(name: string): string {
   );
 }
 
+/** Metadata travels in an HTTP header, so keep it plain ASCII. */
+function ascii(s: string, max: number): string {
+  return s
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, '-')
+    .replace(/[^\x20-\x7e]/g, '')
+    .slice(0, max);
+}
+
+const STOP = new Set(
+  'the and for with from its are near under over into beside behind while that this used car vehicle photograph photo realistic generic plain ordinary close view showing seen'.split(
+    ' ',
+  ),
+);
+const words = (s: string) =>
+  new Set(
+    s
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 2 && !STOP.has(w)),
+  );
+/** Share of meaningful words two descriptions have in common (0-1). */
+function overlap(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let n = 0;
+  for (const w of a) if (b.has(w)) n++;
+  return n / (a.size + b.size - n);
+}
+
+function canUse(img: LibraryImage, asCover: boolean, taken: Set<string>): boolean {
+  return img.reusable && !taken.has(img.file) && img.uses < MAX_USES && !(asCover && img.isCover);
+}
+
 /**
- * Draw up to three images and store them in R2. Order is kept (the cover
- * first); a failed image is skipped and its reason added to `errors`.
+ * The stored picture to use for a brief, or null to draw a new one: the one the
+ * writer picked from the library, else one described in nearly the same words
+ * (the writer only sees the most relevant part of a large library).
+ */
+export function findLibraryImage(
+  library: LibraryImage[],
+  plan: ImagePlan,
+  asCover: boolean,
+  taken: Set<string> = new Set(),
+): LibraryImage | null {
+  const usable = library.filter((i) => canUse(i, asCover, taken));
+  const picked = plan.reuse && usable.find((i) => i.file === plan.reuse);
+  if (picked) return picked;
+  const want = words(plan.alt);
+  if (want.size < 3) return null;
+  let best: LibraryImage | null = null;
+  let bestScore = 0.6;
+  for (const i of usable) {
+    const score = overlap(want, words(i.alt));
+    if (score > bestScore || (score === bestScore && !best)) {
+      best = i;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** The pictures worth offering the writer for a topic: most related first, then newest. */
+export function libraryFor(library: LibraryImage[], topic: string, max = 60): LibraryImage[] {
+  const want = words(topic);
+  return library
+    .filter((i) => canUse(i, false, new Set()))
+    .map((i, n) => {
+      const has = words(`${i.alt} ${i.scene}`);
+      return { i, n, score: [...has].filter((w) => want.has(w)).length };
+    })
+    .sort((a, b) => b.score - a.score || a.n - b.n)
+    .slice(0, max)
+    .map((x) => x.i);
+}
+
+function friendlyError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/4006|daily free allocation/i.test(msg)) {
+    return "Cloudflare's free daily AI allowance is used up - it resets at 00:00 UTC, or turn on the Workers Paid plan.";
+  }
+  return msg;
+}
+
+/**
+ * Up to three images, cover first: reused from the library when it already has
+ * the scene, otherwise drawn and stored (which adds them to the library). A
+ * failed image is skipped and its reason added to `errors`.
  */
 export async function generateImages(
   env: Partial<Env>,
   plans: ImagePlan[],
   baseName: string,
+  library: LibraryImage[] = [],
 ): Promise<{ images: PostImage[]; errors: string[] }> {
   const status = imagesStatus(env);
   if (!status.configured) return { images: [], errors: [status.problem || 'Images are not configured'] };
   const wanted = plans.filter((p) => p && typeof p.prompt === 'string' && p.prompt.trim()).slice(0, IMAGES_PER_POST);
   if (!wanted.length) return { images: [], errors: ['The writer returned no image descriptions'] };
 
+  // Pick reused pictures first, one by one, so a post never shows the same one twice.
+  const taken = new Set<string>();
+  const found = wanted.map((plan, i) => {
+    const hit = findLibraryImage(library, plan, i === 0, taken);
+    if (hit) taken.add(hit.file);
+    return hit;
+  });
+
   const base = fileBase(baseName);
   const settled = await Promise.allSettled(
-    wanted.map(async (plan, i) => {
-      const bytes = await runModel(env, status.model, buildPrompt(plan.prompt), Math.floor(Math.random() * 2_147_483_647));
+    wanted.map(async (plan, i): Promise<PostImage> => {
+      const section = (plan.section || '').trim();
+      const hit = found[i];
+      if (hit) return { url: `${IMAGE_PATH}${hit.file}`, alt: cleanAlt(hit.alt), section, reused: true };
+
+      const draw = () => runModel(env, status.model, buildPrompt(plan.prompt), Math.floor(Math.random() * 2_147_483_647));
+      // "Capacity temporarily exceeded" (3040) happens on the big model: one retry.
+      const bytes = await draw().catch(async (err: unknown) => {
+        if (!/3040|capacity/i.test(String(err))) throw err;
+        await new Promise((r) => setTimeout(r, 3000));
+        return draw();
+      });
       const type = detectImageType(bytes);
       if (!type) throw new Error('the model returned an unknown image format');
       const file = `${base}-${i + 1}-${crypto.randomUUID().slice(0, 6)}.${type.ext}`;
       const alt = cleanAlt(plan.alt || '') || 'Illustration for this guide';
       await env.BLOG_IMAGES!.put(file, bytes, {
         httpMetadata: { contentType: type.contentType, cacheControl: 'public, max-age=31536000, immutable' },
-        customMetadata: { alt, model: status.model },
+        customMetadata: { alt: ascii(alt, 200), scene: ascii(plan.prompt, 600), model: status.model },
       });
-      return { url: `${IMAGE_PATH}${file}`, alt, section: (plan.section || '').trim() };
+      return { url: `${IMAGE_PATH}${file}`, alt, section };
     }),
   );
 
@@ -184,9 +321,17 @@ export async function generateImages(
   const errors: string[] = [];
   settled.forEach((r, i) => {
     if (r.status === 'fulfilled') images.push(r.value);
-    else errors.push(`Image ${i + 1}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`.slice(0, 300));
+    else errors.push(`Image ${i + 1}: ${friendlyError(r.reason)}`.slice(0, 300));
   });
   return { images, errors };
+}
+
+/** The article without our illustrations (before drawing a fresh set). */
+export function stripBlogImages(body: string): string {
+  return body
+    .replace(/^!\[[^\]\n]*\]\(\/blog-img\/[^)\s]+\)[ \t]*$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 const norm = (s: string) =>
@@ -258,9 +403,9 @@ export function insertImages(body: string, inline: PostImage[]): string {
  */
 export async function illustrateDraft(
   env: Partial<Env>,
-  opts: { body: string; plans: ImagePlan[]; baseName: string },
+  opts: { body: string; plans: ImagePlan[]; baseName: string; library?: LibraryImage[] },
 ): Promise<{ body: string; coverImage: string | null; images: PostImage[]; errors: string[] }> {
-  const { images, errors } = await generateImages(env, opts.plans, opts.baseName);
+  const { images, errors } = await generateImages(env, opts.plans, opts.baseName, opts.library);
   if (errors.length) console.error(`Blog images for "${opts.baseName}": ${errors.join(' | ')}`);
   const [cover, ...inline] = images;
   return { body: insertImages(opts.body, inline), coverImage: cover?.url ?? null, images, errors };
