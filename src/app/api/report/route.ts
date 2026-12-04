@@ -11,9 +11,8 @@ import {
   VinCheckRateLimitError,
   VinCheckTimeoutError,
 } from '@/lib/vincheck';
-import { goodcarBrandImageUrl } from '@/lib/goodcar'; // provider-agnostic make-logo fallback
-import { getCachedReport, setCachedReport } from '@/lib/report-cache';
-import { exactVinPhoto } from '@/lib/vehicle-api';
+import { getCachedReport, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
+import { completeReport, clientReport } from '@/lib/report-build';
 import { verifyReportEntitlement } from '@/lib/report-entitlement';
 import { logLookup, currentUserEmail } from '@/lib/activity-log';
 
@@ -33,16 +32,19 @@ export async function POST(request: Request) {
   const country = request.headers.get('cf-ipcountry') || null;
   const email = await currentUserEmail();
 
-  // Idempotent: a paid user re-viewing hits our cache and never re-queries VinCheck.
+  // Idempotent: a paid user re-viewing hits our cache and never re-queries the paid
+  // report. The cached payload is re-mapped (picks up mapping fixes) and gets the
+  // free supplement (preview photos, auction lot) if it doesn't have it yet.
   const cached = await getCachedReport(env, vin);
   if (cached) {
-    if (!cached.brandImageUrl) cached.brandImageUrl = goodcarBrandImageUrl(cached.specs?.make);
+    const { report, changed } = await completeReport(env, vin, cached);
+    if (changed) await updateCachedReportData(env, vin, report);
     await logLookup(env, {
       vin, type: 'report', status: 'cached', email, country,
-      make: cached.specs?.make, model: cached.specs?.model, year: cached.specs?.year,
-      recordsFound: cached.dataPointCount,
+      make: report.specs?.make, model: report.specs?.model, year: report.specs?.year,
+      recordsFound: report.dataPointCount,
     });
-    return NextResponse.json({ success: true, vin, report: cached, cached: true });
+    return NextResponse.json({ success: true, vin, report: clientReport(report), cached: true });
   }
 
   if (!env.VINCHECK_API_KEY) {
@@ -50,25 +52,19 @@ export async function POST(request: Request) {
   }
 
   try {
-    // PAID VinCheck report + best-effort exact-VIN photo (key-free), in parallel.
-    // Idempotency-Key defaults to `report:{vin}` inside getFullReport, so retries
-    // never double-charge and VinCheck's own 30-day VIN cache is honored.
-    const [report, photoUrl] = await Promise.all([
-      getFullReport(vin), // PAID — charged on success only; safe to retry (idempotent)
-      exactVinPhoto(vin),
-    ]);
-    if (!report.photoUrl && photoUrl) {
-      report.photoUrl = photoUrl;
-      report.photos = [photoUrl];
-    }
-    report.brandImageUrl = goodcarBrandImageUrl(report.specs?.make);
+    // PAID VinCheck report. Idempotency-Key defaults to `report:{vin}` inside
+    // getFullReport, so retries never double-charge and VinCheck's own 30-day VIN
+    // cache is honored. Then the free supplement (preview photos, auction lot,
+    // exact-VIN retail photo) fills what the paid payload leaves out.
+    const paid = await getFullReport(vin); // PAID: charged on success only; safe to retry (idempotent)
+    const { report } = await completeReport(env, vin, paid);
     await setCachedReport(env, vin, report);
     await logLookup(env, {
       vin, type: 'report', status: 'ok', email, country,
       make: report.specs?.make, model: report.specs?.model, year: report.specs?.year,
       recordsFound: report.dataPointCount,
     });
-    return NextResponse.json({ success: true, vin, report });
+    return NextResponse.json({ success: true, vin, report: clientReport(report) });
   } catch (err) {
     if (err instanceof VinCheckNotFoundError) {
       return NextResponse.json({ error: 'No records found for this VIN.', notFound: true }, { status: 404 });

@@ -3,17 +3,24 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   Loader2, FileText, AlertTriangle, Car, Gauge, ShieldCheck, BadgeDollarSign, Gavel, Bell, RefreshCw, CheckCircle2, Download,
+  Camera, FlaskConical, ListPlus,
 } from 'lucide-react';
+import { recordFields, missingDetailsNote, damageElsewhereNote, riskScoreNote, riskEstimates, type RecordCounts } from '@/lib/report-format';
+import { SUPPORT_EMAIL } from '@/lib/site';
+import { SRC } from '@/lib/sources';
 
-// ── VinCheck report shapes (see the partner example payloads) ──
+// ── Mapped report shapes (src/lib/vincheck.ts mapReport; partner example payloads) ──
 type Rec = Record<string, unknown>;
 interface RiskFactor { key?: string; label?: string; detail?: string; bad?: boolean }
 interface RiskProfile {
   tier?: string; score?: number; headline?: string; summary?: string; recommendation?: string; factors?: RiskFactor[];
+  /** Model likelihoods, 0–1 (e.g. priorTotalLoss: 0.7) — shown as estimates via riskEstimates(). */
+  probabilities?: Record<string, unknown>; confidence?: number;
 }
 interface TitleSection { brands?: Rec[]; issues?: Rec[]; history?: Rec[]; nmvtis?: unknown }
 interface TheftStatus { status?: string; flagged?: boolean }
 interface MarketValue { average?: number | null; low?: number | null; high?: number | null; currency?: string }
+interface OtherSection { key: string; label: string; records: unknown[] }
 
 interface ReportData {
   vin: string;
@@ -30,6 +37,10 @@ interface ReportData {
   marketValue?: MarketValue | null;
   titleBrands?: Rec[] | null;
   riskProfile?: RiskProfile | null;
+  recordsFound?: RecordCounts | null;
+  testMode?: boolean;
+  otherSections?: OtherSection[] | null;
+  addedAuctionRecords?: number;
   photoUrl?: string;
   brandImageUrl?: string;
   sectionCount?: number;
@@ -40,38 +51,75 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const asArr = (v: unknown): Rec[] => (Array.isArray(v) ? (v as Rec[]) : []);
 const s = (v: unknown): string => (v == null ? '' : String(v));
 
-type Tone = 'alert' | 'clear' | 'info' | 'muted';
+type Tone = 'alert' | 'clear' | 'info' | 'muted' | 'warn';
 const iconTone: Record<Tone, string> = {
   alert: 'text-rose-600 bg-rose-50',
   clear: 'text-emerald-600 bg-emerald-50',
   info: 'text-blue-600 bg-blue-50',
   muted: 'text-slate-400 bg-slate-100',
+  warn: 'text-amber-600 bg-amber-50',
 };
 const pillTone: Record<Tone, string> = {
   alert: 'text-rose-700 bg-rose-50',
   clear: 'text-emerald-700 bg-emerald-50',
   info: 'text-blue-700 bg-blue-50',
   muted: 'text-slate-400 bg-slate-100',
+  warn: 'text-amber-800 bg-amber-50',
 };
 
-// One record → its non-empty scalar key/value pairs (VinCheck records are
-// heterogeneous: titleHistory {date,type,state,mileage}, junkSalvage
-// {Disposition,"Date Obtained",…}, odometer {date,source,mileage}, …).
-function RecordRow({ rec }: { rec: Rec }) {
-  const entries = Object.entries(rec).filter(
-    ([, v]) => v != null && typeof v !== 'object' && String(v).trim() !== '',
-  );
-  if (!entries.length) return null;
+// One record → label/value cells (shared with the PDF via recordFields: nested
+// fields flattened, links clickable, long text such as a brand definition full width).
+function RecordRow({ rec }: { rec: unknown }) {
+  const fields = recordFields(rec);
+  if (!fields.length) return null;
   return (
     <div className="rounded-xl bg-white border border-slate-100 px-3.5 py-2.5">
       <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5">
-        {entries.map(([k, v]) => (
-          <div key={k} className="min-w-0">
-            <dt className="text-[10px] text-slate-400 uppercase tracking-wide truncate">{k}</dt>
-            <dd className="text-[12px] text-slate-800 font-medium">{s(v)}</dd>
+        {fields.map((f, i) => (
+          <div key={`${f.label}-${i}`} className={`min-w-0 ${f.long ? 'col-span-full' : ''}`}>
+            <dt className="text-[10px] text-slate-400 uppercase tracking-wide truncate" title={f.label}>{f.label}</dt>
+            <dd className="text-[12px] text-slate-800 font-medium break-words">
+              {f.href ? (
+                <a href={f.href} target="_blank" rel="noopener noreferrer nofollow" className="text-primary underline">
+                  Open link
+                </a>
+              ) : (
+                f.value
+              )}
+            </dd>
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+// Every photo on file, each opening full size. A photo whose link is dead is
+// removed instead of showing a broken image.
+function PhotoGallery({ photos }: { photos: string[] }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const ok = photos.filter((p) => !failed.includes(p));
+  if (!ok.length) return null;
+  return (
+    <div className="mb-5">
+      <div className="flex items-center gap-2 mb-2.5">
+        <Camera className="w-4 h-4 text-slate-400" aria-hidden="true" />
+        <p className="font-bold text-slate-900 text-sm">{plural(ok.length, 'photo')} of this vehicle</p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+        {ok.map((src, i) => (
+          <a key={src} href={src} target="_blank" rel="noopener noreferrer nofollow" className="block group" aria-label={`Open photo ${i + 1} full size`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={`Vehicle photo ${i + 1}`}
+              loading="lazy"
+              className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-200 bg-slate-100 group-hover:brightness-95 transition"
+              onError={() => setFailed((f) => (f.includes(src) ? f : [...f, src]))}
+            />
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
@@ -95,13 +143,14 @@ function SectionCard({
   );
 }
 
-function RiskBanner({ rp }: { rp: RiskProfile }) {
+function RiskBanner({ rp, note }: { rp: RiskProfile; note?: string | null }) {
   const tier = (rp.tier || '').toLowerCase();
   const grad =
     tier === 'high' || tier === 'severe' ? 'from-rose-500 to-rose-600'
       : tier === 'medium' || tier === 'elevated' || tier === 'moderate' ? 'from-amber-500 to-orange-600'
         : 'from-emerald-500 to-emerald-600';
   const score = typeof rp.score === 'number' ? rp.score : null;
+  const est = riskEstimates(rp);
   return (
     <div className={`rounded-2xl bg-gradient-to-br ${grad} text-white p-5 mb-5`}>
       <div className="flex items-start justify-between gap-4">
@@ -132,9 +181,28 @@ function RiskBanner({ rp }: { rp: RiskProfile }) {
           ))}
         </div>
       )}
+      {est && (
+        <div className="mt-4">
+          <p className="text-[11px] uppercase tracking-wide font-semibold text-white/80">Estimated likelihood</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-1.5">
+            {est.rows.map((r) => (
+              <div key={r.label} className="bg-white/10 rounded-lg px-2.5 py-1.5">
+                <p className="font-display font-bold text-base leading-none">{r.value}</p>
+                <p className="text-[11px] text-white/80 leading-tight mt-1">{r.label}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-white/85 leading-relaxed mt-2">{est.note}</p>
+        </div>
+      )}
+      {note && <p className="text-[11px] text-white/85 leading-relaxed mt-3">{note}</p>}
     </div>
   );
 }
+
+/** Status for a section the test key never sends (it has no count either), so a
+ *  test report can't say "none found" for it. */
+const TEST_NO_SECTION = 'Not in test data';
 
 function fmtMoney(n: number, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
@@ -144,8 +212,6 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
   const [report, setReport] = useState<ReportData | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'retry' | 'error' | 'notfound'>('loading');
   const [msg, setMsg] = useState('');
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const [brandFailed, setBrandFailed] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [dlError, setDlError] = useState('');
 
@@ -248,6 +314,7 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
   const title = (report?.titleHistory ?? null) as TitleSection | null;
   const brands = asArr(report?.titleBrands ?? title?.brands);
   const titleTimeline = asArr(title?.history);
+  const titleIssues = asArr(title?.issues);
   const salvage = asArr(report?.salvageTotalLoss);
   const accidents = asArr(report?.accidents);
   const odometer = asArr(report?.odometer);
@@ -259,6 +326,24 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
   const mv = (report?.marketValue ?? null) as MarketValue | null;
   const latestOdo = odometer.find((o) => /latest/i.test(s(o.date))) || odometer[0];
   const latestMileage = latestOdo ? s(latestOdo.mileage) : '';
+  const testMode = report?.testMode === true;
+  const rf = report?.recordsFound ?? null;
+  const others = Array.isArray(report?.otherSections) ? report.otherSections : [];
+
+  // A category the provider counted but sent no records for is never shown as
+  // clean: the card says how many were counted and why they're missing.
+  const counted = (n: number | undefined, one: string, many: string) =>
+    n && n > 0 ? { status: `${n.toLocaleString('en-US')} counted`, note: missingDetailsNote(n, one, many, testMode, SUPPORT_EMAIL) } : null;
+  const titleGap = !brands.length && !titleTimeline.length ? counted(rf?.titleRecords, 'title record', 'title records') : null;
+  const accidentGap = !accidents.length ? counted(rf?.accidentOrDamage, 'accident/damage record', 'accident/damage records') : null;
+  const odometerGap = !odometer.length ? counted(rf?.odometerReadings, 'odometer reading', 'odometer readings') : null;
+  const auctionGap = !auctions.length ? counted(rf?.auctionRecords, 'auction record', 'auction records') : null;
+  const recallGap = !recalls.length ? counted(rf?.recalls, 'recall', 'recalls') : null;
+  const photoGap = !photos.length ? counted(rf?.photos, 'photo', 'photos') : null;
+  const gapNote = (g: { note: string } | null) => (g ? <p className="text-[12px] text-amber-800 leading-relaxed">{g.note}</p> : null);
+  // No accident records beside a salvage brand, salvage records or a damaged auction
+  // lot must not read as a clean history: point to where the damage is recorded.
+  const damageNote = !accidents.length ? damageElsewhereNote({ brands, salvage, auctions }) : null;
 
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 sm:p-7">
@@ -280,56 +365,33 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
         </div>
       </div>
       {dlError && <p className="text-xs text-red-600 mb-4 -mt-2" role="alert">{dlError}</p>}
-      {report?.photoUrl && !photoFailed ? (
-        <div className="relative w-full h-48 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 mb-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={report.photoUrl}
-            alt="Vehicle photo"
-            className="w-full h-full object-cover"
-            onError={() => setPhotoFailed(true)}
-          />
-        </div>
-      ) : report?.brandImageUrl && !brandFailed ? (
-        // GoodCar make emblem — real brand logo from the GoodCar API, shown when
-        // no actual photo of this exact vehicle exists.
-        <div className="w-full h-48 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 mb-4 flex flex-col items-center justify-center gap-2 px-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={report.brandImageUrl}
-            alt="Make logo"
-            className="max-h-20 max-w-[60%] object-contain"
-            onError={() => setBrandFailed(true)}
-          />
-          <span className="text-[11px] text-slate-400 font-medium">No photo on record · showing make</span>
-        </div>
-      ) : null}
-      {/* Overall risk assessment (VinCheck riskProfile). */}
-      {report?.riskProfile && <RiskBanner rp={report.riskProfile} />}
 
-      {/* Additional real photos beyond the hero. */}
-      {photos.length > 1 && (
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-5">
-          {photos.slice(1, 9).map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={src}
-              src={src}
-              alt={`Vehicle photo ${i + 2}`}
-              loading="lazy"
-              className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-200 bg-slate-100"
-            />
-          ))}
+      {/* Test-key report: sample data, counts but no records. Say so plainly. */}
+      {testMode && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 mb-5" role="note">
+          <FlaskConical className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-[13px] text-amber-900 leading-relaxed">
+            <span className="font-bold">Test report.</span> Made with the data provider&apos;s test key, which sends sample
+            data: the vehicle details and figures may not match this VIN, and records are counted but not listed. A report
+            made with the live key lists the records themselves.
+          </p>
         </div>
       )}
+
+      {/* Overall risk assessment (VinCheck riskProfile). */}
+      {report?.riskProfile && <RiskBanner rp={report.riskProfile} note={riskScoreNote(report.addedAuctionRecords)} />}
+
+      {/* Every real photo of this VIN (auction gallery, report photos, retail photo). */}
+      <PhotoGallery photos={photos} />
+      {photoGap && <div className="mb-5 rounded-2xl border border-amber-100 bg-amber-50/60 px-4 py-3">{gapNote(photoGap)}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {/* Title & brand history */}
         <SectionCard
           icon={FileText}
           label="Title & brand history"
-          tone={brands.length ? 'alert' : titleTimeline.length ? 'clear' : 'muted'}
-          status={brands.length ? plural(brands.length, 'brand') : titleTimeline.length ? 'Clean' : 'No records'}
+          tone={brands.length ? 'alert' : titleTimeline.length ? 'clear' : titleGap ? 'warn' : 'muted'}
+          status={brands.length ? plural(brands.length, 'brand') : titleTimeline.length ? 'No brands' : titleGap ? titleGap.status : 'No records'}
         >
           {brands.map((b, i) => <RecordRow key={`b${i}`} rec={b} />)}
           {titleTimeline.length > 0 && (
@@ -338,14 +400,21 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
               {titleTimeline.map((t, i) => <RecordRow key={`t${i}`} rec={t} />)}
             </>
           )}
+          {titleIssues.length > 0 && (
+            <>
+              <p className="text-[10px] text-slate-400 uppercase tracking-wide pt-1">What the brand means</p>
+              {titleIssues.map((t, i) => <RecordRow key={`i${i}`} rec={t} />)}
+            </>
+          )}
+          {gapNote(titleGap)}
         </SectionCard>
 
         {/* Salvage / total loss */}
         <SectionCard
           icon={AlertTriangle}
           label="Salvage / total loss"
-          tone={salvage.length ? 'alert' : 'clear'}
-          status={salvage.length ? plural(salvage.length, 'record') : 'None reported'}
+          tone={salvage.length ? 'alert' : testMode ? 'muted' : 'clear'}
+          status={salvage.length ? plural(salvage.length, 'record') : testMode ? TEST_NO_SECTION : 'None reported'}
         >
           {salvage.map((rec, i) => <RecordRow key={i} rec={rec} />)}
         </SectionCard>
@@ -354,20 +423,23 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
         <SectionCard
           icon={Car}
           label="Accident history"
-          tone={accidents.length ? 'alert' : 'clear'}
-          status={accidents.length ? plural(accidents.length, 'record') : 'No accidents reported'}
+          tone={accidents.length ? 'alert' : accidentGap || damageNote ? 'warn' : 'clear'}
+          status={accidents.length ? plural(accidents.length, 'record') : accidentGap ? accidentGap.status : damageNote ? 'None listed' : 'No accidents reported'}
         >
           {accidents.map((rec, i) => <RecordRow key={i} rec={rec} />)}
+          {gapNote(accidentGap)}
+          {damageNote && <p className="text-[12px] text-amber-800 leading-relaxed">{damageNote}</p>}
         </SectionCard>
 
         {/* Odometer readings */}
         <SectionCard
           icon={Gauge}
           label="Odometer readings"
-          tone={odometer.length ? 'info' : 'muted'}
-          status={latestMileage ? `${latestMileage} mi` : odometer.length ? plural(odometer.length, 'reading') : 'No readings'}
+          tone={odometer.length ? 'info' : odometerGap ? 'warn' : 'muted'}
+          status={latestMileage ? `${latestMileage} mi` : odometer.length ? plural(odometer.length, 'reading') : odometerGap ? odometerGap.status : 'No readings'}
         >
           {odometer.map((rec, i) => <RecordRow key={i} rec={rec} />)}
+          {gapNote(odometerGap)}
         </SectionCard>
 
         {/* Theft records */}
@@ -384,8 +456,8 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
         <SectionCard
           icon={BadgeDollarSign}
           label="Liens & loans"
-          tone={liens.length ? 'alert' : 'clear'}
-          status={liens.length ? plural(liens.length, 'record') : 'None found'}
+          tone={liens.length ? 'alert' : testMode ? 'muted' : 'clear'}
+          status={liens.length ? plural(liens.length, 'record') : testMode ? TEST_NO_SECTION : 'None found'}
         >
           {liens.map((rec, i) => <RecordRow key={i} rec={rec} />)}
         </SectionCard>
@@ -394,25 +466,36 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
         <SectionCard
           icon={Gavel}
           label="Auction & sale history"
-          tone={auctions.length ? 'info' : 'muted'}
-          status={auctions.length ? plural(auctions.length, 'record') : 'No sales on record'}
+          tone={auctions.length ? 'info' : auctionGap ? 'warn' : 'muted'}
+          status={auctions.length ? plural(auctions.length, 'record') : auctionGap ? auctionGap.status : 'No sales on record'}
         >
           {auctions.map((rec, i) => <RecordRow key={i} rec={rec} />)}
+          {gapNote(auctionGap)}
         </SectionCard>
 
-        {/* Open recalls */}
+        {/* Safety recalls (NHTSA campaigns for this vehicle; "open" is confirmed per VIN at nhtsa.gov) */}
         <SectionCard
           icon={Bell}
-          label="Open recalls"
-          tone={recalls.length ? 'alert' : 'clear'}
-          status={recalls.length ? plural(recalls.length, 'open recall') : 'No open recalls'}
+          label="Safety recalls"
+          tone={recalls.length ? 'alert' : recallGap ? 'warn' : 'clear'}
+          status={recalls.length ? plural(recalls.length, 'recall') : recallGap ? recallGap.status : 'No recalls reported'}
         >
           {recalls.map((rec, i) => <RecordRow key={i} rec={rec} />)}
+          {gapNote(recallGap)}
+          <p className="text-[11px] text-slate-500">
+            {recalls.length > 0 ? 'Check whether a recall is still open for this VIN' : 'Confirm open recalls for this VIN'}, free, at{' '}
+            <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer" className="underline">nhtsa.gov/recalls</a>.
+          </p>
         </SectionCard>
 
         {/* Estimated market value (when VinCheck returns valuation data) */}
-        {mv && typeof mv.average === 'number' && (
-          <SectionCard icon={BadgeDollarSign} label="Estimated market value" tone="info" status={fmtMoney(mv.average, mv.currency)}>
+        {mv && (typeof mv.average === 'number' || (typeof mv.low === 'number' && typeof mv.high === 'number')) && (
+          <SectionCard
+            icon={BadgeDollarSign}
+            label="Estimated market value"
+            tone="info"
+            status={typeof mv.average === 'number' ? fmtMoney(mv.average, mv.currency) : 'Range'}
+          >
             {typeof mv.low === 'number' && typeof mv.high === 'number' && (
               <p className="text-[12px] text-slate-600">
                 Range {fmtMoney(mv.low, mv.currency)} – {fmtMoney(mv.high, mv.currency)}
@@ -421,6 +504,17 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
           </SectionCard>
         )}
       </div>
+
+      {/* Everything else the provider sent that has no card of its own. */}
+      {others.length > 0 && (
+        <div className="grid grid-cols-1 gap-3.5 mt-3.5">
+          {others.map((sec) => (
+            <SectionCard key={sec.key} icon={ListPlus} label={sec.label} tone="info" status={plural(sec.records.length, 'record')}>
+              {sec.records.map((rec, i) => <RecordRow key={i} rec={rec} />)}
+            </SectionCard>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

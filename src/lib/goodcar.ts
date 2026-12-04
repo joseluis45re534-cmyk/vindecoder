@@ -48,6 +48,21 @@ export interface FullReport {
   titleBrands?: unknown; //   confirmed NMVTIS/state title brands (salvage, junk, …)
   nmvtis?: unknown; //        raw NMVTIS brand + title-history record
   riskProfile?: unknown; //   scored risk assessment (tier/score/factors/summary)
+  /** Record counts per category: the provider's own (test reports) or the free preview's. */
+  recordsFound?: {
+    titleRecords: number; accidentOrDamage: number; odometerReadings: number;
+    auctionRecords: number; recalls: number; photos: number;
+  } | null;
+  /** True when the provider answered with its test key: sample data and counts, no records. */
+  testMode?: boolean;
+  /** Non-empty provider sections with no card of their own, shown as generic records. */
+  otherSections?: { key: string; label: string; records: unknown[] }[] | null;
+  /** Auction records added from the separate auction lookup (not in the provider's
+   *  report, so not counted in its risk score). */
+  addedAuctionRecords?: number;
+  /** Free data merged in after payment (preview, auction lookup, retail photo), kept so a
+   *  cached report can be rebuilt from `raw` whenever the mapping improves. */
+  supplement?: unknown;
   sectionCount: number;
   dataPointCount: number;
   /** content.main.mainCarImage — the paid report's vehicle photo, when present. */

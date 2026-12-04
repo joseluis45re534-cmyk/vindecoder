@@ -107,13 +107,19 @@ async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Pro
 // public CDN retail.photos.vin as `{VIN}-1.jpg` and persist after the listing churns.
 // We only ever show the exact vehicle's photo — never a same-model stand-in — so a
 // 404 here means there is genuinely no photo of this car (→ neutral placeholder).
+// Dealer feeds sometimes use a small "Coming Soon" graphic as photo 1 (14 KB at
+// 420×315 for 1HGCM82633A004352, checked 2026-12-04), while real listing photos
+// are far larger, so an image under PLACEHOLDER_MAX_BYTES counts as no photo.
+const PLACEHOLDER_MAX_BYTES = 20_000;
 export async function exactVinPhoto(vin: string): Promise<string | undefined> {
     const url = `https://retail.photos.vin/${encodeURIComponent(vin)}-1.jpg`;
     try {
         const res = await fetchWithTimeout(url, {}, 4000);
         const type = res.headers.get('content-type') || '';
-        res.body?.cancel(); // don't download the body — status + type is enough
-        return res.ok && type.startsWith('image') ? url : undefined;
+        const length = Number(res.headers.get('content-length') || 0);
+        res.body?.cancel(); // don't download the body — status, type and size are enough
+        const placeholder = length > 0 && length < PLACEHOLDER_MAX_BYTES;
+        return res.ok && type.startsWith('image') && !placeholder ? url : undefined;
     } catch {
         return undefined;
     }

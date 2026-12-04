@@ -412,7 +412,9 @@ export default function ReportView({ id, sample, initialEmail }: { id: string; s
           <p className="text-slate-300 mt-3 max-w-xl mx-auto">
             {sample && !paid
               ? 'An illustrative example of what a full CarVinLookup report covers — not a record for a real vehicle.'
-              : 'Unlock the full title, salvage, theft, lien, and odometer history — built on NMVTIS title data.'}
+              : paid
+                ? 'Your full title, salvage, theft, lien, and odometer history is below — built on NMVTIS title data.'
+                : 'Unlock the full title, salvage, theft, lien, and odometer history — built on NMVTIS title data.'}
           </p>
         </motion.div>
       </div>
@@ -486,8 +488,9 @@ export default function ReportView({ id, sample, initialEmail }: { id: string; s
             </motion.div>
 
             {/* Real auction gallery (VinCheck preview images[]) — Copart/IAAI photos
-                of this exact VIN. Only shown when the VIN has auction history. */}
-            {!sample && data.images && data.images.length > 1 && (
+                of this exact VIN. Only shown when the VIN has auction history. Once
+                paid, the full report shows every photo, so this teaser steps aside. */}
+            {!sample && !paid && data.images && data.images.length > 1 && (
               <motion.div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-5 sm:p-6" {...fadeUp}>
                 <div className="flex items-center gap-2 mb-3">
                   <Camera className="w-4 h-4 text-slate-400" aria-hidden="true" />

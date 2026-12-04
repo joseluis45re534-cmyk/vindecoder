@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { normalizeVin, isValidVin, getFullReport, VinCheckNotFoundError } from '@/lib/vincheck';
-import { goodcarBrandImageUrl } from '@/lib/goodcar'; // provider-agnostic make-logo fallback
-import { getCachedReport, setCachedReport } from '@/lib/report-cache';
-import { exactVinPhoto } from '@/lib/vehicle-api';
+import { getCachedReport, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
+import { completeReport, loadPdfPhotos } from '@/lib/report-build';
 import { verifyReportEntitlement } from '@/lib/report-entitlement';
 
 export const runtime = 'edge';
@@ -23,20 +22,21 @@ export async function GET(request: Request) {
   }
 
   // Prefer the cached report (populated when the user viewed it). Fetch + cache
-  // only if missing (e.g. cache expired) — same paid path as /api/report.
+  // only if missing (e.g. cache expired) — same paid path as /api/report. Either
+  // way the report is re-mapped and gets the free supplement (see report-build.ts).
   let report = await getCachedReport(env, vin);
-  if (!report) {
+  if (report) {
+    const done = await completeReport(env, vin, report);
+    if (done.changed) await updateCachedReportData(env, vin, done.report);
+    report = done.report;
+  } else {
     if (!env.VINCHECK_API_KEY) {
       return NextResponse.json({ error: 'Report service is temporarily unavailable.' }, { status: 503 });
     }
     try {
-      const [full, photoUrl] = await Promise.all([getFullReport(vin), exactVinPhoto(vin)]);
-      if (!full.photoUrl && photoUrl) {
-        full.photoUrl = photoUrl;
-        full.photos = [photoUrl];
-      }
-      await setCachedReport(env, vin, full);
-      report = full;
+      const paid = await getFullReport(vin); // PAID: charged on success only; idempotent
+      report = (await completeReport(env, vin, paid)).report;
+      await setCachedReport(env, vin, report);
     } catch (err) {
       if (err instanceof VinCheckNotFoundError) {
         return NextResponse.json({ error: 'No records found for this VIN.' }, { status: 404 });
@@ -45,13 +45,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Could not prepare the report — please retry.' }, { status: 503 });
     }
   }
-  if (!report.brandImageUrl) report.brandImageUrl = goodcarBrandImageUrl(report.specs?.make);
 
   try {
+    // Up to 12 of the vehicle's photos, embedded in the PDF (best-effort: a photo
+    // that can't be downloaded is skipped, never fails the PDF).
+    const photoUrls = Array.isArray(report.photos) ? (report.photos as string[]) : [];
+    const photos = await loadPdfPhotos(photoUrls, 12);
     // Dynamic import so pdf-lib (heavy) loads only when a PDF is actually
     // requested — keeps it out of the shared edge bundle's hot path.
     const { buildReportPdf } = await import('@/lib/report-pdf');
-    const bytes = await buildReportPdf(report, new Date().toISOString());
+    const bytes = await buildReportPdf(report, new Date().toISOString(), { photos, photoTotal: photoUrls.length });
     // Uint8Array is a valid edge/Workers response body; cast past the strict
     // BodyInit generic.
     return new Response(bytes as unknown as BodyInit, {

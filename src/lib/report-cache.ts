@@ -100,6 +100,14 @@ export async function setCachedReport(env: Partial<Env>, vin: string, report: Fu
   else await d.insert(reports).values({ id: crypto.randomUUID(), vin, is_unlocked: true, ...common });
 }
 
+/** Rewrites a cached report's data (e.g. after adding free supplementary data)
+ *  WITHOUT touching created_at, so the cache's age and expiry stay as they were. */
+export async function updateCachedReportData(env: Partial<Env>, vin: string, report: FullReport): Promise<void> {
+  const d = db(env);
+  if (!d) return;
+  await d.update(reports).set({ data: report }).where(eq(reports.vin, vin));
+}
+
 // ---------- Rate limit (per key, per hour) ----------
 
 /** Returns true if the request is allowed. Degrades OPEN when no DB is bound. */
