@@ -65,4 +65,10 @@ export const SRC = {
   uccTitle: { label: 'UCC § 2-312 — warranty of title (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/2/2-312' },
   uccMerchant: { label: 'UCC § 2-314 — implied warranty of merchantability (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/2/2-314' },
   uccDisclaim: { label: 'UCC § 2-316 — excluding warranties, "as is" (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/2/2-316' },
+
+  // Model pages' NHTSA data (scripts/fetch-model-nhtsa.mjs). Verified live
+  // 2026-12-12 through the search index (nhtsa.gov blocks bots).
+  nhtsaRatings: { label: 'NHTSA — 5-Star Safety Ratings', href: 'https://www.nhtsa.gov/ratings' },
+  nhtsaApis: { label: 'NHTSA — datasets and APIs (ratings, recalls, complaints)', href: 'https://www.nhtsa.gov/nhtsa-datasets-and-apis' },
+  nhtsaComplaints: { label: 'NHTSA — report a vehicle safety problem', href: 'https://www.nhtsa.gov/report-a-safety-problem' },
 } as const;

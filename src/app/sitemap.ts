@@ -5,6 +5,8 @@ import { allGuides } from "@/lib/how-to";
 import { COMPETITORS, comparisonSlug } from "@/lib/comparisons";
 import { allCheckPages } from "@/lib/checks";
 import { BRANDS } from "@/lib/brands";
+import { indexedModelPages } from "@/lib/model-index";
+import { MODEL_NHTSA_RETRIEVED } from "@/lib/model-nhtsa-stats";
 import { SAMPLE_REPORTS } from "@/lib/sample-reports";
 
 export const runtime = "edge";
@@ -53,6 +55,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  // Model pages that carry NHTSA data (qualifies() in lib/model-index.ts;
+  // the rest stay noindex). lastmod is the day the NHTSA data was retrieved.
+  const modelLastmod = new Date(`${MODEL_NHTSA_RETRIEVED}T00:00:00Z`);
+  const modelPages: MetadataRoute.Sitemap = indexedModelPages().map((p) => ({
+    url: `${SITE_URL}/vin-check/${p.brand}/${p.model}`,
+    lastModified: modelLastmod,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
   // Our own published posts (D1, same source as /blog). Never throws — an
   // unreachable database just leaves the blog out of this response.
   const { posts: blogEntries } = await listPublishedPosts();
@@ -81,7 +93,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // NOTE: thin/templated tiers are intentionally OMITTED from the sitemap and
   // carry robots noindex,follow (see their pages):
-  //   - /window-sticker/[make]/[model] and /vin-check/[brand]/[model] (deep model tiers)
+  //   - /window-sticker/[make]/[model]   (deep model tier; sticker data not live)
+  //   - /vin-check/[brand]/[model] pages WITHOUT enough NHTSA data (the ones
+  //     with it are listed above, via indexedModelPages())
   //   - /window-sticker/[make]   (~100 words/page; sticker data not live until ClearVin)
   //   - /auctions/damage/[type] and /auctions/type/[type]   (~200 words/page)
   //   - /license-plate-lookup/[state]   (51 near-identical pages; plate search not live)
@@ -116,6 +130,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...core,
     ...brands,
+    ...modelPages,
     ...posts,
     ...guides,
     ...checks,

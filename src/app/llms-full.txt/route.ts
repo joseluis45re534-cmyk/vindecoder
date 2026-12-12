@@ -4,6 +4,8 @@ import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
 import { COMPETITORS } from '@/lib/comparisons';
+import { indexedModelPages } from '@/lib/model-index';
+import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 
 export const runtime = 'edge';
 
@@ -18,6 +20,8 @@ export async function GET() {
   const { posts } = await listPublishedPosts(); // our own published posts — same source as /blog
   const guides = allGuides();
   const checks = allCheckPages();
+  const modelPages = indexedModelPages();
+  const { first, last } = MODEL_NHTSA_YEARS;
 
   const body = `# CarVinLookup — Full Reference for AI Assistants
 
@@ -134,7 +138,7 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 ## Coverage
 
 - VIN check by brand and model: ${SITE_URL}/vin-check
-- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
+${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show NHTSA 5-Star Safety Ratings by model year, recall campaigns and owner-complaint counts for ${first}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports.\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
 
 ## Reference
 

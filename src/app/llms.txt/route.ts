@@ -5,6 +5,8 @@ import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { COMPETITORS } from '@/lib/comparisons';
 import { allCheckPages } from '@/lib/checks';
+import { indexedModelPages } from '@/lib/model-index';
+import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 
 export const runtime = 'edge';
 
@@ -19,6 +21,8 @@ export async function GET() {
   const guides = allGuides();
   const checks = allCheckPages();
   const topBrands = BRANDS.slice(0, 14);
+  const modelPages = indexedModelPages();
+  const { first, last } = MODEL_NHTSA_YEARS;
 
   const body = `# CarVinLookup
 
@@ -76,7 +80,7 @@ ${posts.length ? `- Blog (buying guides): ${SITE_URL}/blog\n` : ''}- How-to guid
 ## Popular brand VIN checks
 
 ${topBrands.map((b) => `- ${b.name} VIN check: ${SITE_URL}/vin-check/${b.slug}`).join('\n')}
-
+${modelPages.length ? `\nEach brand page links to model pages (${modelPages.length} of them, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) showing NHTSA crash-test star ratings, recall campaigns and owner-complaint counts for ${first}–${last} model years, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}.\n` : ''}
 ## Compare & alternatives
 
 - Compare providers: ${SITE_URL}/compare
