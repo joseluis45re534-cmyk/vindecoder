@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEFAULT_SCHEDULE, MAX_POSTS_PER_DAY, publishTimes, type BlogSchedule } from '@/lib/blog-schedule';
 import { Loader2, Trash2, Play, Save, CalendarClock, ListPlus, Database, Sparkles, Check, X, Globe } from 'lucide-react';
+import { adminError, adminFetch } from '@/lib/admin-fetch';
 
 interface KeywordRow {
   id: string;
@@ -65,6 +66,7 @@ export default function BlogAutomation() {
   const [discovering, setDiscovering] = useState(false);
   const [discoverMsg, setDiscoverMsg] = useState('');
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
+  const [reviewMsg, setReviewMsg] = useState('');
   // Competitor keyword mining (DataForSEO ranked keywords)
   const [competitors, setCompetitors] = useState<string[]>([]);
   const [maxCompetitors, setMaxCompetitors] = useState(15);
@@ -77,7 +79,7 @@ export default function BlogAutomation() {
 
   const loadKeywords = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/blog/keywords');
+      const res = await adminFetch('/api/admin/blog/keywords');
       if (!res.ok) return;
       const d = (await res.json()) as { live: boolean; rows: KeywordRow[]; counts: Record<string, number> };
       setLive(d.live);
@@ -90,7 +92,7 @@ export default function BlogAutomation() {
 
   const loadSchedule = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/blog/schedule');
+      const res = await adminFetch('/api/admin/blog/schedule');
       if (!res.ok) return;
       const d = (await res.json()) as { schedule?: BlogSchedule; neuronsUsedToday?: number };
       if (d.schedule) setSchedule(d.schedule);
@@ -102,7 +104,7 @@ export default function BlogAutomation() {
 
   const loadCompetitors = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/blog/competitors');
+      const res = await adminFetch('/api/admin/blog/competitors');
       if (!res.ok) return;
       const d = (await res.json()) as { domains?: string[]; max?: number };
       setCompetitors(d.domains || []);
@@ -123,18 +125,18 @@ export default function BlogAutomation() {
     setSavingComp(true);
     setCompMsg('');
     try {
-      const res = await fetch('/api/admin/blog/competitors', {
+      const res = await adminFetch('/api/admin/blog/competitors', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domains }),
       });
-      const d = (await res.json()) as { domains?: string[]; rejected?: string[]; error?: string };
+      const d = (await res.json().catch(() => ({}))) as { domains?: string[]; rejected?: string[]; error?: string };
       if (res.ok && d.domains) {
         setCompetitors(d.domains);
         setCompMsg(d.rejected?.length ? `Not a valid competitor domain: ${d.rejected.join(', ')}` : '');
         return true;
       }
-      setCompMsg(d.error || 'Could not save competitors.');
+      setCompMsg(adminError(res, d, 'Could not save competitors.'));
     } catch {
       setCompMsg('Could not save competitors — network error.');
     } finally {
@@ -156,12 +158,12 @@ export default function BlogAutomation() {
     setMining(true);
     setCompMsg(`Pulling rankings for ${competitors.length} domain(s)…`);
     try {
-      const res = await fetch('/api/admin/blog/keywords/competitors', {
+      const res = await adminFetch('/api/admin/blog/keywords/competitors', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ minVolume, maxDifficulty, maxPosition, onTopicOnly }),
       });
-      const d = (await res.json()) as {
+      const d = (await res.json().catch(() => ({}))) as {
         inserted?: number; candidates?: number; fetched?: number; skippedExisting?: number; skippedFiltered?: number;
         skippedDuplicate?: number; domains?: { domain: string; fetched: number; error?: string }[]; error?: string; errors?: string[];
       };
@@ -175,7 +177,7 @@ export default function BlogAutomation() {
         );
         await loadKeywords();
       } else {
-        setCompMsg(d.error || d.errors?.[0] || 'Competitor discovery failed.');
+        setCompMsg(adminError(res, { error: d.error || d.errors?.[0] }, 'Competitor discovery failed.'));
       }
     } catch {
       setCompMsg('Competitor discovery failed — network error.');
@@ -189,24 +191,26 @@ export default function BlogAutomation() {
     setAdding(true);
     setKwMsg('');
     try {
-      const res = await fetch('/api/admin/blog/keywords', {
+      const res = await adminFetch('/api/admin/blog/keywords', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
       });
-      const d = (await res.json()) as { added?: number; skipped?: number; error?: string };
+      const d = (await res.json().catch(() => ({}))) as { added?: number; skipped?: number; error?: string };
       if (res.ok) {
         setKwMsg(`Added ${d.added}${d.skipped ? `, skipped ${d.skipped} duplicate(s)` : ''}.`);
         setText('');
         await loadKeywords();
-      } else setKwMsg(d.error || 'Failed to add.');
+      } else setKwMsg(adminError(res, d, 'Failed to add.'));
+    } catch {
+      setKwMsg('Network error: nothing was added. Try again.');
     } finally {
       setAdding(false);
     }
   };
 
   const del = async (id: string) => {
-    await fetch(`/api/admin/blog/keywords?id=${id}`, { method: 'DELETE' });
+    await adminFetch(`/api/admin/blog/keywords?id=${id}`, { method: 'DELETE' });
     await loadKeywords();
   };
 
@@ -215,12 +219,12 @@ export default function BlogAutomation() {
     setDiscovering(true);
     setDiscoverMsg('Researching keywords…');
     try {
-      const res = await fetch('/api/admin/blog/keywords/discover', {
+      const res = await adminFetch('/api/admin/blog/keywords/discover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ clusters: selClusters, minVolume, maxDifficulty, onTopicOnly }),
       });
-      const d = (await res.json()) as {
+      const d = (await res.json().catch(() => ({}))) as {
         inserted?: number; candidates?: number; apiCalls?: number; fetched?: number; skippedExisting?: number;
         skippedFiltered?: number; skippedDuplicate?: number; error?: string; errors?: string[];
       };
@@ -233,7 +237,7 @@ export default function BlogAutomation() {
         );
         await loadKeywords();
       } else {
-        setDiscoverMsg(d.error || d.errors?.[0] || 'Discovery failed.');
+        setDiscoverMsg(adminError(res, { error: d.error || d.errors?.[0] }, 'Discovery failed.'));
       }
     } catch {
       setDiscoverMsg('Discovery failed — network error.');
@@ -242,18 +246,37 @@ export default function BlogAutomation() {
     }
   };
 
+  // Approve (→ queued) or reject candidates and say what happened: this used to
+  // ignore the answer, so a failed "Approve all" looked like a dead button.
   const review = async (ids: string[], action: 'approve' | 'reject') => {
     if (!ids.length) return;
+    setReviewMsg('');
     setBusyIds((b) => ({ ...b, ...Object.fromEntries(ids.map((id) => [id, true])) }));
     try {
-      await fetch('/api/admin/blog/keywords', {
+      const res = await adminFetch('/api/admin/blog/keywords', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ids.length === 1 ? { id: ids[0], action } : { ids, action }),
       });
+      const d = (await res.json().catch(() => ({}))) as { updated?: number; error?: string };
+      if (!res.ok) {
+        setReviewMsg(adminError(res, d, `Could not ${action} (server answered ${res.status}). Nothing was changed.`));
+        return;
+      }
+      if (ids.length > 1) {
+        const n = d.updated ?? 0;
+        const kw = `${n} keyword${n === 1 ? '' : 's'}`;
+        setReviewMsg(action === 'approve' ? `Approved ${kw}: they are in the queue below.` : `Rejected ${kw}.`);
+      }
       await loadKeywords();
+    } catch {
+      setReviewMsg('Network error: nothing was changed. Try again.');
     } finally {
-      setBusyIds({});
+      setBusyIds((b) => {
+        const next = { ...b };
+        for (const id of ids) delete next[id];
+        return next;
+      });
     }
   };
 
@@ -267,17 +290,19 @@ export default function BlogAutomation() {
     setSavingSched(true);
     setSchedMsg('');
     try {
-      const res = await fetch('/api/admin/blog/schedule', {
+      const res = await adminFetch('/api/admin/blog/schedule', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(schedule),
       });
-      const d = (await res.json()) as { schedule?: BlogSchedule; rescheduled?: number | null; error?: string };
+      const d = (await res.json().catch(() => ({}))) as { schedule?: BlogSchedule; rescheduled?: number | null; error?: string };
       if (res.ok && d.schedule) {
         setSchedule(d.schedule);
         setSchedMsg(d.rescheduled ? `Saved. ${d.rescheduled} scheduled post${d.rescheduled === 1 ? '' : 's'} moved to the new times.` : 'Schedule saved.');
         router.refresh();
-      } else setSchedMsg(d.error || 'Failed to save.');
+      } else setSchedMsg(adminError(res, d, 'Failed to save.'));
+    } catch {
+      setSchedMsg('Network error: the schedule was not saved. Try again.');
     } finally {
       setSavingSched(false);
     }
@@ -296,7 +321,7 @@ export default function BlogAutomation() {
     try {
       for (let n = 1; n <= runQty && !stopRun.current; n++) {
         setRunLog([...log, `Writing article ${n} of ${runQty}… (2 to 5 minutes)`]);
-        const res = await fetch('/api/admin/blog/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const res = await adminFetch('/api/admin/blog/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
         const d = (await res.json().catch(() => ({ error: 'The connection was cut. Reload the page: the article may still arrive.' }))) as {
           error?: string;
           draft?: {
@@ -305,7 +330,7 @@ export default function BlogAutomation() {
           } | null;
         };
         if (!res.ok || d.error) {
-          say(d.error || 'Failed.');
+          say(adminError(res, d, 'Failed.'));
           break;
         }
         if (!d.draft) {
@@ -338,6 +363,7 @@ export default function BlogAutomation() {
   // Split discovered candidates (awaiting review) from the working backlog.
   const candidates = rows.filter((r) => r.status === 'candidate');
   const backlogRows = rows.filter((r) => r.status !== 'candidate');
+  const reviewBusy = Object.keys(busyIds).length > 0;
 
   return (
     <div className="space-y-6">
@@ -472,29 +498,36 @@ export default function BlogAutomation() {
         {compMsg && <p className="text-xs text-slate-600 mt-2" role="status">{compMsg}</p>}
       </div>
 
-      {/* Candidate review */}
-      {candidates.length > 0 && (
+      {/* Candidate review (kept on screen after "Approve all" so its result stays visible) */}
+      {(candidates.length > 0 || reviewMsg) && (
         <div className={card}>
           <div className="flex items-center gap-2 mb-3">
             <Check className="w-5 h-5 text-emerald-600" aria-hidden="true" />
             <h3 className="font-bold text-slate-900">Review candidates</h3>
-            <span className="ml-auto flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => review(candidates.map((c) => c.id), 'approve')}
-                className="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg"
-              >
-                Approve all
-              </button>
-              <button
-                type="button"
-                onClick={() => review(candidates.map((c) => c.id), 'reject')}
-                className="text-xs font-semibold text-slate-500 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg"
-              >
-                Reject all
-              </button>
-            </span>
+            {candidates.length > 0 && (
+              <span className="ml-auto flex items-center gap-2">
+                {reviewBusy && <Loader2 className="w-4 h-4 animate-spin text-slate-400" aria-label="Saving" />}
+                <button
+                  type="button"
+                  onClick={() => review(candidates.map((c) => c.id), 'approve')}
+                  disabled={reviewBusy}
+                  className="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 px-3 py-1.5 rounded-lg"
+                >
+                  Approve all ({candidates.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => review(candidates.map((c) => c.id), 'reject')}
+                  disabled={reviewBusy}
+                  className="text-xs font-semibold text-slate-500 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 px-3 py-1.5 rounded-lg"
+                >
+                  Reject all
+                </button>
+              </span>
+            )}
           </div>
+          {reviewMsg && <p className="text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2 mb-3" role="status">{reviewMsg}</p>}
+          {candidates.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[560px]">
               <thead className="text-left text-slate-400 text-xs">
@@ -544,6 +577,7 @@ export default function BlogAutomation() {
               </tbody>
             </table>
           </div>
+          )}
         </div>
       )}
 

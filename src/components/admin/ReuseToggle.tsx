@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { adminFetch } from '@/lib/admin-fetch';
 
 /** Lets an admin keep a picture out of future posts, or allow it again. */
 export default function ReuseToggle({ file, reusable }: { file: string; reusable: boolean }) {
@@ -13,7 +14,7 @@ export default function ReuseToggle({ file, reusable }: { file: string; reusable
     setBusy(true);
     setError('');
     try {
-      const res = await fetch('/api/admin/blog/images', {
+      const res = await adminFetch('/api/admin/blog/images', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ file, reusable: !reusable }),

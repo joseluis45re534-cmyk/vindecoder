@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Save } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-fetch';
 
 /** Edit one post's title, description and Markdown. Saving re-runs the quality gate. */
 export default function PostEditor(props: { id: string; title: string; description: string; body: string; reviewed: boolean }) {
@@ -20,7 +21,7 @@ export default function PostEditor(props: { id: string; title: string; descripti
     setBusy(true);
     setMsg(null);
     try {
-      const res = await fetch('/api/admin/blog/posts', {
+      const res = await adminFetch('/api/admin/blog/posts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         // Only what changed: pictures may have been added to the text meanwhile.

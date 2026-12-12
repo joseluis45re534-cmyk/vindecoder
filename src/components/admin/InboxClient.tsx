@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Send, Mail, Database } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-fetch';
 
 interface ChatItem {
   id: string;
@@ -48,7 +49,7 @@ export default function InboxClient() {
 
   const loadList = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/chat');
+      const res = await adminFetch('/api/admin/chat');
       if (!res.ok) return;
       const d = (await res.json()) as { live: boolean; chats: ChatItem[]; contacts: ContactItem[]; waiting: number };
       setLive(d.live);
@@ -63,7 +64,7 @@ export default function InboxClient() {
   const loadThread = useCallback(async (id: string) => {
     if (!id) return;
     try {
-      const res = await fetch(`/api/admin/chat/${id}`);
+      const res = await adminFetch(`/api/admin/chat/${id}`);
       if (!res.ok) return;
       const d = (await res.json()) as { session: { status: string }; messages: Message[] };
       setMessages(d.messages || []);
@@ -96,7 +97,7 @@ export default function InboxClient() {
     setSending(true);
     setReply('');
     try {
-      await fetch(`/api/admin/chat/${selId}`, {
+      await adminFetch(`/api/admin/chat/${selId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content }),
@@ -110,7 +111,7 @@ export default function InboxClient() {
 
   const closeChat = async () => {
     if (!selId) return;
-    await fetch(`/api/admin/chat/${selId}`, {
+    await adminFetch(`/api/admin/chat/${selId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'closed' }),

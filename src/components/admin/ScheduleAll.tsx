@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarClock, Loader2 } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-fetch';
 
 /** Puts every waiting draft that passed the quality gate on the publishing calendar, oldest first. */
 export default function ScheduleAll({ ids, minQuality, perDay }: { ids: string[]; minQuality: number; perDay: number }) {
@@ -22,7 +23,7 @@ export default function ScheduleAll({ ids, minQuality, perDay }: { ids: string[]
     setError('');
     try {
       for (let i = 0; i < ids.length; i += 200) {
-        const res = await fetch('/api/admin/blog/posts', {
+        const res = await adminFetch('/api/admin/blog/posts', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'schedule', ids: ids.slice(i, i + 200) }),

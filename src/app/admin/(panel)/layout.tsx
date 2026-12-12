@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import AdminLogout from "@/components/admin/AdminLogout";
 import AdminMobileNav from "@/components/admin/AdminMobileNav";
+import AdminSessionNotice from "@/components/admin/AdminSessionNotice";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -71,6 +72,7 @@ export default function AdminLayout({
           </div>
           <Link href="/" className="text-sm text-slate-500 hover:text-slate-900">View site →</Link>
         </header>
+        <AdminSessionNotice />
         <main className="p-4 sm:p-6">{children}</main>
       </div>
     </div>

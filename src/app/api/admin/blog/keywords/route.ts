@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { getEnv } from '@/lib/cf';
 import { requireAdmin } from '@/lib/auth';
-import { getDb } from '@/db';
+import { getDb, type DB } from '@/db';
 import { keywords } from '@/db/schema';
 
 export const runtime = 'edge';
@@ -64,23 +64,50 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, added: toAdd.length, skipped: uniq.length - toAdd.length });
 }
 
+// D1 takes at most 100 bound values per query; each review statement binds the
+// new status, the 'candidate' guard and its ids. "Approve all" over a 148-row
+// competitor run sent them in one statement and failed (12 Dec 2026).
+const REVIEW_SLICE = 90;
+const MAX_REVIEW_IDS = 1000;
+
 // Review discovered candidates: approve (→ queued, eligible for drafting) or
-// reject (→ skipped). Accepts a single id or a list (bulk approve/reject).
+// reject (→ skipped). Accepts a single id or a list (bulk approve/reject). Only
+// rows still waiting for review change, so a stale tab can't put a keyword
+// that is being written, or already done, back in the queue.
 export async function PATCH(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!env.DB) return NextResponse.json({ error: 'D1 database not bound.' }, { status: 503 });
 
   const body = (await request.json().catch(() => ({}))) as { id?: string; ids?: string[]; action?: string };
-  const ids = [body.id, ...(body.ids || [])].filter((x): x is string => !!x);
+  const ids = [
+    ...new Set([body.id, ...(Array.isArray(body.ids) ? body.ids : [])].filter((x): x is string => typeof x === 'string' && x.length > 0)),
+  ];
   const action = body.action;
   if (!ids.length) return NextResponse.json({ error: 'id or ids required' }, { status: 400 });
+  if (ids.length > MAX_REVIEW_IDS) return NextResponse.json({ error: `Review at most ${MAX_REVIEW_IDS} keywords at a time.` }, { status: 400 });
   if (action !== 'approve' && action !== 'reject') return NextResponse.json({ error: "action must be 'approve' or 'reject'" }, { status: 400 });
 
   const db = getDb(env as { DB: D1Database });
   const status = action === 'approve' ? ('queued' as const) : ('skipped' as const);
-  await db.update(keywords).set({ status }).where(inArray(keywords.id, ids));
-  return NextResponse.json({ ok: true, updated: ids.length, status });
+  const stmts = [];
+  for (let i = 0; i < ids.length; i += REVIEW_SLICE) {
+    stmts.push(
+      db
+        .update(keywords)
+        .set({ status })
+        .where(and(inArray(keywords.id, ids.slice(i, i + REVIEW_SLICE)), eq(keywords.status, 'candidate')))
+        .returning({ id: keywords.id }),
+    );
+  }
+  try {
+    const results = (await db.batch(stmts as unknown as Parameters<DB['batch']>[0])) as unknown as unknown[][];
+    const updated = results.reduce((n, rows) => n + (Array.isArray(rows) ? rows.length : 0), 0);
+    return NextResponse.json({ ok: true, updated, requested: ids.length, status });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ error: `Could not save the review: ${msg}` }, { status: 500 });
+  }
 }
 
 export async function DELETE(request: Request) {

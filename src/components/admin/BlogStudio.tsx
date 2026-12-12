@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sparkles, Loader2, CheckCircle2, AlertTriangle, Copy } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-fetch';
 
 interface GeneratedPost {
   title: string;
@@ -50,7 +51,7 @@ export default function BlogStudio() {
     setSaving(publish ? 'publish' : 'review');
     setError('');
     try {
-      const res = await fetch('/api/admin/blog/posts', {
+      const res = await adminFetch('/api/admin/blog/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...post, publish }),
@@ -73,7 +74,7 @@ export default function BlogStudio() {
     setPost(null);
     setSaved(null);
     try {
-      const res = await fetch('/api/admin/blog/generate', {
+      const res = await adminFetch('/api/admin/blog/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ keyword: kw }),

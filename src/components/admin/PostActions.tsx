@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { adminFetch } from '@/lib/admin-fetch';
 
 type Action = 'publish' | 'schedule' | 'unpublish' | 'delete' | 'images';
 
@@ -50,7 +51,7 @@ export default function PostActions({
     setError('');
     setNote('');
     try {
-      const res = await fetch('/api/admin/blog/posts', {
+      const res = await adminFetch('/api/admin/blog/posts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action, ...(action === 'images' && redo ? { replace: true } : {}) }),
