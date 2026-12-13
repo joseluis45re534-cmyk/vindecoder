@@ -3,7 +3,9 @@ import { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import ReportView from '@/components/report/ReportView';
+import SampleReportGuide from '@/components/report/SampleReportGuide';
 import { getSampleReport } from '@/lib/sample-reports';
+import { getSampleGuide } from '@/lib/sample-report-guides';
 import { sampleReportLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 import { createClient } from '@/lib/supabase/server';
@@ -30,7 +32,11 @@ export async function generateMetadata({
     // dynamic-route generateMetadata result — keep the site's "X | CarVinLookup"
     // convention explicit here rather than relying on template inheritance.
     const title = `Sample report: ${sample.title} | ${SITE_NAME}`;
-    const description = `Sample CarVinLookup report for a ${sample.title}: title status, accidents, odometer, theft, liens, and recalls. An illustrative example only.`;
+    // Each sample's own scenario (clean, theft flag, salvage, lien) — one shared
+    // template description made the four look like duplicates to Google.
+    const description =
+      getSampleGuide(sample.vin)?.metaDescription ??
+      `Sample CarVinLookup report for a ${sample.title}: title status, accidents, odometer, theft, liens, and recalls. An illustrative example only.`;
     const url = `${SITE_URL}/report/${sample.vin}`;
     return {
       title: { absolute: title },
@@ -65,6 +71,7 @@ export default async function ReportPage({
 }) {
   const { id } = await params;
   const sample = getSampleReport(id);
+  const guide = sample ? getSampleGuide(sample.vin) : undefined;
 
   // A signed-in visitor already gave us their email at sign-up — skip the
   // pre-preview email gate and log the preview under their account email.
@@ -89,7 +96,9 @@ export default async function ReportPage({
         // Indexable sample: render inline (no Suspense) so the H1 and report rows
         // are in the initial HTML, not a hidden streaming chunk that
         // non-JavaScript crawlers and AI extractors skip.
-        <ReportView id={id} sample={sample} />
+        <ReportView id={id} sample={sample}>
+          {guide && <SampleReportGuide guide={guide} />}
+        </ReportView>
       ) : (
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
           <ReportView id={id} sample={sample} initialEmail={initialEmail} />

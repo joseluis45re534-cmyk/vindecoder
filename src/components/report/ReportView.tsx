@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   Loader2, Lock, ShieldCheck, AlertTriangle, Gauge, FileText,
@@ -85,7 +85,18 @@ function sampleSectionRows(sample: SampleReport): { label: string; value: string
   ];
 }
 
-export default function ReportView({ id, sample, initialEmail }: { id: string; sample?: SampleReport; initialEmail?: string }) {
+export default function ReportView({
+  id,
+  sample,
+  initialEmail,
+  children,
+}: {
+  id: string;
+  sample?: SampleReport;
+  initialEmail?: string;
+  /** Server-rendered extra content for a sample page, shown under its example data. */
+  children?: ReactNode;
+}) {
   const search = useSearchParams();
   const paid = search.get('paid') === '1';
   const sessionId = search.get('session_id') || undefined;
@@ -544,6 +555,8 @@ export default function ReportView({ id, sample, initialEmail }: { id: string; s
                 </p>
               </motion.div>
             )}
+
+            {!paid && sample && children}
 
             {!paid && !sample && (
               <>
