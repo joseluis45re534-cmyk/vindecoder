@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, ShieldCheck, Search, ExternalLink } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, ShieldCheck, Search, ExternalLink } from 'lucide-react';
 import { getGuide, HOW_TO_GUIDES } from '@/lib/how-to';
 import { SITE_URL, CONTENT_REVISED, formatRevised, isIsoDate } from '@/lib/site';
 import { SRC } from '@/lib/sources';
@@ -129,6 +129,39 @@ export default async function HowToGuidePage({
             </li>
           ))}
         </ol>
+
+        {/* Explainer sections — same shape and styling as the check pages */}
+        {guide.sections && guide.sections.length > 0 && (
+          <div className="prose-content mb-12">
+            {guide.sections.map((sec) => (
+              <section key={sec.h2}>
+                <h2>{sec.h2}</h2>
+                {sec.body.map((para) => (
+                  <p key={para.slice(0, 40)}>{para}</p>
+                ))}
+              </section>
+            ))}
+          </div>
+        )}
+
+        {guide.resources && guide.resources.length > 0 && (
+          <section aria-labelledby="keep-reading" className="mb-12">
+            <h2 id="keep-reading" className="text-2xl font-extrabold text-slate-900 mb-4">Keep reading</h2>
+            <ul className="grid sm:grid-cols-2 gap-3">
+              {guide.resources.map((r) => (
+                <li key={r.href}>
+                  <Link
+                    href={r.href}
+                    className="flex items-start gap-2.5 bg-white border border-slate-100 rounded-xl px-4 py-3 hover:border-blue-200 hover:shadow-sm transition-all text-slate-700"
+                  >
+                    <BookOpen className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" aria-hidden="true" />
+                    <span className="text-sm font-semibold">{r.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* CTA */}
         <div className="bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl p-8 text-center mb-12">

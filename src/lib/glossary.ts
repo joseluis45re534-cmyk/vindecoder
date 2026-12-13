@@ -107,6 +107,24 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Copying a legitimate VIN from another vehicle — often the same make, model, and year — onto a stolen vehicle to disguise its true identity and give it a clean-looking paper trail.',
   },
   {
+    term: 'Curbstoning',
+    definition:
+      'Selling cars for profit while posing as a private seller, without a dealer license. It lets the seller skip dealer duties such as the FTC Buyers Guide, which dealers who sell or offer more than five used vehicles in 12 months must display on each car.',
+    related: { label: 'How to avoid curbstoners', href: '/how-to/avoid-curbstoner' },
+  },
+  {
+    term: 'Title jumping',
+    definition:
+      'Selling a vehicle without first titling it in your own name, passing on the previous owner’s signed title instead. State title laws generally prohibit it, and the buyer may be unable to register the car.',
+    related: { label: 'How to avoid curbstoners', href: '/how-to/avoid-curbstoner' },
+  },
+  {
+    term: 'Open title',
+    definition:
+      'A title the owner has signed with the buyer’s name left blank. If the person selling you the car is not the one who signed it, they never titled it in their own name — that is title jumping.',
+    related: { label: 'How to avoid curbstoners', href: '/how-to/avoid-curbstoner' },
+  },
+  {
     term: 'Branded title',
     definition:
       'An umbrella term for any title marked with a permanent history flag — salvage, rebuilt, junk, flood, or lemon-law buyback — that a state DMV records and discloses on future title transfers.',

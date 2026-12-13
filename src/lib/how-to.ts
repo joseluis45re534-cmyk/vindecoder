@@ -35,6 +35,11 @@ export interface HowToGuide {
   sources?: (keyof typeof SRC)[];
   /** YYYY-MM-DD this guide was last re-reviewed (defaults to CONTENT_REVISED). */
   reviewed?: `${number}-${number}-${number}`;
+  /** Explainer sections under the steps, same shape as check pages. Verified facts only. */
+  sections?: { h2: string; body: string[] }[];
+  /** Other pages on this site to read next (checks, blog posts, glossary). Link only to
+   *  published pages; a blog post folded elsewhere keeps working through its 308. */
+  resources?: { label: string; href: string }[];
 }
 
 export const HOW_TO_GUIDES: HowToGuide[] = [
@@ -170,32 +175,89 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     slug: 'avoid-curbstoner',
     title: 'How to Avoid Curbstoners When Buying a Used Car',
     description:
-      'Curbstoners are unlicensed dealers posing as private sellers, often flipping salvage or flood cars. Learn the warning signs and how to check before you buy.',
+      "Curbstoners are unlicensed dealers posing as private sellers. Learn the warning signs, from a title in someone else's name to an open title, and what to check.",
     keyword: 'avoid curbstoners',
     category: 'Fraud & red flags',
-    readingMinutes: 5,
+    readingMinutes: 7,
     intro:
-      'A curbstoner is an unlicensed dealer posing as a private seller — frequently to offload branded, flood, or odometer-rolled cars. Here is how to spot and avoid them.',
+      'A curbstoner is an unlicensed dealer posing as a private seller: someone reselling cars for profit without making the disclosures a dealer has to. Here is how to spot one, what they skip, and how to protect yourself.',
     takeaways: [
-      'Curbstoners pose as private sellers to dodge dealer disclosure laws.',
-      'The biggest tell: the name on the title does not match the person selling the car.',
-      'A VIN report exposes the hidden brands curbstoners rely on you not checking.',
+      'Curbstoners pose as private sellers to skip the rules licensed dealers follow, such as displaying an FTC Buyers Guide on every used car.',
+      "The biggest tell: the name on the title isn't the person selling the car, or the title is signed by someone else with the buyer left blank.",
+      'A VIN check shows title brands, liens and odometer readings; an independent inspection covers what records miss.',
+      'Report a suspected curbstoner to your state consumer protection office and the FTC.',
     ],
     steps: [
-      { name: 'Check the title name', text: 'Ask to see the title. If the seller name does not match the title, walk away — that is the classic curbstoner sign.' },
-      { name: 'Search the phone number', text: 'Paste the listing phone number into a search engine. Curbstoners often run many listings under one number.' },
-      { name: 'Meet at their home', text: 'Insist on meeting where the car is kept. A parking-lot-only meetup is a warning.' },
-      { name: 'Run the VIN', text: 'Pull the history for salvage, flood, or odometer issues the seller is counting on you to miss.' },
-      { name: 'Resist pressure', text: 'Cash-only, today-only urgency is a tactic. A legitimate private seller can wait for an inspection.' },
+      { name: 'Search the phone number', text: "Paste the listing's phone number into a search engine. Several different cars listed under one number suggests someone reselling cars, not an owner selling their own." },
+      { name: 'Ask whose name is on the title', text: 'Before you travel, ask the seller to confirm the title is in their own name and to send you the VIN. A vague answer about whose car it is, or a promise that the title will come later, is your cue to move on.' },
+      { name: 'Run the VIN before you meet', text: "Check the VIN for title brands, liens and odometer readings, and run NICB's free VINCheck for theft and salvage reports. A title brand stays in the car's NMVTIS record even if the car is retitled in another state." },
+      { name: 'Meet where the car is kept', text: "Ask to see the car at the seller's home, where it is registered and kept. A seller who will only meet in a parking lot is a warning sign." },
+      { name: "Match the title to the seller's ID", text: "The name on the title should match the seller's photo ID. Don't accept an open title (signed by the previous owner, with the buyer left blank) from someone who isn't that owner: that is title jumping, and you may be unable to register the car." },
+      { name: 'Get an independent inspection', text: 'The FTC suggests an inspection by a mechanic you choose, and the Justice Department strongly encourages one alongside an NMVTIS report. A genuine private seller can wait for it; cash-only, today-only pressure is a tactic.' },
+      { name: 'Complete the paperwork properly', text: "For most vehicles, federal law requires the seller to disclose the mileage in writing on the title when ownership transfers, with both parties' printed names and addresses (older and very heavy vehicles can be exempt). If the car still has a loan, get the lender's lien release before you pay." },
+      { name: 'Walk away and report it', text: "If the story doesn't add up, leave. Complaints about dealers and deceptive ads go to your state consumer protection office and the FTC." },
+    ],
+    sections: [
+      {
+        h2: 'What a curbstoner skips',
+        body: [
+          'The FTC\'s Used Car Rule covers dealers who sell or offer more than five used vehicles in 12 months. They must display a Buyers Guide on every used vehicle they offer, online listings included. The guide says whether the car is sold "as is", with implied warranties only, or with a warranty, and what percentage of repairs the dealer pays. Maine and Wisconsin are exempt because they have similar rules of their own.',
+          "A curbstoner selling that many cars while posing as a private seller skips all of it. And because implied warranties of quality generally come from merchants, a private sale is usually as is. Every seller still normally warrants good title, free of liens you don't know about, unless that is clearly excluded, but enforcing it means finding the seller again.",
+          'How many cars someone may sell before they need a dealer license is set by each state. Your state motor vehicle agency can tell you where the line is.',
+        ],
+      },
+      {
+        h2: 'Title jumping and open titles',
+        body: [
+          "The classic sign of a curbstoner is a title in someone else's name. Title jumping means selling a vehicle without first titling it in your own name. State title laws generally prohibit it, and the buyer may be unable to register the car. The paperwork that makes it possible is an open title: one the previous owner signed with the buyer's name left blank.",
+          "For most vehicles, federal law also requires the seller to disclose the mileage in writing when ownership transfers; older and very heavy ones can be exempt. The disclosure goes on the title itself and lists the odometer reading, the date, both parties' printed names and addresses, and the vehicle's VIN. The seller certifies that the reading is the actual mileage, that it is beyond the odometer's mechanical limits, or that it isn't the actual mileage and shouldn't be relied on; the buyer signs too.",
+          "Title forms, notary rules and deadlines differ by state. If you're unsure what a valid transfer looks like where you live, ask your state motor vehicle agency before you pay.",
+        ],
+      },
+      {
+        h2: 'What a resold car can hide',
+        body: [
+          "A history check and an inspection catch different things, so get both. A title brand such as salvage or flood stays in the car's NMVTIS record permanently, so retitling the car in another state doesn't erase it there. But a report can miss events that were never reported, and NICB notes that a flooded car can still have a clean title, for example when the owner had no insurance claim.",
+          "So look for the flood signs NICB lists: water stains, mildew, and sand or silt under the carpets and behind the dashboard, and rust on screws where water doesn't normally settle. Compare the odometer with the title, the service and inspection records, and the wear on the pedals and tires, as NHTSA advises. Rolling back an odometer is illegal.",
+        ],
+      },
+      {
+        h2: 'Pressure and payment red flags',
+        body: [
+          "Some warning signs overlap with outright scams. The FTC's signs of a phony online car sale include a price far below market, a story about why the seller can't meet, pressure to pay fast by wire transfer, gift card or payment app, refusal of an inspection, and a VIN that doesn't match the car.",
+          "Pay only after the title, the seller's ID and the VIN all line up, and in a way that leaves a record.",
+        ],
+      },
+      {
+        h2: 'How to report a curbstoner',
+        body: [
+          'Complaints about dealers and deceptive ads go to your state consumer protection office and to the FTC. Keep the listing, your messages and the phone number: they show what was offered, and by whom.',
+          "If you suspect the car itself is stolen, because the VIN doesn't match or the car turns up in a theft check, don't buy it, and contact local police.",
+        ],
+      },
     ],
     faq: [
-      { q: 'Why are curbstoners dangerous?', a: 'They skip the disclosures a licensed dealer must make, so branded, flood, or unsafe cars get sold as clean private-party vehicles.' },
-      { q: 'Is curbstoning illegal?', a: 'Selling cars for profit without a dealer license is illegal in most states. It is also a strong signal the car history is being hidden.' },
+      { q: 'Why are curbstoners dangerous?', a: 'They skip the disclosures a dealer has to make, such as the FTC Buyers Guide that says whether a car is sold as is or with a warranty. A branded, flood-damaged or unsafe car can then be sold as a clean private-party vehicle, usually with no implied warranty of quality.' },
+      { q: 'Is curbstoning illegal?', a: "It can break rules at more than one level. The FTC's Used Car Rule covers dealers who sell or offer more than five used vehicles in 12 months and requires a Buyers Guide on each one, which a fake private seller doesn't post. Selling a car without titling it in your own name is generally prohibited by state title laws. Dealer licensing is a state matter, so ask your state motor vehicle agency where its line is." },
+      { q: 'What is title jumping?', a: "Selling a vehicle without first titling it in your own name, by passing on the previous owner's signed title instead. State title laws generally prohibit it, and the buyer may be unable to register the car." },
+      { q: 'Should I buy a car with an open title?', a: "Not from someone whose name isn't on it. An open title is signed by the owner with the buyer left blank. If the person selling isn't the one who signed it, they never titled the car in their own name: that is title jumping, and you may be unable to register the car." },
+      { q: 'How many cars can a private seller sell before they count as a dealer?', a: "Under the FTC's Used Car Rule, the line is more than five used vehicles sold or offered in 12 months; above it, a Buyers Guide is required on each car (Maine and Wisconsin have similar rules of their own). Dealer-license thresholds are set by each state, so check with your state motor vehicle agency." },
+      { q: 'Where do I report a curbstoner?', a: "Complaints about dealers and deceptive ads go to your state consumer protection office and the FTC. If you think the car is stolen, don't buy it, and contact local police." },
+      { q: 'Does a clean VIN report mean the seller is legitimate?', a: "No. A report describes the car's records, not who is selling it, and records can miss events that were never reported. Check the title against the seller's ID and get an independent inspection as well." },
     ],
     related: ['value-used-car', 'check-title-status', 'read-vin-report'],
+    resources: [
+      { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
+      { label: 'Lien check', href: '/lien-check' },
+      { label: 'Odometer check', href: '/odometer-check' },
+      { label: 'Flood damage check', href: '/flood-damage-check' },
+      { label: 'How to check a VIN for free before buying', href: '/blog/check-vin-for-free' },
+      { label: 'Glossary: title jumping, open titles and more', href: '/glossary' },
+    ],
     answer:
-      "A curbstoner is an unlicensed dealer posing as a private seller. To avoid one, make sure the name on the title matches the seller's ID, be wary of a seller with several cars for sale or one who will only meet in a parking lot, and run the VIN for hidden title brands before you pay.",
-    sources: ['ftcUsed', 'nmvtisTips'],
+      "A curbstoner is an unlicensed dealer posing as a private seller, which lets them skip dealer duties such as the FTC Buyers Guide. To avoid one, check that the name on the title matches the seller's ID, refuse a title signed by someone else with the buyer left blank, be wary of a seller with many cars listed, and run the VIN before you pay.",
+    sources: ['ftcUsedCarRule', 'buyersGuide', 'uccMerchant', 'uccTitle', 'odoTransfer', 'odoDisclosure', 'odoExempt', 'odoBan', 'nmvtis', 'nmvtisTips', 'nicb', 'nicbBuying', 'nhtsaOdometer', 'ftcPhonySales', 'ftcDealer', 'usaCarComplaints', 'usaDmv'],
+    reviewed: '2026-12-13',
   },
   {
     slug: 'read-carfax-report',
@@ -232,32 +294,84 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     slug: 'find-motorcycle-vin',
     title: 'How to Find a Motorcycle VIN',
     description:
-      'Motorcycle VINs hide in a few specific spots. Learn where to find the VIN on a bike, how to decode it, and how to check a used motorcycle history.',
+      "Where a motorcycle's VIN is (the steering head, the label near the handlebars, the title), how to read its 17 characters, and what to do if they don't match.",
     keyword: 'find motorcycle VIN',
     category: 'VIN basics',
-    readingMinutes: 4,
-    totalTime: 'PT3M',
+    readingMinutes: 6,
+    totalTime: 'PT10M',
     intro:
-      'A motorcycle VIN is a 17-character code just like a car, but it lives in different places. Here is where to look and how to use it.',
+      "A road motorcycle has the same 17-character VIN as a car, but not in the same places: there is no windshield to read it through. Here is where to look, how to read it, and what to do when the numbers don't line up.",
     takeaways: [
-      'Modern motorcycle VINs are 17 characters and follow the same standard as cars.',
-      'The most common location is the steering neck (headstock).',
-      'Bikes get salvage titles, theft records, and liens too — always check the history.',
+      'Road motorcycles built since the 1981 model year use the same 17-character VIN standard as cars.',
+      'Look at the steering head first, then the certification label near the handlebars, then the title and registration. Every copy must match.',
+      'On a motorcycle, VIN positions 4–8 describe the make, type of motorcycle, line, engine type and horsepower.',
+      'A ground-down, restamped or mismatched VIN is a reason to walk away. Off-road-only bikes may carry a frame serial number in a different format.',
     ],
     steps: [
-      { name: 'Check the steering neck', text: 'The frame VIN is most often stamped on the steering neck (headstock), below the handlebars.' },
-      { name: 'Look at the engine case', text: 'The engine has its own number; note it, but the frame VIN is the one used for titling and history.' },
-      { name: 'Confirm against the title', text: 'Match the frame VIN to the title and registration. A mismatch is a serious warning.' },
-      { name: 'Run the history report', text: 'Enter the 17-character VIN to check for salvage brands, theft records, and liens.' },
+      { name: 'Check the steering head', text: 'The VIN is usually stamped into the frame at the steering head (headstock), the part of the frame the front fork turns in. Turn the handlebars to one side and shine a flashlight across the stamping at an angle; paint and powder coat can make it hard to read.' },
+      { name: 'Find the certification label', text: "Federal rules put a motorcycle's certification label as close as practicable to where the steering post meets the handlebars, and the label must list the VIN. It has to be riveted or permanently attached so it can't be removed without being destroyed or defaced, so ask about one that is missing, loose or replaced." },
+      { name: 'Note the engine number separately', text: 'The engine carries its own number. Write it down, but it is not the VIN: the title, registration and history records follow the frame VIN.' },
+      { name: 'Copy all 17 characters', text: 'The VIN of a road motorcycle built since the 1981 model year is 17 characters long and never uses the letters I, O or Q. Photograph the stamping and the label so you can compare them later without misreading a character.' },
+      { name: 'Match it to the title and registration', text: 'The frame stamping, the label and the paperwork should be identical, character for character. A single mismatch is a reason to stop and ask why before any money changes hands.' },
+      { name: 'Decode it', text: "Run the VIN through a decoder, such as NHTSA's free vPIC, to confirm that the year, make and model match the bike and the listing." },
+      { name: 'Run the history check', text: 'A decode shows what the factory built, not what happened since. Check the VIN for title brands, theft records and liens before you buy.' },
+    ],
+    sections: [
+      {
+        h2: "Why a motorcycle's VIN isn't where a car's is",
+        body: [
+          "On cars, SUVs and trucks up to 10,000 lb GVWR, federal rules require the VIN inside the passenger compartment, readable from outside next to the left windshield pillar. That rule doesn't cover motorcycles. The general one does: the VIN must be on a part that isn't designed to be removed, or on a plate or label permanently fixed to such a part. On most road bikes, that means a stamping on the steering head.",
+          "Federal rules also say where the certification label goes, and for motorcycles they name a spot: on a permanent part of the bike, as close as practicable to where the steering post meets the handlebars, readable without moving anything except the steering. The label must list the VIN, and it has to be riveted or permanently attached so it can't be removed without being destroyed or defaced.",
+          'The engine has its own number. Note it, but the title, the registration and history records all follow the VIN on the frame.',
+        ],
+      },
+      {
+        h2: 'How to read a motorcycle VIN',
+        body: [
+          'Positions 1–3 identify the manufacturer and the type of vehicle. Positions 4–8 describe the vehicle; for a motorcycle, federal rules list the make, type of motorcycle, line, engine type and net brake horsepower. Position 9 is a check digit, position 10 the model year, position 11 the plant, and positions 12–17 the production sequence.',
+          "The check digit is calculated from the other 16 characters, so a correct one shows the VIN was probably copied without a typo. It doesn't prove the VIN belongs to the bike in front of you.",
+          'The model-year code repeats every 30 years: L can mean 1990 or 2020. On cars and light trucks, position 7 tells the cycles apart (a number means 1980–2009, a letter 2010–2039), but that rule is written only for passenger cars and for SUVs and trucks up to 10,000 lb GVWR. On a motorcycle, confirm the year with the title or a decoder.',
+          'If position 3 is a 9, the manufacturer uses a six-character identifier: positions 1–3 plus positions 12–14. That is how federal rules identify low-volume manufacturers.',
+          "Manufacturers must file the information needed to decode their VINs with NHTSA at least 60 days before the first vehicle using it goes on sale, and NHTSA's vPIC decoder is free. A decode tells you what the factory built, not what has happened to the bike since.",
+        ],
+      },
+      {
+        h2: 'Dirt bikes and other off-road machines',
+        body: [
+          'Federal VIN rules cover motorcycles, but only motor vehicles: ones made mainly for use on public roads. A machine built only for off-road use, such as a motocross bike, falls outside them. Makers usually still stamp a serial number on the frame, but its format can differ, and a VIN decoder may not recognize it.',
+          'Titles and registration are handled by your state motor vehicle agency, so ask it how an off-road bike is treated before you buy one you plan to ride on the road.',
+        ],
+      },
+      {
+        h2: 'When the frame number looks wrong',
+        body: [
+          "Walk away from a bike whose VIN is ground down, restamped, or different from the label or the title. Knowingly removing, altering or tampering with a VIN is a federal crime, punishable by a fine, up to five years in prison, or both. If paint or powder coat hides the stamping, ask the seller to show it to you; don't scrape at a bike you don't own.",
+          'Two vehicles may not share a VIN for 60 years, starting with the 1980 model year, so two bikes showing the same VIN means an error or a clone. NICB warns that when a cloned vehicle is discovered, it is confiscated and returned to its owner or to the insurer that paid the claim, and the buyer loses it.',
+          'A bike rebuilt on a replacement frame raises title questions of its own, and the answers come from your state motor vehicle agency. Get them before you pay.',
+        ],
+      },
     ],
     faq: [
-      { q: 'Are motorcycle VINs 17 characters?', a: 'Yes, for modern bikes. Some older motorcycles used shorter, non-standard numbers, similar to pre-1981 cars.' },
-      { q: 'Is the engine number the VIN?', a: 'No. The engine number is separate. The frame VIN — usually on the steering neck — is the identifier used for titles and history reports.' },
+      { q: 'Are motorcycle VINs 17 characters?', a: 'Yes, for road motorcycles built since the 1981 model year. Some older motorcycles used shorter, non-standard numbers, as pre-1981 cars did, and off-road-only machines may carry a frame serial number in a different format.' },
+      { q: 'Is the engine number the VIN?', a: 'No. The engine number is separate. The frame VIN, usually stamped on the steering head and printed on the certification label near the handlebars, is the identifier used for titles and history reports.' },
+      { q: "Why isn't a motorcycle's VIN on the windshield like a car's?", a: "Federal rules require a VIN readable through the windshield only on cars, SUVs and trucks up to 10,000 lb GVWR. A motorcycle's VIN has to be on a part not designed to be removed, or on a permanently fixed plate or label, and on the certification label near the handlebars." },
+      { q: "How do I tell a motorcycle's model year from its VIN?", a: 'Position 10 holds the year code: L is 2020 and M is 2021, for example. The codes repeat every 30 years, and the position-7 rule that cars use to tell the cycles apart does not cover motorcycles, so confirm the year with the title or a decoder.' },
+      { q: 'What if the VIN has been ground off or restamped?', a: "Don't buy the bike. Knowingly removing or altering a VIN is a federal crime, and a vehicle carrying another vehicle's VIN can be confiscated and returned to its owner or insurer, so the buyer loses it." },
+      { q: 'Does a motorcycle VIN decode like a car VIN?', a: "Yes, for a road motorcycle built since the 1981 model year: it follows the same 17-character federal standard, with positions 4–8 describing motorcycle details, and manufacturers must file their VIN codes with NHTSA. An off-road-only bike's frame serial number may not follow the standard, so a decoder may not recognize it." },
     ],
     related: ['check-vin-number', 'decode-wmi', 'read-vin-report'],
+    resources: [
+      { label: 'How to check a motorcycle VIN before you buy', href: '/blog/how-to-check-a-motorcycle-vin' },
+      { label: 'How to check a dirt bike VIN', href: '/blog/how-to-check-a-dirt-bike-vin' },
+      { label: 'How to read every part of a VIN', href: '/blog/vin-code-decoding-how-to-read-every-part-of-a-vin' },
+      { label: 'VIN decoder', href: '/vin-decoder' },
+      { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
+      { label: 'Glossary: check digit, WMI and more', href: '/glossary' },
+    ],
     answer:
-      "On most motorcycles the 17-character VIN is stamped on the steering neck (headstock), and it often appears on a frame label too; it's also on the title and registration. Motorcycles built for U.S. roads since the 1981 model year use the same 17-character format as cars, so you can decode and check one the same way.",
-    sources: ['cfr565', 'vpic'],
+      "On a road motorcycle, the 17-character VIN is usually stamped into the frame at the steering head (you may need to turn the handlebars to see it). It's also on the federal certification label, which must sit as close as practicable to where the steering post meets the handlebars, and on the title and registration. All of them should match.",
+    sources: ['vinApplies', 'motorVehicle', 'vinPlacement', 'certLabel', 'vinContent', 'vinReporting', 'vpic', 'vinTamper', 'nicbBuying', 'usaDmv'],
+    reviewed: '2026-12-13',
   },
   {
     slug: 'check-title-status',

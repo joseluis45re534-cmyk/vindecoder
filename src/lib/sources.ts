@@ -71,4 +71,8 @@ export const SRC = {
   nhtsaRatings: { label: 'NHTSA — 5-Star Safety Ratings', href: 'https://www.nhtsa.gov/ratings' },
   nhtsaApis: { label: 'NHTSA — datasets and APIs (ratings, recalls, complaints)', href: 'https://www.nhtsa.gov/nhtsa-datasets-and-apis' },
   nhtsaComplaints: { label: 'NHTSA — report a vehicle safety problem', href: 'https://www.nhtsa.gov/report-a-safety-problem' },
+
+  // Motorcycle VIN guide (src/lib/how-to.ts). Verified live 2026-12-13.
+  certLabel: { label: '49 CFR 567.4 — certification labels, where they go and what they list (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/567.4' },
+  vinReporting: { label: '49 CFR 565.16 — VIN decoding information filed with NHTSA (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/565.16' },
 } as const;

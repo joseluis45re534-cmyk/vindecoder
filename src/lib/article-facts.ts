@@ -16,7 +16,7 @@ import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { GLOSSARY } from '@/lib/glossary';
 import { BRANDS } from '@/lib/brands';
 
-export const FACTS_CHECKED = '2026-12-02';
+export const FACTS_CHECKED = '2026-12-13';
 
 export type SourceKey = keyof typeof SRC;
 
@@ -35,12 +35,17 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'The VIN must be on a part not designed to be removed, or on a plate or label permanently fixed to such a part; glass does not count. (src:vinPlacement)',
       'Federal VIN rules cover passenger cars, SUVs, trucks, buses, trailers (kits included), motorcycles and low-speed vehicles. (src:vinApplies) A federal "motor vehicle" is one made mainly for use on public roads (src:motorVehicle), so machines built only for off-road use, such as motocross bikes, fall outside that rule: makers usually still stamp a serial number on the frame, but its format, and whether a VIN decoder knows it, can differ.',
       'The passenger-compartment rule does not apply to motorcycles and trailers. A motorcycle VIN is usually stamped on the steering head, a trailer VIN on the frame or tongue and on its certification label.',
+      'On a motorcycle the certification label, which must list the VIN, goes on a permanent part as close as practicable to where the steering post meets the handlebars. Certification labels must be riveted or permanently affixed so they cannot be removed without being destroyed or defaced. (src:certLabel)',
       'A vehicle built in more than one stage (many motorhomes, ambulances and box trucks) carries the VIN assigned by the maker of the incomplete vehicle (the chassis). A company that alters a finished vehicle keeps its original VIN. (src:vinPlacement)',
       'Two vehicles may not share a VIN, for 60 years starting with model year 1980, so two cars showing one VIN means an error or a clone. (src:vinPlacement)',
       'Positions 1-3 identify the manufacturer, 4-8 describe the vehicle, 9 is the check digit, 10 the model year, 11 the plant, 12-17 the sequence number. (src:vinContent)',
+      'For a motorcycle, positions 4-8 identify the make, type of motorcycle, line, engine type and net brake horsepower. (src:vinContent)',
+      'A low-volume manufacturer is identified by positions 1-3 together with positions 12-14; a 9 in position 3 means the manufacturer identifier is six characters. (src:vinContent)',
       'Position 10 codes: 2010 A, 2011 B, 2012 C, 2013 D, 2014 E, 2015 F, 2016 G, 2017 H, 2018 J, 2019 K, 2020 L, 2021 M, 2022 N, 2023 P, 2024 R, 2025 S, 2026 T, 2027 V. The codes repeat every 30 years; on cars and light SUVs/trucks a number in position 7 means 1980-2009 and a letter means 2010-2039. (src:vinContent)',
+      'That position-7 rule is written only for passenger cars and for MPVs/SUVs and trucks of 10,000 lb GVWR or less, so it does not settle the model year of a motorcycle or trailer: use the title or a decoder. (src:vinContent)',
       'Knowingly removing, altering or tampering with a VIN is a federal crime: a fine, up to 5 years in prison, or both. (src:vinTamper)',
       'NHTSA decodes a VIN for free with vPIC. A decode says what the manufacturer built, not what happened to the car since. (src:vpic)',
+      'Manufacturers must file the information needed to decipher their VINs with NHTSA at least 60 days before offering the first vehicle that uses it. (src:vinReporting)',
     ],
   },
   {
