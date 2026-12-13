@@ -271,10 +271,12 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
       { name: 'Preview the vehicle', text: 'Confirm the car identity in the free preview.' },
       { name: 'Check theft records', text: 'Unlock the report and review the theft section, and confirm every VIN location matches the title.' },
+      { name: 'Match the seller to the title', text: "The seller's photo ID should match the name on the title. Be wary of a rushed, cash-only sale with no paperwork." },
     ],
     faq: [
       { q: 'Is there a free stolen-car check?', a: 'Yes. The National Insurance Crime Bureau (NICB) runs a free VINCheck that screens for unrecovered theft and salvage reports from participating insurers. A full CarVinLookup report is a separate product that adds NMVTIS title, lien, and odometer history alongside its own theft check.' },
       { q: 'What is VIN cloning?', a: 'Cloning copies a real VIN onto a stolen car. Matching the windshield, door-jamb, and title VINs is how you catch it.' },
+      { q: 'What should I do if I think a car is stolen?', a: "Don't buy it, and report the suspected stolen vehicle to local police. If your own car is stolen, NICB advises filing a police report right away, with the make, model, color, plate, and VIN ready, and then telling your insurer." },
     ],
     related: ['lien-check', 'salvage-check', 'accident-check'],
     answer:
@@ -284,17 +286,27 @@ export const CHECK_PAGES: CheckPage[] = [
         h2: "Watch for VIN cloning",
         body: [
           "Thieves sometimes copy the VIN from a legally registered car of the same model onto a stolen one, so the paperwork appears to check out. Compare the VIN everywhere it appears — dashboard plate, door-jamb label, title, registration, and the history report — and look for tampered rivets, scratched labels, or stickers that look newer than the car.",
+          "The stakes are high: NICB warns that when a cloned car is discovered, it is confiscated and returned to its owner or to the insurer that paid the theft claim, so the buyer loses the car. Federal rules also bar two vehicles from sharing a VIN for 60 years starting with model year 1980, so two cars showing the same VIN means an error or a clone.",
+        ],
+      },
+      {
+        h2: "What the free NICB VINCheck covers — and what it misses",
+        body: [
+          "NICB's VINCheck is free. It covers vehicles that participating insurers reported stolen in the past five years and that were not recovered, plus vehicles they reported as salvage. NICB says it is not complete: many stolen, salvage, and total-loss vehicles are not in it, and NICB does not verify the data. You can run up to five checks per 24 hours from one IP address.",
+          "A clean VINCheck result is not proof that a car was never stolen, and our report doesn't include NICB data either. Use both, then match the VIN on the car to the title.",
         ],
       },
       {
         h2: "Red flags in the deal",
         body: [
           "Be wary of a price far below market, a seller who won't meet at their home, can't produce a title in their own name, or insists on cash. A recovered-theft car can be sold legitimately, but it may be missing parts or hide damage, so inspect it carefully.",
+          "If something doesn't line up, don't buy the car, and report a suspected stolen vehicle to local police.",
         ],
       },
     ],
-    sources: [SRC.nicb, SRC.ftcUsed],
-    guides: ['find-stolen-car', 'avoid-curbstoner'],
+    sources: [SRC.nicb, SRC.nicbTerms, SRC.nicbBuying, SRC.nicbTheft, SRC.vinPlacement, SRC.ftcUsed],
+    guides: ['avoid-curbstoner', 'check-vin-number'],
+    reviewed: '2026-12-13',
     resources: [{ href: "/most-stolen-cars", label: "Most stolen cars in the U.S." }, { href: "/glossary", label: "VIN cloning defined" }],
   },
   {
@@ -465,7 +477,8 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     steps: [
       { name: 'Find the VIN', text: 'Read the 17-character VIN from the windshield, driver-side door jamb, title, or registration.' },
-      { name: 'Enter the VIN', text: 'Type it into the search box and confirm the vehicle in the free preview.' },
+      { name: 'Enter the VIN', text: 'Type it into the search box to open the free preview.' },
+      { name: 'Check it matches the listing', text: 'Confirm the year, make, and model in the preview match the listing before you go further. A mismatch means a typo or a VIN from another car.' },
       { name: 'Run the full report', text: 'Unlock the full history — title brands, theft, liens, and odometer.' },
     ],
     faq: [
@@ -482,9 +495,17 @@ export const CHECK_PAGES: CheckPage[] = [
           "The federal Driver's Privacy Protection Act (DPPA) bars state DMVs from releasing personal information in motor-vehicle records, such as names and addresses, except for specific permitted uses like law enforcement, insurance claims, court proceedings, and licensed private investigators. A consumer plate lookup identifies the vehicle (year, make, model, and VIN), not the person. Be wary of any consumer site that promises an owner's identity from a plate.",
         ],
       },
+      {
+        h2: "When a listing shows only the plate",
+        body: [
+          "Write down the state as well as the plate number: plates are issued by each state, so the number alone doesn't pin down one car. Then ask the seller for the VIN. It's on the title and the registration, and an honest seller can share it before you travel to see the car.",
+          "You can also read it yourself at the viewing. On cars, SUVs, and trucks of 10,000 lb GVWR or less, federal rules put the VIN inside the passenger compartment, readable from outside next to the left windshield pillar. Check that it matches the door-jamb label and the title before you run the report.",
+        ],
+      },
     ],
-    sources: [SRC.dppa],
-    guides: ['find-license-plate-vin', 'check-vin-number'],
+    sources: [SRC.dppa, SRC.vinPlacement],
+    guides: ['check-vin-number', 'read-vin-report'],
+    reviewed: '2026-12-13',
     resources: [{ href: "/vin-decoder", label: "Free VIN decoder" }],
   },
 ];

@@ -98,7 +98,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { q: 'Does a clean report guarantee no accidents?', a: 'No. A report shows what was reported to records providers. A crash repaired privately and never reported may not appear — always add a physical inspection.' },
       { q: 'What is the most important section?', a: 'The title/brand section. A salvage or flood brand affects safety, insurability, financing, and resale all at once.' },
     ],
-    related: ['check-title-status', 'check-vin-number', 'find-stolen-car'],
+    related: ['check-title-status', 'check-vin-number', 'avoid-curbstoner'],
     answer:
       "Read a vehicle history report from the title section down: look for brands such as salvage, flood, or rebuilt first, then confirm the odometer readings only increase, check for open liens and theft flags, and review accident and auction records. Compare every section with the seller's paperwork, and remember a clean report only means nothing was reported.",
     sources: ['nmvtis', 'ftcDealer'],
@@ -134,37 +134,6 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       "The World Manufacturer Identifier (WMI) is a VIN's first three characters and identifies the manufacturer. Its first character (sometimes two) shows the country the code is registered in — not necessarily where the vehicle was built: 1, 4, or 5 (and some newer 7s) for the United States, 2 Canada, 3 Mexico, J Japan, K South Korea, W Germany. NHTSA's free vPIC tool decodes it.",
     sources: ['vpic', 'cfr565'],
     reviewed: '2026-11-25',
-  },
-  {
-    slug: 'find-license-plate-vin',
-    title: 'How to Find a VIN from a License Plate',
-    description:
-      'How plate-to-VIN lookups work, what privacy law limits, and the faster ways to get a VIN from the car or its paperwork so you can run the full history.',
-    keyword: 'find VIN from license plate',
-    category: 'VIN basics',
-    readingMinutes: 4,
-    totalTime: 'PT2M',
-    intro:
-      'When a listing only shows a plate, you can still get to the VIN — and from there, the full history. Here is how.',
-    takeaways: [
-      'A license plate plus the state can be resolved to the vehicle VIN.',
-      'Owner personal details are protected by the federal Driver Privacy Protection Act (DPPA).',
-      'Once you have the VIN, you can pull title, theft, lien, and odometer history.',
-    ],
-    steps: [
-      { name: 'Note the plate and state', text: 'You need both — plates are only unique within a state.' },
-      { name: 'Run a plate-to-VIN lookup', text: 'A plate-to-VIN service resolves the plate and state to the vehicle and its VIN. CarVinLookup’s is launching soon; until then, ask the seller for the VIN or read it off the windshield or door jamb.' },
-      { name: 'Verify the identity', text: 'Confirm the returned year, make, and model match the listing before going further.' },
-      { name: 'Pull the full history', text: 'Use the VIN to run the report — title brands, theft, liens, and odometer.' },
-    ],
-    faq: [
-      { q: 'Can I get the owner name from a plate?', a: 'No. The DPPA restricts access to personal information tied to a motor-vehicle record. Any service promising an owner name and address to a random buyer is a red flag.' },
-      { q: 'Does a plate lookup work in every state?', a: 'Coverage varies by provider. CarVinLookup’s plate-to-VIN search is launching soon for all 50 states; until then, the VIN printed on the car gets you the same report.' },
-    ],
-    related: ['check-vin-number', 'read-vin-report', 'avoid-curbstoner'],
-    answer:
-      "The quickest way to get a car's VIN is from the car or its paperwork: it's on the lower-left of the windshield, the driver-side door jamb, the title, the registration, and the insurance card. Plate-to-VIN services resolve a plate and state to the VIN, but a legitimate consumer lookup won't show the owner's name or address: the federal DPPA limits that information to specific permitted uses. CarVinLookup's plate search is launching soon.",
-    sources: ['dppa'],
   },
   {
     slug: 'value-used-car',
@@ -223,42 +192,10 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { q: 'Why are curbstoners dangerous?', a: 'They skip the disclosures a licensed dealer must make, so branded, flood, or unsafe cars get sold as clean private-party vehicles.' },
       { q: 'Is curbstoning illegal?', a: 'Selling cars for profit without a dealer license is illegal in most states. It is also a strong signal the car history is being hidden.' },
     ],
-    related: ['value-used-car', 'check-title-status', 'find-stolen-car'],
+    related: ['value-used-car', 'check-title-status', 'read-vin-report'],
     answer:
       "A curbstoner is an unlicensed dealer posing as a private seller. To avoid one, make sure the name on the title matches the seller's ID, be wary of a seller with several cars for sale or one who will only meet in a parking lot, and run the VIN for hidden title brands before you pay.",
     sources: ['ftcUsed', 'nmvtisTips'],
-  },
-  {
-    slug: 'find-stolen-car',
-    title: 'How to Check if a Car Is Stolen',
-    description:
-      'Buying a stolen car can mean losing both the car and your money. Learn how to check a VIN for theft records, verify the VIN plates, and confirm the seller.',
-    keyword: 'check if a car is stolen',
-    category: 'Fraud & red flags',
-    readingMinutes: 4,
-    totalTime: 'PT3M',
-    intro:
-      'If you unknowingly buy a stolen car, you can lose both the car and the money. A few checks up front prevent it.',
-    takeaways: [
-      'The NICB offers a free VINCheck for theft and salvage records.',
-      'Confirm the VIN on the dash, door jamb, and title all match.',
-      'A mismatch between the seller ID and the title is a major red flag.',
-    ],
-    steps: [
-      { name: 'Run the free NICB VINCheck', text: 'Use the National Insurance Crime Bureau free VINCheck tool to screen for theft and unrecovered-theft records.' },
-      { name: 'Check the full history report', text: 'A report flags theft records alongside title brands and total-loss events.' },
-      { name: 'Verify the VIN plates match', text: 'Compare the windshield VIN, the door-jamb sticker, and the title. Any mismatch suggests a cloned or altered VIN.' },
-      { name: 'Confirm the seller and title', text: 'The seller ID should match the title. Be wary of a rushed, cash-only sale with no paperwork.' },
-      { name: 'Report suspicions', text: 'If something is off, do not buy. Report a suspected stolen vehicle to local law enforcement.' },
-    ],
-    faq: [
-      { q: 'Is checking if a car is stolen free?', a: 'Yes. The NICB VINCheck is free and screens for unrecovered theft and salvage reports from participating insurers. A full history report is a separate product that adds title, lien, and odometer data.' },
-      { q: 'What is VIN cloning?', a: 'Cloning copies a legitimate VIN from one car onto a stolen one. Matching every VIN location against the title is how you catch it.' },
-    ],
-    related: ['read-vin-report', 'check-vin-number', 'avoid-curbstoner'],
-    answer:
-      "To check if a car is stolen, run its VIN through the free NICB VINCheck and a vehicle history report, then confirm the VIN on the dashboard, the driver-side door jamb, and the title all match. Make sure the seller's ID matches the name on the title. If anything doesn't line up, walk away and contact local police.",
-    sources: ['nicb', 'ftcUsed'],
   },
   {
     slug: 'read-carfax-report',

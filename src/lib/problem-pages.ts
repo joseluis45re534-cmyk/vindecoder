@@ -4,6 +4,9 @@
 // are written as EDUCATIONAL explainers — no fabricated model lists — funneling
 // to the relevant check. (/most-stolen-cars is its own page with NICB citations.)
 
+/** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
+export const MOST_STOLEN_REVIEWED = '2026-12-13';
+
 export interface ProblemSection {
   h2: string;
   paragraphs: string[];

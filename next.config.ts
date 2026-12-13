@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
       { source: "/blog/vin-cloning-explained", destination: "/stolen-vehicle-check", permanent: true },
       { source: "/blog/what-is-a-bid-car-salvage-auction", destination: "/auctions", permanent: true },
       { source: "/blog/common-used-car-scams", destination: "/how-to/avoid-curbstoner", permanent: true },
+      // How-to guides merged into the check page that answers the same search
+      // (Dec 2026: Search Console had both as "Crawled - currently not indexed").
+      { source: "/how-to/find-stolen-car", destination: "/stolen-vehicle-check", permanent: true },
+      { source: "/how-to/find-license-plate-vin", destination: "/license-plate-lookup", permanent: true },
       // Canonicalize www → apex. The site's canonical host is carvinlookup.us;
       // www currently serves the app (a duplicate host) and 404s stray paths.
       {

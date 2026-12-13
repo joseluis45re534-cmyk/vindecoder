@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL, CONTENT_REVISED as CONTENT_REVISED_ISO, isIsoDate } from "@/lib/site";
 import { listPublishedPosts } from "@/lib/blog-posts";
 import { allGuides } from "@/lib/how-to";
+import { MOST_STOLEN_REVIEWED } from "@/lib/problem-pages";
 import { COMPETITORS, comparisonSlug } from "@/lib/comparisons";
 import { allCheckPages } from "@/lib/checks";
 import { BRANDS } from "@/lib/brands";
@@ -34,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/lease-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/depreciation-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/problems`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/most-stolen-cars`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/most-stolen-cars`, lastModified: new Date(`${MOST_STOLEN_REVIEWED}T00:00:00Z`), changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/most-totaled-cars`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/most-flooded-cars`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/worst-cars-to-buy`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

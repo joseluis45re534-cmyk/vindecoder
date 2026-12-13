@@ -35,4 +35,36 @@ export const RETIRED_BLOG_SLUGS: Record<string, string> = {
   'vin-decoder-mazda-unlocking-your-vehicle-s-history': '/vin-check/mazda',
 };
 
-export const isRetiredBlogSlug = (slug: string) => Object.prototype.hasOwnProperty.call(RETIRED_BLOG_SLUGS, slug);
+// Posts of our own folded into a stronger page (13 Dec 2026). Search Console
+// listed them as "Crawled - currently not indexed" next to a page on the same
+// search: nine one-state/one-city "most stolen cars" posts that had no local
+// ranking to give, and four repeats of another post or a brand page. They are
+// unpublished in /admin/blog (kept, not deleted) and their URLs 308 here.
+// Publishing one again brings it back, because our own live post wins.
+export const MERGED_BLOG_SLUGS: Record<string, string> = {
+  'most-frequently-stolen-cars': '/most-stolen-cars',
+  'most-stolen-cars-california': '/most-stolen-cars',
+  'most-stolen-cars-in-texas': '/most-stolen-cars',
+  'most-stolen-cars-new-york': '/most-stolen-cars',
+  'most-stolen-cars-in-nyc': '/most-stolen-cars',
+  'most-stolen-cars-in-chicago': '/most-stolen-cars',
+  'most-stolen-cars-in-philadelphia': '/most-stolen-cars',
+  'most-stolen-cars-in-colorado': '/most-stolen-cars',
+  'most-stolen-cars-in-michigan': '/most-stolen-cars',
+  'how-to-check-for-salvage-title': '/blog/check-salvage-title-free',
+  'how-to-check-a-recall-with-vin': '/blog/vin-number-check-recalls',
+  'look-up-a-car-by-vin-number-free': '/blog/check-vin-for-free',
+  'ford-identification-vin-number': '/vin-check/ford',
+};
+
+const has = (map: Record<string, string>, slug: string) => Object.prototype.hasOwnProperty.call(map, slug);
+
+/** Where an old or merged blog URL now lives, if it moved. */
+export function blogRedirect(slug: string): string | undefined {
+  if (has(RETIRED_BLOG_SLUGS, slug)) return RETIRED_BLOG_SLUGS[slug];
+  if (has(MERGED_BLOG_SLUGS, slug)) return MERGED_BLOG_SLUGS[slug];
+  return undefined;
+}
+
+/** Slugs the blog runner must never give a new post. */
+export const isRetiredBlogSlug = (slug: string) => blogRedirect(slug) !== undefined;

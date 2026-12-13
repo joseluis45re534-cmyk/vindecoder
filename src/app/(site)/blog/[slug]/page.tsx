@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, ShieldCheck, Search, Calculator } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { getPublishedPost, listPublishedPosts, relatedPosts, type BlogPost } from '@/lib/blog-posts';
-import { isRetiredBlogSlug, RETIRED_BLOG_SLUGS } from '@/lib/retired-blog-slugs';
+import { blogRedirect } from '@/lib/retired-blog-slugs';
 import { faqItems, renderMarkdown } from '@/lib/markdown';
 import { FAQ_HEADING } from '@/lib/article-quality';
 import { blogPostingLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
@@ -49,17 +49,20 @@ const TOOLS = [
 ];
 
 // Our own post first; if there is none, an old URL from the retired blog feed
-// 308s to its closest hand-written page. Throws only if D1 is unreachable.
+// (or a post we folded into another page) 308s to the page that answers it.
+// Throws only if D1 is unreachable.
 async function resolve(slug: string): Promise<BlogPost | null> {
   let post: BlogPost | null;
   try {
     post = await getPublishedPost(slug);
   } catch (err) {
     // Database unreachable: old URLs still redirect; anything else surfaces the error.
-    if (isRetiredBlogSlug(slug)) permanentRedirect(RETIRED_BLOG_SLUGS[slug]);
+    const moved = blogRedirect(slug);
+    if (moved) permanentRedirect(moved);
     throw err;
   }
-  if (!post && isRetiredBlogSlug(slug)) permanentRedirect(RETIRED_BLOG_SLUGS[slug]);
+  const moved = post ? undefined : blogRedirect(slug);
+  if (moved) permanentRedirect(moved);
   return post;
 }
 

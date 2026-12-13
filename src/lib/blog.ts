@@ -525,7 +525,7 @@ Thieves take a VIN from a legally registered vehicle — often the same make, mo
 ## How to protect yourself
 
 1. **Check every VIN location** on the car and confirm they all match the title.
-2. **Run the VIN history** for theft records and inconsistencies. See our guide on [how to check if a car is stolen](/how-to/find-stolen-car).
+2. **Run the VIN history** for theft records and inconsistencies. See our guide on [how to check if a car is stolen](/stolen-vehicle-check).
 3. **Use the free NICB VINCheck** for theft and salvage records.
 4. **Walk away from any mismatch.** If two VINs on the same car disagree, do not buy it.
 

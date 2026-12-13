@@ -16,7 +16,7 @@ import {
 } from '@/lib/dataforseo';
 import {
   MAX_COMPETITORS, TOPIC_PREFILTER_SOURCE, EXCLUDE_PATTERN_SOURCE,
-  brandPatternSource, brandTerms, intentKey, isExcluded, isOnTopic, normalizeDomain,
+  brandPatternSource, brandTerms, coveredByMakePage, intentKey, isExcluded, isOnTopic, normalizeDomain,
 } from '@/lib/competitor-keywords';
 import { BRANDS } from '@/lib/brands';
 import { CHECK_PAGES } from '@/lib/checks';
@@ -132,6 +132,10 @@ function pageCoveredTerms(): Set<string> {
     'vin check', 'vin lookup', 'vin decoder', 'vin number lookup', 'vehicle history report',
     'car history report', 'license plate lookup', 'window sticker lookup', 'window sticker',
     'most stolen cars', 'worst cars to buy', // /most-stolen-cars, /worst-cars-to-buy
+    // /vin-decoder explains each position (model year, plant, WMI) and decodes via NHTSA's vPIC
+    'vin year', 'vin year chart', 'model year by vin', 'nhtsa vin decoder', 'vin specs', 'vin plant code',
+    // guides merged into check pages (Dec 2026); their old searches stay with the page
+    'how to find a stolen car', 'check if a car is stolen',
   ]);
   for (const c of CHECK_PAGES) s.add(lc(c.name));
   for (const g of HOW_TO_GUIDES) if (g.keyword) s.add(lc(g.keyword));
@@ -189,7 +193,7 @@ async function saveCandidates(
     if (k.volume < opts.minVolume) continue;
     if (!term.includes(' ') || opts.brandRe.test(term) || isExcluded(term)) { summary.skippedFiltered++; continue; } // one word = too vague
     const key = intentKey(term);
-    if (!key || takenKeys.has(key) || takenSlugs.has(slugify(term))) { summary.skippedExisting++; continue; }
+    if (!key || takenKeys.has(key) || takenSlugs.has(slugify(term)) || coveredByMakePage(term)) { summary.skippedExisting++; continue; }
     const score = Math.round(scoreOf(k) * (c.boost ?? 1));
     const prev = byIntent.get(key);
     if (prev) summary.skippedDuplicate++;
