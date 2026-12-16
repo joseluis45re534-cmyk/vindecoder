@@ -5,7 +5,7 @@ import { ArrowLeft, ShieldCheck, Search, Calculator } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { getPublishedPost, listPublishedPosts, relatedPosts, type BlogPost } from '@/lib/blog-posts';
 import { blogRedirect } from '@/lib/retired-blog-slugs';
-import { faqItems, renderMarkdown } from '@/lib/markdown';
+import { faqItems, linkLivePosts, renderMarkdown } from '@/lib/markdown';
 import { FAQ_HEADING } from '@/lib/article-quality';
 import { blogPostingLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
@@ -123,12 +123,14 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   }
   if (!a) notFound();
 
-  const { html, headings } = renderMarkdown(a.body);
+  const { posts: live } = await listPublishedPosts();
+  const liveSlugs = new Set(live.map((p) => p.slug));
+  const { html, headings } = renderMarkdown(linkLivePosts(a.body, (s) => liveSlugs.has(s) || Boolean(blogRedirect(s))));
   // A long article lists its main sections only: every ### would bury them.
   const sections = headings.filter((h) => h.level === 2);
   const contents = sections.length >= 5 ? sections : headings;
   const faq = faqItems(a.body, FAQ_HEADING);
-  const related = relatedPosts(a, (await listPublishedPosts()).posts);
+  const related = relatedPosts(a, live);
   const updated = a.updatedAt.slice(0, 10) !== a.publishedAt.slice(0, 10);
 
   return (

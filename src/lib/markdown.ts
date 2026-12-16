@@ -6,7 +6,9 @@
 // links are kept only for http(s), mailto, site-relative ("/…") and in-page
 // ("#…") targets. Images render only when a line holds just one of our own
 // stored illustrations (/blog-img/…, see blog-images.ts) — as a <figure>;
-// any other image keeps its alt text only.
+// any other image keeps its alt text only. A drawing is captioned as AI-made
+// unless the line carries its own caption, for the charts and diagrams we make
+// by hand: ![alt](/blog-img/x.webp "Chart: … Source: …").
 //
 // Supports what the pipeline produces: ## / ### headings (with ids for the table
 // of contents), paragraphs, bold / italic / inline code, links, nested - / * / +
@@ -62,15 +64,16 @@ function inlineText(src: string): string {
     .replace(/(^|[^_\w])_(?=\S)([^_]*?\S)_(?!\w)/g, '$1<em>$2</em>');
 }
 
-const IMAGE_MD = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+const IMAGE_MD = /!\[([^\]]*)\]\([^)\s]+(?:\s+"[^"]*")?\)/g;
 const plain = (s: string) =>
   s.replace(IMAGE_MD, '').replace(/[*_`]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
 
 /** A line that is exactly one of our illustrations → its figure HTML; otherwise null. */
 function figure(line: string): string | null {
-  const m = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(line);
+  const m = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/.exec(line);
   if (!m || !isBlogImageUrl(m[2])) return null;
-  return `<figure class="post-figure"><img src="${esc(m[2])}" alt="${esc(m[1])}" width="${IMAGE_WIDTH}" height="${IMAGE_HEIGHT}" loading="lazy" decoding="async" /><figcaption>AI-generated illustration</figcaption></figure>`;
+  const caption = m[3]?.trim() || 'AI-generated illustration';
+  return `<figure class="post-figure"><img src="${esc(m[2])}" alt="${esc(m[1])}" width="${IMAGE_WIDTH}" height="${IMAGE_HEIGHT}" loading="lazy" decoding="async" /><figcaption>${esc(caption)}</figcaption></figure>`;
 }
 
 function slugify(s: string): string {
@@ -245,6 +248,15 @@ function blocks(lines: string[], ctx: Context | null): string[] {
   }
   flushPara();
   return out;
+}
+
+/**
+ * Links to our own posts that are not live yet become plain text. A scheduled
+ * post is a 404 until its time, so an overview article can link its whole group
+ * from the start and each link appears on the day that post goes live.
+ */
+export function linkLivePosts(md: string, isLive: (slug: string) => boolean): string {
+  return md.replace(/(?<!!)\[([^\]]*)\]\(\/blog\/([^)\s#?/]+)[^)\s]*\)/g, (link, text: string, slug: string) => (isLive(slug) ? link : text));
 }
 
 export function renderMarkdown(md: string): { html: string; headings: Heading[] } {

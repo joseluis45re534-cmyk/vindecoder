@@ -43,8 +43,9 @@ export async function listLibrary(env: Partial<Env>): Promise<LibraryImage[]> {
   const usedIn = new Map<string, Set<string>>();
   const covers = new Set<string>();
   for (const r of used.results) {
-    if (r.cover) covers.add(r.file);
-    usedIn.set(r.file, (usedIn.get(r.file) || new Set()).add(r.post));
+    const file = r.file.split(' ')[0]; // a chart's own caption follows the name
+    if (r.cover) covers.add(file);
+    usedIn.set(file, (usedIn.get(file) || new Set()).add(r.post));
   }
 
   return objects

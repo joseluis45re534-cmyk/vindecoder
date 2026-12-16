@@ -37,7 +37,7 @@ export const SRC = {
   ftcTradeIn: { label: 'FTC — trade-ins and negative equity', href: 'https://consumer.ftc.gov/articles/auto-trade-ins-and-negative-equity-when-you-owe-more-your-car-worth' },
   ftcFinance: { label: 'FTC — financing or leasing a car', href: 'https://consumer.ftc.gov/articles/financing-or-leasing-car' },
   ftcServiceContract: { label: 'FTC — auto warranties and service contracts', href: 'https://consumer.ftc.gov/articles/auto-warranties-and-auto-service-contracts' },
-  cfpbTerms: { label: 'CFPB — auto loans: key terms', href: 'https://www.consumerfinance.gov/language/cfpb-in-english/auto-loans-key-terms/' },
+  cfpbGap: { label: 'CFPB — what GAP insurance covers', href: 'https://www.consumerfinance.gov/ask-cfpb/what-is-guaranteed-asset-protection-gap-insurance-en-797/' },
   usaDmv: { label: 'USA.gov — find your state motor vehicle agency', href: 'https://www.usa.gov/state-motor-vehicle-services' },
   usaConsumer: { label: 'USA.gov — state consumer protection offices', href: 'https://www.usa.gov/state-consumer' },
   usaAg: { label: 'USA.gov — state attorneys general', href: 'https://www.usa.gov/state-attorney-general' },
@@ -75,4 +75,24 @@ export const SRC = {
   // Motorcycle VIN guide (src/lib/how-to.ts). Verified live 2026-12-13.
   certLabel: { label: '49 CFR 567.4 — certification labels, where they go and what they list (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/567.4' },
   vinReporting: { label: '49 CFR 565.16 — VIN decoding information filed with NHTSA (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/565.16' },
+
+  // Read in full 2026-12-16, when the fact pack was corrected against its pages.
+  buyersGuideContract: { label: '16 CFR 455.3 — the Buyers Guide is part of the sales contract (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/16/455.3' },
+  odoRepair: { label: '49 U.S.C. § 32704 — repairing or replacing an odometer (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/49/32704' },
+  salvageDef: { label: '28 CFR 25.52 — what NMVTIS counts as a salvage automobile (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/28/25.52' },
+
+  // Liens (/lien-check). Every page read 2026-12-16; dmv.ny.gov refuses scripts
+  // but opens in a browser.
+  nyTitle: { label: 'New York DMV — titles: transfers, liens and duplicates', href: 'https://dmv.ny.gov/titles/certificate-of-title' },
+  nyLienStatus: { label: 'New York DMV — check a title or lien status online', href: 'https://dmv.ny.gov/titles/check-a-title-or-lien-status' },
+  nyLienRelease: { label: 'New York DMV — adding or removing a lienholder', href: 'https://dmv.ny.gov/titles/add-or-remove-a-lienholder' },
+  nyBuyer: { label: 'New York DMV — let the buyer be aware (private sales)', href: 'https://dmv.ny.gov/brochure/let-the-buyer-be-aware' },
+  vtLiens: { label: 'Vermont DMV — title liens and the online lien check', href: 'https://dmv.vermont.gov/tax-title/vehicle-title/title-liens' },
+  neServices: { label: 'Nebraska DMV — online services, including the free title and lien inquiry', href: 'https://dmv.nebraska.gov/services' },
+  wvTitles: { label: 'West Virginia DMV — titles and lien releases', href: 'https://dmv.wv.gov/titles' },
+  txLien: { label: 'Texas DMV — adding or removing a lien', href: 'https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle/add-remove-lien' },
+  inLien: { label: 'Indiana BMV — liens on a title', href: 'https://www.in.gov/bmv/titles/liens' },
+  orBuySell: { label: 'Oregon DMV — buying or selling a vehicle', href: 'https://www.oregon.gov/odot/dmv/pages/vehicle/buysell.aspx' },
+  uccLien: { label: 'UCC § 9-315 — a lender\'s claim after the car is sold (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/9/9-315' },
+  uccRepairLien: { label: 'UCC § 9-333 — liens for repairs and other services (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/9/9-333' },
 } as const;

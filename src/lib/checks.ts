@@ -155,14 +155,14 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'lien-check',
     name: 'Lien check',
     h1: 'Car Lien Check',
-    metaTitle: 'Car Lien Check by VIN — Free Preview',
+    metaTitle: 'Car Lien Check by VIN: See If a Car Has a Lien',
     metaDescription:
-      'Run a lien check by VIN before you buy. See whether a lender still has a claim on a used car so you do not inherit someone else loan. Free preview, full report.',
+      'Run a car lien check by VIN before you buy. See if a lender still has a claim on the car, what a lienholder is, and what proof to ask the seller for.',
     icon: 'lien',
     intro:
-      'Make sure the car you are buying is not still tied to someone else loan. A lien check protects you from inheriting a debt.',
+      "Make sure the car you are buying isn't still tied to someone else's loan. A lien check shows recorded claims, so you can ask for proof of payoff before you pay.",
     whatItIs:
-      'A lien is a lender legal claim on a vehicle until a loan is paid off. If you buy a car with an open lien, the lender can still have rights to it — even after you pay the seller. A lien check flags outstanding claims so you can require they be cleared before money changes hands.',
+      "A lien check looks for a lender or anyone else who still has a legal claim on a vehicle. The claim is attached to the car, not only to the person who borrowed the money, so it can follow the car to its next owner. Run the check by VIN before you pay, then ask to see the title and proof that any loan has been paid off.",
     reportShows: [
       'Reported open liens recorded against the vehicle',
       'Lienholder information where available',
@@ -175,30 +175,67 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Review the lien section', text: 'Unlock the report and check for any outstanding lien before you pay.' },
     ],
     faq: [
-      { q: 'Why does a lien matter to a buyer?', a: 'If a lien is open, the lender may retain rights to the car even after you buy it. Always confirm any lien is released before completing the sale.' },
-      { q: 'How do I clear a lien?', a: 'Ask the seller for a lien-release document from the lender, or have the payoff handled at the sale so the title transfers free and clear.' },
+      { q: 'Why does a lien matter to a buyer?', a: "The claim usually stays with the car when it is sold. If the old loan is never paid, the lender may still be able to take the car, and you may not be able to get a title in your name. Confirm that every lien is released before you complete the sale." },
+      { q: 'How do I clear a lien?', a: "The loan has to be paid off, and then the lender releases its claim. Ask the seller for the lender's signed lien release, or pay the lender directly as part of the sale so the title can be transferred free and clear." },
+      { q: 'Can you sell a car with a lien on it?', a: "Yes, but the lender has to be paid. Oregon's DMV says you cannot sell a car until its loan is paid off. Elsewhere the payoff can be part of the sale itself, for example at the lender's office. Either way, the buyer needs a lien release or a title that shows no lienholder." },
+      { q: 'Does a clean title mean there is no lien?', a: 'No. A clean title has no brand such as salvage or flood. A clear title has no unpaid claims. A car can have a clean title and still have a loan on it, so check for both.' },
+      { q: 'How long does it take to remove a lien after the loan is paid?', a: 'It depends on the lender and the state. In Texas, for example, the lender has 10 days after it receives the payment to release the lien. After that, the state may still need time to issue a title without the lien on it.' },
+      { q: 'A lien shows up, but the seller says the loan is paid. Who is right?', a: "Both can be. West Virginia's DMV, for example, says a lien released on paper stays active in its records until someone applies for a clear title. Ask for the original lien release and call the lender to confirm it before you pay." },
     ],
     related: ['salvage-check', 'stolen-vehicle-check', 'accident-check'],
     answer:
-      "A lien check shows whether a lender still has a legal claim on a car because a loan secured by it hasn't been paid off. Run the VIN to see recorded liens before you buy: if a lien is open, the seller usually can't transfer a clean title until the loan is paid and the lender releases its interest.",
+      "A lien check shows whether a lender still has a legal claim on a car because the loan secured by it hasn't been paid off. Run the VIN to see recorded liens before you buy. If a lien is open, the seller usually can't give you a clear title until the loan is paid and the lender releases its claim.",
     sections: [
+      {
+        h2: "What is a lien on a car?",
+        body: [
+          "A lien on a car is a legal claim by someone other than the owner, most often the bank or finance company whose loan paid for it. The car is the security for the loan: if the borrower stops paying, the lender can take the car back. The Federal Trade Commission says the creditor has a lien on the car's title, and in some cases holds the actual title, until the contract is paid in full.",
+          "Not every lien comes from a car loan. A repair shop that hasn't been paid can also have a claim on a car it is holding, and other debts can lead to one under rules that differ by state. That is why you ask whether anyone at all has a claim on the car, not only whether the loan is paid.",
+        ],
+      },
+      {
+        h2: "What is a lienholder on a car?",
+        body: [
+          "The lienholder is the person or company that holds the claim, usually the bank, credit union or finance company that lent the money. The title normally names the lienholder, and some states call it the legal owner, while the person who drives the car is the registered owner.",
+          "While the loan is open, the lender may hold the paper title, or the state may keep the title as an electronic record. So a seller with a loan often has no title to show you. That is normal, but it means the next step is the lender: ask for its name, the account holder's permission to talk to it, and the payoff amount.",
+        ],
+      },
+      {
+        h2: "How to check if a car has a lien",
+        body: [
+          "Start with the title. Look for a lienholder's name on the front, and for a stamp, signature or separate letter that releases it. Compare the VIN on the title with the VIN on the car, and the seller's ID with the owner's name.",
+          "Then run the VIN. Our report lists reported open liens, with lienholder information where available. A federal title-brand report alone won't answer the question: the Justice Department does not list liens among the things an NMVTIS report contains.",
+          "Next, ask the state that issued the title. Nebraska, New York and Vermont each have an online lien lookup, and Nebraska lists its lookup as free. You need the VIN; New York also asks for the model year and make, then shows the number of liens and each lienholder's name and address. In other states, ask the motor vehicle agency what it can tell a buyer.",
+          "Last, call the lender the seller names, using the number on the lender's own website. Ask whether the loan is open, what the payoff amount is, and when the title or lien release would be sent.",
+        ],
+      },
       {
         h2: "Why an open lien matters",
         body: [
-          "Until the loan is paid, the lender is listed on the title as the lienholder. If you pay a seller who still owes money on the car, you may be unable to register it in your name, and the lender may still have a claim on the vehicle.",
+          "Selling the car doesn't normally end the lender's claim. The model law that states use for secured loans says the claim continues after a sale unless the lender agreed to give it up. New York's DMV puts it plainly to buyers: without proof that the lien was paid, the lienholder could repossess the car from you.",
+          "The second problem is the title. If a lien is still recorded, the state may not give you a title in your name, or it may list the old lender on yours.",
         ],
       },
       {
         h2: "How to safely buy a car that still has a loan",
         body: [
-          "It's common and safe when done properly. Ask the seller for the lender's name and a payoff quote, then complete the sale at the lender or a bank so the payoff goes directly to the lender. Don't hand over the full price until you have a lien release or a title showing no lienholder.",
-          "At a dealership, the dealer normally pays off the previous loan as part of the deal. Confirm it in writing on the purchase contract.",
+          "It's common, and it's safe when the money goes to the right place. Ask the seller for the lender's name and a written payoff amount, then complete the sale at the lender's office or a bank so the payoff goes directly to the lender. Don't hand over the full price until you have a lien release or a title showing no lienholder.",
+          "If the payoff is more than your price, the seller has to add the difference at the same time. If they can't, the lien stays on the car, so walk away.",
+          "At a dealership, the dealer normally pays off the previous loan as part of the deal. Get that in writing on the purchase contract.",
+        ],
+      },
+      {
+        h2: "What a lien release should say",
+        body: [
+          "A lien release is the lender's signed statement that the debt is paid and its claim is over. Ask for the original, and check that the VIN on it matches the car.",
+          "States set the details. New York wants the letter on the lender's official letterhead, signed by an authorized officer, with the vehicle identified and a statement that the lien is satisfied; a letter from a private person must be notarized. Indiana asks for the titled owner's name, the date of the release, and the car's year, make and VIN. Check your own state's list before the sale, because a missing detail can hold up your title.",
         ],
       },
     ],
-    sources: [SRC.ftcDealer, SRC.ftcUsed],
+    sources: [SRC.ftcFinance, SRC.nyTitle, SRC.nyLienStatus, SRC.nyLienRelease, SRC.nyBuyer, SRC.vtLiens, SRC.neServices, SRC.inLien, SRC.txLien, SRC.wvTitles, SRC.orBuySell, SRC.uccLien, SRC.uccRepairLien, SRC.nmvtis, SRC.usaDmv],
     guides: ['check-title-status', 'avoid-curbstoner'],
-    resources: [{ href: "/glossary", label: "What a lien is" }, { href: "/pricing", label: "Report pricing" }],
+    resources: [{ href: "/glossary", label: "Lien and title terms, defined" }, { href: "/pricing", label: "Report pricing" }],
+    reviewed: '2026-12-16',
   },
   {
     slug: 'accident-check',
@@ -206,10 +243,10 @@ export const CHECK_PAGES: CheckPage[] = [
     h1: 'Accident History Check',
     metaTitle: 'Accident History Check by VIN — Free Preview',
     metaDescription:
-      'Check a car accident history by VIN. See reported accidents, total-loss events, and damage records — a clean title does not always mean a clean past.',
+      "Check a car's accident history by VIN. See reported accidents, total-loss events, and damage records — a clean title does not always mean a clean past.",
     icon: 'accident',
     intro:
-      'A clean title does not guarantee a clean past. Check a car reported accident and damage history before you buy.',
+      "A clean title does not guarantee a clean past. Check a car's reported accident and damage history before you buy.",
     whatItIs:
       'An accident check surfaces reported collisions, damage events, and total-loss records tied to a VIN. Not every fender-bender gets reported, but severe damage — the kind that leads to a total loss or salvage brand — is exactly what a records check is built to catch.',
     reportShows: [
@@ -220,7 +257,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: 'Confirm the car identity in the free preview.' },
+      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
       { name: 'Review the history', text: 'Unlock the report and check for reported accidents, damage, and total-loss events.' },
     ],
     faq: [
@@ -269,7 +306,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: 'Confirm the car identity in the free preview.' },
+      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
       { name: 'Check theft records', text: 'Unlock the report and review the theft section, and confirm every VIN location matches the title.' },
       { name: 'Match the seller to the title', text: "The seller's photo ID should match the name on the title. Be wary of a rushed, cash-only sale with no paperwork." },
     ],
@@ -329,7 +366,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: 'Confirm the car identity in the free preview.' },
+      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
       { name: 'Review the odometer trend', text: 'Unlock the report and check that reported readings only ever increase over time.' },
     ],
     faq: [
@@ -378,7 +415,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: 'Confirm the car identity in the free preview.' },
+      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
       { name: 'Check for open recalls', text: 'Review the recall section and ask the seller for proof any open recall was repaired.' },
     ],
     faq: [

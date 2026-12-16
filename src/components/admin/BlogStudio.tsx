@@ -25,7 +25,7 @@ interface GeneratedPost {
 
 // Illustrations the pipeline placed in the body: ![alt](/blog-img/…).
 function inlineImages(body: string): { url: string; alt: string }[] {
-  return [...body.matchAll(/!\[([^\]]*)\]\((\/blog-img\/[^)\s]+)\)/g)].map((m) => ({ alt: m[1], url: m[2] }));
+  return [...body.matchAll(/!\[([^\]]*)\]\((\/blog-img\/[^)\s]+)(?:\s+"[^"]*")?\)/g)].map((m) => ({ alt: m[1], url: m[2] }));
 }
 
 const SUGGESTED = [

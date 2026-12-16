@@ -224,7 +224,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       {
         h2: 'Pressure and payment red flags',
         body: [
-          "Some warning signs overlap with outright scams. The FTC's signs of a phony online car sale include a price far below market, a story about why the seller can't meet, pressure to pay fast by wire transfer, gift card or payment app, refusal of an inspection, and a VIN that doesn't match the car.",
+          "Some warning signs overlap with outright scams. The FTC's signs of a phony online car sale include a rushed sale, a story about why the seller can't meet you or let you inspect the car, a demand for payment by wire transfer or gift card, and a VIN that doesn't match the car.",
           "Pay only after the title, the seller's ID and the VIN all line up, and in a way that leaves a record.",
         ],
       },

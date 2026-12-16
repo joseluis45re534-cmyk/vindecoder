@@ -36,7 +36,17 @@ const STATES =
 // Maine and Wisconsin are left out: the Used Car Rule exception is a verified fact.
 const STATE_RULE = new RegExp(
   `[^.!?\\n]*\\b(?:${STATES})\\b[^.!?\\n]*\\b(?:law|laws|requires?|must|illegal|prohibits?|within \\d+|days|fee|threshold|percent|statute|deadline)\\b[^.!?\\n]*`,
+  'g',
 );
+// A rule that links the state's own office is sourced. The writer is offered a
+// state page only together with the verified fact that cites it (factPack()).
+const FEDERAL_HOST = /(?:^|\.)(?:nhtsa|ftc|usa|ojp|justice|fbi|consumerfinance|cbp|epa|energy|dot|gsa|house|congress|ecfr|fueleconomy)\.gov$/i;
+const STATE_HOST = /\.gov$|\.state\.[a-z]{2}\.us$|(?:^|\.)[a-z]{2}\.us$/i;
+const SOURCED = '\u0002';
+const markStateSources = (md: string) =>
+  md.replace(/\[([^\]]*)\]\((?:https?:\/\/([^/)\s]+))?[^)]*\)/g, (_, label: string, host?: string) =>
+    host && STATE_HOST.test(host) && !FEDERAL_HOST.test(host) ? label + SOURCED : label,
+  );
 
 // Prices, percentages and "one in five"-style statistics.
 const NUMBERS =
@@ -118,8 +128,8 @@ export function scoreQuality(body: string, keyword: string): { score: number; no
   if (own.size < 3) lose(5, `Only ${own.size} link${own.size === 1 ? '' : 's'} to our own pages (aim for 5 or more).`);
   const numbers = unsourcedNumbers(body);
   if (numbers.length) lose(21, `Prices or statistics without a source: ${numbers.slice(0, 3).map((n) => `"${n}"`).join(' | ')}`);
-  const rule = text.replace(LINK, '$1').match(STATE_RULE);
-  if (rule) lose(21, `State-specific rule to verify: "${rule[0].trim().slice(0, 160)}"`);
+  const rule = (markStateSources(text).match(STATE_RULE) || []).find((s) => !s.includes(SOURCED));
+  if (rule) lose(21, `State-specific rule to verify: "${rule.trim().slice(0, 160)}"`);
 
   // --- Banned site-wide (CLAUDE.md): invented people, claims about our report, competitors ---
   if (
@@ -140,6 +150,12 @@ export function scoreQuality(body: string, keyword: string): { score: number; no
   if (/\bofficial (?:nmvtis|vehicle history|vin|title) (?:reports?|checks?|data|records?)\b/i.test(text)) lose(21, 'Calls report data "official".');
   const brand = text.match(REPORT_BRANDS);
   if (brand) lose(21, `Names another report company (${brand[0]}).`);
+
+  // --- Slips a reader would see at once: letters from another alphabet, an instruction to the editor ---
+  const foreign = text.match(/[^\n]{0,30}[\u0370-\u1FFF\u2E80-\uDFFF\uF900-\uFAFF\uFF00-\uFFEF][^\n]{0,30}/);
+  if (foreign) lose(21, `Letters from another alphabet: "${foreign[0].trim()}"`);
+  const leaked = text.match(/[^.\n]*\b(?:when publishing|before publishing|as an ai\b|stray space|insert (?:link|image|source) here|word count)[^.\n]*/i);
+  if (leaked) lose(21, `An editing instruction was left in the text: "${leaked[0].trim().slice(0, 120)}"`);
 
   // --- Writing ---
   const filler = text.match(FILLER) || [];

@@ -16,7 +16,7 @@ import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { GLOSSARY } from '@/lib/glossary';
 import { BRANDS } from '@/lib/brands';
 
-export const FACTS_CHECKED = '2026-12-13';
+export const FACTS_CHECKED = '2026-12-16';
 
 export type SourceKey = keyof typeof SRC;
 
@@ -39,11 +39,11 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'A vehicle built in more than one stage (many motorhomes, ambulances and box trucks) carries the VIN assigned by the maker of the incomplete vehicle (the chassis). A company that alters a finished vehicle keeps its original VIN. (src:vinPlacement)',
       'Two vehicles may not share a VIN, for 60 years starting with model year 1980, so two cars showing one VIN means an error or a clone. (src:vinPlacement)',
       'Positions 1-3 identify the manufacturer, 4-8 describe the vehicle, 9 is the check digit, 10 the model year, 11 the plant, 12-17 the sequence number. (src:vinContent)',
-      'For a motorcycle, positions 4-8 identify the make, type of motorcycle, line, engine type and net brake horsepower. (src:vinContent)',
+      'For a motorcycle, positions 4-8 identify the make, type of motorcycle, line, engine type and net brake horsepower; for a trailer, the make, type of trailer, body type, length and axle configuration. (src:vinContent)',
       'A low-volume manufacturer is identified by positions 1-3 together with positions 12-14; a 9 in position 3 means the manufacturer identifier is six characters. (src:vinContent)',
       'Position 10 codes: 2010 A, 2011 B, 2012 C, 2013 D, 2014 E, 2015 F, 2016 G, 2017 H, 2018 J, 2019 K, 2020 L, 2021 M, 2022 N, 2023 P, 2024 R, 2025 S, 2026 T, 2027 V. The codes repeat every 30 years; on cars and light SUVs/trucks a number in position 7 means 1980-2009 and a letter means 2010-2039. (src:vinContent)',
       'That position-7 rule is written only for passenger cars and for MPVs/SUVs and trucks of 10,000 lb GVWR or less, so it does not settle the model year of a motorcycle or trailer: use the title or a decoder. (src:vinContent)',
-      'Knowingly removing, altering or tampering with a VIN is a federal crime: a fine, up to 5 years in prison, or both. (src:vinTamper)',
+      'Knowingly removing, altering or tampering with a VIN is a federal crime: a fine, up to 5 years in prison, or both. The law exempts scrap processors and demolishers who follow state law, work reasonably necessary for a repair, and restoring or replacing a VIN under state law, unless the person knows the vehicle or part is stolen. (src:vinTamper)',
       'NHTSA decodes a VIN for free with vPIC. A decode says what the manufacturer built, not what happened to the car since. (src:vpic)',
       'Manufacturers must file the information needed to decipher their VINs with NHTSA at least 60 days before offering the first vehicle that uses it. (src:vinReporting)',
     ],
@@ -62,7 +62,10 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     when: /title|brand|salvage|rebuilt|junk|history|report|flood|hail|theft|total|washing|record|accident|\bvin\b|lemon|auction|repossess/i,
     facts: [
       'NMVTIS collects title data from state titling agencies, plus reports from insurers, auto recyclers, and junk and salvage yards. It is overseen by the U.S. Department of Justice. (src:nmvtis)',
-      'A NMVTIS vehicle history report is intentionally concise: current title information and brand history, the latest reported odometer reading, insurer salvage or total-loss determinations, and transfers to junk or salvage yards; in some cases, historical theft data. It does not list repairs or routine maintenance. (src:nmvtis)',
+      'A NMVTIS vehicle history report is intentionally concise: current title information and brand history, the latest reported odometer reading, insurer salvage or total-loss determinations, and transfers to junk or salvage yards; in some cases, historical theft data. It does not list repairs or routine maintenance, and liens are not on the Justice Department\'s list of what it contains. (src:nmvtis)',
+      'States must report only common automobiles; some also report motorcycles and heavy equipment. (src:nmvtis)',
+      'States see the NMVTIS data but need not act on it: the receiving state\'s own law decides what its new title shows. (src:nmvtisStates)',
+      'For NMVTIS a salvage automobile is one damaged so badly that its salvage value plus the cost of repairing it for legal use on the road would be more than its fair market value before the damage; cars an insurer declares a total loss count too, even when the owner keeps them. (src:salvageDef)',
       'Once a state brands a title, the brand stays in the NMVTIS record permanently, so retitling in another state does not erase it there. (src:nmvtis)',
       'Each state has its own laws, thresholds and names for brands: one state may brand a damaged vehicle "salvage" while another does not, and some have no flood brand. (src:nmvtis)',
       'A report can still miss something ("false negative"): not every event is reported, and reports arrive with a delay. (src:nmvtis)',
@@ -74,7 +77,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     title: 'NICB VINCheck (a separate free tool; NOT part of our report)',
     when: /stolen|theft|thie|clon|flood|nicb|for free|marketplace|privately|safest|etch|motorcycle|bike|trailer|fake|online|without a title/i,
     facts: [
-      "VINCheck is free. It covers vehicles reported stolen in the past five years and not recovered, and vehicles reported as salvage, by participating insurers. (src:nicbTerms)",
+      "VINCheck is free. It covers vehicles reported stolen in the past five years and not recovered, and vehicles reported as salvage, by participating insurers. It is not a search of police records. (src:nicbTerms)",
       'It is not complete: many stolen, salvage and total-loss vehicles are not in it, and NICB does not verify the data. A salvage decision and a total loss are not the same thing. (src:nicbTerms)',
       'You can run up to five checks per 24 hours per IP address. (src:nicbBuying)',
       "VIN cloning: criminals copy the VIN of a legally owned similar vehicle onto a stolen one, with counterfeit tags and papers. If it is discovered, the car is confiscated and returned to its owner or the insurer that paid the claim, so the buyer loses it. (src:nicbBuying)",
@@ -93,6 +96,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'The seller certifies one of three things: the reading is the actual mileage; it is in excess of mechanical limits; or it is not the actual mileage and should not be relied on. The buyer signs too. (src:odoDisclosure)',
       'Exempt from disclosure: model year 2010 and older once 10 years old; model year 2011 and newer only once 20 years old (so a 2011 becomes exempt in 2031); vehicles over 16,000 lb GVWR; vehicles that are not self-propelled, such as trailers. (src:odoExempt)',
       'Rolling back, disconnecting or resetting an odometer to change the mileage is illegal. (src:odoBan) A person who does it, or lies on the disclosure, with intent to defraud owes the victim three times the actual damages or $10,000, whichever is greater; the suit must be filed within 2 years, and a winning buyer recovers attorney\'s fees. (src:odoDamages)',
+      'When an odometer is repaired or replaced and cannot show the same mileage, it must be set to zero and the owner or their agent must attach a written notice to the left door frame with the mileage before the work and the date. (src:odoRepair)',
       'NHTSA advises comparing the odometer with the title, maintenance and inspection records, and with the wear on the pedals and tires. (src:nhtsaOdometer)',
     ],
   },
@@ -112,7 +116,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     facts: [
       'The FTC Used Car Rule covers dealers who sell or offer more than five used vehicles in 12 months. They must display a Buyers Guide on each used vehicle, including ones offered online. Maine and Wisconsin are exempt because they have similar rules. (src:ftcUsedCarRule)',
       'The Buyers Guide says whether the car is sold "as is - no dealer warranty", with implied warranties only, or with a warranty, and what percentage of repairs the dealer pays. State law can limit or ban as-is sales. (src:buyersGuide)',
-      'Get promises in writing: the Buyers Guide becomes part of the sales contract and spoken promises are hard to enforce. (src:ftcDealer)',
+      'The Buyers Guide is part of the sales contract and overrides anything in the contract that says otherwise. (src:buyersGuideContract) So any change or promise the dealer makes, including a right to cancel, must be written on the Guide: spoken promises are hard to enforce. (src:ftcDealer)',
       'A seller who gives a written warranty, or sells a service contract on the car within 90 days, cannot disclaim implied warranties. (src:impliedWarranty)',
       'There is no general federal right to return a car. The FTC Cooling-Off Rule does not cover vehicles sold at the dealership, or at auctions, tent sales and other temporary sites when the seller has a permanent place of business. (src:coolingOffExempt) Return policies depend on the dealer\'s contract and state law.',
       'A service contract (often called an "extended warranty") is optional, costs extra, is not a warranty, and can duplicate coverage you already have. (src:ftcServiceContract)',
@@ -122,8 +126,8 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     title: 'Checking any used car before buying',
     when: /buy|used|inspect|damage|repaint|frame|accident|checklist|test drive/i,
     facts: [
-      'Before buying, the FTC suggests an independent inspection by a mechanic you choose, a vehicle history report, a recall search and a test drive. (src:ftcDealer)',
-      'The Justice Department strongly encourages buyers to get an independent inspection and an NMVTIS report, and to consult other sources, before buying. (src:nmvtisTips)',
+      'For a car from a dealer, the FTC advises a vehicle history report and a paid inspection by an independent mechanic, even if the car is "certified" or has a warranty; a history report does not replace the inspection. The page does not advise a test drive or a recall search: never cite it for those. (src:ftcDealer)',
+      'The Justice Department strongly encourages buyers to get an independent inspection and an NMVTIS report, and to consult other sources, before buying. Its checklist adds a test drive on hills, on highways and in stop-and-go traffic, an inspection checklist, and the maintenance records. (src:nmvtisTips)',
       'Open recalls are free to look up by VIN at NHTSA. (src:nhtsaRecalls) NICB VINCheck is a free screen for some theft and salvage records. (src:nicb)',
       'NHTSA advises comparing the odometer with the title, maintenance and inspection records, and with the wear on the pedals and tires. (src:nhtsaOdometer)',
       'NICB flood signs: water stains, mildew, sand or silt under carpets, behind the dashboard and in seatbelt retractors; rust on screws where water does not normally settle. (src:nicbBuying)',
@@ -133,7 +137,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     title: 'Private sales, titles and liens',
     when: /title|lien|private|sell|owner|registration|transfer|loan|paperwork|bill of sale|pay for|without|gift|as.is|estate|out of state/i,
     facts: [
-      'Implied warranties of quality generally come from merchants, so a private sale is usually as-is (src:uccMerchant), but every seller normally warrants good title free of liens the buyer does not know about, unless that is clearly excluded. (src:uccTitle)',
+      'Quality and title are two different promises. The implied warranty that goods are fit for ordinary use comes only from a seller who is a merchant in those goods, so a private sale is usually as-is (src:uccMerchant). Good title free of liens the buyer does not know about is normally promised by every seller, private ones included, unless that is clearly excluded. (src:uccTitle)',
       'A lien is a lender\'s claim on the vehicle. It must be paid and released before the buyer gets clear title; a seller can owe more than the car is worth.',
       'Titles are state documents. Forms, fees, deadlines, notary rules, emissions and VIN inspections, and who holds the title during a loan all differ by state. Never state a specific state\'s rule, fee, threshold or deadline: tell the reader to check their state motor vehicle agency. (src:usaDmv)',
       'Title jumping means selling a car without first titling it in your own name. State title laws generally prohibit it, and the buyer may be unable to register the car. An open title is one signed by the owner with the buyer left blank.',
@@ -144,7 +148,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     when: /loan|financ|payoff|negative equity|\bgap\b|lender|repossess|totaled|\bowe/i,
     facts: [
       'Negative equity means owing more than the car is worth. If a dealer promises to pay off your old loan, check the new contract: rolling that balance into the new loan while saying the dealer pays it is illegal. (src:ftcTradeIn)',
-      'GAP covers the difference between what you owe and what the insurer pays after a total loss. It is optional. (src:cfpbTerms)',
+      'GAP is an optional product meant to cover the difference between what you owe on the loan and what the insurer pays when the car is stolen or totaled. Insurers and some lenders sell it too, so compare prices before taking the dealer\'s. (src:cfpbGap)',
       'You can shop for a loan at banks and credit unions before visiting the dealer, and compare the annual percentage rate (APR), the term and the total cost, not only the monthly payment. (src:ftcFinance)',
       'After a default the lender can usually repossess the vehicle, and the borrower may still owe the balance left after it is sold (a deficiency).',
     ],
@@ -153,10 +157,10 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     title: 'Scams',
     when: /scam|fraud|fake|online|marketplace|pay for|privately|stolen|out of state|repossess/i,
     facts: [
-      'A "buyer" who insists that a private seller purchase a report from one specific, unfamiliar website is running a known scam. (src:ftcReportScam)',
-      'Fake sale listings: a price far below market, a story about why the seller cannot meet, pressure to pay fast by wire, gift card or payment app, refusal of an inspection, a VIN that does not match. (src:ftcPhonySales)',
-      'Overpayment fake checks: a buyer sends a check for too much and asks for the difference back; the check bounces days later and the seller owes the bank. (src:ftcFakeCheck)',
-      'Scammers copy real dealerships\' names and websites and ask for a wire transfer for a car they do not have. Find the dealership\'s phone number independently, and see the car first. (src:ftcFakeDealer)',
+      'History-report scam: a fake BUYER contacts a private SELLER and asks the seller to buy a report (about $20 by card) on one specific, unfamiliar website, then disappears; the site collects card and personal details. The seller is the victim, not the buyer. (src:ftcReportScam)',
+      'Signs of a fake online listing, per the FTC: bad reviews of the seller, a rushed sale, a story about why they cannot meet or let you inspect the car, payment by gift card or wire transfer, extra money for "shipping" after the sale, and a VIN that does not match the car. (src:ftcPhonySales)',
+      'Overpayment fake checks: a buyer sends a check for too much and asks for the difference back. The money can show in the account, but the bank may need weeks to find out the check is fake; then it takes the money back and the seller is out whatever they sent. (src:ftcFakeCheck)',
+      'Scammers clone real dealerships\' websites and take payment up front for a car they do not have. The FTC advises seeing both the car and the dealership in person, sending a mobile inspection service when the car is far away, and walking away from a dealer who insists on an upfront wire transfer. (src:ftcFakeDealer)',
       'Where to complain: dealers and deceptive ads, state consumer protection office and FTC; auto loans, CFPB; warranties, state attorney general; safety defects, NHTSA. (src:usaCarComplaints)',
     ],
   },

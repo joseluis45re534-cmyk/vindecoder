@@ -54,7 +54,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Rebuilt / reconstructed title',
     definition:
-      'The title a salvage vehicle receives after it’s been repaired and passed the state’s required safety inspection. It discloses that the vehicle was once salvage — a fact that follows it for the rest of its life and typically lowers resale value.',
+      'The title a state issues when a salvage vehicle has been repaired and has met that state’s requirements, usually an inspection. What the inspection covers differs by state, and it isn’t a guarantee of the repairs. The brand discloses that the vehicle was once salvage, and it typically lowers resale value.',
     related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
   },
   {
@@ -72,7 +72,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Lemon-law buyback',
     definition:
-      'A vehicle a manufacturer repurchased from an owner because it had a substantial, unfixable defect under a state’s lemon law. Most states require a buyback to be re-titled with a brand disclosing that history before resale.',
+      'A vehicle a manufacturer repurchased from an owner because it had a substantial, unfixable defect under a state’s lemon law. State law decides whether the title must carry a buyback brand when the car is sold again, so ask for the disclosure papers as well as the title.',
   },
   {
     term: 'Title washing',

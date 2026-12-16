@@ -27,7 +27,7 @@ export const SAMPLE_GUIDES: Record<string, SampleGuide> = {
     paragraphs: [
       'This sample shows the best case: no title brand, no reported accidents, no theft flag, no lien, and five odometer readings that rise over time. That means none of the sources behind the report recorded a problem for this VIN — not that no problem ever happened.',
       "Records can be missing. The Justice Department's NMVTIS program notes that not every event is reported and that reports arrive with a delay, and a title-history report doesn't list repairs or routine maintenance.",
-      'So a clean result is where checking starts. The FTC suggests an independent inspection by a mechanic you choose, a recall search, and a test drive alongside the history report, and NHTSA advises comparing the odometer with the title, the service records, and the wear on the pedals and tires.',
+      'So a clean result is where checking starts. The FTC says a history report is no substitute for a paid inspection by an independent mechanic, the Justice Department\'s buying tips add a test drive on hills, highways and in stop-and-go traffic, and NHTSA advises comparing the odometer with the title, the service records, and the wear on the pedals and tires.',
       "The single dealer-auction sale in this sample isn't a warning on its own. A title brand or a damage record attached to a sale would be.",
     ],
     links: [
