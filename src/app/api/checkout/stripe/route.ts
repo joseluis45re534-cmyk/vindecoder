@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import { getEnv, siteUrl } from '@/lib/cf';
 import { getPlan, isTrialPlan } from '@/lib/pricing';
 import { getPricing, getPaymentConfig } from '@/lib/settings';
-import { trialPhaseOnePriceData } from '@/lib/stripe-billing';
+import { payPageAgreement, trialPhaseOnePriceData } from '@/lib/stripe-billing';
 import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'edge';
@@ -65,6 +65,7 @@ export async function POST(request: Request) {
                 customer_email: email,
                 success_url: success,
                 cancel_url: `${base}/?canceled=1`,
+                custom_text: { submit: { message: payPageAgreement() } },
                 metadata,
                 // Mirror metadata onto the subscription so the webhook can unlock
                 // the right report from subscription/invoice events too.

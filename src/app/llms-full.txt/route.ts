@@ -92,8 +92,8 @@ cannot transfer a clean title until the loan is paid.
 - NHTSA (National Highway Traffic Safety Administration, nhtsa.gov/recalls)
   provides open manufacturer safety recalls.
 - State titling agencies report title and brand data into NMVTIS.
-- NMVTIS consumer disclaimer (summary + official PDF links):
-  ${SITE_URL}/data-sources#nmvtis-disclaimer
+- NMVTIS consumer disclaimer (full text):
+  ${SITE_URL}/terms#nmvtis-disclaimer
 
 Honest limitations: reporting is not universal (depends on source
 participation), records can lag a very recent event, and a clean report means

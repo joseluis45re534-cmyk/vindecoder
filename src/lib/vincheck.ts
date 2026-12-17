@@ -206,6 +206,10 @@ export interface PreviewResult extends VehicleSpecs {
   recordsFound: RecordsFound;
   marketValue: AnyObj | null;
   testMode: boolean;
+  /** Set on previews that came from ClearVin (src/lib/clearvin.ts). */
+  provider?: 'clearvin';
+  /** Original sticker price, e.g. "$33,360" (ClearVin only). */
+  msrp?: string;
 }
 
 function mapPreview(p: AnyObj, vin: string): PreviewResult {

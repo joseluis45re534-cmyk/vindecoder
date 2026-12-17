@@ -63,6 +63,13 @@ export interface Env {
     VINCHECK_API_KEY?: string;
     VINCHECK_API_BASE?: string; // default https://vincheck.it.com/api/v1
     VINCHECK_TIMEOUT_MS?: string;
+    // ClearVin Vendor API (src/lib/clearvin.ts), switched on in /admin/settings.
+    // Server-side secrets. The account is for the live site; the one-month test token
+    // answers only for ClearVin's test VINs and is ignored unless the site runs on localhost.
+    CLEARVIN_EMAIL?: string;
+    CLEARVIN_PASSWORD?: string;
+    CLEARVIN_TEST_TOKEN?: string;
+    CLEARVIN_API_BASE?: string; // default https://www.clearvin.com/rest/vendor
     PREVIEW_RATE_LIMIT_PER_HOUR?: string;
     REPORT_CACHE_TTL_DAYS?: string;
 }

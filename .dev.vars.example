@@ -58,6 +58,16 @@ SUPABASE_SERVICE_ROLE_KEY=ey...
 # --- Vehicle data (auto.dev) ---
 AUTODEV_API_KEY=
 
+# --- Vehicle data (ClearVin Vendor API v2.2) — server-only ---
+# Used once /admin/settings → "Vehicle data" is switched to ClearVin (needs migration
+# 0005_clearvin_reports); until then VinCheck stays active. Reports cost a credit each.
+# ClearVin answers registered IP addresses only: this site calls from 2a06:98c0:3600::103.
+CLEARVIN_EMAIL=
+CLEARVIN_PASSWORD=
+# For a local copy of the site only: the 1-month test token from ClearVin (approved test
+# VINs, no charge). The code ignores it on any address but http://localhost.
+# CLEARVIN_TEST_TOKEN=
+
 # --- Vehicle data (VinCheck Partner API v1) — ACTIVE provider, server-only ---
 # NEVER expose as NEXT_PUBLIC_. Use the vc_test_ key in dev (free, sample data),
 # the vc_live_ key in production (charged per report; keep a positive balance).

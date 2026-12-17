@@ -13,6 +13,7 @@ import { eq } from 'drizzle-orm';
 import { DEFAULT_PLANS, type Plan } from '@/lib/pricing';
 import { DEFAULT_SCHEDULE, type BlogSchedule } from '@/lib/blog-schedule';
 import { getEnv } from '@/lib/cf';
+import { clearvinAccess } from '@/lib/clearvin';
 
 export async function readSetting<T>(env: Partial<Env>, key: string): Promise<T | null> {
   try {
@@ -87,6 +88,22 @@ export async function getCompetitorDomains(env: Partial<Env>): Promise<string[]>
 
 export async function setCompetitorDomains(env: Partial<Env>, domains: string[]): Promise<boolean> {
   return writeSetting(env, 'blog_competitors', { domains });
+}
+
+// ---------- Vehicle-data provider ----------
+
+export type ReportProvider = 'vincheck' | 'clearvin';
+
+/** Who supplies previews and new reports. ClearVin only when an admin has switched it
+ *  on (/admin/settings) and its credentials are there, so a missing secret can never
+ *  take the checkout down. */
+export async function getReportProvider(env: Partial<Env>): Promise<ReportProvider> {
+  const stored = await readSetting<{ provider?: string }>(env, 'report_provider');
+  return stored?.provider === 'clearvin' && clearvinAccess(env) ? 'clearvin' : 'vincheck';
+}
+
+export async function setReportProvider(env: Partial<Env>, provider: ReportProvider): Promise<boolean> {
+  return writeSetting(env, 'report_provider', { provider });
 }
 
 // ---------- Payment credentials ----------

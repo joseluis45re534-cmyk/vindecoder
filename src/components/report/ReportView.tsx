@@ -16,6 +16,7 @@ import TrialCheckout from '@/components/checkout/TrialCheckout';
 import SuccessCheck from '@/components/checkout/SuccessCheck';
 import ManageSubscriptionButton from '@/components/checkout/ManageSubscriptionButton';
 import UnlockedReport from '@/components/report/UnlockedReport';
+import { ClearvinFrame } from '@/components/report/ClearvinReport';
 
 interface Preview {
   make: string;
@@ -29,6 +30,10 @@ interface Preview {
   drivetrain?: string;
   transmission?: string;
   fuelType?: string;
+  /** Set when the preview came from ClearVin. */
+  provider?: 'clearvin';
+  /** Original sticker price (ClearVin preview). */
+  msrp?: string;
   photoUrl?: string;
   /** Real auction gallery (VinCheck preview `images[]`). */
   images?: string[];
@@ -126,6 +131,7 @@ export default function ReportView({
   const [error, setError] = useState('');
   const [photoFailed, setPhotoFailed] = useState(false);
   const [brandFailed, setBrandFailed] = useState(false);
+  const [isClearvin, setIsClearvin] = useState(false); // the bought report is ClearVin's own page
 
   // Email gate: capture an email before revealing the free preview. Samples, the
   // post-payment view (paid=1), and signed-in users (we already have their
@@ -160,6 +166,13 @@ export default function ReportView({
     if (sample || !gatePassed) return; // wait for the email gate (non-sample)
     setLoading(true);
     track('vin_search', { vin: id }); // funnel: a VIN was looked up
+    // A bought report has its own payment check (UnlockedReport) and doesn't need the
+    // preview. So a preview that fails (hourly limit, provider outage, a VIN the current
+    // provider doesn't know) must never hide it: the page just shows the VIN alone.
+    const fail = (message: string, badVin = false) => {
+      if (paid && !badVin) setData({ vin: id, year: 0, make: '', model: '' });
+      else setError(message);
+    };
     const run = async () => {
       // Prefer the signed-in account email; fall back to the gate-captured lead.
       let email: string | undefined = initialEmail;
@@ -179,7 +192,7 @@ export default function ReportView({
           specs?: {
             vin?: string; year?: string; make?: string; model?: string; trim?: string;
             bodyStyle?: string; drivetrain?: string; engine?: string; transmission?: string; country?: string;
-            fuelType?: string; photoUrl?: string; images?: string[]; brandImageUrl?: string;
+            fuelType?: string; provider?: 'clearvin'; msrp?: string; photoUrl?: string; images?: string[]; brandImageUrl?: string;
             recordsFound?: {
               titleRecords: number; accidentOrDamage: number; odometerReadings: number;
               auctionRecords: number; recalls: number; photos: number;
@@ -203,6 +216,8 @@ export default function ReportView({
             drivetrain: s.drivetrain,
             transmission: s.transmission,
             fuelType: s.fuelType,
+            provider: s.provider,
+            msrp: s.msrp,
             // Verified exact-VIN photo from the key-free retail CDN when one exists,
             // else undefined → GoodCar make emblem → neutral placeholder.
             photoUrl: s.photoUrl,
@@ -213,16 +228,16 @@ export default function ReportView({
           });
         } else {
           // notFound → block checkout (the error branch renders and no report/CTA shows).
-          setError(result.error || 'Failed to load report');
+          fail(result.error || 'Failed to load report', res.status === 400);
         }
       } catch {
-        setError('Failed to load report');
+        fail('Failed to load report');
       } finally {
         setLoading(false);
       }
     };
     if (id) run();
-  }, [id, sample, gatePassed, initialEmail]);
+  }, [id, sample, paid, gatePassed, initialEmail]);
 
   // Funnel: one `purchase` event when the post-payment success page loads.
   const purchaseTracked = useRef(false);
@@ -308,14 +323,16 @@ export default function ReportView({
     );
   }
 
-  const title = `${data.year} ${data.make} ${data.model}`;
+  // Empty only on a bought report whose preview failed (see `fail` above).
+  const name = [data.year || '', data.make, data.model].filter(Boolean).join(' ');
+  const title = name || 'vehicle';
   const cleanEngine = data.engine && data.engine !== 'N/A' && data.engine.length < 28 ? data.engine : null;
   const cleanBody = data.bodyType && data.bodyType !== 'N/A' ? data.bodyType : null;
 
   // Build the basic-info grid from the fields that decoded cleanly — skip blanks
   // rather than render a wall of "—".
   const specs = [
-    { k: 'Year', v: String(data.year) },
+    { k: 'Year', v: data.year ? String(data.year) : null },
     { k: 'Body', v: cleanBody },
     { k: 'Drivetrain', v: data.drivetrain },
     { k: 'Trim', v: data.trim },
@@ -323,14 +340,18 @@ export default function ReportView({
     { k: 'Fuel', v: data.fuelType },
     { k: 'Transmission', v: data.transmission },
     { k: 'Country', v: data.country },
+    { k: 'Original MSRP', v: data.msrp },
   ].filter((f) => f.v) as { k: string; v: string }[];
 
   // VinCheck free-preview record counts → the unblurred "we found N records"
   // teaser (mirrors the provider's own preview). These counts ARE safe to show
   // pre-payment; only the underlying detail lives behind the paywall.
   const rf = data.recordsFound;
+  // ClearVin counts the kinds of damage named in the auction listings, not accident
+  // records, so that count gets its own label and isn't added to the total twice.
+  const auctionDamage = data.provider === 'clearvin';
   const totalRecords = rf
-    ? rf.titleRecords + rf.accidentOrDamage + rf.odometerReadings + rf.auctionRecords + rf.recalls + rf.photos
+    ? rf.titleRecords + (auctionDamage ? 0 : rf.accidentOrDamage) + rf.odometerReadings + rf.auctionRecords + rf.recalls + rf.photos
     : 0;
   // VinCheck's free preview returns a count per category, or `null` when it
   // hasn't computed one pre-payment (mapped to 0). We only surface tiles for
@@ -339,11 +360,11 @@ export default function ReportView({
   const recordTiles = (rf
     ? [
         { icon: FileText, label: 'Title records', count: rf.titleRecords, alert: false },
-        { icon: AlertTriangle, label: 'Accident / damage', count: rf.accidentOrDamage, alert: rf.accidentOrDamage > 0 },
+        { icon: AlertTriangle, label: auctionDamage ? 'Damage types at auction' : 'Accident / damage', count: rf.accidentOrDamage, alert: rf.accidentOrDamage > 0 },
         { icon: Gauge, label: 'Odometer readings', count: rf.odometerReadings, alert: false },
         { icon: Gavel, label: 'Auction sales', count: rf.auctionRecords, alert: false },
         { icon: Camera, label: 'Photos on file', count: rf.photos, alert: false },
-        { icon: Bell, label: 'Open recalls', count: rf.recalls, alert: true },
+        { icon: Bell, label: 'Safety recalls', count: rf.recalls, alert: true },
       ]
     : []
   ).filter((t) => t.count > 0) as { icon: typeof FileText; label: string; count: number; alert: boolean }[];
@@ -404,7 +425,7 @@ export default function ReportView({
             <span className="inline-flex items-center gap-2 bg-blue-500/15 text-blue-300 text-sm font-semibold px-4 py-1.5 rounded-full ring-1 ring-blue-400/20">
               <FlaskConical className="w-4 h-4" aria-hidden="true" /> Sample report
             </span>
-          ) : (
+          ) : name && (
             <span className="inline-flex items-center gap-2 bg-emerald-500/15 text-emerald-300 text-sm font-semibold px-4 py-1.5 rounded-full ring-1 ring-emerald-400/20">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> We found your vehicle
             </span>
@@ -478,7 +499,7 @@ export default function ReportView({
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="font-display text-2xl font-bold text-slate-900 leading-tight">{title}</h2>
+                    <h2 className="font-display text-2xl font-bold text-slate-900 leading-tight">{name || 'Your vehicle'}</h2>
                     {sample && (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full uppercase tracking-wide">
                         Sample
@@ -490,7 +511,7 @@ export default function ReportView({
                     {specs.map((f) => (
                       <div key={f.k}>
                         <dt className="text-[11px] text-slate-400 uppercase tracking-wide">{f.k}</dt>
-                        <dd className="font-bold text-slate-900 text-sm mt-0.5 truncate">{f.v}</dd>
+                        <dd className="font-bold text-slate-900 text-sm leading-snug mt-0.5 break-words">{f.v}</dd>
                       </div>
                     ))}
                   </dl>
@@ -524,8 +545,8 @@ export default function ReportView({
               </motion.div>
             )}
 
-            {/* Once paid, the real VinCheck report replaces the locked teasers. */}
-            {paid && <UnlockedReport vin={id} sessionId={sessionId} />}
+            {/* Once paid, the real report replaces the locked teasers. */}
+            {paid && <UnlockedReport vin={id} sessionId={sessionId} onClearvin={setIsClearvin} />}
 
             {!paid && sample && (
               /* Sample pages show illustrative example data instead of a locked
@@ -680,8 +701,16 @@ export default function ReportView({
             )}
           </div>
 
+          {/* ===== ClearVin's report page: full width under both columns (on a phone,
+              above the payment card) ===== */}
+          {paid && isClearvin && (
+            <div className="lg:col-span-2 lg:order-last">
+              <ClearvinFrame vin={id} sessionId={sessionId} />
+            </div>
+          )}
+
           {/* ===== RIGHT: sticky checkout / success card ===== */}
-          <motion.aside id="order" className="lg:sticky lg:top-20" {...panelIn}>
+          <motion.aside id="order" className={isClearvin ? undefined : 'lg:sticky lg:top-20'} {...panelIn}>
             {paid ? (
               /* ---- Post-payment success ---- */
               <div className="bg-white rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 overflow-hidden">
@@ -690,7 +719,7 @@ export default function ReportView({
                   <h2 className="font-display text-xl font-bold text-slate-900 mt-4">Payment successful</h2>
                   <p className="text-sm text-slate-500 mt-2 leading-relaxed">
                     Your <strong className="text-slate-700">{formatPrice(TRIAL_FEE)}</strong> trial has started. We&apos;re preparing your full report
-                    for <span className="font-semibold text-slate-700">{title}</span>.
+                    for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span>.
                   </p>
                   <p className="flex items-center justify-center gap-1.5 text-xs text-slate-400 mt-3">
                     <Mail className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> A receipt is on its way to your inbox.

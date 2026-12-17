@@ -4,10 +4,14 @@ import { normalizeVin, isValidVin, getFullReport, VinCheckNotFoundError } from '
 import { getCachedReport, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
 import { completeReport, loadPdfPhotos } from '@/lib/report-build';
 import { verifyReportEntitlement } from '@/lib/report-entitlement';
+import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
+import { openReport } from '@/lib/clearvin';
+import { currentUserEmail } from '@/lib/activity-log';
 
 export const runtime = 'edge';
 
-// Branded PDF of the paid full report. Same entitlement gate as /api/report —
+// PDF of the paid full report: ClearVin's own file, untouched, for a ClearVin purchase,
+// else our branded PDF of the VinCheck data. Same entitlement gate as /api/report —
 // serving the PDF to an unentitled caller would be a paywall bypass.
 export async function GET(request: Request) {
   const env = await getEnv();
@@ -19,6 +23,23 @@ export async function GET(request: Request) {
   // ── ENTITLEMENT GATE (shared with /api/report) ──
   if (!(await verifyReportEntitlement(env, vin, sessionId))) {
     return NextResponse.json({ error: 'Payment required to download this report.' }, { status: 402 });
+  }
+
+  try {
+    const order = await clearvinReportFor(env, vin, { email: await currentUserEmail(), sessionId });
+    if (order) {
+      const pdf = await openReport(env, order.reportId, 'pdf');
+      return new Response(pdf.body, {
+        headers: {
+          'content-type': pdf.contentType,
+          'content-disposition': `attachment; filename="vehicle-history-report-${vin}.pdf"`,
+          'cache-control': 'private, no-store',
+        },
+      });
+    }
+  } catch (err) {
+    const { status, ...answer } = clearvinFailure(err, vin);
+    return NextResponse.json(answer, { status });
   }
 
   // Prefer the cached report (populated when the user viewed it). Fetch + cache

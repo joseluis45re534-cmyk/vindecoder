@@ -184,7 +184,7 @@ export function SiteFooter() {
             <span className="text-slate-700" aria-hidden="true">·</span>
             <Link href="/about" className="hover:text-white transition-colors">About</Link>
             <span className="text-slate-700" aria-hidden="true">·</span>
-            <Link href="/data-sources#nmvtis-disclaimer" className="hover:text-white transition-colors">NMVTIS disclaimer</Link>
+            <Link href="/terms#nmvtis-disclaimer" className="hover:text-white transition-colors">NMVTIS disclaimer</Link>
           </nav>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-center">
             <p>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved. NMVTIS title data via an approved NMVTIS data provider.</p>

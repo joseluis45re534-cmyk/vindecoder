@@ -24,8 +24,9 @@ import { exactVinPhoto } from '@/lib/vehicle-api';
 async function loadPreview(env: Partial<Env>, vin: string): Promise<PreviewResult | null> {
   try {
     const cached = (await getCachedDecode(env, vin)) as PreviewResult | null;
-    // A cached VinCheck preview carries recordsFound; older decode rows don't.
-    if (cached?.recordsFound) return cached;
+    // A cached VinCheck preview carries recordsFound; older decode rows don't. A
+    // ClearVin preview never fills gaps in a VinCheck report.
+    if (cached?.recordsFound && cached.provider !== 'clearvin') return cached;
     if (!env.VINCHECK_API_KEY) return null;
     return await previewVin(vin); // FREE: the preview is never billed
   } catch {

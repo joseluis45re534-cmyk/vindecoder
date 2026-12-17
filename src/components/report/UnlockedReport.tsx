@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { recordFields, missingDetailsNote, damageElsewhereNote, riskScoreNote, riskEstimates, type RecordCounts } from '@/lib/report-format';
 import { SUPPORT_EMAIL } from '@/lib/site';
+import { reportUrl } from '@/lib/report-frame';
+import { ClearvinCard } from '@/components/report/ClearvinReport';
 import { SRC } from '@/lib/sources';
 
 // ── Mapped report shapes (src/lib/vincheck.ts mapReport; partner example payloads) ──
@@ -208,8 +210,19 @@ function fmtMoney(n: number, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
 }
 
-export default function UnlockedReport({ vin, sessionId }: { vin: string; sessionId?: string }) {
+export default function UnlockedReport({
+  vin,
+  sessionId,
+  onClearvin,
+}: {
+  vin: string;
+  sessionId?: string;
+  /** Called with true when this purchase is a ClearVin report, which the page shows full width. */
+  onClearvin?: (yes: boolean) => void;
+}) {
   const [report, setReport] = useState<ReportData | null>(null);
+  const [clearvinId, setClearvinId] = useState(''); // ClearVin's Report ID
+  const [slow, setSlow] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'retry' | 'error' | 'notfound'>('loading');
   const [msg, setMsg] = useState('');
   const [downloading, setDownloading] = useState(false);
@@ -219,15 +232,13 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
     setDownloading(true);
     setDlError('');
     try {
-      const params = new URLSearchParams({ vin });
-      if (sessionId) params.set('session_id', sessionId);
-      const res = await fetch(`/api/report/pdf?${params.toString()}`);
+      const res = await fetch(reportUrl('pdf', vin, sessionId));
       if (!res.ok) throw new Error('pdf');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `carvinlookup-${vin}.pdf`;
+      link.download = `${clearvinId ? 'vehicle-history-report' : 'carvinlookup'}-${vin}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -237,7 +248,7 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
     } finally {
       setDownloading(false);
     }
-  }, [vin, sessionId]);
+  }, [vin, sessionId, clearvinId]);
 
   const load = useCallback(async () => {
     setState('loading');
@@ -247,8 +258,19 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ vin, sessionId }),
       });
-      const d = (await res.json()) as { report?: ReportData; error?: string; retryable?: boolean; notFound?: boolean };
-      if (res.ok && d.report) {
+      const d = (await res.json()) as {
+        report?: ReportData;
+        provider?: string;
+        reportId?: string;
+        error?: string;
+        retryable?: boolean;
+        notFound?: boolean;
+      };
+      if (res.ok && d.provider === 'clearvin' && d.reportId) {
+        setClearvinId(d.reportId);
+        setState('ready');
+        onClearvin?.(true);
+      } else if (res.ok && d.report) {
         setReport(d.report);
         setState('ready');
       } else if (res.status === 404 || d.notFound) {
@@ -265,11 +287,21 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
       setMsg('Network error.');
       setState('error');
     }
-  }, [vin, sessionId]);
+  }, [vin, sessionId, onClearvin]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // A new report is made while the customer waits; say so when it takes a while.
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => {
+      clearTimeout(t);
+      setSlow(false);
+    };
+  }, [state]);
 
   if (state === 'loading') {
     return (
@@ -277,6 +309,7 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
         <div className="flex items-center gap-2 text-slate-500">
           <Loader2 className="w-5 h-5 animate-spin text-primary" /> Loading your full report…
         </div>
+        {slow && <p className="text-sm text-slate-500 mt-2">A new report can take up to a minute. Please keep this page open.</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse" />
@@ -307,6 +340,19 @@ export default function UnlockedReport({ vin, sessionId }: { vin: string; sessio
       <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-7 text-center text-slate-500">
         {msg}
       </div>
+    );
+  }
+
+  if (clearvinId) {
+    return (
+      <ClearvinCard
+        vin={vin}
+        sessionId={sessionId}
+        reportId={clearvinId}
+        onDownload={downloadPdf}
+        downloading={downloading}
+        downloadError={dlError}
+      />
     );
   }
 

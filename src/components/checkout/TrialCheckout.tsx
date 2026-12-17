@@ -1,11 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { trialDisclosure } from '@/lib/stripe-billing';
 import { track } from '@/lib/track';
+import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 
 // The trial CTA: a required consent checkbox gates a single "Start for $1 today"
 // button that opens hosted Stripe Checkout, followed by the plain-text disclosure.
@@ -91,6 +93,22 @@ export default function TrialCheckout({ reportId }: { reportId: string }) {
             )}
 
             <p className="text-[11px] leading-relaxed text-slate-500 mt-3 text-center">{trialDisclosure()}</p>
+            {/* ClearVin requires the agreement line and the NMVTIS disclaimer at checkout. The full
+                text opens here too, so nobody has to leave the page to read it. */}
+            <p className="text-xs leading-relaxed text-slate-600 mt-3 text-center">
+                By clicking <strong className="font-semibold">Start for $1 today</strong> you agree to our{' '}
+                <Link href="/terms" target="_blank" className="font-semibold text-primary underline">Terms of Service</Link> and the{' '}
+                <Link href="/terms#nmvtis-disclaimer" target="_blank" className="font-semibold text-primary underline">NMVTIS disclaimer</Link>.
+                After the payment you will be redirected to your vehicle report.
+            </p>
+            <details className="mt-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+                <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-slate-700 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                    Read the NMVTIS disclaimer
+                </summary>
+                <div className="max-h-64 overflow-y-auto border-t border-slate-200 px-3 py-3 text-[11px] leading-relaxed space-y-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-1">
+                    <NmvtisDisclaimer />
+                </div>
+            </details>
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 mt-2">
                 <ShieldCheck className="w-3.5 h-3.5 text-security" aria-hidden="true" /> Secured by Stripe · cancel anytime
             </p>

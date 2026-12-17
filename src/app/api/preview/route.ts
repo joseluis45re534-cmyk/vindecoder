@@ -9,7 +9,10 @@ import {
   VinCheckInsufficientBalanceError,
   VinCheckRateLimitError,
   VinCheckTimeoutError,
+  type PreviewResult,
 } from '@/lib/vincheck';
+import { previewClearvin, ClearvinError } from '@/lib/clearvin';
+import { getReportProvider } from '@/lib/settings';
 import { goodcarBrandImageUrl } from '@/lib/goodcar'; // provider-agnostic make-logo fallback
 import { getCachedDecode, setCachedDecode, allowRequest } from '@/lib/report-cache';
 import { exactVinPhoto } from '@/lib/vehicle-api';
@@ -23,9 +26,9 @@ function previewRecordTotal(rf?: { titleRecords: number; accidentOrDamage: numbe
 export const runtime = 'edge';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// COST GUARD — this is the FREE, pre-payment preview (VinCheck /vins/{vin}/preview,
-// never charged). It must NEVER call the paid getFullReport(); that lives only in
-// /api/report behind the entitlement gate. Do not import it here.
+// COST GUARD — this is the FREE, pre-payment preview (VinCheck /vins/{vin}/preview or
+// ClearVin /preview, never charged). It must NEVER call the paid getFullReport() or
+// buyReport(); those live only behind the entitlement gate. Do not import them here.
 // ─────────────────────────────────────────────────────────────────────────────
 export async function POST(request: Request) {
   const env = await getEnv();
@@ -51,11 +54,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Too many lookups right now — please try again in a little while.' }, { status: 429 });
   }
 
-  // Serve from cache to avoid re-querying repeat lookups.
-  const cached = await getCachedDecode(env, vin);
-  if (cached) {
+  // Serve from cache to avoid re-querying repeat lookups. A preview from the other
+  // provider doesn't count: its record counts may not match the report we would sell.
+  const provider = await getReportProvider(env);
+  const cached = (await getCachedDecode(env, vin)) as Partial<PreviewResult> | null;
+  if (cached && (cached.provider ?? 'vincheck') === provider) {
     if (!cached.brandImageUrl) cached.brandImageUrl = goodcarBrandImageUrl(cached.make);
-    const c = cached as typeof cached & { recordsFound?: Parameters<typeof previewRecordTotal>[0]; testMode?: boolean };
+    const c = cached;
     await logLookup(env, {
       vin, type: 'preview', status: 'cached', country, ip, email,
       make: cached.make, model: cached.model, year: cached.year,
@@ -64,7 +69,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, vin, specs: cached, cached: true });
   }
 
-  if (!env.VINCHECK_API_KEY) {
+  if (provider === 'vincheck' && !env.VINCHECK_API_KEY) {
     return NextResponse.json({ error: 'Vehicle lookup is temporarily unavailable.', configured: false }, { status: 503 });
   }
 
@@ -73,7 +78,7 @@ export async function POST(request: Request) {
     // photo never adds latency or fails the preview. undefined = no verified photo
     // of this exact VIN (→ the page shows a neutral placeholder, never a stand-in).
     const [preview, photoUrl] = await Promise.all([
-      decodeVin(vin), // FREE — VinCheck preview (retries once on transient failure)
+      provider === 'clearvin' ? previewClearvin(env, vin) : decodeVin(vin), // both FREE
       exactVinPhoto(vin),
     ]);
     if (photoUrl && !preview.photoUrl) preview.photoUrl = photoUrl;
@@ -88,9 +93,14 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ success: true, vin, specs: preview });
   } catch (err) {
-    if (err instanceof VinCheckNotFoundError) {
+    const problem = err instanceof ClearvinError ? err.problem : null;
+    if (err instanceof VinCheckNotFoundError || problem === 'not_found' || problem === 'invalid_vin') {
       await logLookup(env, { vin, type: 'preview', status: 'not_found', country, ip, email });
       return NextResponse.json({ error: "We couldn't find records for this VIN.", notFound: true }, { status: 404 });
+    }
+    if (problem && problem !== 'busy' && problem !== 'timeout') {
+      console.error('[clearvin] preview failed:', err);
+      return NextResponse.json({ error: 'Vehicle lookup is temporarily unavailable.' }, { status: 503 });
     }
     if (err instanceof VinCheckAuthError) {
       console.error('[vincheck] auth issue on preview (check VINCHECK_API_KEY):', err);
@@ -101,10 +111,10 @@ export async function POST(request: Request) {
       console.error('[vincheck] insufficient balance on FREE preview (unexpected):', err);
       return NextResponse.json({ error: 'Vehicle lookup is temporarily unavailable.' }, { status: 503 });
     }
-    if (err instanceof VinCheckRateLimitError) {
+    if (err instanceof VinCheckRateLimitError || problem === 'busy') {
       return NextResponse.json({ error: 'Busy right now — please try again shortly.' }, { status: 429 });
     }
-    if (err instanceof VinCheckTimeoutError) {
+    if (err instanceof VinCheckTimeoutError || problem === 'timeout') {
       return NextResponse.json({ error: 'The lookup timed out — please retry.', retryable: true }, { status: 504 });
     }
     console.error('[preview] error:', err);

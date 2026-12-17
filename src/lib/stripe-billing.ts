@@ -11,6 +11,7 @@
 
 import type Stripe from 'stripe';
 import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { SITE_URL } from '@/lib/site';
 
 export const TRIAL = {
     feeCents: TRIAL_PLAN.trialFeeCents ?? 100,
@@ -30,6 +31,16 @@ export function trialDisclosure(): string {
         `You'll be charged ${formatPrice(TRIAL.feeCents, TRIAL.currency)} today. ` +
         `After ${TRIAL.days} days you'll be charged ${formatPrice(TRIAL.recurringCents, TRIAL.currency)}/month ` +
         `unless you cancel. Cancel anytime.`
+    );
+}
+
+/** The agreement line on Stripe's payment page, next to its final pay button (Markdown
+ *  links, 1,200 characters at most). Same terms as the line in TrialCheckout.tsx. */
+export function payPageAgreement(): string {
+    return (
+        `By paying you agree to our [Terms of Service](${SITE_URL}/terms) and the ` +
+        `[NMVTIS disclaimer](${SITE_URL}/terms#nmvtis-disclaimer). ` +
+        `After the payment you will be redirected to your vehicle report.`
     );
 }
 

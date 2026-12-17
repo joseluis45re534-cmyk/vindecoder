@@ -76,6 +76,17 @@ export async function markVinUnlocked(env: Partial<Env>, vin: string, orderId?: 
   }
 }
 
+/** Names the vehicle on the customer's dashboard (/account). ClearVin reports aren't
+ *  stored here, so the row only says which car was bought. */
+export async function nameReportVehicle(env: Partial<Env>, vin: string, specs: VehicleSpecs): Promise<void> {
+  const d = db(env);
+  if (!d || !specs.make) return;
+  const named = { make: specs.make, model: specs.model ?? null, year: Number(specs.year) || null };
+  const row = await reportRow(d, vin);
+  if (!row) await d.insert(reports).values({ id: crypto.randomUUID(), vin, is_unlocked: true, data: {}, ...named });
+  else if (!row.make) await d.update(reports).set(named).where(eq(reports.id, row.id));
+}
+
 export async function getCachedReport(env: Partial<Env>, vin: string): Promise<FullReport | null> {
   const d = db(env);
   if (!d) return null;

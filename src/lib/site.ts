@@ -53,8 +53,9 @@ export function formatRevised(iso: string = CONTENT_REVISED): string {
 export const SOCIAL_PROFILES: string[] = [];
 
 // Official NMVTIS consumer-access disclaimer (U.S. DOJ). Products that include
-// NMVTIS data must make it available to consumers — /data-sources#nmvtis-disclaimer
-// summarizes it and links these originals (verified live 2026-11-24).
+// NMVTIS data must make it available to consumers: /terms#nmvtis-disclaimer carries
+// the full text (components/legal/NmvtisDisclaimer.tsx), /data-sources a short version,
+// and both link these originals (verified live 2026-12-17).
 export const NMVTIS_DISCLAIMER_URL =
   'https://vehiclehistory.bja.ojp.gov/sites/vehiclehist/files/media/document/CAPDisclaimer_1_0.pdf';
 export const NMVTIS_DISCLAIMER_SUMMARY_URL =

@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-11-25';
+const UPDATED = '2026-12-17';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -61,11 +61,11 @@ export default function PrivacyPage() {
             to generate replies, and the conversation is stored in our database so our team can follow up.
           </li>
           <li>
-            <strong>Our vehicle-data provider</strong> receives the VIN you enter in order to return that vehicle&apos;s
-            records (see <Link href="/data-sources">Data Sources</Link>). Vehicle photos and make logos load from
-            third-party image hosts (such as retail.photos.vin, goodcar.com, and auction sites); those hosts see your IP
-            address and the image address, which can include the VIN. The sample-report photos on our home page load from
-            images.unsplash.com.
+            <strong>Our vehicle-data providers</strong> receive the VIN you enter in order to return that vehicle&apos;s
+            records (see <Link href="/data-sources">Data Sources</Link>). Vehicle photos, make logos and the pictures and
+            styles inside a report can load from third-party hosts (such as clearvin.com, retail.photos.vin, goodcar.com,
+            and auction sites); those hosts see your IP address and the address of the file, which can include the VIN.
+            The sample-report photos on our home page load from images.unsplash.com.
           </li>
           <li>
             <strong>Google</strong> provides the &ldquo;Add as a preferred source&rdquo; button in our footer. Its script

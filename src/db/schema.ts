@@ -50,6 +50,22 @@ export const orders = sqliteTable('orders', {
     userIdx: index('orders_user_id_idx').on(t.user_id),
 }));
 
+/** ClearVin reports bought for customers: one row per purchase, so each purchase is
+ *  ordered (and billed to us) once. Holds ClearVin's Report ID only; the report is
+ *  fetched by that ID, free and unmodified, every time the customer opens it.
+ *  See src/lib/clearvin-orders.ts. */
+export const clearvinReports = sqliteTable('clearvin_reports', {
+    order_ref: text('order_ref').primaryKey(), // orders.provider_ref (Stripe session id)
+    vin: text('vin').notNull(),
+    email: text('email'),
+    report_id: text('report_id'), //             null until ClearVin has made the report
+    claimed_at: integer('claimed_at').notNull().default(0), // ms; a request is ordering it now
+    unclear_attempts: integer('unclear_attempts').notNull().default(0), // may have been billed without an ID
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+}, (t) => ({
+    clearvinReportsVinIdx: index('clearvin_reports_vin_idx').on(t.vin),
+}));
+
 /** Blog posts (keyword-driven content pipeline). */
 export const posts = sqliteTable('posts', {
     id: text('id').primaryKey(),

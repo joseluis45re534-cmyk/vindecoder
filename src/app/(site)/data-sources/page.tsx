@@ -188,7 +188,8 @@ export default function DataSourcesPage() {
           </li>
         </ul>
         <p>
-          Read the official{' '}
+          The full text is in our <Link href="/terms#nmvtis-disclaimer">Terms of Service</Link>. You can also read the U.S.
+          Department of Justice&apos;s own{' '}
           <a href={NMVTIS_DISCLAIMER_URL} target="_blank" rel="noopener noreferrer nofollow">NMVTIS Consumer Access Product Disclaimer (PDF)</a>{' '}
           and its{' '}
           <a href={NMVTIS_DISCLAIMER_SUMMARY_URL} target="_blank" rel="noopener noreferrer nofollow">summary notice (PDF)</a>, or learn more on the{' '}

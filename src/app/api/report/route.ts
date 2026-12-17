@@ -11,9 +11,10 @@ import {
   VinCheckRateLimitError,
   VinCheckTimeoutError,
 } from '@/lib/vincheck';
-import { getCachedReport, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
+import { getCachedDecode, getCachedReport, nameReportVehicle, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
 import { completeReport, clientReport } from '@/lib/report-build';
 import { verifyReportEntitlement } from '@/lib/report-entitlement';
+import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
 import { logLookup, currentUserEmail } from '@/lib/activity-log';
 
 export const runtime = 'edge';
@@ -31,6 +32,24 @@ export async function POST(request: Request) {
 
   const country = request.headers.get('cf-ipcountry') || null;
   const email = await currentUserEmail();
+
+  // A ClearVin purchase: order the report on first view (once per purchase), then hand
+  // the page its ID. The report itself is shown unmodified by /api/report/html.
+  try {
+    const order = await clearvinReportFor(env, vin, { email, sessionId: body.sessionId });
+    if (order) {
+      const specs = await getCachedDecode(env, vin);
+      if (order.isNew && specs) await nameReportVehicle(env, vin, specs);
+      await logLookup(env, {
+        vin, type: 'report', status: order.isNew ? 'ok' : 'cached', email, country,
+        make: specs?.make, model: specs?.model, year: specs?.year, requestId: order.reportId,
+      });
+      return NextResponse.json({ success: true, vin, provider: 'clearvin', reportId: order.reportId });
+    }
+  } catch (err) {
+    const { status, ...answer } = clearvinFailure(err, vin);
+    return NextResponse.json(answer, { status });
+  }
 
   // Idempotent: a paid user re-viewing hits our cache and never re-queries the paid
   // report. The cached payload is re-mapped (picks up mapping fixes) and gets the
