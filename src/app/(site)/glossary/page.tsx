@@ -6,6 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import { definedTermSetLd, breadcrumbLd } from '@/lib/structured-data';
 import { SITE_URL } from '@/lib/site';
 import { GLOSSARY as TERMS } from '@/lib/glossary';
+import { RelatedPosts } from '@/components/RelatedPosts';
 
 export const runtime = 'edge';
 
@@ -66,6 +67,8 @@ export default function GlossaryPage() {
               </div>
             ))}
           </dl>
+
+          <RelatedPosts path="/glossary" className="mt-12" />
 
           <div className="mt-12 text-center bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
             <p className="text-slate-600">Ready to see these terms on a real report?</p>

@@ -7,6 +7,7 @@ import { SRC } from '@/lib/sources';
 import { MOST_STOLEN_REVIEWED } from '@/lib/problem-pages';
 import { STICKER_MAKES } from '@/lib/window-stickers';
 import JsonLd from '@/components/JsonLd';
+import { RelatedPosts } from '@/components/RelatedPosts';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -214,6 +215,8 @@ export default function MostStolenCarsPage() {
           ))}
         </ul>
       </article>
+
+      <RelatedPosts path="/most-stolen-cars" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
 
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">

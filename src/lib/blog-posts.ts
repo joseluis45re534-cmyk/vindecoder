@@ -3,7 +3,7 @@
 // blog-runner.ts / admin review). /blog, /blog/[slug], sitemap.ts, llms.txt and
 // llms-full.txt all read from here, so they can never disagree.
 
-import { and, desc, eq, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { getEnv } from '@/lib/cf';
 import { getDb } from '@/db';
 import { posts } from '@/db/schema';
@@ -98,6 +98,32 @@ export async function listPublishedPosts(): Promise<{ posts: BlogSummary[]; ok: 
   } catch (err) {
     console.error('[blog] listing posts failed:', (err as Error).message);
     return { posts: [], ok: false };
+  }
+}
+
+/**
+ * Slug and title of the given posts that are live, in the order given. An empty
+ * list when D1 is unreachable: these links are an extra on the page that asks.
+ */
+export async function livePostLinks(slugs: readonly string[]): Promise<{ slug: string; title: string }[]> {
+  if (slugs.length === 0) return [];
+  try {
+    const env = await getEnv();
+    if (!env.DB) return [];
+    const rows = await getDb(env as { DB: D1Database })
+      .select({ slug: posts.slug, title: posts.title })
+      .from(posts)
+      .where(
+        and(
+          inArray(posts.slug, [...slugs]),
+          eq(posts.status, 'published'),
+          or(isNull(posts.published_at), lte(posts.published_at, new Date().toISOString())),
+        ),
+      );
+    return slugs.flatMap((s) => rows.find((r) => r.slug === s) ?? []);
+  } catch (err) {
+    console.error('[blog] related posts failed:', (err as Error).message);
+    return [];
   }
 }
 

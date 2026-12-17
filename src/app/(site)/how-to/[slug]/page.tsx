@@ -7,6 +7,7 @@ import { getGuide, HOW_TO_GUIDES } from '@/lib/how-to';
 import { SITE_URL, CONTENT_REVISED, formatRevised, isIsoDate } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import { RelatedPosts } from '@/components/RelatedPosts';
 import { howToLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -162,6 +163,8 @@ export default async function HowToGuidePage({
             </ul>
           </section>
         )}
+
+        <RelatedPosts path={`/how-to/${guide.slug}`} className="mb-12" />
 
         {/* CTA */}
         <div className="bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl p-8 text-center mb-12">

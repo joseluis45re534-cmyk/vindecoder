@@ -7,6 +7,7 @@ import { SITE_URL } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
+import { RelatedPosts } from '@/components/RelatedPosts';
 
 export const runtime = 'edge';
 
@@ -122,6 +123,8 @@ export default function AuctionsHub() {
               </details>
             ))}
           </div>
+
+          <RelatedPosts path="/auctions" className="mt-14" />
         </div>
       </section>
 

@@ -14,6 +14,7 @@ import { reportPriceLine } from '@/lib/pricing';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
+import { RelatedPosts } from '@/components/RelatedPosts';
 
 const ICONS: Record<CheckIconKey, LucideIcon> = {
   salvage: AlertTriangle,
@@ -248,6 +249,8 @@ export function CheckLandingPage({ slug }: { slug: string }) {
           </ul>
         </section>
       )}
+
+      <RelatedPosts path={`/${c.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-14" />
 
       {/* All other checks */}
       {related.length > 0 && (
