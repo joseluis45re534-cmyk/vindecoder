@@ -177,9 +177,13 @@ export interface RecordCounts {
   photos: number;
 }
 
+/** 145162 → "145,162". Not toLocaleString(): its first call loads the whole language database,
+ *  about 100 ms of computing time, which is a lot for the PDF route. */
+export const thousands = (n: number): string => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
+
 /** "1 auction record" / "9 odometer readings". */
 export function countText(n: number, one: string, many: string): string {
-  return `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+  return `${thousands(n)} ${n === 1 ? one : many}`;
 }
 
 /** The provider's counts as short phrases, skipping empty categories. */
