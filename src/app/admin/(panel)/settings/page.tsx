@@ -2,8 +2,9 @@ import { getEnv } from '@/lib/cf';
 import { Check, X, KeyRound } from 'lucide-react';
 import PaymentsEditor from '@/components/admin/PaymentsEditor';
 import ProviderSwitch from '@/components/admin/ProviderSwitch';
+import GoogleTagEditor from '@/components/admin/GoogleTagEditor';
 import { clearvinAccess } from '@/lib/clearvin';
-import { getReportProvider } from '@/lib/settings';
+import { getGoogleTag, getReportProvider } from '@/lib/settings';
 
 export const runtime = 'edge';
 
@@ -49,6 +50,11 @@ export default async function SettingsPage() {
       <section>
         <h3 className="font-bold text-slate-900 mb-3">Vehicle data</h3>
         <ProviderSwitch current={await getReportProvider(env)} access={clearvinAccess(env)} />
+      </section>
+
+      <section>
+        <h3 className="font-bold text-slate-900 mb-3">Google tag</h3>
+        <GoogleTagEditor saved={await getGoogleTag(env)} />
       </section>
 
       <section>

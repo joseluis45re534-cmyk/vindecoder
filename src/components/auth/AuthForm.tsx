@@ -79,6 +79,7 @@ function Form({ mode }: { mode: 'login' | 'register' }) {
                     setError(friendlyError(error));
                     return;
                 }
+                gaEvent('login', { method: 'email' });
                 router.push(next);
                 router.refresh();
             }

@@ -6,12 +6,12 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-11-25';
+const UPDATED = '2026-12-20';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Cookie Policy',
   description:
-    'What cookies and local storage CarVinLookup uses — essential session cookies, privacy-friendly analytics, and how to control them.',
+    'What cookies and local storage CarVinLookup uses: essential sign-in cookies, Google Analytics and Ads cookies only if you accept, and how to control them.',
   path: '/cookies',
 });
 
@@ -37,13 +37,14 @@ export default function CookiePage() {
             they cannot be disabled.
           </li>
           <li>
-            <strong>Your cookie choice.</strong> When we run Google measurement and show a cookie banner, a{' '}
-            <code>cvl_consent</code> cookie remembers whether you accepted or declined optional cookies, for one year.
+            <strong>Your cookie choice.</strong> Our cookie banner (shown while Google measurement is on) remembers whether
+            you accepted or declined optional cookies in a <code>cvl_consent</code> cookie, for one year.
           </li>
           <li>
             <strong>Local storage.</strong> Our support chat widget stores anonymous visitor and conversation IDs so your
             chat continues if you reload the page. When you enter your email for a free vehicle preview, it is saved in
-            local storage so you don&apos;t have to retype it; clearing your browser&apos;s site data removes it.
+            local storage so you don&apos;t have to retype it. After a purchase, a short note there records that it was
+            counted, so reloading the page doesn&apos;t count it again. Clearing your browser&apos;s site data removes all of it.
           </li>
           <li>
             <strong>Analytics.</strong> Our own first-party analytics records individual events — the page, the referring
@@ -56,9 +57,12 @@ export default function CookiePage() {
             policy; you can block third-party cookies in your browser settings.
           </li>
           <li>
-            <strong>Advertising &amp; measurement (when enabled).</strong> If we run advertising, we may add measurement
-            tags (for example Google Analytics or Google Ads). They run in Google&apos;s consent mode: no cookies until you
-            accept in our banner, though the tag may send cookieless measurement pings to Google before then.
+            <strong>Google Analytics and Google Ads.</strong> We measure visits, and which of our ads lead to purchases,
+            with the Google tag. It runs in Google&apos;s consent mode: no cookies until you accept in our banner, though it
+            may send cookieless measurement pings to Google before then. After you accept, Google Analytics sets{' '}
+            <code>_ga</code> (tells visitors apart) and <code>_ga_&lt;ID&gt;</code> (keeps a visit together), each for up to
+            two years, and Google may set further cookies on our site that link a purchase to the ad that was clicked. If
+            you decline, none of these are set.
           </li>
         </ul>
 

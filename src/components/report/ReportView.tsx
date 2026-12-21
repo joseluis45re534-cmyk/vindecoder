@@ -9,7 +9,7 @@ import {
   Camera, Gavel, BadgeDollarSign, Bell, Users, Car, CheckCircle2, Clock, RotateCcw, Mail, FlaskConical,
 } from 'lucide-react';
 import { TRIAL_PLAN, formatPrice, reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
-import { track } from '@/lib/track';
+import { gaEvent, orderNumber, reportItem, track } from '@/lib/track';
 import type { SampleReport } from '@/lib/sample-reports';
 import PriceCountUp from '@/components/checkout/PriceCountUp';
 import TrialCheckout from '@/components/checkout/TrialCheckout';
@@ -163,6 +163,7 @@ export default function ReportView({
     }
     setEmailErr('');
     try { localStorage.setItem('cvl_lead_email', v); } catch { /* ignore */ }
+    gaEvent('generate_lead'); // funnel: an email for a free preview (the email itself stays here)
     setGatePassed(true); // triggers the preview fetch below
   };
 
@@ -208,6 +209,8 @@ export default function ReportView({
         };
         if (result.success && result.specs) {
           const s = result.specs;
+          // Funnel: the free preview was shown (not when reopening a bought report).
+          if (!paid) gaEvent('view_item', { currency: 'USD', value: TRIAL_FEE / 100, items: reportItem(TRIAL_FEE / 100) });
           setData({
             make: s.make || '',
             model: s.model || '',
@@ -243,15 +246,27 @@ export default function ReportView({
     if (id) run();
   }, [id, sample, paid, gatePassed, initialEmail]);
 
-  // Funnel: one `purchase` event when the post-payment success page loads.
+  // Funnel: one `purchase` when the buyer lands back from Stripe's payment page. Stripe
+  // sends buyers here only after a completed payment, with the Checkout session id, so a
+  // bare ?paid=1 counts nothing. Google gets orderNumber() (the session id scrambled), so a
+  // second count of the same purchase is a duplicate, and this browser remembers it sent
+  // one. value/currency/items fill Google's purchase event for Google Ads conversions.
   const purchaseTracked = useRef(false);
   useEffect(() => {
-    if (justPaid && !sample && !purchaseTracked.current) {
-      purchaseTracked.current = true;
-      // value/currency populate the GA4 `purchase` event for Google Ads conversions.
-      track('purchase', { vin: id, value: TRIAL_FEE / 100, currency: 'USD' });
-    }
-  }, [justPaid, sample, id]);
+    if (!justPaid || sample || purchaseTracked.current || !sessionId?.startsWith('cs_')) return;
+    purchaseTracked.current = true;
+    void orderNumber(sessionId).then((transaction_id) => {
+      const sent = transaction_id ? `cvl_purchase_${transaction_id}` : '';
+      try {
+        if (sent && localStorage.getItem(sent)) return;
+      } catch { /* site data blocked: send it anyway */ }
+      const value = TRIAL_FEE / 100;
+      track('purchase', { vin: id, value, currency: 'USD', ...(transaction_id && { transaction_id }), items: reportItem(value) });
+      try {
+        if (sent) localStorage.setItem(sent, '1');
+      } catch { /* ignore */ }
+    });
+  }, [justPaid, sample, id, sessionId]);
 
   // ── EMAIL GATE ── show the free preview only after an email is provided.
   if (!sample && !paid && !gatePassed) {

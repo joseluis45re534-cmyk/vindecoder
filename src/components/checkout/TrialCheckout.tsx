@@ -8,11 +8,12 @@ import { Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/pricing';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { TRIAL } from '@/lib/stripe-billing';
-import { track } from '@/lib/track';
+import { reportItem, track } from '@/lib/track';
 import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 
 const FEE = formatPrice(TRIAL.feeCents, TRIAL.currency);
 const MONTHLY = formatPrice(TRIAL.recurringCents, TRIAL.currency);
+const FEE_VALUE = TRIAL.feeCents / 100; // for Google's begin_checkout event
 
 // The trial CTA: a required consent checkbox that spells out the renewal terms gates a
 // single "Start for $1 today" button that opens hosted Stripe Checkout. Keep the price
@@ -31,7 +32,7 @@ export default function TrialCheckout({ reportId }: { reportId: string }) {
     const doCheckout = useCallback(async () => {
         setLoading(true);
         setError('');
-        track('checkout_started', { reportId }); // funnel: reached hosted checkout
+        track('checkout_started', { reportId, value: FEE_VALUE, currency: 'USD', items: reportItem(FEE_VALUE) }); // funnel: reached hosted checkout
         try {
             const res = await fetch('/api/checkout/stripe', {
                 method: 'POST',

@@ -14,6 +14,7 @@ import { DEFAULT_PLANS, type Plan } from '@/lib/pricing';
 import { DEFAULT_SCHEDULE, type BlogSchedule } from '@/lib/blog-schedule';
 import { getEnv } from '@/lib/cf';
 import { clearvinAccess } from '@/lib/clearvin';
+import { GOOGLE_TAG_SETTING, type GoogleTagSetting } from '@/lib/google-tag';
 
 export async function readSetting<T>(env: Partial<Env>, key: string): Promise<T | null> {
   try {
@@ -173,4 +174,24 @@ export async function setPaymentConfig(
     if (v !== undefined && v !== '') (next as Record<string, unknown>)[k] = v;
   }
   return writeSetting(env, 'payments', next);
+}
+
+// ---------- Google tag (admin → Settings → Google tag) ----------
+
+export async function getGoogleTag(env: Partial<Env>): Promise<GoogleTagSetting | null> {
+  const stored = await readSetting<GoogleTagSetting>(env, GOOGLE_TAG_SETTING);
+  return stored && Array.isArray(stored.ids) && stored.ids.length > 0 ? stored : null;
+}
+
+/** Saves the tag, or removes it with null. False when the database refused. */
+export async function setGoogleTag(env: Partial<Env>, tag: GoogleTagSetting | null): Promise<boolean> {
+  if (tag) return writeSetting(env, GOOGLE_TAG_SETTING, tag);
+  if (!env.DB) return false;
+  try {
+    await deleteSetting(env, GOOGLE_TAG_SETTING);
+    return true;
+  } catch (err) {
+    console.error('Removing the Google tag failed:', err);
+    return false;
+  }
 }

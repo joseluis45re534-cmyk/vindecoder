@@ -41,9 +41,7 @@ export interface Env {
     BLOG_IMAGES_ENABLED?: string; // "false" turns images off
     CRON_SECRET?: string;
     NEXT_PUBLIC_SITE_URL?: string;
-    // Analytics (public — inlined into the client bundle at build time).
-    NEXT_PUBLIC_GA_ID?: string; //   GA4 measurement ID, e.g. G-XXXXXXXXXX
-    NEXT_PUBLIC_GADS_ID?: string; // optional Google Ads tag, e.g. AW-XXXXXXXXX
+    // The Google tag (Analytics / Ads) is set in admin → Settings → Google tag, not here.
     // DataForSEO Labs API — SEO keyword discovery (Basic auth: login:password).
     // Server-side secret. Powers the automated keyword-research → blog pipeline.
     DATAFORSEO_LOGIN?: string;

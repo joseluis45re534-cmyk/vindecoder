@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-17';
+const UPDATED = '2026-12-20';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Usage data</strong>: the pages you view, the page you came from, your country, and the VIN for lookups,
             recorded by our own first-party analytics without cookies; Cloudflare Web Analytics also counts page views
-            without cookies.
+            without cookies, and Google Analytics measures visits as described below.
           </li>
         </ul>
         <h2>How we use it</h2>
@@ -73,9 +73,12 @@ export default function PrivacyPage() {
             read or set its own google.com cookies under Google&apos;s privacy policy.
           </li>
           <li>
-            Separately, if we turn on <strong>Google Analytics or Google Ads</strong> measurement, it runs in Google&apos;s
-            consent mode: it sets no cookies until you accept them in our cookie banner, but it may send cookieless
-            measurement pings to Google before then.
+            <strong>Google Analytics and Google Ads</strong> measure how visitors use the site and which of our ads lead to
+            sign-ups and purchases, through the Google tag. Google receives your IP address and browser details, the pages
+            you view (we take VINs and payment links out of the page addresses we send), and events such as a preview
+            request, the start of a checkout, and a purchase with its amount and a scrambled order number. We never send it
+            your email address, the VIN or your card details. The tag runs in Google&apos;s consent mode: it sets no cookies
+            until you accept them in our cookie banner, but it may send cookieless measurement pings to Google before then.
           </li>
         </ul>
         <h2>Data sources</h2>

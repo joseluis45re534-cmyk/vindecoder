@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Cookie } from 'lucide-react';
+import { googleTagOn, gtagCommand, onGoogleTagChange } from '@/lib/track';
 
-// Cookie-consent gate for Google Analytics (Consent Mode v2). GA defaults to
+// Cookie-consent gate for the Google tag (Consent Mode v2). Google defaults to
 // DENIED (see GoogleAnalytics.tsx); this banner lets the visitor grant/deny and
-// stores the choice for a year. Only shown when GA is actually configured, and
-// never on the admin panel. First-party, cookieless analytics keep running.
+// stores the choice for a year. Only shown while a Google tag is set in the admin
+// panel, and never on the admin panel. First-party, cookieless analytics keep running.
 const COOKIE = 'cvl_consent';
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 type Choice = 'granted' | 'denied';
 
@@ -27,17 +27,23 @@ function persist(v: Choice) {
 
 export default function ConsentBanner() {
   const pathname = usePathname();
+  const [tagOn, setTagOn] = useState(false);
   const [show, setShow] = useState(false);
 
+  // Whether a tag is set is known only after GoogleAnalytics.tsx asked the server.
   useEffect(() => {
-    if (!GA_ID) return; // nothing to consent to
-    if (pathname?.startsWith('/admin')) { setShow(false); return; }
+    setTagOn(googleTagOn());
+    return onGoogleTagChange(() => setTagOn(googleTagOn()));
+  }, []);
+
+  useEffect(() => {
+    if (!tagOn || pathname?.startsWith('/admin')) { setShow(false); return; } // nothing to consent to
     setShow(readConsent() === null);
-  }, [pathname]);
+  }, [pathname, tagOn]);
 
   const choose = (v: Choice) => {
     persist(v);
-    window.gtag?.('consent', 'update', {
+    gtagCommand('consent', 'update', {
       ad_storage: v,
       ad_user_data: v,
       ad_personalization: v,
