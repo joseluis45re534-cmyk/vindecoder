@@ -8,6 +8,8 @@ import { getPaymentConfig } from '@/lib/settings';
 import { createClient } from '@/lib/supabase/server';
 import { listReportsForEmail } from '@/lib/account';
 import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { SUPPORT_EMAIL } from '@/lib/site';
+import { buyerBilling, vinOf, type BuyerBilling } from '@/lib/subscriptions';
 import LogoutButton from '@/components/account/LogoutButton';
 import ManageSubscriptionButton from '@/components/checkout/ManageSubscriptionButton';
 
@@ -27,6 +29,24 @@ const SUB_LABELS: Record<string, { label: string; cls: string }> = {
     incomplete: { label: 'Incomplete', cls: 'text-amber-700 bg-amber-50' },
 };
 
+/** Stripe charges at an exact minute, so say which one. A date alone, worked out in UTC, came out
+ *  a day late for people who bought in the evening. */
+const when = (t: number) =>
+    `${new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' })} ET`;
+
+/** What a subscription's row says: its state, and the date that matters in that state. */
+function describe(s: Stripe.Subscription) {
+    // Until its last day Stripe keeps a cancelled plan 'trialing' or 'active'.
+    const over = s.ended_at ?? s.cancel_at;
+    const status = over ? 'canceled' : s.status;
+    return {
+        ...(SUB_LABELS[status] ?? { label: status, cls: 'text-slate-600 bg-slate-100' }),
+        dateLabel: s.ended_at ? 'Ended' : over ? 'Ends' : status === 'trialing' ? 'First monthly charge' : 'Renews',
+        date: over ?? s.items.data[0]?.current_period_end ?? null,
+        over: Boolean(over),
+    };
+}
+
 export default async function AccountPage() {
     const supabase = await createClient();
     const {
@@ -40,29 +60,25 @@ export default async function AccountPage() {
     const env = await getEnv();
     const reports = await listReportsForEmail(env, email);
 
-    // Best-effort live subscription status from Stripe, resolved by email.
-    let sub: { status: string; renews: number | null } | null = null;
+    // Every subscription of this account, one per vehicle. When Stripe can't show us all of them
+    // the page still renders, and says so instead of claiming there is nothing to cancel.
+    let billing: BuyerBilling = { subscriptions: [], complete: false };
     try {
         const cfg = await getPaymentConfig(env);
         if (cfg.stripeSecret) {
             const stripe = new Stripe(cfg.stripeSecret, { httpClient: Stripe.createFetchHttpClient() });
-            const customers = await stripe.customers.list({ email, limit: 1 });
-            const customer = customers.data[0];
-            if (customer) {
-                const subs = await stripe.subscriptions.list({ customer: customer.id, status: 'all', limit: 1 });
-                const s = subs.data[0];
-                if (s) {
-                    const renewsAt = (s as unknown as { current_period_end?: number }).current_period_end;
-                    sub = { status: s.status, renews: renewsAt ? renewsAt * 1000 : null };
-                }
-            }
+            billing = await buyerBilling(stripe, email);
         }
-    } catch {
-        /* best-effort — dashboard still renders without live status */
+    } catch (err) {
+        console.error('[account] subscriptions failed to load:', err);
     }
+    const { subscriptions: subs, complete } = billing;
 
     const memberSince = user.created_at ? new Date(user.created_at) : null;
-    const subMeta = sub ? SUB_LABELS[sub.status] ?? { label: sub.status, cls: 'text-slate-600 bg-slate-100' } : null;
+    const vehicleName = (vin: string) => {
+        const r = reports.find((x) => x.vin === vin);
+        return [r?.year, r?.make, r?.model].filter(Boolean).join(' ') || 'Vehicle report';
+    };
 
     return (
         <div className="min-h-[70vh] bg-slate-50 py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
@@ -107,7 +123,7 @@ export default async function AccountPage() {
                                     return (
                                         <li key={r.vin}>
                                             <Link
-                                                href={`/report/${r.vin}?paid=1`}
+                                                href={`/report/${r.vin}`}
                                                 className="group flex items-center gap-4 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-100 p-4 transition-colors"
                                             >
                                                 <span className="inline-flex w-11 h-11 rounded-xl bg-primary/10 text-primary items-center justify-center shrink-0">
@@ -136,34 +152,70 @@ export default async function AccountPage() {
                         <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
                             <div className="flex items-center gap-2 mb-4">
                                 <CreditCard className="w-4 h-4 text-primary" aria-hidden="true" />
-                                <h2 className="font-display font-bold text-slate-900 text-sm">Subscription</h2>
+                                <h2 className="font-display font-bold text-slate-900 text-sm">
+                                    {subs.length > 1 ? 'Subscriptions' : 'Subscription'}
+                                </h2>
                             </div>
 
-                            {subMeta ? (
-                                <>
-                                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${subMeta.cls}`}>
-                                        {subMeta.label}
-                                    </span>
-                                    <p className="text-sm text-slate-500 mt-3">
-                                        {formatPrice(TRIAL_PLAN.recurringCents ?? 2900)}/month membership.
-                                    </p>
-                                    {sub?.renews && (
-                                        <p className="flex items-center gap-1.5 text-xs text-slate-400 mt-2">
-                                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                                            {sub.status === 'canceled' ? 'Ends' : 'Renews'} {new Date(sub.renews).toLocaleDateString()}
-                                        </p>
-                                    )}
-                                    <div className="mt-4 pt-4 border-t border-slate-100">
-                                        <ManageSubscriptionButton />
-                                    </div>
-                                </>
-                            ) : (
+                            {subs.length > 0 && (
+                                <ul className="divide-y divide-slate-100">
+                                    {subs.map((s) => {
+                                        const vin = vinOf(s);
+                                        const name = vehicleName(vin);
+                                        const d = describe(s);
+                                        const vehicle = vin ? `${name}, VIN ${vin}` : name;
+                                        return (
+                                            <li key={s.id} className="py-4 first:pt-0 last:pb-0">
+                                                <p className="font-bold text-slate-900 text-sm">{name}</p>
+                                                {vin && <p className="font-mono text-[11px] text-slate-500">VIN {vin}</p>}
+                                                <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full mt-2 ${d.cls}`}>
+                                                    {d.label}
+                                                </span>
+                                                {!d.over && (
+                                                    <p className="text-sm text-slate-500 mt-2">
+                                                        {formatPrice(TRIAL_PLAN.recurringCents ?? 2900)}/month membership.
+                                                    </p>
+                                                )}
+                                                {d.date && (
+                                                    <p className="flex gap-1.5 text-xs text-slate-500 mt-2">
+                                                        <Clock className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
+                                                        <span>
+                                                            {d.dateLabel} <span className="whitespace-nowrap">{when(d.date)}</span>
+                                                        </span>
+                                                    </p>
+                                                )}
+                                                <div className="flex flex-wrap gap-x-5 mt-2">
+                                                    {!d.over && (
+                                                        <ManageSubscriptionButton subscriptionId={s.id} cancel label="Cancel subscription" vehicle={vehicle} />
+                                                    )}
+                                                    <ManageSubscriptionButton subscriptionId={s.id} label="Card and invoices" vehicle={vehicle} />
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                            {complete && !subs.length && (
                                 <>
                                     <p className="text-sm text-slate-500">No active subscription.</p>
                                     <Link href="/#vin-search" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline mt-3">
                                         Run a VIN check <ArrowRight className="w-4 h-4" aria-hidden="true" />
                                     </Link>
                                 </>
+                            )}
+                            {!complete && (
+                                <p className={`text-sm text-slate-500 ${subs.length ? 'mt-4 pt-4 border-t border-slate-100' : ''}`}>
+                                    We couldn&apos;t load {subs.length ? 'all of your' : 'your'} subscriptions right now. Please reload the page, or email{' '}
+                                    <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary hover:underline">{SUPPORT_EMAIL}</a>{' '}
+                                    and we&apos;ll cancel for you.
+                                </p>
+                            )}
+                            {complete && (
+                                <p className="text-xs text-slate-500 mt-4 pt-4 border-t border-slate-100">
+                                    Can&apos;t find or cancel one? Email{' '}
+                                    <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary hover:underline">{SUPPORT_EMAIL}</a>{' '}
+                                    with the VIN.
+                                </p>
                             )}
                         </section>
 

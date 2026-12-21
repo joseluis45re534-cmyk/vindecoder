@@ -6,6 +6,7 @@ import { Check, X, ShieldCheck, Search } from 'lucide-react';
 import { getCompetitor, comparisonSlug, OUR_ADVANTAGES, COMPETITORS } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
 import { reportPriceLine, trialFeeLabel } from '@/lib/pricing';
+import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
@@ -125,6 +126,8 @@ export function AlternativePage({ slug }: { slug: string }) {
         </div>
         <p className="text-xs text-slate-400 mt-3 text-center">
           &ldquo;Varies&rdquo; reflects that provider plans and features change. Always confirm current details on {c.name}&rsquo;s official site.
+          NMVTIS is the U.S. Justice Department&rsquo;s{' '}
+          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">National Motor Vehicle Title Information System</a>.
         </p>
       </section>
 

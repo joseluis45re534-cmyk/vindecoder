@@ -4,6 +4,8 @@
 // are written as EDUCATIONAL explainers — no fabricated model lists — funneling
 // to the relevant check. (/most-stolen-cars is its own page with NICB citations.)
 
+import { SRC } from '@/lib/sources';
+
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
 export const MOST_STOLEN_REVIEWED = '2026-12-13';
 
@@ -20,7 +22,8 @@ export interface ProblemPage {
   metaDescription: string;
   intro: string;
   sections: ProblemSection[];
-  faq: { q: string; a: string }[];
+  /** `sources`: public pages the answer names, linked under it (not part of the FAQ JSON-LD text). */
+  faq: { q: string; a: string; sources?: { label: string; href: string }[] }[];
   cta: { href: string; label: string };
 }
 
@@ -99,7 +102,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     ],
     faq: [
       { q: 'Why is flood damage so dangerous?', a: 'Water causes electrical faults, mold, and corrosion that keep surfacing months or years after a cosmetic clean-up. It is the one problem that tends to get worse after you buy.' },
-      { q: 'Will a report always show flood damage?', a: 'It shows flood and water-damage title brands recorded in NMVTIS. Because a privately repaired flood car may not always be branded, pair the report with a hands-on inspection.' },
+      { q: 'Will a report always show flood damage?', a: 'It shows flood and water-damage title brands recorded in NMVTIS. Because a privately repaired flood car may not always be branded, pair the report with a hands-on inspection.', sources: [SRC.nmvtis] },
     ],
     cta: { href: '/flood-damage-check', label: 'Run a flood damage check' },
   },

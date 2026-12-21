@@ -342,7 +342,7 @@ export default async function ModelVinCheckPage({
 
         <h2>What is included in {an(label)} {label} report</h2>
         <ul>
-          <li><strong>Title &amp; brand history</strong> — salvage, rebuilt, junk, and flood titles across all 50 states (NMVTIS).</li>
+          <li><strong>Title &amp; brand history</strong> — salvage, rebuilt, junk, and flood titles across all 50 states (<a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>).</li>
           <li><strong>Theft check</strong> — a theft-risk flag for the VIN from our data provider.</li>
           <li><strong>Lien check</strong> — outstanding loans recorded against the vehicle.</li>
           <li><strong>Odometer readings</strong> — reported mileage by date, so you can see whether a reading goes backwards.</li>

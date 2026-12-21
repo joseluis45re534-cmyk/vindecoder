@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Car } from 'lucide-react';
 import { BRANDS } from '@/lib/brands';
 import { SITE_URL } from '@/lib/site';
+import { SRC } from '@/lib/sources';
 
 export const runtime = 'edge';
 
@@ -40,7 +41,9 @@ export default function VinCheckHub() {
           </h1>
           <p className="text-lg text-slate-500 max-w-2xl mx-auto">
             Pick a make for a brand-specific VIN check — title brands, salvage &amp; flood history, theft records, liens, and
-            odometer readings, built on NMVTIS title data.
+            odometer readings, built on{' '}
+            <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a>{' '}
+            title data.
           </p>
         </div>
       </section>

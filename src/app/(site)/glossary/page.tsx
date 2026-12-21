@@ -55,7 +55,7 @@ export default function GlossaryPage() {
       <section className="px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="max-w-3xl mx-auto">
           <dl className="space-y-4">
-            {TERMS.map(({ term, definition, related }) => (
+            {TERMS.map(({ term, definition, related, source }) => (
               <div key={term} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-7">
                 <dt className="font-display font-bold text-slate-900 text-lg">{term}</dt>
                 <dd className="text-slate-600 leading-relaxed mt-2">{definition}</dd>
@@ -63,6 +63,12 @@ export default function GlossaryPage() {
                   <Link href={related.href} className="inline-block mt-3 text-sm font-semibold text-blue-600 hover:underline">
                     {related.label} →
                   </Link>
+                )}
+                {source && (
+                  <p className="mt-2 text-sm text-slate-500">
+                    Source:{' '}
+                    <a href={source.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{source.label}</a>
+                  </p>
                 )}
               </div>
             ))}

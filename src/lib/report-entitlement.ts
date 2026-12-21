@@ -54,7 +54,8 @@ export async function verifyReportEntitlement(
             // Persist the order (idempotent on session id) so the buyer owns this
             // report going forward, independent of webhook timing.
             await recordPaidOrder(env, {
-                email: session.customer_details?.email || session.customer_email || email || null,
+                // The account that opened the checkout. The customer's own e-mail can be changed at Stripe.
+                email: session.metadata?.email || session.customer_details?.email || session.customer_email || email || null,
                 reportVin: vin,
                 planId: String(session.metadata?.planId || 'trial'),
                 provider: 'stripe',

@@ -5,6 +5,7 @@ import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, SITE_ADDRESS, CONTENT_REVISED, formatRevised } from '@/lib/site';
 import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { SRC } from '@/lib/sources';
 
 export const runtime = 'edge';
 
@@ -62,10 +63,11 @@ export default function AboutPage() {
 
         <h2>Where our data comes from</h2>
         <p>
-          Reports are built on the National Motor Vehicle Title Information System (NMVTIS), the U.S. Department of
+          Reports are built on the{' '}
+          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">National Motor Vehicle Title Information System (NMVTIS)</a>, the U.S. Department of
           Justice database of title brands reported by state titling agencies, plus total-loss and salvage reports from
           insurers and salvage yards. We access NMVTIS through an approved NMVTIS data provider, and add salvage-auction
-          records and NHTSA recall data. Our <Link href="/data-sources">data sources page</Link> explains what each source
+          records and <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">NHTSA recall data</a>. Our <Link href="/data-sources">data sources page</Link> explains what each source
           covers and where it falls short.
         </p>
 

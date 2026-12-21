@@ -1,11 +1,15 @@
 // One source of truth for the glossary — rendered on /glossary AND emitted as
 // DefinedTermSet JSON-LD, so the structured data always mirrors the on-page
 // text. The blog writer reads it too (src/lib/article-facts.ts). `related` is an
-// optional internal link to the page that goes deeper.
+// optional internal link to the page that goes deeper, `source` the public page of
+// the agency or database the term names.
+import { SRC } from '@/lib/sources';
+
 export interface GlossaryTerm {
   term: string;
   definition: string;
   related?: { label: string; href: string };
+  source?: { label: string; href: string };
 }
 
 export const GLOSSARY: GlossaryTerm[] = [
@@ -32,18 +36,21 @@ export const GLOSSARY: GlossaryTerm[] = [
     definition:
       'A national database, overseen by the U.S. Department of Justice, that lets states, law enforcement, and consumers verify a vehicle’s title status, most recent odometer reading, and brand history — designed to prevent title fraud and stop stolen vehicles from being resold.',
     related: { label: 'Our data sources', href: '/data-sources' },
+    source: SRC.nmvtis,
   },
   {
     term: 'NICB (National Insurance Crime Bureau)',
     definition:
       'A nonprofit funded by insurance companies that tracks vehicle theft and insurance fraud. Its VINCheck tool lets consumers check whether a VIN has an unresolved theft record or has been reported as a salvage vehicle by a participating member insurer.',
     related: { label: 'Our data sources', href: '/data-sources' },
+    source: SRC.nicb,
   },
   {
     term: 'NHTSA (National Highway Traffic Safety Administration)',
     definition:
       'The U.S. Department of Transportation agency that sets vehicle safety standards and maintains the federal database of manufacturer safety recalls, searchable by VIN.',
     related: { label: 'Our data sources', href: '/data-sources' },
+    source: SRC.nhtsaRecalls,
   },
   {
     term: 'Salvage title',

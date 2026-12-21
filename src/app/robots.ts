@@ -48,6 +48,8 @@ const AI_CRAWLERS = [
   "Timpibot",
 ];
 
+// No `host` line: Google ignores it. Canonical tags and the www redirect
+// (next.config.ts) already say which host is ours.
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -55,6 +57,5 @@ export default function robots(): MetadataRoute.Robots {
       ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: ALLOW, disallow: DISALLOW })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

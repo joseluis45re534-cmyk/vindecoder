@@ -6,6 +6,7 @@ import { Check, ShieldCheck, Search, ArrowRight } from 'lucide-react';
 import { getComparisonBySlug, COMPETITORS, comparisonSlug } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
 import { reportPriceLine, trialFeeLabel } from '@/lib/pricing';
+import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
@@ -98,7 +99,7 @@ export default async function ComparePage({
         <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-wide text-blue-600 mb-2">The short answer</p>
           <p className="text-slate-700 leading-relaxed">
-            {c.known} <strong className="text-slate-900">CarVinLookup</strong> is built for U.S. used-car buyers who want the records that decide a purchase — title brands, theft, liens, and odometer — built on NMVTIS title data, with a free preview before paying. Unlocking a vehicle&apos;s full report costs {reportPriceLine()}, billed per vehicle — trial.
+            {c.known} <strong className="text-slate-900">CarVinLookup</strong> is built for U.S. used-car buyers who want the records that decide a purchase — title brands, theft, liens, and odometer — built on <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a> title data, with a free preview before paying. Unlocking a vehicle&apos;s full report costs {reportPriceLine()}, billed per vehicle.
           </p>
         </div>
       </section>

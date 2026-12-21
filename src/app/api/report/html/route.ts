@@ -37,14 +37,14 @@ export async function GET(request: Request) {
   // ── ENTITLEMENT GATE (shared with /api/report and /api/report/pdf) ──
   if (!(await verifyReportEntitlement(env, vin, sessionId))) {
     return notice(402, 'Sign in to the account that bought this report to open it.', {
-      href: `/login?next=${encodeURIComponent(`/report/${vin}?paid=1`)}`,
+      href: `/login?next=${encodeURIComponent(`/report/${vin}`)}`,
       label: 'Sign in',
     });
   }
 
   try {
     const order = await clearvinReportFor(env, vin, { email: await currentUserEmail(), sessionId });
-    if (!order) return notice(404, 'This report opens on its own page.', { href: `/report/${vin}?paid=1`, label: 'Open the report' });
+    if (!order) return notice(404, 'This report opens on its own page.', { href: `/report/${vin}`, label: 'Open the report' });
     const page = await openReport(env, order.reportId, 'html');
     return new Response(page.body, { headers: { ...HEADERS, 'content-type': page.contentType } });
   } catch (err) {

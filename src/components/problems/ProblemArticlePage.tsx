@@ -87,13 +87,18 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
         <div className="max-w-3xl mx-auto">
           <h2 className="text-2xl font-extrabold text-slate-900 mb-8">FAQ</h2>
           <div className="space-y-3">
-            {p.faq.map(({ q, a }) => (
+            {p.faq.map(({ q, a, sources }) => (
               <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">
                 <summary className="flex items-center justify-between cursor-pointer list-none px-6 py-4 font-bold text-slate-900">
                   {q}
                   <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
                 </summary>
                 <p className="px-6 pb-5 text-slate-500 leading-relaxed">{a}</p>
+                {sources?.map((s) => (
+                  <p key={s.href} className="px-6 pb-5 -mt-2 text-sm">
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{s.label}</a>
+                  </p>
+                ))}
               </details>
             ))}
           </div>

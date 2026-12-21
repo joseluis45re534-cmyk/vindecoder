@@ -6,7 +6,7 @@ import { FileText, History, Gauge, Car, Camera, Bell } from 'lucide-react';
 
 type Row = { k: string; v: string; ok?: boolean; warn?: boolean };
 
-const TABS: { id: string; icon: typeof FileText; label: string; rows: Row[]; note: string }[] = [
+const TABS: { id: string; icon: typeof FileText; label: string; rows: Row[]; note: string; noteLink?: string }[] = [
   {
     id: 'title', icon: FileText, label: 'Title & brands',
     rows: [
@@ -56,11 +56,14 @@ const TABS: { id: string; icon: typeof FileText; label: string; rows: Row[]; not
       { k: 'Open recalls', v: '1 open', warn: true },
       { k: 'Source', v: 'NHTSA' },
     ],
-    note: 'Manufacturer safety recalls (NHTSA data). Confirm open status free at nhtsa.gov/recalls.',
+    note: 'Manufacturer safety recalls (NHTSA data). Confirm open status free at',
+    noteLink: 'nhtsa.gov/recalls',
   },
 ];
 
-export default function ReportTabs() {
+// recallsUrl comes from the server page, so the full source list (lib/sources.ts)
+// stays out of the browser bundle.
+export default function ReportTabs({ recallsUrl }: { recallsUrl: string }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(TABS[0].id);
   const tab = TABS.find((t) => t.id === active) ?? TABS[0];
@@ -122,7 +125,15 @@ export default function ReportTabs() {
                     </div>
                   ))}
                 </dl>
-                <p className="text-sm text-slate-500 leading-relaxed">{tab.note}</p>
+                <p className="text-sm text-slate-500 leading-relaxed">
+                  {tab.note}
+                  {tab.noteLink && (
+                    <>
+                      {' '}
+                      <a href={recallsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{tab.noteLink}</a>.
+                    </>
+                  )}
+                </p>
               </motion.div>
             </AnimatePresence>
           </div>

@@ -12,6 +12,7 @@ import { SAMPLE_REPORTS } from '@/lib/sample-reports';
 import { reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
 import { faqPageLd, vinCheckHowToLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
+import { SRC } from '@/lib/sources';
 import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from '@/lib/site';
 import {
   ShieldCheck, FileText, Lock, Gauge, AlertTriangle, BadgeDollarSign, Database, Zap, Car, DollarSign, Clock, MapPin,
@@ -31,8 +32,9 @@ export const metadata = pageMetadata({
 const REPORT_PRICE_LINE = reportPriceLine();
 
 // Single source for the FAQ — rendered visibly AND emitted as FAQPage JSON-LD,
-// so the structured data always mirrors the on-page text.
-const FAQ = [
+// so the structured data always mirrors the on-page text. `sources` are the
+// public pages an answer names, linked under it (not part of the JSON-LD text).
+const FAQ: { q: string; a: string; sources?: { label: string; href: string }[] }[] = [
   {
     q: 'What is a VIN?',
     a: 'A Vehicle Identification Number is a unique 17-character code stamped on every car sold in the United States. It encodes the manufacturer, model year, and a serial number used to look up the vehicle’s history.',
@@ -40,6 +42,7 @@ const FAQ = [
   {
     q: 'Where do you get your data?',
     a: 'Reports are built on National Motor Vehicle Title Information System (NMVTIS) title and brand data, supplied through an approved NMVTIS data provider, plus insurance total-loss, junk and salvage, lien, odometer, salvage-auction, and NHTSA recall records. Our data sources page explains what each source covers and its limits.',
+    sources: [SRC.nmvtis, SRC.nhtsaRecalls],
   },
   {
     q: 'Can I run a report with just a license plate?',
@@ -65,7 +68,7 @@ export default function Home() {
     <main className="min-h-screen bg-slate-50">
       <Hero />
       <TrustStrip />
-      <ReportTabs />
+      <ReportTabs recallsUrl={SRC.nhtsaRecalls.href} />
 
       {/* ===== How it works — 3-step funnel ===== */}
       <section id="how-it-works" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8" aria-labelledby="how-heading">
@@ -103,7 +106,9 @@ export default function Home() {
             What we check on every vehicle
           </h2>
           <p className="text-center text-slate-500 max-w-2xl mx-auto mb-16">
-            Every report pulls NMVTIS title data plus insurance, salvage, lien, and odometer records, so problems a seller doesn&apos;t mention are easier to catch. Pair it with an independent inspection.
+            Every report pulls{' '}
+            <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a>{' '}
+            title data plus insurance, salvage, lien, and odometer records, so problems a seller doesn&apos;t mention are easier to catch. Pair it with an independent inspection.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {CHECKS.map(({ href, icon: Icon, color, title, desc }) => (
@@ -229,13 +234,23 @@ export default function Home() {
             Frequently asked questions
           </h2>
           <div className="space-y-4">
-            {FAQ.map(({ q, a }) => (
+            {FAQ.map(({ q, a, sources }) => (
               <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">
                 <summary className="flex items-center justify-between cursor-pointer list-none px-7 py-5 font-bold text-slate-900">
                   {q}
                   <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
                 </summary>
                 <p className="px-7 pb-6 text-slate-500 leading-relaxed">{a}</p>
+                {sources && (
+                  <ul className="px-7 pb-6 -mt-2 space-y-1.5 text-sm">
+                    <li><Link href="/data-sources" className="text-blue-600 font-semibold hover:underline">Our data sources</Link></li>
+                    {sources.map((s) => (
+                      <li key={s.href}>
+                        <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{s.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </details>
             ))}
           </div>

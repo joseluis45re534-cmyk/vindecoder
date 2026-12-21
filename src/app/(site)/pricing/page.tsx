@@ -5,6 +5,7 @@ import { Check, Search } from 'lucide-react';
 import { formatPrice, TRIAL_PLAN, reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
 import { getPricing } from '@/lib/settings';
 import { SUPPORT_EMAIL } from '@/lib/site';
+import { SRC } from '@/lib/sources';
 import { faqPageLd } from '@/lib/structured-data';
 import JsonLd from '@/components/JsonLd';
 import CheckoutButtons from '@/components/CheckoutButtons';
@@ -47,11 +48,11 @@ const FAQ = [
   },
   {
     q: 'Is billing per vehicle?',
-    a: `Yes. ${PER_VEHICLE_NOTE} To cancel, use "Manage or cancel subscription" in your account. If you unlocked more than one vehicle and don't see every subscription there, email support@carvinlookup.us with the VINs and we'll cancel them.`,
+    a: `Yes. ${PER_VEHICLE_NOTE} Your account lists every vehicle's subscription, and each one has its own "Cancel subscription" link.`,
   },
   {
     q: 'How do I cancel or get a refund?',
-    a: `Sign in to your account and use "Manage or cancel subscription", or email ${SUPPORT_EMAIL} with the VIN. Refund terms are in our refund & cancellation policy.`,
+    a: `Sign in to your account and use "Cancel subscription" under the vehicle, or email ${SUPPORT_EMAIL} with the VIN. Refund terms are in our refund & cancellation policy.`,
   },
 ];
 
@@ -163,11 +164,11 @@ export default async function PricingPage() {
         <div className="max-w-3xl mx-auto prose-content">
           <h2>What every report includes</h2>
           <ul>
-            <li><strong>Title brands</strong> — salvage, rebuilt, junk, and flood brands from NMVTIS, across every state</li>
+            <li><strong>Title brands</strong> — salvage, rebuilt, junk, and flood brands from <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>, across every state</li>
             <li><strong>Total-loss and salvage records</strong> reported by insurers and salvage yards</li>
             <li><strong>Salvage-auction records</strong> with damage type and photos, where available</li>
             <li><strong>Theft check, open liens, and odometer readings</strong> over time</li>
-            <li><strong>Open safety recalls</strong> and the decoded factory specs</li>
+            <li><strong>Open safety recalls</strong> from <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">NHTSA</a> data, and the decoded factory specs</li>
           </ul>
           <p>
             A report shows what was reported to these sources — see our <Link href="/data-sources">data sources</Link> for the

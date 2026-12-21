@@ -1,10 +1,17 @@
 import { Database, MapPin, Clock, ShieldCheck } from 'lucide-react';
 import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { SRC } from '@/lib/sources';
 
 // Record types the report provider actually supplies (see /data-sources) — no
 // press logos, record counts, or "official" claims we can't substantiate.
 // NMVTIS title data comes through an approved NMVTIS data provider.
-const SOURCES = ['NMVTIS', 'State title records', 'Insurers & salvage yards', 'NHTSA recalls'];
+// The two government sources link to their own public pages.
+const SOURCES: { label: string; href?: string }[] = [
+  { label: 'NMVTIS', href: SRC.nmvtis.href },
+  { label: 'State title records' },
+  { label: 'Insurers & salvage yards' },
+  { label: 'NHTSA recalls', href: SRC.nhtsaRecalls.href },
+];
 
 // Product facts only — every figure here is verifiable on the site itself.
 // Don't add record counts or speed claims without a citable source.
@@ -22,9 +29,21 @@ export default function TrustStrip() {
         {/* Record sources */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-4 border-b border-slate-100 bg-slate-50/60">
           <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Records from</span>
-          {SOURCES.map((s) => (
-            <span key={s} className="font-display text-sm font-bold text-slate-700">{s}</span>
-          ))}
+          {SOURCES.map(({ label, href }) =>
+            href ? (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-display text-sm font-bold text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-primary hover:decoration-primary transition-colors"
+              >
+                {label}
+              </a>
+            ) : (
+              <span key={label} className="font-display text-sm font-bold text-slate-700">{label}</span>
+            ),
+          )}
         </div>
         {/* Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-slate-100">

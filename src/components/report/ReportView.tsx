@@ -94,16 +94,20 @@ export default function ReportView({
   id,
   sample,
   initialEmail,
+  owned = false,
   children,
 }: {
   id: string;
   sample?: SampleReport;
   initialEmail?: string;
+  /** The signed-in account has already unlocked this vehicle (checked on the server). */
+  owned?: boolean;
   /** Server-rendered extra content for a sample page, shown under its example data. */
   children?: ReactNode;
 }) {
   const search = useSearchParams();
-  const paid = search.get('paid') === '1';
+  const justPaid = search.get('paid') === '1'; // back from Stripe's payment page
+  const paid = justPaid || owned; // show the report, not the checkout
   const sessionId = search.get('session_id') || undefined;
 
   const reduce = useReducedMotion();
@@ -133,8 +137,8 @@ export default function ReportView({
   const [brandFailed, setBrandFailed] = useState(false);
   const [isClearvin, setIsClearvin] = useState(false); // the bought report is ClearVin's own page
 
-  // Email gate: capture an email before revealing the free preview. Samples, the
-  // post-payment view (paid=1), and signed-in users (we already have their
+  // Email gate: capture an email before revealing the free preview. Samples, unlocked
+  // reports, and signed-in users (we already have their
   // account email) skip it. Returning visitors who already gave their email
   // skip it too.
   const [gatePassed, setGatePassed] = useState<boolean>(Boolean(sample) || paid || Boolean(initialEmail));
@@ -242,12 +246,12 @@ export default function ReportView({
   // Funnel: one `purchase` event when the post-payment success page loads.
   const purchaseTracked = useRef(false);
   useEffect(() => {
-    if (paid && !sample && !purchaseTracked.current) {
+    if (justPaid && !sample && !purchaseTracked.current) {
       purchaseTracked.current = true;
       // value/currency populate the GA4 `purchase` event for Google Ads conversions.
       track('purchase', { vin: id, value: TRIAL_FEE / 100, currency: 'USD' });
     }
-  }, [paid, sample, id]);
+  }, [justPaid, sample, id]);
 
   // ── EMAIL GATE ── show the free preview only after an email is provided.
   if (!sample && !paid && !gatePassed) {
@@ -712,23 +716,37 @@ export default function ReportView({
           {/* ===== RIGHT: sticky checkout / success card ===== */}
           <motion.aside id="order" className={isClearvin ? undefined : 'lg:sticky lg:top-20'} {...panelIn}>
             {paid ? (
-              /* ---- Post-payment success ---- */
+              /* ---- Post-payment success, or a vehicle this account unlocked before ---- */
               <div className="bg-white rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 overflow-hidden">
                 <div className="p-7 flex flex-col items-center text-center">
-                  <SuccessCheck />
-                  <h2 className="font-display text-xl font-bold text-slate-900 mt-4">Payment successful</h2>
-                  <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                    Your <strong className="text-slate-700">{formatPrice(TRIAL_FEE)}</strong> trial has started. We&apos;re preparing your full report
-                    for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span>.
-                  </p>
-                  <p className="flex items-center justify-center gap-1.5 text-xs text-slate-400 mt-3">
-                    <Mail className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> A receipt is on its way to your inbox.
-                  </p>
+                  {justPaid ? (
+                    <>
+                      <SuccessCheck />
+                      <h2 className="font-display text-xl font-bold text-slate-900 mt-4">Payment successful</h2>
+                      <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+                        Your <strong className="text-slate-700">{formatPrice(TRIAL_FEE)}</strong> trial has started. We&apos;re preparing your full report
+                        for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span>.
+                      </p>
+                      <p className="flex items-center justify-center gap-1.5 text-xs text-slate-400 mt-3">
+                        <Mail className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> A receipt is on its way to your inbox.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-10 h-10 text-emerald-500" aria-hidden="true" />
+                      <h2 className="font-display text-xl font-bold text-slate-900 mt-4">You already unlocked this vehicle</h2>
+                      <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+                        Your full report for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span> is on this page, so you don&apos;t need to unlock it again.
+                      </p>
+                    </>
+                  )}
                   <div className="w-full border-t border-slate-100 my-5" />
-                  <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
-                    After {TRIAL_DAYS} days you&apos;ll be charged {formatPrice(TRIAL_MONTHLY)}/month unless you cancel.
-                  </p>
-                  <ManageSubscriptionButton sessionId={sessionId} reportId={id} />
+                  {justPaid && (
+                    <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
+                      After {TRIAL_DAYS} days you&apos;ll be charged {formatPrice(TRIAL_MONTHLY)}/month unless you cancel.
+                    </p>
+                  )}
+                  <ManageSubscriptionButton reportId={id} />
                   <div className="w-full border-t border-slate-100 my-5" />
                   <p className="text-xs text-slate-500 mb-3">This report is saved to your account.</p>
                   <Link

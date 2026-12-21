@@ -8,6 +8,8 @@ import { getSampleReport } from '@/lib/sample-reports';
 import { getSampleGuide } from '@/lib/sample-report-guides';
 import { sampleReportLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
+import { emailOwnsReport } from '@/lib/account';
+import { getEnv } from '@/lib/cf';
 import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'edge';
@@ -77,11 +79,14 @@ export default async function ReportPage({
   // pre-preview email gate and log the preview under their account email.
   // Guarded so a missing Supabase config just falls through to the gate.
   let initialEmail: string | undefined;
+  // This account already unlocked the vehicle: show the report, not the checkout.
+  let owned = false;
   try {
     // Sample reports have no email gate, so skip the auth round-trip for them.
     if (!sample && process.env.NEXT_PUBLIC_SUPABASE_URL) {
       const supabase = await createClient();
       initialEmail = (await supabase.auth.getUser()).data.user?.email ?? undefined;
+      if (initialEmail) owned = await emailOwnsReport(await getEnv(), initialEmail, id.toUpperCase());
     }
   } catch {
     /* not signed in / config missing — gate stays up */
@@ -101,7 +106,7 @@ export default async function ReportPage({
         </ReportView>
       ) : (
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
-          <ReportView id={id} sample={sample} initialEmail={initialEmail} />
+          <ReportView id={id} sample={sample} initialEmail={initialEmail} owned={owned} />
         </Suspense>
       )}
     </>

@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { COMPETITORS, comparisonSlug } from '@/lib/comparisons';
 import { SITE_URL, CONTENT_REVISED, formatRevised } from '@/lib/site';
 import { reportPriceLine } from '@/lib/pricing';
+import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
 
@@ -88,7 +89,8 @@ export default function CompareHub() {
           <p>
             Many U.S. vehicle history reports — including those from the Justice Department&apos;s approved NMVTIS data
             providers — start from the same backbone: title and brand data from state titling agencies, plus total-loss and
-            junk/salvage reports from insurers and salvage yards, collected in NMVTIS. Others build their reports from their
+            junk/salvage reports from insurers and salvage yards, collected in{' '}
+            <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>. Others build their reports from their
             own data sources. Each provider then adds its own extra records. The differences that matter to a buyer are:
           </p>
           <ul>

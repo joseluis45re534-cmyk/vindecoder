@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { TRIAL_PLAN, formatPrice, reportPriceLine } from '@/lib/pricing';
-import { formatRevised } from '@/lib/site';
+import { SUPPORT_EMAIL, formatRevised } from '@/lib/site';
 
 export const runtime = 'edge';
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-11-25';
+const UPDATED = '2026-12-17';
 const FEE = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
 const MONTHLY = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
 const DAYS = TRIAL_PLAN.trialDays ?? 3;
@@ -35,14 +35,15 @@ export default function RefundPage() {
         <ul>
           <li>You are charged <strong>{FEE} today</strong> to unlock the full report for one vehicle. This begins a <strong>{DAYS}-day trial</strong>.</li>
           <li><strong>Billing is per vehicle.</strong> Each vehicle you unlock starts its own trial and, unless cancelled, its own {MONTHLY}/month subscription.</li>
-          <li>If you do <strong>not</strong> cancel within {DAYS} days, that vehicle&apos;s subscription automatically renews at <strong>{MONTHLY} per month</strong>, and continues monthly on the same date until you cancel. If you unlocked more than one vehicle and don&apos;t see every subscription in your account, email support@carvinlookup.us with the VINs and we&apos;ll cancel them.</li>
+          <li>If you do <strong>not</strong> cancel within {DAYS} days, that vehicle&apos;s subscription automatically renews at <strong>{MONTHLY} per month</strong>, and continues monthly on the same date until you cancel. Your account lists every vehicle&apos;s subscription.</li>
           <li>You always see a free preview of the vehicle&apos;s identity before any charge.</li>
         </ul>
 
         <h2>How to cancel</h2>
         <p>
-          You can cancel at any time — there are no cancellation fees. Use the{' '}
-          <strong>&quot;Manage or cancel subscription&quot;</strong> link shown after checkout (it opens the secure Stripe customer portal), or email us and we will cancel it for you.
+          You can cancel at any time — there are no cancellation fees. Sign in to <Link href="/account">your account</Link> and use{' '}
+          <strong>&quot;Cancel subscription&quot;</strong> under the vehicle (it opens Stripe, our payment processor), or email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the VIN and we will cancel it for you.
           Cancelling before the {DAYS}-day trial ends means you are only ever charged the {FEE} trial fee and never the {MONTHLY} monthly amount.
         </p>
 

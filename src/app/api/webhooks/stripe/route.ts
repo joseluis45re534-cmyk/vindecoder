@@ -52,7 +52,8 @@ export async function POST(request: Request) {
                 // claimable when they sign up with the same email. Idempotent on session id.
                 try {
                     await recordPaidOrder(env, {
-                        email: session.customer_details?.email || session.customer_email || null,
+                        // The account that opened the checkout. The customer's own e-mail can be changed at Stripe.
+                        email: session.metadata?.email || session.customer_details?.email || session.customer_email || null,
                         reportVin,
                         planId: String(session.metadata?.planId || 'trial'),
                         provider: 'stripe',
@@ -64,15 +65,16 @@ export async function POST(request: Request) {
                 }
             }
 
-            // Trial subscription: convert the just-paid $1/3-day subscription into a
-            // two-phase schedule so it flips to $29/month after the window instead of
-            // re-billing $1. Idempotent, so retries are safe.
+            // Trial subscriptions go to $29/month by themselves. Only one bought on a
+            // checkout page opened before that change still needs a schedule, or it would
+            // re-bill $1 every 3 days. Idempotent, so retries are safe.
             if (session.mode === 'subscription' && session.subscription) {
                 const subId =
                     typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
                 try {
-                    await convertToTrialSchedule(stripe, subId);
-                    console.log('✓ Trial schedule attached:', subId);
+                    if (await convertToTrialSchedule(stripe, subId)) {
+                        console.log('✓ Trial schedule attached:', subId);
+                    }
                 } catch (err) {
                     // Return 500 so Stripe retries — leaving it un-converted would
                     // re-bill $1 every 3 days instead of $29/month.

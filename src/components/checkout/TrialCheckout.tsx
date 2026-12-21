@@ -5,12 +5,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Lock, ShieldCheck } from 'lucide-react';
-import { trialDisclosure } from '@/lib/stripe-billing';
+import { formatPrice } from '@/lib/pricing';
+import { SUPPORT_EMAIL } from '@/lib/site';
+import { TRIAL } from '@/lib/stripe-billing';
 import { track } from '@/lib/track';
 import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 
-// The trial CTA: a required consent checkbox gates a single "Start for $1 today"
-// button that opens hosted Stripe Checkout, followed by the plain-text disclosure.
+const FEE = formatPrice(TRIAL.feeCents, TRIAL.currency);
+const MONTHLY = formatPrice(TRIAL.recurringCents, TRIAL.currency);
+
+// The trial CTA: a required consent checkbox that spells out the renewal terms gates a
+// single "Start for $1 today" button that opens hosted Stripe Checkout. Keep the price
+// and the automatic renewal in the consent itself, at normal text size and above the
+// button; how to cancel goes right under it. Stripe's page repeats them (payPageAgreement()).
 // Account-first: if the user isn't signed in, checkout returns 401 and we route
 // them to register, then resume automatically here (via ?checkout=1).
 export default function TrialCheckout({ reportId }: { reportId: string }) {
@@ -63,14 +70,18 @@ export default function TrialCheckout({ reportId }: { reportId: string }) {
 
     return (
         <div>
-            <label className="flex items-start gap-2.5 mb-3 cursor-pointer text-xs text-slate-600 select-none">
+            <label className="flex items-start gap-3 mb-4 cursor-pointer rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700 select-none">
                 <input
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-primary cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-primary cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
-                <span>I understand and agree to the trial terms below.</span>
+                <span>
+                    I agree to pay <strong className="font-bold text-slate-900">{FEE} today</strong>, then{' '}
+                    <strong className="font-bold text-slate-900">{MONTHLY} every month</strong> after {TRIAL.days} days.
+                    It renews automatically until I cancel and covers this vehicle only.
+                </span>
             </label>
 
             <motion.button
@@ -92,7 +103,10 @@ export default function TrialCheckout({ reportId }: { reportId: string }) {
                 </p>
             )}
 
-            <p className="text-[11px] leading-relaxed text-slate-500 mt-3 text-center">{trialDisclosure()}</p>
+            <p className="text-xs leading-relaxed text-slate-600 mt-3 text-center">
+                Cancel anytime in your account or by emailing {SUPPORT_EMAIL}. Cancel within {TRIAL.days} days and you
+                pay only the {FEE}.
+            </p>
             {/* ClearVin requires the agreement line and the NMVTIS disclaimer at checkout. The full
                 text opens here too, so nobody has to leave the page to read it. */}
             <p className="text-xs leading-relaxed text-slate-600 mt-3 text-center">

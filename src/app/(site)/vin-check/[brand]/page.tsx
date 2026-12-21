@@ -8,6 +8,7 @@ import { SITE_URL, CONTENT_REVISED, formatRevised } from '@/lib/site';
 import { BRAND_WMIS, BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmis';
 import { BRAND_RECALLS, BRAND_RECALLS_RETRIEVED, BRAND_RECALLS_YEARS } from '@/lib/brand-recalls';
 import { pageMetadata } from '@/lib/seo';
+import { SRC } from '@/lib/sources';
 import SearchForm from '@/components/SearchForm';
 
 export const runtime = 'edge';
@@ -340,7 +341,8 @@ export default async function BrandPage({
         <h2>How to check {an(brand.name)} {brand.name} VIN</h2>
         <p>
           Find the 17-character VIN on the windshield, the driver-side door jamb, or the title, and enter it above for a free
-          vehicle preview. The full report covers NMVTIS title brands, salvage and flood records, liens, odometer readings, a
+          vehicle preview. The full report covers{' '}
+          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a> title brands, salvage and flood records, liens, odometer readings, a
           theft check, and recalls — see <Link href="/how-to/check-vin-number">how to check a VIN</Link> and our{' '}
           <Link href="/data-sources">data sources</Link>.
         </p>
