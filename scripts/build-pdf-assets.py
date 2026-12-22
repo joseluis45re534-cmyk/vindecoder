@@ -10,9 +10,9 @@ Run it only to change a font, weight, icon or drawing:
     pip install fonttools brotli
     python scripts/build-pdf-assets.py JAKARTA GROTESK GEISTMONO
 
-The three arguments are the variable Latin fonts the site itself uses (next/font saves them
-as .woff2 under .next/static/media; the CSS there says which is which):
-Plus Jakarta Sans, Space Grotesk and Geist Mono, all under the SIL Open Font License 1.1.
+The three arguments are the variable Latin fonts the site itself uses, from src/app/fonts:
+plus-jakarta-sans-latin.woff2, space-grotesk-latin.woff2 and geist-mono-latin.woff2, all
+under the SIL Open Font License 1.1 (OFL.txt in that folder).
 Icons come from lucide-react in node_modules (ISC license).
 """
 
