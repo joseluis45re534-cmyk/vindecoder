@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   // GPTBot, ClaudeBot and PerplexityBot that don't run JavaScript.
   htmlLimitedBots: /.*/,
   poweredByHeader: false,
+  // React would send its preload hints (fonts, hero image) as the page's own
+  // Link header, and on Cloudflare next-on-pages lets a page's header replace
+  // one from headers() below with the same name (it sets, never appends): the
+  // agent links on "/" never arrived. At 0 React writes the same hints as
+  // <link rel="preload"> tags in <head>. Cloudflare sent no 103 Early Hints
+  // from them (checked 22 Dec 2026), so nothing is lost.
+  reactMaxHeadersLength: 0,
   // Security headers for every response the app (Pages Function) serves. The
   // static public/_headers file only reaches static assets, never HTML pages.
   // No HSTS "preload": submitting the domain to browser preload lists is a
@@ -21,6 +28,20 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=()" },
+        ],
+      },
+      // Link header for agents (RFC 8288), homepage only: where the site
+      // describes itself, and its terms. No api-catalog, service-desc,
+      // service-doc or ai-catalog: we publish no public API or agent catalog
+      // (RFC 9727 wants a catalog to list API endpoints).
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value:
+              '</llms.txt>; rel="describedby"; type="text/plain", </terms>; rel="terms-of-service", </privacy>; rel="privacy-policy"',
+          },
         ],
       },
     ];
