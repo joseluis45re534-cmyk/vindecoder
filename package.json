@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/patch-next.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/patch-next.mjs",
     "build": "next build",
     "pages:build": "next-on-pages",
     "start": "next start",
