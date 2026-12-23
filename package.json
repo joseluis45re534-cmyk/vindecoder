@@ -18,7 +18,7 @@
     "drizzle-orm": "^0.45.1",
     "framer-motion": "^12.40.0",
     "lucide-react": "^0.564.0",
-    "next": "15.4.11",
+    "next": "15.5.31",
     "pdf-lib": "^1.17.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -34,10 +34,16 @@
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
-    "eslint-config-next": "15.4.11",
+    "eslint-config-next": "15.5.31",
     "playwright": "^1.60.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "wrangler": "^4.65.0"
+  },
+  "overrides": {
+    "@cloudflare/next-on-pages": {
+      "next": "$next"
+    },
+    "postcss": "^8.5.23"
   }
 }
