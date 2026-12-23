@@ -3,6 +3,14 @@
 // so their links and indexing aren't thrown away. A post of our own with the
 // same slug always wins (checked first in /blog/[slug]), and the blog runner
 // never reuses these slugs.
+//
+// Four more posts from that feed answer 404 on purpose. They were about driving
+// tests, another site's subject, and nothing here replaces them; Google counts
+// a redirect to an unrelated page as a soft 404. Search Console lists them
+// under "Not found (404)" until Google stops asking (checked 23 Dec 2026):
+//   carvinlookup-vs-driving-tests-which-is-better
+//   driving-tests-alternatives-exploring-your-options (and the same with -2651)
+//   driving-tests-comparison-which-one-is-right
 export const RETIRED_BLOG_SLUGS: Record<string, string> = {
   'carvinlookup-vs-clearvin-comprehensive-comparison': '/compare',
   'carvinlookup-vs-autocheck-a-comprehensive': '/compare/carvinlookup-vs-autocheck',
@@ -33,6 +41,7 @@ export const RETIRED_BLOG_SLUGS: Record<string, string> = {
   'decoder-vin-number-your-ultimate-guide-to-vehicle': '/vin-decoder',
   'mazda-vin-decoder-unlocking-your-vehicle-s-secrets': '/vin-check/mazda',
   'vin-decoder-mazda-unlocking-your-vehicle-s-history': '/vin-check/mazda',
+  'international-dl-vs-idpglobe-understanding': '/blog/drivers-license-translation-or-idp',
 };
 
 // Posts of our own folded into a stronger page (13 Dec 2026). Search Console
