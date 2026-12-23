@@ -5,6 +5,7 @@ import { getPlan, isTrialPlan } from '@/lib/pricing';
 import { getPricing, getPaymentConfig } from '@/lib/settings';
 import { emailOwnsReport } from '@/lib/account';
 import { getCachedDecode } from '@/lib/report-cache';
+import { isValidVin, normalizeVin } from '@/lib/vincheck';
 import { TRIAL, payPageAgreement, trialLineItems } from '@/lib/stripe-billing';
 import { buyerBilling, vinOf, type BuyerBilling } from '@/lib/subscriptions';
 import { createClient } from '@/lib/supabase/server';
@@ -32,6 +33,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Please create an account to continue.', requiresAuth: true }, { status: 401 });
     }
 
+    // Access is per VIN, so a payment without a real one would unlock nothing.
+    const vin = normalizeVin(typeof body.reportId === 'string' ? body.reportId : '');
+    if (!isValidVin(vin)) {
+        return NextResponse.json({ error: 'Start from a VIN: look up the vehicle first, then unlock its report.' }, { status: 400 });
+    }
+
     const plans = await getPricing(env);
     const plan = getPlan(body.planId || 'single', plans);
     if (!plan) {
@@ -51,16 +58,13 @@ export async function POST(request: Request) {
     });
 
     const base = siteUrl(env);
-    const success = body.reportId
-        ? `${base}/report/${body.reportId}?paid=1&session_id={CHECKOUT_SESSION_ID}`
-        : `${base}/?paid=1&session_id={CHECKOUT_SESSION_ID}`;
+    const success = `${base}/report/${vin}?paid=1&session_id={CHECKOUT_SESSION_ID}`;
 
-    const metadata = { planId: plan.id, reportId: body.reportId || '', email };
-    const vin = (body.reportId || '').toUpperCase();
+    const metadata = { planId: plan.id, reportId: vin, email };
 
     try {
         // Already unlocked: open the buyer's report instead of selling it again.
-        if (vin && (await emailOwnsReport(env, email, vin))) {
+        if (await emailOwnsReport(env, email, vin)) {
             return NextResponse.json({ url: `${base}/report/${vin}` });
         }
 
@@ -74,7 +78,7 @@ export async function POST(request: Request) {
 
         // Still paying for this vehicle, but the order never reached us (webhook down and the
         // tab closed): that checkout's own return address opens the report and records the order.
-        const paidFor = vin ? billing.subscriptions.find((s) => vinOf(s) === vin && !s.ended_at) : undefined;
+        const paidFor = billing.subscriptions.find((s) => vinOf(s) === vin && !s.ended_at);
         if (paidFor) {
             const [paid] = (await stripe.checkout.sessions.list({ subscription: paidFor.id, limit: 1 })).data;
             if (paid) return NextResponse.json({ url: success.replace('{CHECKOUT_SESSION_ID}', paid.id) });
@@ -84,9 +88,9 @@ export async function POST(request: Request) {
         // when the 3-day trial ends (see src/lib/stripe-billing.ts).
         if (isTrialPlan(plan)) {
             // Stripe's billing page prints this under the plan, so a buyer can tell vehicles apart.
-            const car = vin ? await getCachedDecode(env, vin).catch(() => null) : null;
+            const car = await getCachedDecode(env, vin).catch(() => null);
             const name = [car?.year, car?.make, car?.model].filter(Boolean).join(' ');
-            const description = vin ? `${name && `${name}, `}VIN ${vin}` : undefined;
+            const description = `${name && `${name}, `}VIN ${vin}`;
             const session = await stripe.checkout.sessions.create({
                 mode: 'subscription',
                 line_items: trialLineItems(),

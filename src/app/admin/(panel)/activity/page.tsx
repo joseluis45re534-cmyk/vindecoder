@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import Link from 'next/link';
 import { loadLookups } from '@/lib/admin-data';
 
@@ -19,6 +20,7 @@ export default async function ActivityPage({
 }: {
   searchParams: Promise<{ q?: string; type?: string; page?: string }>;
 }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const q = sp.q?.trim() || '';
   const type = sp.type === 'preview' || sp.type === 'report' ? sp.type : '';

@@ -5,7 +5,7 @@ import { getDb } from '@/db';
 import { chatSessions, chatMessages } from '@/db/schema';
 import { callChatBot, MAX_BOT_MESSAGES, type ApiMessage, type ApiRole } from '@/lib/chat';
 import { allowRequestAtomic } from '@/lib/rate-limit';
-import { clientIp, ipBucket } from '@/lib/ip';
+import { clientIp, ipBucket, isUuid } from '@/lib/ip';
 
 export const runtime = 'edge';
 
@@ -51,11 +51,13 @@ export async function POST(request: Request) {
     history?: { role?: string; content?: string }[];
   };
 
-  const text = (body.text || '').trim().slice(0, 2000);
+  const text = (typeof body.text === 'string' ? body.text : '').trim().slice(0, MAX_MESSAGE_CHARS);
+  const past = Array.isArray(body.history) ? body.history.filter((m) => m && typeof m === 'object') : [];
   if (!text) return NextResponse.json({ error: 'Empty message' }, { status: 400 });
 
-  const sid = body.sessionId || crypto.randomUUID();
-  const visitorId = (body.visitorId || '').slice(0, 80) || crypto.randomUUID();
+  // Only ids our widget can have (see the handoff route for why).
+  const sid = isUuid(body.sessionId) ? body.sessionId : crypto.randomUUID();
+  const visitorId = isUuid(body.visitorId) ? body.visitorId : crypto.randomUUID();
   const env = await getEnv();
   const hasDb = !!env.DB;
   let status: SessionStatus = 'bot';
@@ -119,7 +121,7 @@ export async function POST(request: Request) {
 
   // Message cap (cost/abuse guard) — count user turns from DB when available,
   // otherwise from the client-supplied history.
-  let userCount = (body.history || []).filter((m) => m.role === 'user').length + 1;
+  let userCount = past.filter((m) => m.role === 'user').length + 1;
   if (db) {
     try {
       const rows = await db
@@ -143,7 +145,7 @@ export async function POST(request: Request) {
   // Ask the bot.
   let reply: string;
   try {
-    const history = toApiHistory([...(body.history || []), { role: 'user', content: text }]);
+    const history = toApiHistory([...past, { role: 'user', content: text }]);
     reply = await callChatBot(env, history);
   } catch (err) {
     console.error('chat bot error:', err);

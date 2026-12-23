@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { ShieldCheck, Loader2 } from 'lucide-react';
+import { safeNext } from '@/lib/safe-next';
 
 function LoginForm() {
   const [password, setPassword] = useState('');
@@ -23,7 +24,7 @@ function LoginForm() {
         body: JSON.stringify({ password }),
       });
       if (res.ok) {
-        router.push(params.get('next') || '/admin');
+        router.push(safeNext(params.get('next'), '/admin'));
         router.refresh();
       } else {
         const data = (await res.json()) as { error?: string };
@@ -68,9 +69,11 @@ function LoginForm() {
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Sign in'}
           </button>
-          <p className="text-xs text-slate-400 text-center">
-            Set <code className="font-mono">ADMIN_PASSWORD</code> in your environment. Dev default: <code className="font-mono">admin</code>.
-          </p>
+          {process.env.NODE_ENV !== 'production' && (
+            <p className="text-xs text-slate-400 text-center">
+              Set <code className="font-mono">ADMIN_PASSWORD</code> in your environment. Dev default: <code className="font-mono">admin</code>.
+            </p>
+          )}
         </form>
       </div>
     </div>

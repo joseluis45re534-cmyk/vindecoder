@@ -13,8 +13,8 @@ async function sha256(s: string): Promise<string> {
 /**
  * Atomic per-key hourly limit. One UPSERT both counts the request and returns
  * the new count, so parallel requests can't all read the same old value and
- * slip past the cap (the read-then-write `allowRequest` in report-cache.ts
- * can; it stays in place only for /api/preview, which is billing core).
+ * slip past the cap. A request over the cap writes nothing, so a flood can't use
+ * up D1's daily writes here (the Free plan stops every write for the day).
  * `scope` is stored in clear ("chat", "contact"…); `id` (an IP bucket) only as
  * a hash. Returns true if the request is allowed; degrades OPEN without D1.
  */
@@ -39,7 +39,8 @@ export async function allowRequestAtomic(
         hits: sql`CASE WHEN ${rateLimits.window_start} < ${cutoff} THEN 1 ELSE ${rateLimits.hits} + 1 END`,
         window_start: sql`CASE WHEN ${rateLimits.window_start} < ${cutoff} THEN ${now} ELSE ${rateLimits.window_start} END`,
       },
+      setWhere: sql`${rateLimits.window_start} < ${cutoff} OR ${rateLimits.hits} < ${perHour}`,
     })
     .returning({ hits: rateLimits.hits });
-  return (row?.hits ?? 1) <= perHour;
+  return row !== undefined; // no row: over the cap, nothing written
 }

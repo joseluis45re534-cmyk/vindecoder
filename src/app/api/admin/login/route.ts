@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { createSession, sessionCookie, adminSecret, adminPassword, timingSafeEqual } from '@/lib/auth';
 import { allowRequestAtomic } from '@/lib/rate-limit';
+import { clientIp, ipBucket } from '@/lib/ip';
 
 export const runtime = 'edge';
 
@@ -9,11 +10,7 @@ export async function POST(request: Request) {
     const env = await getEnv();
 
     // Brute-force guard: cap admin login attempts per IP (degrades open w/o D1).
-    const ip =
-        request.headers.get('cf-connecting-ip') ||
-        request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-        'unknown';
-    if (!(await allowRequestAtomic(env, 'admin-login', ip, 10))) {
+    if (!(await allowRequestAtomic(env, 'admin-login', ipBucket(clientIp(request)), 10))) {
         return NextResponse.json({ error: 'Too many attempts — try again later.' }, { status: 429 });
     }
 

@@ -9,6 +9,7 @@ import { BRAND_WMIS, BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmi
 import { BRAND_RECALLS, BRAND_RECALLS_RETRIEVED, BRAND_RECALLS_YEARS } from '@/lib/brand-recalls';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
+import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
 
 export const runtime = 'edge';
@@ -203,7 +204,7 @@ export default async function BrandPage({
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 pt-12 sm:pt-16 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8">

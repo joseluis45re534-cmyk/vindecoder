@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { eq } from 'drizzle-orm';
@@ -14,8 +15,9 @@ import PostEditor from '@/components/admin/PostEditor';
 export const runtime = 'edge';
 
 // Read a post the way visitors will see it, and correct it before (or after) it
-// goes live. /admin is behind the login middleware.
+// goes live.
 export default async function AdminPostPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const env = await getEnv();
   if (!env.DB) notFound();

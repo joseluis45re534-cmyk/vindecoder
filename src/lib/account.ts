@@ -26,7 +26,8 @@ export async function emailOwnsReport(env: Partial<Env>, email: string, vin: str
 
 // ---------- order recording (Stripe webhook) ----------
 
-/** Record a paid order, keyed by the buyer's email. Idempotent on provider ref. */
+/** Record a paid order, keyed by the buyer's email. Idempotent on provider ref: that is the
+ *  row's id too, so the webhook and the return page arriving together make one order. */
 export async function recordPaidOrder(
     env: Partial<Env>,
     params: {
@@ -45,7 +46,7 @@ export async function recordPaidOrder(
         if (existing.length) return;
     }
     await d.insert(orders).values({
-        id: crypto.randomUUID(),
+        id: params.providerRef ?? crypto.randomUUID(),
         user_id: null,
         email: params.email ? norm(params.email) : null,
         report_id: params.reportVin,
@@ -54,7 +55,7 @@ export async function recordPaidOrder(
         provider_ref: params.providerRef ?? null,
         amount_cents: params.amountCents,
         status: 'paid',
-    });
+    }).onConflictDoNothing();
 }
 
 // ---------- dashboard report list ----------

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Loader2, Mail, Lock, User, ShieldCheck, CheckCircle2, MailCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { gaEvent } from '@/lib/track';
+import { safeNext } from '@/lib/safe-next';
 
 const PERKS = ['All your reports in one place', 'Manage your subscription', 'Secure & private'];
 
@@ -39,7 +40,7 @@ function Form({ mode }: { mode: 'login' | 'register' }) {
     const router = useRouter();
     const params = useSearchParams();
     const isRegister = mode === 'register';
-    const next = params.get('next') || '/account';
+    const next = safeNext(params.get('next'), '/account');
     const supabase = createClient();
 
     const [email, setEmail] = useState('');

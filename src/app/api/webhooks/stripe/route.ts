@@ -32,14 +32,17 @@ export async function POST(request: Request) {
     }
 
     switch (event.type) {
-        case 'checkout.session.completed': {
+        // The second one is the money of a delayed payment method arriving. Add it to the
+        // webhook's events in Stripe before switching such a method on.
+        case 'checkout.session.completed':
+        case 'checkout.session.async_payment_succeeded': {
             const session = event.data.object as Stripe.Checkout.Session;
             console.log('✓ Checkout completed:', session.id, session.metadata);
 
             // Entitlement: unlock the paid VIN so /api/report serves it (and so
             // re-views skip Stripe verification). reportId carries the VIN.
             const reportVin = String(session.metadata?.reportId || '').toUpperCase();
-            if (reportVin) {
+            if (reportVin && session.payment_status !== 'unpaid') {
                 try {
                     await markVinUnlocked(env, reportVin, session.id);
                     console.log('✓ Report unlocked:', reportVin);

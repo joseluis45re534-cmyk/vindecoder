@@ -64,7 +64,7 @@ export default function InboxClient() {
   const loadThread = useCallback(async (id: string) => {
     if (!id) return;
     try {
-      const res = await adminFetch(`/api/admin/chat/${id}`);
+      const res = await adminFetch(`/api/admin/chat/${encodeURIComponent(id)}`);
       if (!res.ok) return;
       const d = (await res.json()) as { session: { status: string }; messages: Message[] };
       setMessages(d.messages || []);
@@ -97,7 +97,7 @@ export default function InboxClient() {
     setSending(true);
     setReply('');
     try {
-      await adminFetch(`/api/admin/chat/${selId}`, {
+      await adminFetch(`/api/admin/chat/${encodeURIComponent(selId)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content }),
@@ -111,7 +111,7 @@ export default function InboxClient() {
 
   const closeChat = async () => {
     if (!selId) return;
-    await adminFetch(`/api/admin/chat/${selId}`, {
+    await adminFetch(`/api/admin/chat/${encodeURIComponent(selId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'closed' }),

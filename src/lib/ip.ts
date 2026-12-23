@@ -1,3 +1,7 @@
+/** True for an id our own code makes (crypto.randomUUID()). */
+export const isUuid = (v: unknown): v is string =>
+  typeof v === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
+
 /** The client IP Cloudflare reports for a request ('unknown' when absent). */
 export function clientIp(request: Request): string {
   return (

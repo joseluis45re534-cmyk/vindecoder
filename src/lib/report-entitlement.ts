@@ -42,13 +42,15 @@ export async function verifyReportEntitlement(
     if (email && (await emailOwnsReport(env, email, vin))) return true;
 
     // 2. Fresh purchase — prove it with a paid Stripe session for this VIN.
-    if (!sessionId) return false;
+    if (typeof sessionId !== 'string' || !/^cs_(?:live|test)_[A-Za-z0-9]+$/.test(sessionId)) return false;
     const cfg = await getPaymentConfig(env);
     if (!cfg.stripeSecret) return false;
     try {
         const stripe = new Stripe(cfg.stripeSecret, { httpClient: Stripe.createFetchHttpClient() });
         const session = await stripe.checkout.sessions.retrieve(sessionId);
-        const paid = session.status === 'complete' || session.payment_status === 'paid';
+        // "complete" alone is not proof: with a delayed payment method (a bank debit) Stripe
+        // completes the checkout first and the money arrives, or fails, days later.
+        const paid = session.status === 'complete' && session.payment_status !== 'unpaid';
         const matchesVin = String(session.metadata?.reportId || '').toUpperCase() === vin;
         if (paid && matchesVin) {
             // Persist the order (idempotent on session id) so the buyer owns this

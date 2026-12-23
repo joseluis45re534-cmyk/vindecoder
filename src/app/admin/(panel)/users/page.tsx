@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import Link from 'next/link';
 import { loadPeople } from '@/lib/admin-data';
 
@@ -12,6 +13,7 @@ const TABS = [
 ] as const;
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const { rows: everyone, accountsLoaded, emailsLoaded, notices } = await loadPeople();
 

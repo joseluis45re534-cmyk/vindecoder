@@ -3,6 +3,7 @@ import { getEnv } from '@/lib/cf';
 import { getDb } from '@/db';
 import { contactMessages } from '@/db/schema';
 import { allowRequestAtomic } from '@/lib/rate-limit';
+import { clientIp, ipBucket } from '@/lib/ip';
 
 export const runtime = 'edge';
 
@@ -12,11 +13,7 @@ export async function POST(request: Request) {
   const env = await getEnv();
 
   // Spam guard: cap contact submissions per IP (degrades open w/o D1).
-  const ip =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    'unknown';
-  if (!(await allowRequestAtomic(env, 'contact', ip, 8))) {
+  if (!(await allowRequestAtomic(env, 'contact', ipBucket(clientIp(request)), 8))) {
     return NextResponse.json({ error: 'Too many messages — please try again later.' }, { status: 429 });
   }
 

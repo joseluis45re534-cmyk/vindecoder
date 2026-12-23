@@ -30,6 +30,15 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=()" },
         ],
       },
+      // Pages only: /api/report/html sends its own, stricter policy with the ClearVin
+      // report. No script rules here: Next.js puts inline scripts in every page, and static
+      // pages can't carry a nonce. frame-ancestors is X-Frame-Options for newer browsers.
+      {
+        source: "/((?!api/).*)",
+        headers: [
+          { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" },
+        ],
+      },
       // Link header for agents (RFC 8288), homepage only: where the site
       // describes itself, and its terms. No api-catalog, service-desc,
       // service-doc or ai-catalog: we publish no public API or agent catalog

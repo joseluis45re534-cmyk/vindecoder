@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import { loadOrders } from '@/lib/admin-data';
 import { formatPrice } from '@/lib/pricing';
 
@@ -11,6 +12,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default async function OrdersPage() {
+  await requireAdminPage();
   const { rows, live } = await loadOrders();
 
   return (
@@ -38,7 +40,7 @@ export default async function OrdersPage() {
           <tbody className="divide-y divide-slate-100">
             {rows.map((o) => (
               <tr key={o.id} className="hover:bg-slate-50">
-                <td className="px-5 py-3 font-mono text-xs text-slate-500">{o.id}</td>
+                <td className="px-5 py-3 font-mono text-xs text-slate-500 max-w-56 truncate" title={o.id}>{o.id}</td>
                 <td className="px-5 py-3 text-slate-900">{o.email || '—'}</td>
                 <td className="px-5 py-3 capitalize">{o.plan_id}</td>
                 <td className="px-5 py-3">

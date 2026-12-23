@@ -13,7 +13,9 @@ export const reports = sqliteTable('reports', {
     is_unlocked: integer('is_unlocked', { mode: 'boolean' }).default(false),
     order_id: text('order_id'),
     created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
-});
+}, (t) => ({
+    vinIdx: index('reports_vin_idx').on(t.vin),
+}));
 
 /** LEGACY — accounts from the retired custom D1 auth. Nothing writes here any
  *  more: accounts live in Supabase Auth (SUPABASE_SETUP.md), and /admin/users
@@ -48,6 +50,7 @@ export const orders = sqliteTable('orders', {
 }, (t) => ({
     emailIdx: index('orders_email_idx').on(t.email),
     userIdx: index('orders_user_id_idx').on(t.user_id),
+    refIdx: index('orders_provider_ref_idx').on(t.provider_ref),
 }));
 
 /** ClearVin reports bought for customers: one row per purchase, so each purchase is
@@ -142,7 +145,10 @@ export const chatMessages = sqliteTable('chat_messages', {
     role: text('role', { enum: ['user', 'assistant', 'agent', 'system'] }).notNull(),
     content: text('content').notNull(),
     created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
-});
+}, (t) => ({
+    // An open chat asks for its messages every few seconds.
+    sessionIdx: index('chat_messages_session_idx').on(t.session_id),
+}));
 
 /** Cheap VIN-decoder results, cached by VIN (TTL enforced in app code). */
 export const vinDecodes = sqliteTable('vin_decodes', {

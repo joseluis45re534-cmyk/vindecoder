@@ -5,6 +5,7 @@ import { Car } from 'lucide-react';
 import { BRANDS } from '@/lib/brands';
 import { SITE_URL } from '@/lib/site';
 import { SRC } from '@/lib/sources';
+import JsonLd from '@/components/JsonLd';
 
 export const runtime = 'edge';
 
@@ -31,7 +32,7 @@ export default function VinCheckHub() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
 
       <section className="bg-white border-b border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">

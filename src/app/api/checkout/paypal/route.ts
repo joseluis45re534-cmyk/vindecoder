@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server';
 import { getEnv, siteUrl } from '@/lib/cf';
 import { getPlan } from '@/lib/pricing';
 import { getPricing, getPaymentConfig } from '@/lib/settings';
-import { createOrder, paypalConfigured } from '@/lib/paypal';
+import { createOrder, PAYPAL_LIVE, paypalConfigured } from '@/lib/paypal';
 
 export const runtime = 'edge';
 
 export async function POST(request: Request) {
+    if (!PAYPAL_LIVE) {
+        return NextResponse.json({ error: 'PayPal is not available. Please pay by card.', configured: false }, { status: 503 });
+    }
     const env = await getEnv();
     const body = (await request.json().catch(() => ({}))) as { planId?: string; reportId?: string };
 
@@ -29,7 +32,7 @@ export async function POST(request: Request) {
             amountCents: plan.priceCents,
             currency: plan.currency,
             description: `${plan.name} — CarVinLookup`,
-            returnUrl: `${base}/api/checkout/paypal/capture?reportId=${body.reportId || ''}`,
+            returnUrl: `${base}/api/checkout/paypal/capture?reportId=${encodeURIComponent(String(body.reportId || ''))}`,
             cancelUrl: `${base}/?canceled=1`,
         });
         return NextResponse.json({ url: order.approveUrl, id: order.id });

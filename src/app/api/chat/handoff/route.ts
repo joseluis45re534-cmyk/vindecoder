@@ -4,7 +4,7 @@ import { getEnv } from '@/lib/cf';
 import { getDb } from '@/db';
 import { chatSessions, chatMessages } from '@/db/schema';
 import { allowRequestAtomic } from '@/lib/rate-limit';
-import { clientIp, ipBucket } from '@/lib/ip';
+import { clientIp, ipBucket, isUuid } from '@/lib/ip';
 
 export const runtime = 'edge';
 
@@ -13,8 +13,10 @@ export const runtime = 'edge';
 // widget keeps the bot-only experience.
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { sessionId?: string; visitorId?: string };
-  const sid = body.sessionId || crypto.randomUUID();
-  const visitorId = (body.visitorId || '').slice(0, 80) || crypto.randomUUID();
+  // Our widget only sends UUIDs. The admin inbox puts the session id in an address, so an
+  // id such as "../blog/run" must never be stored.
+  const sid = isUuid(body.sessionId) ? body.sessionId : crypto.randomUUID();
+  const visitorId = isUuid(body.visitorId) ? body.visitorId : crypto.randomUUID();
 
   const env = await getEnv();
   if (!env.DB) {

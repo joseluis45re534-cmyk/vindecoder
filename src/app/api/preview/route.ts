@@ -14,7 +14,9 @@ import {
 import { previewClearvin, ClearvinError } from '@/lib/clearvin';
 import { getReportProvider } from '@/lib/settings';
 import { goodcarBrandImageUrl } from '@/lib/goodcar'; // provider-agnostic make-logo fallback
-import { getCachedDecode, setCachedDecode, allowRequest } from '@/lib/report-cache';
+import { getCachedDecode, setCachedDecode } from '@/lib/report-cache';
+import { allowRequestAtomic } from '@/lib/rate-limit';
+import { clientIp, ipBucket } from '@/lib/ip';
 import { exactVinPhoto } from '@/lib/vehicle-api';
 import { logLookup } from '@/lib/activity-log';
 
@@ -35,7 +37,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { vin?: string; email?: string };
   const vin = normalizeVin(body.vin || '');
   // Lead email captured by the preview gate (basic validation; logged with the VIN).
-  const email = typeof body.email === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())
+  const email = typeof body.email === 'string' && body.email.length <= 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())
     ? body.email.trim().toLowerCase()
     : null;
 
@@ -44,13 +46,10 @@ export async function POST(request: Request) {
   }
 
   // Anti-scrape: rate-limit free previews per IP.
-  const ip =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    'unknown';
+  const ip = clientIp(request);
   const country = request.headers.get('cf-ipcountry') || null;
   const perHour = Number(env.PREVIEW_RATE_LIMIT_PER_HOUR) || 20;
-  if (!(await allowRequest(env, `preview:${ip}`, perHour))) {
+  if (!(await allowRequestAtomic(env, 'preview', ipBucket(ip), perHour))) {
     return NextResponse.json({ error: 'Too many lookups right now — please try again in a little while.' }, { status: 429 });
   }
 

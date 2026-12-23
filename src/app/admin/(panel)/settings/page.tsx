@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import { getEnv } from '@/lib/cf';
 import { Check, X, KeyRound } from 'lucide-react';
 import PaymentsEditor from '@/components/admin/PaymentsEditor';
@@ -9,6 +10,7 @@ import { getGoogleTag, getReportProvider } from '@/lib/settings';
 export const runtime = 'edge';
 
 export default async function SettingsPage() {
+  await requireAdminPage();
   const env = await getEnv();
 
   const otherGroups = [

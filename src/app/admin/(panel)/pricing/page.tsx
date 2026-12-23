@@ -1,8 +1,10 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import PricingEditor from '@/components/admin/PricingEditor';
 
 export const runtime = 'edge';
 
-export default function AdminPricingPage() {
+export default async function AdminPricingPage() {
+  await requireAdminPage();
   return (
     <div className="space-y-6">
       <div>

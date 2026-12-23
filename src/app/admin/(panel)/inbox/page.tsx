@@ -1,8 +1,10 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import InboxClient from '@/components/admin/InboxClient';
 
 export const runtime = 'edge';
 
-export default function InboxPage() {
+export default async function InboxPage() {
+  await requireAdminPage();
   return (
     <div className="space-y-6">
       <div>

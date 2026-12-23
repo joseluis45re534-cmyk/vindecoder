@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import { loadAnalytics } from '@/lib/admin-data';
 
 export const runtime = 'edge';
@@ -11,6 +12,7 @@ const SOURCE_COLORS: Record<string, string> = {
 };
 
 export default async function AnalyticsPage() {
+  await requireAdminPage();
   const a = await loadAnalytics();
 
   const funnel = [

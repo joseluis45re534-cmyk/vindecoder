@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import { DollarSign, ShoppingCart, Users as UsersIcon, Eye, TrendingUp } from 'lucide-react';
 import { loadDashboard } from '@/lib/admin-data';
 import { formatPrice } from '@/lib/pricing';
@@ -18,6 +19,7 @@ function LiveBadge({ live }: { live: boolean }) {
 }
 
 export default async function AdminDashboard() {
+  await requireAdminPage();
   const s = await loadDashboard();
   const max = Math.max(...s.revenueSeries);
 

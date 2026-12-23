@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getEnv, siteUrl } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
-import { captureOrder } from '@/lib/paypal';
+import { captureOrder, PAYPAL_LIVE } from '@/lib/paypal';
+import { isValidVin, normalizeVin } from '@/lib/vincheck';
 
 export const runtime = 'edge';
 
@@ -11,9 +12,10 @@ export async function GET(request: Request) {
     const base = siteUrl(env);
     const url = new URL(request.url);
     const orderId = url.searchParams.get('token');
-    const reportId = url.searchParams.get('reportId');
+    const vin = normalizeVin(url.searchParams.get('reportId') || '');
+    const reportId = isValidVin(vin) ? vin : null;
 
-    if (!orderId) {
+    if (!orderId || !PAYPAL_LIVE) {
         return NextResponse.redirect(`${base}/?canceled=1`);
     }
 

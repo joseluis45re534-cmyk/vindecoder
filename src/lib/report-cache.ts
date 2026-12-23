@@ -1,12 +1,11 @@
-// Cache + rate-limit + entitlement, all backed by D1 (no Workers KV in this project).
+// Cache + entitlement, both backed by D1 (no Workers KV in this project).
 // Decode results and full reports are cached SEPARATELY, keyed by normalized VIN.
 //   - decode cache  → vin_decodes table
 //   - full report   → reports table (also the entitlement/unlock record)
-//   - rate limit     → rate_limits table
 
 import { eq } from 'drizzle-orm';
 import { getDb, type Env } from '@/db';
-import { reports, vinDecodes, rateLimits } from '@/db/schema';
+import { reports, vinDecodes } from '@/db/schema';
 import type { VehicleSpecs, FullReport } from '@/lib/goodcar';
 
 const DECODE_TTL_DAYS = 30;
@@ -117,27 +116,4 @@ export async function updateCachedReportData(env: Partial<Env>, vin: string, rep
   const d = db(env);
   if (!d) return;
   await d.update(reports).set({ data: report }).where(eq(reports.vin, vin));
-}
-
-// ---------- Rate limit (per key, per hour) ----------
-
-/** Returns true if the request is allowed. Degrades OPEN when no DB is bound. */
-export async function allowRequest(env: Partial<Env>, key: string, perHour: number): Promise<boolean> {
-  const d = db(env);
-  if (!d) return true;
-  const now = Date.now();
-  const rows = await d.select().from(rateLimits).where(eq(rateLimits.key, key)).limit(1);
-  const row = rows[0];
-
-  if (!row) {
-    await d.insert(rateLimits).values({ key, hits: 1, window_start: new Date(now).toISOString() }).onConflictDoNothing();
-    return true;
-  }
-  if (now - parseTs(row.window_start) > 3_600_000) {
-    await d.update(rateLimits).set({ hits: 1, window_start: new Date(now).toISOString() }).where(eq(rateLimits.key, key));
-    return true;
-  }
-  if ((row.hits ?? 0) >= perHour) return false;
-  await d.update(rateLimits).set({ hits: (row.hits ?? 0) + 1 }).where(eq(rateLimits.key, key));
-  return true;
 }

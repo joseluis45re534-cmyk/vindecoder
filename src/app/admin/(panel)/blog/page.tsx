@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-page';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import { loadPosts, type PostRow } from '@/lib/admin-data';
@@ -20,6 +21,7 @@ const GROUPS: { state: PostRow['state']; title: string; when: string; empty: str
 ];
 
 export default async function AdminBlogPage() {
+  await requireAdminPage();
   const [{ rows, live }, sched] = await Promise.all([loadPosts(), getEnv().then(getBlogSchedule)]);
   const when = (iso: string | null) => {
     const d = new Date(iso || '');

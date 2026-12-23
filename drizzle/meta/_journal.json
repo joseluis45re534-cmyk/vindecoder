@@ -43,6 +43,13 @@
       "when": 1797509511353,
       "tag": "0005_clearvin_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798012052608,
+      "tag": "0006_read_indexes",
+      "breakpoints": true
     }
   ]
 }
