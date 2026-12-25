@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   Loader2, Lock, ShieldCheck, AlertTriangle, Gauge, FileText,
@@ -10,11 +10,14 @@ import {
 } from 'lucide-react';
 import { TRIAL_PLAN, formatPrice, reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
 import { gaEvent, orderNumber, reportItem, track } from '@/lib/track';
+import { forgetPayment, isEmail, saveEmail, savedEmail, savedPayment, savePayment, type Payment } from '@/lib/visitor';
+import { SUPPORT_EMAIL } from '@/lib/site';
 import type { SampleReport } from '@/lib/sample-reports';
 import PriceCountUp from '@/components/checkout/PriceCountUp';
 import TrialCheckout from '@/components/checkout/TrialCheckout';
 import SuccessCheck from '@/components/checkout/SuccessCheck';
 import ManageSubscriptionButton from '@/components/checkout/ManageSubscriptionButton';
+import SaveReportForm from '@/components/checkout/SaveReportForm';
 import UnlockedReport from '@/components/report/UnlockedReport';
 import { ClearvinFrame } from '@/components/report/ClearvinReport';
 
@@ -90,6 +93,40 @@ function sampleSectionRows(sample: SampleReport): { label: string; value: string
   ];
 }
 
+/** On a phone the checkout is far down the page, and this bar leads there. It goes once the checkout
+ *  is on the screen, where it would lie over the real pay button, and stays away below it. */
+function PayBar() {
+  const [show, setShow] = useState(true);
+  useEffect(() => {
+    const order = document.getElementById('order');
+    if (!order) return;
+    const watch = new IntersectionObserver(
+      (seen) => {
+        const { isIntersecting, boundingClientRect } = seen[seen.length - 1];
+        setShow(!isIntersecting && boundingClientRect.top > 0);
+      },
+      { rootMargin: '0px 0px -33% 0px' }, // a card that only peeks in at the bottom isn't there yet
+    );
+    watch.observe(order);
+    return () => watch.disconnect();
+  }, []);
+  if (!show) return null;
+  return (
+    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div>
+        <p className="text-xs text-slate-400 leading-none">{formatPrice(TRIAL_FEE)} today</p>
+        <p className="text-sm font-extrabold text-slate-900 leading-tight">then {formatPrice(TRIAL_MONTHLY)}/mo per vehicle</p>
+      </div>
+      <a
+        href="#order"
+        className="flex-1 max-w-[60%] bg-accent hover:brightness-110 active:scale-[0.98] text-white font-bold text-center px-5 py-3 rounded-full shadow-md shadow-accent/25 transition-all"
+      >
+        Unlock full report
+      </a>
+    </div>
+  );
+}
+
 export default function ReportView({
   id,
   sample,
@@ -107,8 +144,15 @@ export default function ReportView({
 }) {
   const search = useSearchParams();
   const justPaid = search.get('paid') === '1'; // back from Stripe's payment page
-  const paid = justPaid || owned; // show the report, not the checkout
-  const sessionId = search.get('session_id') || undefined;
+  const returned = justPaid ? search.get('session_id') : null;
+  // The payment that opens this report in this browser: the one just made, or an earlier one
+  // made without an account. Undefined until we have looked.
+  const [payment, setPayment] = useState<Payment | null>();
+  const [unpaid, setUnpaid] = useState(false); // our server knows of no such payment
+  const paid = owned || (!unpaid && (justPaid || Boolean(payment))); // show the report, not the checkout
+  const sessionId = search.get('session_id') || payment?.session;
+  // The signed-in account bought it, so its subscription is there too.
+  const mine = owned || (Boolean(initialEmail) && payment?.email === initialEmail?.toLowerCase());
 
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
@@ -145,30 +189,41 @@ export default function ReportView({
   const [leadEmail, setLeadEmail] = useState('');
   const [emailErr, setEmailErr] = useState('');
 
+  // Keep a payment the moment the buyer is back: the report itself can take a minute, and a tab
+  // closed in the meantime must not lead to paying twice.
   useEffect(() => {
-    if (sample || paid || initialEmail) return;
-    try {
-      if (localStorage.getItem('cvl_lead_email')) setGatePassed(true);
-    } catch {
-      /* localStorage unavailable — gate stays up */
-    }
-  }, [sample, paid, initialEmail]);
+    if (sample) return;
+    const known = returned ? savePayment(id, returned) : savedPayment(id);
+    setPayment(known ?? null);
+    if (known || savedEmail()) setGatePassed(true);
+  }, [sample, id, returned]);
+
+  const onUnpaid = useCallback(() => {
+    // The address had a wrong payment, but this browser made one itself: that opens the report.
+    if (forgetPayment(id, sessionId ?? '')) return window.location.replace(`/report/${id}`);
+    setPayment(null);
+    setUnpaid(true);
+  }, [id, sessionId]);
 
   const submitLead = (e: React.FormEvent) => {
     e.preventDefault();
     const v = leadEmail.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) {
+    if (!isEmail(v)) {
       setEmailErr('Please enter a valid email address.');
       return;
     }
     setEmailErr('');
-    try { localStorage.setItem('cvl_lead_email', v); } catch { /* ignore */ }
+    saveEmail(v);
     gaEvent('generate_lead'); // funnel: an email for a free preview (the email itself stays here)
     setGatePassed(true); // triggers the preview fetch below
   };
 
+  const looked = payment !== undefined;
+  // The VIN whose preview is on the page. A payment we don't know must not load it again: the
+  // warning would give way to a spinner, and the visitor would lose one of their hourly lookups.
+  const shown = useRef('');
   useEffect(() => {
-    if (sample || !gatePassed) return; // wait for the email gate (non-sample)
+    if (sample || !gatePassed || !looked || shown.current === id) return; // wait for the email gate (non-sample)
     setLoading(true);
     track('vin_search', { vin: id }); // funnel: a VIN was looked up
     // A bought report has its own payment check (UnlockedReport) and doesn't need the
@@ -180,10 +235,7 @@ export default function ReportView({
     };
     const run = async () => {
       // Prefer the signed-in account email; fall back to the gate-captured lead.
-      let email: string | undefined = initialEmail;
-      if (!email) {
-        try { email = localStorage.getItem('cvl_lead_email') || undefined; } catch { /* ignore */ }
-      }
+      const email = initialEmail || savedEmail() || undefined;
       try {
         // Free, pre-payment preview — VinCheck via /api/preview. Email is logged
         // as a lead (admin VIN activity) alongside the VIN.
@@ -209,6 +261,7 @@ export default function ReportView({
         };
         if (result.success && result.specs) {
           const s = result.specs;
+          shown.current = id;
           // Funnel: the free preview was shown (not when reopening a bought report).
           if (!paid) gaEvent('view_item', { currency: 'USD', value: TRIAL_FEE / 100, items: reportItem(TRIAL_FEE / 100) });
           setData({
@@ -244,7 +297,7 @@ export default function ReportView({
       }
     };
     if (id) run();
-  }, [id, sample, paid, gatePassed, initialEmail]);
+  }, [id, sample, paid, gatePassed, looked, initialEmail]);
 
   // Funnel: one `purchase` when the buyer lands back from Stripe's payment page. Stripe
   // sends buyers here only after a completed payment, with the Checkout session id, so a
@@ -564,8 +617,20 @@ export default function ReportView({
               </motion.div>
             )}
 
+            {/* On a phone the payment card comes after the whole report, too far down to be the
+                only place that offers to save it. */}
+            {paid && !initialEmail && (
+              <a
+                href="#order"
+                className="lg:hidden flex items-center justify-between gap-4 bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-3.5 text-sm text-slate-600"
+              >
+                Save this report so you can open it on any device.
+                <span className="shrink-0 font-bold text-primary">Save it</span>
+              </a>
+            )}
+
             {/* Once paid, the real report replaces the locked teasers. */}
-            {paid && <UnlockedReport vin={id} sessionId={sessionId} onClearvin={setIsClearvin} />}
+            {paid && <UnlockedReport vin={id} sessionId={sessionId} onClearvin={setIsClearvin} onUnpaid={onUnpaid} />}
 
             {!paid && sample && (
               /* Sample pages show illustrative example data instead of a locked
@@ -761,15 +826,21 @@ export default function ReportView({
                       After {TRIAL_DAYS} days you&apos;ll be charged {formatPrice(TRIAL_MONTHLY)}/month unless you cancel.
                     </p>
                   )}
-                  <ManageSubscriptionButton reportId={id} />
-                  <div className="w-full border-t border-slate-100 my-5" />
-                  <p className="text-xs text-slate-500 mb-3">This report is saved to your account.</p>
-                  <Link
-                    href="/account"
-                    className="inline-flex items-center justify-center gap-1.5 w-full bg-slate-900 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-slate-800 transition-colors"
-                  >
-                    Go to your dashboard
-                  </Link>
+                  {mine ? (
+                    <>
+                      <ManageSubscriptionButton reportId={id} />
+                      <div className="w-full border-t border-slate-100 my-5" />
+                      <p className="text-xs text-slate-500 mb-3">This report is saved to your account.</p>
+                      <Link
+                        href="/account"
+                        className="inline-flex items-center justify-center gap-1.5 w-full bg-slate-900 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-slate-800 transition-colors"
+                      >
+                        Go to your dashboard
+                      </Link>
+                    </>
+                  ) : (
+                    <SaveReportForm vin={id} paidWith={payment?.email} />
+                  )}
                 </div>
               </div>
             ) : sample ? (
@@ -795,6 +866,12 @@ export default function ReportView({
                   <p className="text-sm text-slate-300 mt-1">{title}</p>
                 </div>
                 <div className="p-6">
+                  {justPaid && (
+                    <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm leading-relaxed text-slate-700" role="alert">
+                      We couldn&apos;t find a payment for this vehicle. If you just paid, please don&apos;t pay again: reload this
+                      page in a minute, or email {SUPPORT_EMAIL} with the VIN.
+                    </p>
+                  )}
                   <div className="flex items-end gap-2 mb-1">
                     <PriceCountUp cents={TRIAL_FEE} className="font-display text-5xl font-bold text-slate-900" />
                     <span className="text-slate-400 font-medium mb-1.5">today</span>
@@ -804,7 +881,13 @@ export default function ReportView({
                   </p>
                   <p className="text-[11px] text-slate-500 mb-5 leading-relaxed">
                     {PER_VEHICLE_NOTE} Already unlocked this vehicle?{' '}
-                    <Link href="/account" className="underline hover:text-slate-700">Open it from your account</Link> — no need to buy it again.
+                    <Link
+                      href={initialEmail ? '/account' : `/login?next=${encodeURIComponent(`/report/${id}`)}`}
+                      className="underline hover:text-slate-700"
+                    >
+                      Open it from your account
+                    </Link>{' '}
+                    — no need to buy it again.
                   </p>
 
                   <ul className="space-y-2.5 mb-6">
@@ -816,7 +899,7 @@ export default function ReportView({
                     ))}
                   </ul>
 
-                  <TrialCheckout reportId={id} />
+                  <TrialCheckout reportId={id} accountEmail={initialEmail} />
 
                   <div className="grid grid-cols-3 gap-2 mt-5 text-center">
                     {[
@@ -842,21 +925,7 @@ export default function ReportView({
         </div>
       </div>
 
-      {/* Mobile sticky unlock bar (hidden once paid) */}
-      {!paid && !sample && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-          <div>
-            <p className="text-xs text-slate-400 leading-none">{formatPrice(TRIAL_FEE)} today</p>
-            <p className="text-sm font-extrabold text-slate-900 leading-tight">then {formatPrice(TRIAL_MONTHLY)}/mo per vehicle</p>
-          </div>
-          <a
-            href="#order"
-            className="flex-1 max-w-[60%] bg-accent hover:brightness-110 active:scale-[0.98] text-white font-bold text-center px-5 py-3 rounded-full shadow-md shadow-accent/25 transition-all"
-          >
-            Unlock full report
-          </a>
-        </div>
-      )}
+      {!paid && !sample && <PayBar />}
     </div>
   );
 }

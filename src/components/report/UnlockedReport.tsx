@@ -214,11 +214,15 @@ export default function UnlockedReport({
   vin,
   sessionId,
   onClearvin,
+  onUnpaid,
 }: {
   vin: string;
   sessionId?: string;
   /** Called with true when this purchase is a ClearVin report, which the page shows full width. */
   onClearvin?: (yes: boolean) => void;
+  /** Called when our server finds no payment for this report. Keep it stable (useCallback): a new
+   *  function loads the report again. */
+  onUnpaid?: () => void;
 }) {
   const [report, setReport] = useState<ReportData | null>(null);
   const [clearvinId, setClearvinId] = useState(''); // ClearVin's Report ID
@@ -282,12 +286,13 @@ export default function UnlockedReport({
       } else {
         setMsg(d.error || 'Could not load your report.');
         setState('error');
+        if (res.status === 402) onUnpaid?.();
       }
     } catch {
       setMsg('Network error.');
       setState('error');
     }
-  }, [vin, sessionId, onClearvin]);
+  }, [vin, sessionId, onClearvin, onUnpaid]);
 
   useEffect(() => {
     load();

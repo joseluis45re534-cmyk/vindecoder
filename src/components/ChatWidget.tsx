@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { MessageCircle, X, Send, Loader2, Headset } from 'lucide-react';
 
 type Role = 'user' | 'assistant' | 'agent' | 'system';
@@ -15,6 +16,7 @@ const LS_SESSION = 'cvl_chat_session';
 const GREETING = "Hi! I'm the CarVinLookup assistant. Ask me about VIN checks, what a report covers, pricing, or your account.";
 
 export default function ChatWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -158,6 +160,8 @@ export default function ChatWidget() {
   };
 
   const canHandoff = status === 'bot';
+  // On a phone a report page has its pay bar at the bottom: stay above it, never on its button.
+  const height = pathname.startsWith('/report/') ? 'bottom-24' : 'bottom-5';
 
   return (
     <>
@@ -167,7 +171,7 @@ export default function ChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open support chat"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary text-white shadow-xl shadow-primary/30 hover:brightness-110 active:scale-95 transition lg:bottom-6 lg:right-6"
+          className={`fixed ${height} right-5 z-50 inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary text-white shadow-xl shadow-primary/30 hover:brightness-110 active:scale-95 transition lg:bottom-6 lg:right-6`}
         >
           <MessageCircle className="w-6 h-6" aria-hidden="true" />
         </button>

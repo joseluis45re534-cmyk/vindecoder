@@ -6,6 +6,11 @@
 // Whose subscription it is: the account e-mail our server wrote into its metadata at checkout.
 // The e-mail on the Stripe customer proves nothing, because customers can change it on Stripe's
 // billing page, to somebody else's too.
+//
+// A sale without an account carries `guest` in its metadata: its e-mail was typed, not confirmed.
+// Whoever proves that the address is theirs manages the subscription (Stripe's own login link for
+// customers works the same way), but a new purchase never goes on that Stripe customer: the saved
+// card on it could be a stranger's who mistyped their own address.
 
 import type Stripe from 'stripe';
 
@@ -34,8 +39,9 @@ export interface BuyerBilling {
     customerId?: string;
 }
 
-/** Everything the signed-in buyer pays for at Stripe. Pass the e-mail of the session, never one
- *  from the browser. Throws when Stripe can't be reached. */
+/** Everything this buyer pays for at Stripe. Pass the e-mail of the session. With one from the
+ *  browser the answer may only be used to refuse a second sale, never shown or acted on: anyone
+ *  can type anyone's address. Throws when Stripe can't be reached. */
 export async function buyerBilling(stripe: Stripe, email: string): Promise<BuyerBilling> {
     const me = norm(email);
     const [sold, customers] = await Promise.all([
@@ -77,7 +83,8 @@ export async function buyerBilling(stripe: Stripe, email: string): Promise<Buyer
         subscriptions,
         complete: sold !== null,
         // Only a customer with a subscription that proves it is this buyer's: the e-mail alone
-        // could be a stranger's doing. And only from the list, which leaves out deleted ones.
-        customerId: customers.find((c) => subscriptions.some((s) => customerOf(s) === c.id))?.id,
+        // could be a stranger's doing, and so could a guest sale (see the top of this file). And
+        // only from the list, which leaves out deleted ones.
+        customerId: customers.find((c) => subscriptions.some((s) => customerOf(s) === c.id && !s.metadata.guest))?.id,
     };
 }

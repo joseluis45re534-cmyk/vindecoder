@@ -52,7 +52,7 @@ const FAQ = [
   },
   {
     q: 'How do I cancel or get a refund?',
-    a: `Sign in to your account and use "Cancel subscription" under the vehicle, or email ${SUPPORT_EMAIL} with the VIN. Refund terms are in our refund & cancellation policy.`,
+    a: `Sign in with the email you paid with (we email you a link, no password needed) and use "Cancel subscription" under the vehicle, or email ${SUPPORT_EMAIL} with the VIN. Refund terms are in our refund & cancellation policy.`,
   },
 ];
 
@@ -155,7 +155,8 @@ export default async function PricingPage() {
         )}
 
         <p className="text-center text-sm text-slate-400 mt-10">
-          Secure checkout via Stripe. Unlocked reports stay in your account. Cancel from your account or by emailing support.
+          Secure checkout via Stripe, no account needed. Save your reports to an account whenever you like. Cancel there or by
+          emailing support.
         </p>
       </section>
 

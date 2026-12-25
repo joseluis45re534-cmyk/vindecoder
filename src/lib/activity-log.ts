@@ -61,16 +61,8 @@ export async function logLookup(env: Partial<Env>, entry: LookupEntry): Promise<
   }
 }
 
-/** Best-effort signed-in email for attribution. Guarded so a missing/broken
- *  Supabase config just yields null. Reads the session cookie only. */
+/** Best-effort signed-in email for attribution. */
 export async function currentUserEmail(): Promise<string | null> {
-  try {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return null;
-    const { createClient } = await import('@/lib/supabase/server');
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    return data.user?.email ?? null;
-  } catch {
-    return null;
-  }
+  const { signedInUser } = await import('@/lib/signed-in');
+  return (await signedInUser())?.email ?? null;
 }

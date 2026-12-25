@@ -1,37 +1,41 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { getEnv, siteUrl } from '@/lib/cf';
+import { getEnv, returnUrl } from '@/lib/cf';
 import { getPlan, isTrialPlan } from '@/lib/pricing';
 import { getPricing, getPaymentConfig } from '@/lib/settings';
+import { signedInUser } from '@/lib/signed-in';
 import { emailOwnsReport } from '@/lib/account';
+import { clientIp, ipBucket } from '@/lib/ip';
+import { allowRequestAtomic } from '@/lib/rate-limit';
 import { getCachedDecode } from '@/lib/report-cache';
+import { verifyReportEntitlement } from '@/lib/report-entitlement';
 import { isValidVin, normalizeVin } from '@/lib/vincheck';
 import { TRIAL, payPageAgreement, trialLineItems } from '@/lib/stripe-billing';
 import { buyerBilling, vinOf, type BuyerBilling } from '@/lib/subscriptions';
-import { createClient } from '@/lib/supabase/server';
+import { isEmail } from '@/lib/visitor';
 
 export const runtime = 'edge';
 
+/** Payment pages one network may open per hour without signing in. */
+const GUEST_CHECKOUTS_PER_HOUR = 20;
+
 export async function POST(request: Request) {
     const env = await getEnv();
-    const body = (await request.json().catch(() => ({}))) as { planId?: string; reportId?: string };
+    const body = (await request.json().catch(() => ({}))) as { planId?: string; reportId?: string; email?: string };
 
-    // ── ACCOUNT-FIRST: require a signed-in user, and bill THEIR account email.
-    // This ties every purchase to an account (retention) and is what makes
-    // per-user report entitlement work. We use the session email, never a
-    // client-supplied one. Guarded so a missing Supabase config fails clearly.
-    let email: string | undefined;
-    try {
-        if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
-            const supabase = await createClient();
-            email = (await supabase.auth.getUser()).data.user?.email ?? undefined;
-        }
-    } catch {
-        /* treated as not-signed-in below */
-    }
+    // ── WHO IS BUYING ──
+    // Signed in: the account's email, whatever the browser sends. Otherwise the buyer pays first,
+    // as a guest, under the email they typed, and can save the report to an account afterwards.
+    // (Until Dec 2026 an account with a confirmed email came first: of 19 vehicles sent through
+    // that, 11 were never paid for.) Nobody has checked a typed email, so it may be somebody
+    // else's: a guest never gets that person's Stripe customer, saved card or report.
+    const account = (await signedInUser())?.email;
+    const guest = !account;
+    const email = account ?? (typeof body.email === 'string' ? body.email.trim().toLowerCase() : '');
     if (!email) {
-        return NextResponse.json({ error: 'Please create an account to continue.', requiresAuth: true }, { status: 401 });
+        return NextResponse.json({ error: 'Please enter your email address.', requiresAuth: true }, { status: 401 });
     }
+    if (guest && !isEmail(email)) return badEmail();
 
     // Access is per VIN, so a payment without a real one would unlock nothing.
     const vin = normalizeVin(typeof body.reportId === 'string' ? body.reportId : '');
@@ -57,30 +61,43 @@ export async function POST(request: Request) {
         httpClient: Stripe.createFetchHttpClient(),
     });
 
-    const base = siteUrl(env);
+    const base = returnUrl(request, env);
     const success = `${base}/report/${vin}?paid=1&session_id={CHECKOUT_SESSION_ID}`;
+    const back = `${base}/report/${vin}`; // Stripe's own back link
 
-    const metadata = { planId: plan.id, reportId: vin, email };
+    const metadata = { planId: plan.id, reportId: vin, email, ...(guest && { guest: '1' }) };
 
     try {
-        // Already unlocked: open the buyer's report instead of selling it again.
-        if (await emailOwnsReport(env, email, vin)) {
-            return NextResponse.json({ url: `${base}/report/${vin}` });
+        // Every payment page costs Stripe calls. A counter that fails must not stop a sale.
+        if (guest && !(await allowRequestAtomic(env, 'checkout', ipBucket(clientIp(request)), GUEST_CHECKOUTS_PER_HOUR).catch(() => true))) {
+            return NextResponse.json({ error: 'Too many checkouts from your network. Please try again in an hour.' }, { status: 429 });
         }
 
-        // One Stripe customer per buyer. If Stripe can't say who they are, sell anyway: the
+        // Already unlocked: open the buyer's report instead of selling it again. A guest has to
+        // sign in for it.
+        if (await emailOwnsReport(env, email, vin)) {
+            return guest ? alreadyUnlocked() : NextResponse.json({ url: `${base}/report/${vin}` });
+        }
+
+        // One Stripe customer per account. If Stripe can't say who they are, sell anyway: the
         // account page also finds a subscription that landed on a new customer.
         const billing = await buyerBilling(stripe, email).catch((err): BuyerBilling => {
             console.error('Stripe customer lookup failed:', err);
             return { subscriptions: [], complete: false };
         });
-        const buyer = billing.customerId ? { customer: billing.customerId } : { customer_email: email };
+        const buyer = !guest && billing.customerId ? { customer: billing.customerId } : { customer_email: email };
 
         // Still paying for this vehicle, but the order never reached us (webhook down and the
         // tab closed): that checkout's own return address opens the report and records the order.
         const paidFor = billing.subscriptions.find((s) => vinOf(s) === vin && !s.ended_at);
         if (paidFor) {
             const [paid] = (await stripe.checkout.sessions.list({ subscription: paidFor.id, limit: 1 })).data;
+            if (guest) {
+                // A guest never gets that address, so record the order here. Without it the report
+                // asks for $1 again once they have signed in.
+                if (paid) await verifyReportEntitlement(env, vin, paid.id);
+                return alreadyUnlocked();
+            }
             if (paid) return NextResponse.json({ url: success.replace('{CHECKOUT_SESSION_ID}', paid.id) });
         }
 
@@ -96,7 +113,7 @@ export async function POST(request: Request) {
                 line_items: trialLineItems(),
                 ...buyer,
                 success_url: success,
-                cancel_url: `${base}/?canceled=1`,
+                cancel_url: back,
                 custom_text: { submit: { message: payPageAgreement() } },
                 metadata,
                 // Mirror metadata onto the subscription so the webhook can unlock
@@ -121,13 +138,21 @@ export async function POST(request: Request) {
             ],
             ...buyer,
             success_url: success,
-            cancel_url: `${base}/?canceled=1`,
+            cancel_url: back,
             metadata,
         });
 
         return NextResponse.json({ url: session.url, id: session.id });
     } catch (err) {
+        if ((err as { code?: string }).code === 'email_invalid') return badEmail();
         console.error('Stripe checkout error:', err);
         return NextResponse.json({ error: 'Failed to create checkout session' }, { status: 500 });
     }
 }
+
+const badEmail = () =>
+    NextResponse.json({ error: 'Please check your email address.', field: 'email' }, { status: 400 });
+
+/** For a guest: neither the report nor the payment that opens it, only the way to sign in. */
+const alreadyUnlocked = () =>
+    NextResponse.json({ error: 'This email already unlocked this vehicle.', signIn: true }, { status: 409 });

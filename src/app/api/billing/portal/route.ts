@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { getEnv, siteUrl } from '@/lib/cf';
+import { getEnv, returnUrl } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
+import { signedInUser } from '@/lib/signed-in';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { buyerBilling, customerOf, vinOf } from '@/lib/subscriptions';
-import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'edge';
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         httpClient: Stripe.createFetchHttpClient(),
     });
 
-    const base = siteUrl(env);
+    const base = returnUrl(request, env);
 
     // AUTHORIZATION: subscriptions are looked up ONLY from the authenticated user's
     // own email — never from a client-supplied email, customer or session_id. A checkout
@@ -37,10 +37,7 @@ export async function POST(request: Request) {
     // billing portal (view card/last4, cancel their subscription). Managing
     // billing requires signing in. The ids in the request only pick one of the
     // account's own subscriptions; anyone else's is simply not in the list.
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    const user = await signedInUser();
     if (!user?.email) {
         return NextResponse.json({ error: 'Please sign in to manage your subscription.' }, { status: 401 });
     }

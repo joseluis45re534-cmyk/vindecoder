@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-20';
+const UPDATED = '2026-12-25';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -34,14 +34,15 @@ export default function PrivacyPage() {
             vehicle preview (your browser also keeps that email in local storage so you don&apos;t have to retype it).
           </li>
           <li>
-            <strong>Account &amp; billing details</strong> (email, your name if you add one, payment confirmation) when you
+            <strong>Account &amp; billing details</strong> (email, your name if you gave one, payment confirmation) when you
             create an account or purchase a report.
           </li>
           <li><strong>Messages you send us</strong> through the support chat or the contact form.</li>
           <li>
             <strong>Your IP address and approximate location</strong> (country). We use the IP address to rate-limit
-            previews, the support chat, the contact form, and sign-in attempts (the preview limit keeps the IP address
-            itself in its counter; the others keep only a hash), and we store a hashed version with each VIN lookup.
+            previews, checkouts without an account, the support chat, the contact form, and sign-in attempts (the preview
+            limit keeps the IP address itself in its counter; the others keep only a hash), and we store a hashed version
+            with each VIN lookup.
           </li>
           <li>
             <strong>Usage data</strong>: the pages you view, the page you came from, your country, and the VIN for lookups,
@@ -54,7 +55,7 @@ export default function PrivacyPage() {
         <h2>Service providers</h2>
         <ul>
           <li><strong>Stripe</strong> processes payments and subscriptions. We never store full card numbers on our servers.</li>
-          <li><strong>Supabase</strong> runs account sign-in and email confirmation.</li>
+          <li><strong>Supabase</strong> runs account sign-in, including the sign-in emails.</li>
           <li><strong>Cloudflare</strong> hosts the site, protects it from abuse, and provides cookieless web analytics.</li>
           <li>
             <strong>Anthropic</strong> powers the support chat assistant: your chat messages are sent to Anthropic&apos;s API
@@ -74,11 +75,13 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Google Analytics and Google Ads</strong> measure how visitors use the site and which of our ads lead to
-            sign-ups and purchases, through the Google tag. Google receives your IP address and browser details, the pages
-            you view (we take VINs and payment links out of the page addresses we send), and events such as a preview
-            request, the start of a checkout, and a purchase with its amount and a scrambled order number. We never send it
-            your email address, the VIN or your card details. The tag runs in Google&apos;s consent mode: it sets no cookies
-            until you accept them in our cookie banner, but it may send cookieless measurement pings to Google before then.
+            purchases, through the Google tag. Google receives your IP address and browser details, the pages
+            you view, and events such as a preview request, the start of a checkout, and a purchase with its amount and a
+            scrambled order number. We never send it your email address, your card details or the link that opens a report
+            you bought. We also take VINs out of the page addresses we send, but Google&apos;s script can read the address
+            of the page it runs on, and a report page&apos;s address contains the VIN. The tag runs in Google&apos;s consent
+            mode: it sets no cookies until you accept them in our cookie banner, but it may send cookieless measurement
+            pings to Google before then.
           </li>
         </ul>
         <h2>Data sources</h2>

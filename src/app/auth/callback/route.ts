@@ -4,8 +4,9 @@ import { safeNext } from '@/lib/safe-next';
 
 export const runtime = 'edge';
 
-// Email-confirmation / OAuth callback — exchanges the code for a session, then
-// redirects into the app. Supabase appends ?code=... to the emailRedirectTo URL.
+// Where the link in a confirmation email led until /auth/link took over (25 Dec 2026). It only
+// serves emails sent before that, so it can go in January 2027. Supabase appends ?code=... to the
+// address, which we exchange for a session.
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url);
     const code = searchParams.get('code');
@@ -18,5 +19,5 @@ export async function GET(request: Request) {
             return NextResponse.redirect(`${origin}${next}`);
         }
     }
-    return NextResponse.redirect(`${origin}/login?error=confirm`);
+    return NextResponse.redirect(`${origin}/login?notice=link&next=${encodeURIComponent(next)}`);
 }

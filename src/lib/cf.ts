@@ -18,3 +18,13 @@ export async function getEnv(): Promise<Partial<Env>> {
 export function siteUrl(env: Partial<Env>): string {
     return (env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 }
+
+/** The other addresses this site answers on. */
+const OTHER_HOSTS = ['checkcarsvin.com', 'www.checkcarsvin.com'];
+
+/** Where Stripe sends a visitor back to: the address they left from. Their sign-in, saved email
+ *  and ad click belong to that address, so on the other one they would be a stranger. */
+export function returnUrl(request: Request, env: Partial<Env>): string {
+    const { protocol, host } = new URL(request.url);
+    return protocol === 'https:' && OTHER_HOSTS.includes(host) ? `https://${host}` : siteUrl(env);
+}

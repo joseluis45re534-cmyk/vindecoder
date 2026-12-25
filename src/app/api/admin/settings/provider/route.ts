@@ -8,8 +8,8 @@ import { getReportProvider, setReportProvider } from '@/lib/settings';
 
 export const runtime = 'edge';
 
-/** Signs in to ClearVin from this server (ClearVin only answers registered IP addresses)
- *  and checks that bought reports can be recorded. Orders nothing. */
+/** Signs in to ClearVin from this server and asks for one free preview, then checks that
+ *  bought reports can be recorded. Orders nothing. */
 async function readiness(env: Partial<Env>): Promise<{ ok: boolean; message: string }> {
   if (!env.DB) return { ok: false, message: 'The database is not connected.' };
   try {

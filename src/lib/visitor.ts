@@ -1,0 +1,91 @@
+// What we know about a visitor without an account: the email they typed, and the payment that
+// opens a report they bought. Both live in this browser's local storage. Its calls throw when a
+// browser blocks site data, so every one is guarded.
+
+const EMAIL_KEY = 'cvl_lead_email';
+const CHECKOUT_KEY = 'cvl_checkout_'; // + VIN
+const PAYMENT_KEY = 'cvl_payment_'; // + VIN
+
+/** Looks like an email address. Stripe checks it more closely at checkout. */
+export const isEmail = (v: string): boolean => v.length <= 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+
+function read(key: string): string {
+    try {
+        return localStorage.getItem(key) ?? '';
+    } catch {
+        return '';
+    }
+}
+
+function write(key: string, value: string): void {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        /* storage blocked */
+    }
+}
+
+/** The email for this page view, in case storage is blocked. */
+let typed = '';
+
+export const savedEmail = (): string => read(EMAIL_KEY) || typed;
+
+export function saveEmail(email: string): void {
+    typed = email;
+    write(EMAIL_KEY, email);
+}
+
+/** A Stripe Checkout session, and the email it was opened with ('' when another browser opened it). */
+export interface Payment {
+    session: string;
+    email: string;
+}
+
+function readPayment(key: string): Payment | undefined {
+    const [session, email = ''] = read(key).split(' ');
+    return session ? { session, email } : undefined;
+}
+
+/** Right before Stripe's page, which sends the buyer back with the session id only. */
+export function saveCheckout(vin: string, { session, email }: Payment): void {
+    write(CHECKOUT_KEY + vin.toUpperCase(), `${session} ${email.toLowerCase()}`);
+}
+
+/** The payment this browser made for a vehicle. It opens the report without signing in, exactly
+ *  like the address Stripe sent the buyer back to. */
+export const savedPayment = (vin: string): Payment | undefined => readPayment(PAYMENT_KEY + vin.toUpperCase());
+
+/** Back from Stripe with this session. People share that address, so the email is only known in
+ *  the browser that opened the checkout, and a session from elsewhere (perhaps a link that was cut
+ *  off) never replaces a payment made here. */
+export function savePayment(vin: string, session: string): Payment {
+    const saved = savedPayment(vin);
+    const known = [readPayment(CHECKOUT_KEY + vin.toUpperCase()), saved].find((p) => p?.session === session);
+    const payment = known ?? { session, email: '' };
+    if (known || !saved) write(PAYMENT_KEY + vin.toUpperCase(), `${payment.session} ${payment.email}`);
+    return payment;
+}
+
+/** Our server says this payment doesn't open the report. True when we have another one for it. */
+export function forgetPayment(vin: string, session: string): boolean {
+    const saved = savedPayment(vin);
+    if (saved && saved.session !== session) return true;
+    try {
+        localStorage.removeItem(PAYMENT_KEY + vin.toUpperCase());
+    } catch {
+        /* storage blocked */
+    }
+    return false;
+}
+
+/** Signing out: the next person at this computer must not find these reports open. */
+export function forgetVisitor(): void {
+    typed = '';
+    try {
+        for (const key of Object.keys(localStorage)) {
+            if (key === EMAIL_KEY || key.startsWith(CHECKOUT_KEY) || key.startsWith(PAYMENT_KEY)) localStorage.removeItem(key);
+        }
+    } catch {
+        /* storage blocked */
+    }
+}

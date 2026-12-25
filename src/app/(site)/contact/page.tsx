@@ -49,7 +49,8 @@ export default function ContactPage() {
           <ul className="space-y-2 text-sm text-slate-600 list-disc pl-5">
             <li>
               <strong>Cancel or manage your plan:</strong> sign in to your{' '}
-              <Link href="/account" className="text-blue-600 font-semibold hover:underline">account</Link>. Billing terms are in our{' '}
+              <Link href="/account" className="text-blue-600 font-semibold hover:underline">account</Link> with the email you paid
+              with (we email you a link, no password needed). Billing terms are in our{' '}
               <Link href="/refund" className="text-blue-600 font-semibold hover:underline">refund &amp; cancellation policy</Link>.
             </li>
             <li>

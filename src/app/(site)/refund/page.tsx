@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-17';
+const UPDATED = '2026-12-25';
 const FEE = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
 const MONTHLY = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
 const DAYS = TRIAL_PLAN.trialDays ?? 3;
@@ -41,7 +41,8 @@ export default function RefundPage() {
 
         <h2>How to cancel</h2>
         <p>
-          You can cancel at any time — there are no cancellation fees. Sign in to <Link href="/account">your account</Link> and use{' '}
+          You can cancel at any time — there are no cancellation fees. Sign in to <Link href="/account">your account</Link> with
+          the email you paid with (we email you a link, no password needed) and use{' '}
           <strong>&quot;Cancel subscription&quot;</strong> under the vehicle (it opens Stripe, our payment processor), or email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the VIN and we will cancel it for you.
           Cancelling before the {DAYS}-day trial ends means you are only ever charged the {FEE} trial fee and never the {MONTHLY} monthly amount.

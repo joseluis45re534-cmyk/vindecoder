@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { forgetVisitor } from '@/lib/visitor';
 
 export default function LogoutButton() {
     const router = useRouter();
@@ -13,6 +14,7 @@ export default function LogoutButton() {
         setLoading(true);
         try {
             await createClient().auth.signOut();
+            forgetVisitor();
             router.push('/');
             router.refresh();
         } finally {

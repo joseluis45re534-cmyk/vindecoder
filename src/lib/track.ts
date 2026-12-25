@@ -39,10 +39,27 @@ let tagState: 'waiting' | 'on' | 'off' = 'waiting';
 const held: unknown[][] = [];
 const listeners = new Set<() => void>();
 
-/** The page address Google may see: no query string (after checkout it carries the Stripe
- *  session id that opens a paid report) and no VIN in /report/<VIN> paths. */
+/** What an ad or a campaign link adds to its address (the list in Google's own script). Google
+ *  Analytics finds it there, and only then knows which ad a visit, and a sale, came from. */
+const AD_FIELDS = /^(?:gclid|dclid|gclsrc|wbraid|gbraid|gad_source|gad_campaignid|utm_(?:source|medium|campaign|term|content|id))$/;
+
+/** A page of ours without the VIN in /report/<VIN> and without the query string: after checkout
+ *  that carries the Stripe session id, which opens a paid report. */
+const safeAddress = (pathname: string) => window.location.origin + pathname.replace(/^\/report\/[^/]+/, '/report/vin');
+
+/** The page address Google may see: the safe form, plus what an ad added to it. */
 export function safePageLocation(pathname: string = window.location.pathname): string {
-  return window.location.origin + pathname.replace(/^\/report\/[^/]+/, '/report/vin');
+  const ad = [...new URLSearchParams(window.location.search)].filter(([field]) => AD_FIELDS.test(field));
+  return safeAddress(pathname) + (ad.length ? `?${new URLSearchParams(ad)}` : '');
+}
+
+/** Where the visitor came from, as Google may see it. Our own pages in the safe form too: the
+ *  address of a report, or of a sign-in page that leads to one, holds the VIN or the payment.
+ *  Nowhere for a buyer back from Stripe, or Google credits the sale to Stripe and not to the ad. */
+export function safeReferrer(): string {
+  const from = document.referrer;
+  if (from.startsWith('https://checkout.stripe.com/')) return '';
+  return from.startsWith(`${window.location.origin}/`) ? safeAddress(new URL(from).pathname) : from;
 }
 
 /** Sends one gtag() command now, or once the tag is set up. */
@@ -121,7 +138,7 @@ export function track(name: TrackEvent, meta?: Record<string, unknown>): void {
   }
 }
 
-/** Sends a Google event only (e.g. sign_up), no first-party event row. */
+/** Sends a Google event only (e.g. generate_lead), no first-party event row. */
 export function gaEvent(name: string, params?: Record<string, unknown>): void {
   gtagCommand('event', name, params || {});
 }

@@ -3,7 +3,7 @@ import { getEnv } from '@/lib/cf';
 import { normalizeVin, isValidVin, getFullReport, VinCheckNotFoundError } from '@/lib/vincheck';
 import { getCachedReport, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
 import { completeReport, loadPdfPhotos } from '@/lib/report-build';
-import { verifyReportEntitlement } from '@/lib/report-entitlement';
+import { PAYMENT_UNCHECKED, verifyReportEntitlement } from '@/lib/report-entitlement';
 import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
 import { openReport } from '@/lib/clearvin';
 import { currentUserEmail } from '@/lib/activity-log';
@@ -21,7 +21,9 @@ export async function GET(request: Request) {
   if (!isValidVin(vin)) return NextResponse.json({ error: 'Invalid VIN.' }, { status: 400 });
 
   // ── ENTITLEMENT GATE (shared with /api/report) ──
-  if (!(await verifyReportEntitlement(env, vin, sessionId))) {
+  const entitled = await verifyReportEntitlement(env, vin, sessionId);
+  if (entitled === undefined) return NextResponse.json({ error: PAYMENT_UNCHECKED }, { status: 503 });
+  if (!entitled) {
     return NextResponse.json({ error: 'Payment required to download this report.' }, { status: 402 });
   }
 

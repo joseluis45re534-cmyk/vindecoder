@@ -10,7 +10,7 @@ import { sampleReportLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 import { emailOwnsReport } from '@/lib/account';
 import { getEnv } from '@/lib/cf';
-import { createClient } from '@/lib/supabase/server';
+import { signedInUser } from '@/lib/signed-in';
 
 export const runtime = 'edge';
 
@@ -83,9 +83,8 @@ export default async function ReportPage({
   let owned = false;
   try {
     // Sample reports have no email gate, so skip the auth round-trip for them.
-    if (!sample && process.env.NEXT_PUBLIC_SUPABASE_URL) {
-      const supabase = await createClient();
-      initialEmail = (await supabase.auth.getUser()).data.user?.email ?? undefined;
+    if (!sample) {
+      initialEmail = (await signedInUser())?.email;
       if (initialEmail) owned = await emailOwnsReport(await getEnv(), initialEmail, id.toUpperCase());
     }
   } catch {

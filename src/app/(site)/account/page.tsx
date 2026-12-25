@@ -5,7 +5,7 @@ import Stripe from 'stripe';
 import { FileText, Car, ArrowRight, CheckCircle2, CreditCard, Clock } from 'lucide-react';
 import { getEnv } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
-import { createClient } from '@/lib/supabase/server';
+import { signedInUser } from '@/lib/signed-in';
 import { listReportsForEmail } from '@/lib/account';
 import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
 import { SUPPORT_EMAIL } from '@/lib/site';
@@ -48,11 +48,10 @@ function describe(s: Stripe.Subscription) {
 }
 
 export default async function AccountPage() {
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-    if (!user?.email) redirect('/login?next=/account');
+    // The middleware already turned away everyone without a session. What is left is a session
+    // that doesn't prove the address (see signed-in.ts).
+    const user = await signedInUser();
+    if (!user?.email) redirect('/login?notice=password&next=/account');
 
     const email = user.email;
     const name = (user.user_metadata?.name as string) || '';

@@ -37,6 +37,7 @@ export async function POST(request: Request) {
         case 'checkout.session.completed':
         case 'checkout.session.async_payment_succeeded': {
             const session = event.data.object as Stripe.Checkout.Session;
+            let orderSaved = true;
             console.log('✓ Checkout completed:', session.id, session.metadata);
 
             // Entitlement: unlock the paid VIN so /api/report serves it (and so
@@ -64,7 +65,8 @@ export async function POST(request: Request) {
                         amountCents: session.amount_total ?? 0,
                     });
                 } catch (err) {
-                    console.error('Failed to record order (non-fatal):', err);
+                    console.error('Failed to record order (will retry):', err);
+                    orderSaved = false;
                 }
             }
 
@@ -85,6 +87,10 @@ export async function POST(request: Request) {
                     return NextResponse.json({ error: 'schedule_conversion_failed' }, { status: 500 });
                 }
             }
+
+            // Without the order the buyer's account doesn't show the report. An error makes Stripe
+            // send the event again, and every step above can run twice.
+            if (!orderSaved) return NextResponse.json({ error: 'order_not_saved' }, { status: 500 });
             break;
         }
         case 'invoice.payment_failed': {

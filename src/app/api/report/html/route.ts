@@ -2,7 +2,7 @@ import { getEnv } from '@/lib/cf';
 import { normalizeVin, isValidVin } from '@/lib/vincheck';
 import { openReport } from '@/lib/clearvin';
 import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
-import { verifyReportEntitlement } from '@/lib/report-entitlement';
+import { PAYMENT_UNCHECKED, verifyReportEntitlement } from '@/lib/report-entitlement';
 import { currentUserEmail } from '@/lib/activity-log';
 import { REPORT_SANDBOX } from '@/lib/report-frame';
 
@@ -35,7 +35,9 @@ export async function GET(request: Request) {
   if (!isValidVin(vin)) return notice(400, 'This address has no valid VIN.');
 
   // ── ENTITLEMENT GATE (shared with /api/report and /api/report/pdf) ──
-  if (!(await verifyReportEntitlement(env, vin, sessionId))) {
+  const entitled = await verifyReportEntitlement(env, vin, sessionId);
+  if (entitled === undefined) return notice(503, PAYMENT_UNCHECKED);
+  if (!entitled) {
     return notice(402, 'Sign in to the account that bought this report to open it.', {
       href: `/login?next=${encodeURIComponent(`/report/${vin}`)}`,
       label: 'Sign in',

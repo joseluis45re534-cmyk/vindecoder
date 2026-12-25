@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-20';
+const UPDATED = '2026-12-25';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Cookie Policy',
@@ -31,10 +31,9 @@ export default function CookiePage() {
         <h2>What we use</h2>
         <ul>
           <li>
-            <strong>Essential.</strong> Sign-in cookies keep you signed in to your account — needed to buy a report,
-            re-open reports you paid for, and manage your subscription — and a separate session cookie keeps
-            administrators signed in to the admin panel. The site cannot function correctly without essential cookies, so
-            they cannot be disabled.
+            <strong>Essential.</strong> If you have an account, sign-in cookies keep you signed in, so you can open your
+            reports on any device and manage your subscription. A separate session cookie keeps administrators signed in
+            to the admin panel. The site cannot function correctly without essential cookies, so they cannot be disabled.
           </li>
           <li>
             <strong>Your cookie choice.</strong> Our cookie banner (shown while Google measurement is on) remembers whether
@@ -44,7 +43,9 @@ export default function CookiePage() {
             <strong>Local storage.</strong> Our support chat widget stores anonymous visitor and conversation IDs so your
             chat continues if you reload the page. When you enter your email for a free vehicle preview, it is saved in
             local storage so you don&apos;t have to retype it. After a purchase, a short note there records that it was
-            counted, so reloading the page doesn&apos;t count it again. Clearing your browser&apos;s site data removes all of it.
+            counted, so reloading the page doesn&apos;t count it again. When you go to checkout, your browser also keeps
+            the payment reference and the email you used, so a report you bought opens there again without signing in.
+            Signing out removes both, and clearing your browser&apos;s site data removes all of it.
           </li>
           <li>
             <strong>Analytics.</strong> Our own first-party analytics records individual events — the page, the referring

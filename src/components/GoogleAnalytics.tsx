@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { TAG_ID_SHAPE } from '@/lib/google-tag';
-import { googleTagReady, gtagCommand, safePageLocation } from '@/lib/track';
+import { googleTagReady, gtagCommand, safePageLocation, safeReferrer } from '@/lib/track';
 
 // Loads the Google tag set in the admin panel (Settings → Google tag). Pages are built
 // ahead of time, so the browser asks /api/google-tag for the tag IDs: no build-time env
@@ -11,11 +11,23 @@ import { googleTagReady, gtagCommand, safePageLocation } from '@/lib/track';
 // load a G-, GT- or AW- ID (see src/lib/google-tag.ts). Commands sent before the answer
 // wait in track.ts and follow the consent default and config lines in order.
 //
-// Google sees only safePageLocation(): the config line sets it for the first page and
-// every event on it (Google's scroll and form events included), and each event we send
-// carries its own. Google Analytics' "Page changes based on browser history events" option
-// must stay off: its page views read the real address (the VIN) and send the previous one
-// as referrer, query string and all (tested Dec 2026), and nothing here can change that.
+// We tell Google only safePageLocation() and safeReferrer(): the config line sets them for the
+// first page and every event on it (Google's scroll and form events included), and each event we
+// send carries its own address. Two things Google's script reads by itself (tested 25 Dec 2026):
+// the address a form is sent to (see nameFormTarget), and the page's own address, which it adds
+// to a counted purchase without the query string. So the VIN can reach Google that way, and the
+// privacy page says so; the payment that opens a report can't.
+//
+// Google Analytics' "Page changes based on browser history events" option must stay off: its page
+// views send the full address, query string and all (tested Dec 2026), and nothing here can change that.
+
+/** Google reports the address a form is sent to. Our own code sends our forms, so they name none,
+ *  and then it is the page's address: the VIN, and after checkout the payment that opens the
+ *  report. Name a harmless one before Google's listeners look. */
+function nameFormTarget(e: Event) {
+  const form = e.target instanceof Element ? e.target.closest('form') : null;
+  if (form && !form.hasAttribute('action')) form.setAttribute('action', safePageLocation());
+}
 
 function start(ids: string[]) {
   window.dataLayer = window.dataLayer || [];
@@ -35,8 +47,9 @@ function start(ids: string[]) {
     wait_for_update: 500,
   });
   window.gtag('js', new Date());
-  const page_location = safePageLocation();
-  for (const id of ids) window.gtag('config', id, { page_location });
+  for (const type of ['focusin', 'change', 'submit']) window.addEventListener(type, nameFormTarget, true);
+  const page = { page_location: safePageLocation(), page_referrer: safeReferrer() };
+  for (const id of ids) window.gtag('config', id, page);
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids[0])}`;

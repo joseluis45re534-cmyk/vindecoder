@@ -54,29 +54,29 @@ export default function ConsentBanner() {
 
   if (!show) return null;
 
+  // Right under the header, and small: the VIN field, the email question and the phone's pay bar are
+  // in the lower half of the screen, and a banner lying on them costs sales (25 Dec 2026). The strip
+  // beside the card lets clicks through, and the open phone menu (z-50) lies above it.
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] p-3 sm:p-4" role="dialog" aria-label="Cookie consent" aria-live="polite">
-      <div className="mx-auto max-w-4xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-        <span className="hidden sm:inline-flex w-11 h-11 shrink-0 rounded-xl bg-blue-50 text-blue-600 items-center justify-center">
-          <Cookie className="w-5 h-5" aria-hidden="true" />
-        </span>
-        <p className="text-sm text-slate-600 leading-relaxed flex-1">
-          We use Google analytics and advertising cookies to measure traffic and our ads. You can accept or decline —
-          essential site features work either way. See our{' '}
-          <Link href="/cookies" className="font-semibold text-primary hover:underline">cookie policy</Link>.
+    <div className="fixed inset-x-0 top-16 z-30 p-2 sm:p-3 pointer-events-none" role="dialog" aria-label="Cookie consent" aria-live="polite">
+      <div className="pointer-events-auto mx-auto max-w-3xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 rounded-2xl p-3 sm:pl-4 flex items-center gap-3 sm:gap-4">
+        <Cookie className="hidden sm:block w-5 h-5 shrink-0 text-blue-600" aria-hidden="true" />
+        <p className="text-xs sm:text-sm text-slate-600 leading-snug flex-1">
+          We use Google analytics and advertising cookies to measure visits and our ads. The site works either way.{' '}
+          <Link href="/cookies" className="font-semibold text-primary underline sm:no-underline hover:underline">Cookie policy</Link>
         </p>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-col-reverse sm:flex-row gap-1.5 sm:gap-2 shrink-0 text-xs sm:text-sm">
           <button
             type="button"
             onClick={() => choose('denied')}
-            className="text-sm font-semibold text-slate-600 hover:text-slate-900 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50"
+            className="font-semibold text-slate-600 hover:text-slate-900 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={() => choose('granted')}
-            className="text-sm font-bold text-white bg-primary hover:brightness-110 px-5 py-2.5 rounded-xl"
+            className="font-bold text-white bg-primary hover:brightness-110 px-4 py-2 rounded-xl"
           >
             Accept
           </button>

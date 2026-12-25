@@ -60,9 +60,14 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Keep anchored sections clear of the sticky header */
-section[id] {
+/* Keep anchored sections and the checkout clear of the sticky header, and of the cookie banner
+   under it while that waits for a choice */
+section[id],
+#order {
   scroll-margin-top: 5rem;
+}
+html:has([aria-label="Cookie consent"]) :is(section[id], #order) {
+  scroll-margin-top: 11.5rem;
 }
 
 body {

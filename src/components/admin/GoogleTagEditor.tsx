@@ -13,7 +13,6 @@ const EVENTS: [string, string][] = [
   ['generate_lead', 'an email was entered for a free preview (the email itself is never sent)'],
   ['view_item', 'the free preview was shown'],
   ['begin_checkout', 'the checkout button was clicked'],
-  ['sign_up, login', 'an account was created, or someone signed in'],
   ['purchase', `back from Stripe after paying: the ${trialFeeLabel()} trial fee and an order number, so each purchase counts once`],
 ];
 
@@ -125,8 +124,9 @@ export default function GoogleTagEditor({ saved }: { saved: GoogleTagSetting | n
           ))}
         </ul>
         <p className="text-xs text-slate-500 mt-3">
-          Never an email address, a VIN, a report address or card details, as long as the Google Analytics setting above is
-          off.
+          Never an email address, card details or the link that opens a paid report, as long as the Google Analytics
+          setting above is off. The site leaves VINs out too, but when Google counts a purchase, its script adds the
+          address of the page, and a report page&apos;s address contains the VIN.
         </p>
       </details>
       <details className="mt-4">

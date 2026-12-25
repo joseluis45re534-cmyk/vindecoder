@@ -66,6 +66,13 @@ const CHECKS = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-slate-50">
+      {/* Supabase sends an emailed sign-in link here, without the page it was for, when it was
+          asked for on an address missing from its Redirect URLs (see SUPABASE_SETUP.md). */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: "if(/^#(access_token|error)=/.test(location.hash))location.replace('/auth/link'+location.hash)",
+        }}
+      />
       <Hero />
       <TrustStrip />
       <ReportTabs recallsUrl={SRC.nhtsaRecalls.href} />
