@@ -525,7 +525,12 @@ function drawSection(c: Ctx, part: Section): void {
   const { id } = part;
   const notes = m.notes[id] ?? [];
   c.after = notes.length && 8 + total(notes.map((text) => s.runsHeight(linked(text), W - 18) + 4));
-  s.section(id, iconOf(id), part.title, { status: part.status || undefined, tone: part.tone, about: part.about || undefined, keep: 70 });
+  // These sections begin with a sentence, or with boxes that name what was found. The chart, or the start of the table, follows on the same page.
+  const rows = { owners: h.owners.length, inspections: h.inspections.length, odometer: m.mileage.length, grade: h.grade?.criteria.length }[id as string] ?? 0;
+  const boxes = m.findings.filter((f) => f.to === id).length + (id === 'odometer' ? h.brands.filter(isMileageBrand).length : 0);
+  const first = id === 'grade' ? 18 : boxes * 48;
+  const keep = rows && first ? first + (id === 'odometer' && rows > 1 ? 150 : 18 + Math.min(rows, 4) * 27) : 70;
+  s.section(id, iconOf(id), part.title, { status: part.status || undefined, tone: part.tone, about: part.about || undefined, keep });
   if (id in DRAW) DRAW[id as keyof typeof DRAW](c);
   else others(c, h.other[Number(id.slice('other-'.length))].records);
   for (const text of notes) hint(s, text);
@@ -809,7 +814,7 @@ function mileage(c: Ctx): void {
     const height = drawingH(s, 138, 120, 24);
     const facts: [label: string, value: string, note: string][] = [['First reading', milesOf(first.miles), dayText(first.day)]];
     if (m.latest?.mileage) facts.unshift(['Last mileage', m.latest.mileage, dateText(m.latest.date) || m.latest.source]);
-    if (m.perYear) facts.push(['Average per year', m.perYear, 'Between the first and the last reading']);
+    if (m.perYear) facts.push(['Average per year', m.perYear, m.perYearSpan]);
     s.card([{
       h: height,
       draw: (x, y) => {
@@ -978,7 +983,7 @@ function warranty(c: Ctx): void {
   table(
     c,
     [{ label: 'Coverage', w: 128 }, { label: 'Distance', w: 92 }, { label: 'Time', w: 76 }, { label: 'Today', w: 236 }],
-    c.m.warranty.map((w) => [cell(w.name, KEY), cell(w.distance), cell(w.time), { ...cell(w.state), tone: w.ended ? 'none' : 'info' }]),
+    c.m.warranty.map((w) => [{ ...cell(w.name, KEY), ...(w.by && { sub: `Listed by ${w.by}` }) }, cell(w.distance), cell(w.time), { ...cell(w.state), tone: w.ended ? 'none' : 'info' }]),
   );
 }
 
@@ -989,7 +994,7 @@ function vehicleRows({ h }: Ctx): Field[] {
     ['VIN', h.vin], ['Year', v.year], ['Make', v.make], ['Model', v.model], ['Trim', v.trim], ['Body', v.body], ['Engine', v.engine],
     ['Transmission', v.transmission], ['Drive', v.drive], ['Fuel', v.fuel], ['Made in', v.country],
   ];
-  return all.map(([label, value]) => ({ label, value })).filter((f) => f.value && !h.specs.some((g) => g.rows.some((r) => r.label === f.label && r.value === f.value)));
+  return all.map(([label, value]) => ({ label, value })).filter((f) => f.value && !h.specs.some((g) => g.rows.some((r) => r.label === f.label && r.value.toLowerCase().includes(f.value.toLowerCase()))));
 }
 
 /** Cards for two columns: which go left (0), right (1) or on the next page (2), so that the columns are
@@ -1167,7 +1172,7 @@ function about(c: Ctx): void {
 function disclaimer(s: Sheet): void {
   s.subheading('NMVTIS Consumer Access Product Disclaimer', 70);
   const first = NMVTIS_DISCLAIMER.findIndex((b) => b.kind === 'li');
-  const after = NMVTIS_DISCLAIMER.findLastIndex((b) => b.kind === 'li') + 1;
+  const after = NMVTIS_DISCLAIMER.reduce((last, b, i) => (b.kind === 'li' ? i + 1 : last), 0); // no findLastIndex(): browsers draw this too, and Safari knows it since 15.4 only
   const runs = (b: (typeof NMVTIS_DISCLAIMER)[number]): Run[] => b.runs.map((r) => (typeof r === 'string' ? plain(r) : link(r.text, r.href)));
   // The paragraphs stand a little closer when that saves another page with a line or two on it.
   const tall = total(NMVTIS_DISCLAIMER.map((b) => s.runsHeight(runs(b), W - (b.kind === 'li' ? 18 : 4))));

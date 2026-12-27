@@ -53,7 +53,10 @@ export function Warranty({ m }: P) {
     <ul className={`grid gap-3 ${m.warranty.length > 1 ? 'sm:grid-cols-2' : ''}`}>
       {m.warranty.map((w, i) => (
         <li key={i} className="rounded-2xl border border-slate-200 p-4 sm:p-5">
-          <h3 className="font-bold leading-snug text-slate-900">{w.name}</h3>
+          <h3 className="font-bold leading-snug text-slate-900">
+            {w.name}
+            {w.by && <span className="block text-xs font-normal text-slate-600">Listed by {w.by}</span>}
+          </h3>
           <p className="mt-1 text-sm text-slate-700">{(/^unlimited/i.test(w.distance) && w.time ? `${w.time}, ${w.distance.toLowerCase()}` : [w.time, w.distance].filter(Boolean).join(' or ')) || <Missing />}</p>
           <p className="mt-3 flex items-start gap-1.5 text-sm font-semibold leading-snug text-slate-800">
             <Mark tone={w.ended ? 'none' : 'info'} size="mt-px h-4 w-4" quiet /> {w.state}
@@ -75,7 +78,7 @@ function vehicleRows({ h }: HistoryModel): Field[] {
   };
   return Object.entries(all)
     .map(([label, value]) => ({ label, value }))
-    .filter((f) => f.value && !h.specs.some((g) => g.rows.some((r) => r.label === f.label && r.value === f.value)));
+    .filter((f) => f.value && !h.specs.some((g) => g.rows.some((r) => r.label === f.label && r.value.toLowerCase().includes(f.value.toLowerCase()))));
 }
 
 function Rows({ title, rows }: { title: string; rows: Field[] }) {

@@ -4,6 +4,7 @@ import { openReport } from '@/lib/clearvin';
 import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
 import { PAYMENT_UNCHECKED, verifyReportEntitlement } from '@/lib/report-entitlement';
 import { REPORT_SANDBOX, reportUrl } from '@/lib/report-frame';
+import { getReportDesign } from '@/lib/settings';
 
 export const runtime = 'edge';
 
@@ -34,6 +35,14 @@ export async function GET(request: Request) {
   const vin = normalizeVin(url.searchParams.get('vin') || '');
   const sessionId = url.searchParams.get('session_id') || undefined;
   if (!isValidVin(vin)) return notice(400, 'This address has no valid VIN.');
+  // With our own design switched on, this page is only the stand-in that our page asks for: in its frame and
+  // behind its "Open in a new tab" (reportUrl). Any other way here, such as a bookmark, leads to our report.
+  const sent = (what: 'dest' | 'site') => request.headers.get(`sec-fetch-${what}`);
+  const asked = sent('dest') === 'iframe' || (url.searchParams.has('frame') && sent('site') !== 'none');
+  if (!asked && (await getReportDesign(env)) === 'own') {
+    const query = sessionId ? `?${new URLSearchParams({ session_id: sessionId })}` : '';
+    return new Response(null, { status: 302, headers: { location: `/report/${vin}${query}`, 'cache-control': 'private, no-store' } });
+  }
 
   // ── ENTITLEMENT GATE (shared with /api/report and /api/report/pdf) ──
   const { may: entitled, email } = await verifyReportEntitlement(env, vin, sessionId);

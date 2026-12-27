@@ -413,7 +413,7 @@ export function Odometer({ m }: P) {
         <dl className="flex flex-wrap gap-x-10 gap-y-4">
           {m.latest?.mileage && fact('Last mileage', m.latest.mileage, dateText(m.latest.date))}
           {readings.length > 0 && fact('First reading', readings[0].mileage, dayText(readings[0].day))}
-          {m.perYear && fact('Average per year', m.perYear, 'Between the first and the last reading')}
+          {m.perYear && fact('Average per year', m.perYear, m.perYearSpan)}
         </dl>
       )}
       {readings.length > 0 && (

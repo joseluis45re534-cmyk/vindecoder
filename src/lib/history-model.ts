@@ -14,7 +14,7 @@ import { countText, outcomeOf, thousands, together } from '@/lib/report-format';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { US_STATES } from '@/lib/us-states';
 import type {
-  AuctionRecord, BrandRecord, Field, HistoryPart, InspectionRecord, ListingRecord, OdometerRecord, OwnerRecord, SalvageRecord, TitleEntry, TitleRecord, VehicleHistory,
+  AuctionRecord, BrandRecord, Field, HistoryPart, InspectionRecord, ListingRecord, MarketValues, OdometerRecord, OwnerRecord, SalvageRecord, TitleEntry, TitleRecord, VehicleHistory,
   WarrantyRecord,
 } from '@/lib/vehicle-history';
 
@@ -87,6 +87,8 @@ export interface Finding {
   to: CheckId;
   /** The title brand it is about, as its place in the list of brands. */
   brand?: number;
+  /** Good to know, but nothing to clear up with the seller. */
+  minor?: true;
 }
 
 export interface TimelineEvent {
@@ -153,6 +155,8 @@ export interface HistoryModel {
   latest: MileagePoint | undefined;
   /** "About 13,500 mi" a year between the first and the last reading; '' when it can't be said. */
   perYear: string;
+  /** The time it was worked out for: "Feb 2019 to Jul 2023". */
+  perYearSpan: string;
   damage: DamageItem[];
   photos: number;
   warranty: WarrantyRow[];
@@ -262,10 +266,12 @@ export const auctionFields = (a: AuctionRecord): Field[] => [
   ...field('Mileage', a.miles === undefined ? a.mileageStatus && `Not given, listed as “${lower(a.mileageStatus)}”` : comma(milesOf(a.miles), lower(a.mileageStatus))),
   ...field('Sale status', a.status),
   ...field('Sale price', usd(a.price)),
+  ...field('Recommended bid', usd(a.recommendedBid)),
   ...field('Actual cash value', usd(a.cashValue)),
   ...field('Repair cost estimate', usd(a.repairCost)),
-  ...field('Title document', a.document),
+  ...field('Title document', comma(a.document, a.documentState)),
   ...field('Color', a.color),
+  ...field('Engine and drive', a.engine ?? ''),
 ];
 export const SALVAGE_KIND: Record<SalvageRecord['kind'], string> = { 'total-loss': 'Insurer total loss', 'junk-salvage': 'Junk or salvage record' };
 export const salvageFields = (r: SalvageRecord): Field[] => [
@@ -343,17 +349,21 @@ function mileageOf(h: VehicleHistory): MileagePoint[] {
   });
 }
 
-function perYearOf(points: MileagePoint[], h: VehicleHistory): string {
+/** Miles a year of the average gasoline vehicle on US roads, by the EPA (epa.gov/greenvehicles/
+ *  greenhouse-gas-emissions-typical-passenger-vehicle, read 27 Dec 2026). */
+const TYPICAL_YEAR = 11_500;
+
+function perYearOf(points: MileagePoint[], h: VehicleHistory): { miles: number; span: string } | null {
   // A mileage counts from the day it was first reported.
   const dated = points
     .filter((p, i) => p.day && p.n !== undefined && !p.doubtful && !p.flag && points.findIndex((x) => x.n === p.n) === i)
     .filter((p, i) => p.n! > 1 || (!i && isNew(p.day!, h))); // the same readings as in the chart
   const [first, last] = [dated[0], dated[dated.length - 1]];
-  if (!first?.day || !last?.day || points.some((p) => p.flag === 'drop')) return '';
+  if (!first?.day || !last?.day || points.some((p) => p.flag === 'drop')) return null;
   const at = (d: Day) => d.y + (Math.max(d.m, 1) - 1) / 12 + Math.max(d.d - 1, 0) / 365;
   const years = at(last.day) - at(first.day);
   const per = (last.n! - first.n!) / years;
-  return years >= 1 && per >= 100 ? `About ${milesOf(Math.round(per / 100) * 100)}` : '';
+  return years >= 1 && per >= 100 ? { miles: Math.round(per / 100) * 100, span: `${monthText(first.day)} to ${monthText(last.day)}` } : null;
 }
 
 // ---------- Warranty and grade ----------
@@ -409,6 +419,8 @@ export function historyModel(h: VehicleHistory): HistoryModel {
   const doubted = h.auctions.some((a) => /not actual|inoperable/i.test(a.mileageStatus));
   const mileageBrand = h.brands.find((b) => MILEAGE_BAD.has(b.code));
   const replaced = h.brands.some((b) => b.code === '74' || b.code === '77');
+  const perYear = mileageBrand || doubted || replaced ? null : perYearOf(mileage, h);
+  const wellUsed = !!perYear && perYear.miles >= TYPICAL_YEAR * 1.5;
 
   const offRoad = byWeight(h.brands.filter((b) => OFF_ROAD.has(b.code)));
   const salvageBrands = h.brands.filter((b) => SALVAGE.has(b.code));
@@ -512,7 +524,7 @@ export function historyModel(h: VehicleHistory): HistoryModel {
     missing('odometer') && !h.odometer.length
       ? notSent('odometer')
       : h.odometer.length
-        ? check('odometer', drop.length || mileageBrand ? 'bad' : repeat || doubted || replaced || higher || mileage.some((p) => p.doubtful) ? 'warn' : dated.filter((p) => p.n! > 1).length > 1 ? 'ok' : 'info', latest?.mileage || plural(h.odometer.length, 'reading'))
+        ? check('odometer', drop.length || mileageBrand ? 'bad' : repeat || doubted || replaced || higher || wellUsed || mileage.some((p) => p.doubtful) ? 'warn' : dated.filter((p) => p.n! > 1).length > 1 ? 'ok' : 'info', latest?.mileage || plural(h.odometer.length, 'reading'))
         : check('odometer', 'none', 'No readings', 'No mileage is on record for this VIN. Older vehicles can be titled without a mileage statement.'),
     missing('theft') && !has.liens
       ? notSent('liens')
@@ -599,11 +611,20 @@ export function historyModel(h: VehicleHistory): HistoryModel {
   }
   for (const i of h.impounds) add('warn', 'liens', `Impounded${i.state ? ` in ${i.state}` : ''}`, dateText(i.date) || 'No date on record');
   for (const t of pastTheft) add('warn', 'theft', `Past theft record${t.state ? ` in ${t.state}` : ''}`, t.status && `Marked ${lower(t.status)}`, t.date && `Last change ${dateText(t.date)}`);
-  if (!drop.length && repeat) add('warn', 'odometer', 'A later title repeats an old mileage', 'Compare the odometer with the newest reading in this report');
+  const again = mileage.find((p) => p.flag === 'repeat');
+  if (!drop.length && again) {
+    const i = mileage.indexOf(again);
+    const top = mileage.slice(0, i).filter((p) => p.n !== undefined && !p.doubtful).reduce((a, b) => (b.n! > a.n! ? b : a));
+    add('warn', 'odometer', 'A later title shows an old mileage again', `${again.mileage} in ${dayText({ ...again.day!, d: 0 })}, after ${top.mileage}`, 'Often just copied from the old title, but it can be a rollback: check the odometer');
+  }
   const unsure = mileage.filter((p) => p.doubtful);
   if (unsure.length) add('warn', 'odometer', unsure.length > 1 ? `${unsure.length} mileages are marked as possibly wrong` : 'A mileage is marked as possibly wrong', unsure.map((p) => `${p.mileage}${p.day ? ` in ${dayText({ ...p.day, d: 0 })}` : ''}`).join(', '), 'The source itself doubts it');
   if (higher) add('warn', 'odometer', `A higher mileage of ${higher.value} was given${higher.source ? ` (${lower(higher.source)})` : ''}`, latest?.day ? `The newest reading on record is ${latest.mileage} from ${monthText(latest.day)}` : '');
   if (doubted && !mileageBrand) add('warn', 'odometer', 'An auction could not confirm the mileage', [...new Set(h.auctions.map((a) => a.mileageStatus).filter((s) => /not actual|inoperable/i.test(s)))].map((s) => `Listed as “${lower(s)}”`).join(' · '));
+  if (wellUsed && !drop.length) {
+    add('warn', 'odometer', 'Driven far more than average', `About ${thousands(perYear!.miles)} miles a year, while the average gasoline vehicle in the US is driven around ${thousands(TYPICAL_YEAR)} (EPA)`);
+    findings[findings.length - 1].minor = true;
+  }
   h.brands.filter((b) => b.tone === 'warn').forEach(addBrand);
   if (working.length) add('warn', 'owners', `Used as ${listed(USED_AS.filter(([word]) => working.some((o) => word.test(o.use))).map(([, as]) => as))}`, working.map((o) => `Owner ${o.number}${o.place ? `, ${o.place}` : ''}`).join(' · '));
   if (rentalTitle && !working.some((o) => /rental/i.test(o.use))) add('warn', 'liens', 'Titled or registered as a rental vehicle');
@@ -744,8 +765,8 @@ export function historyModel(h: VehicleHistory): HistoryModel {
   const m: HistoryModel = {
     h, name, facts, verdict: { tone: 'ok', title: '', text: '' }, checks, findings, sections,
     closing: [section('steps', '', 'info'), section('terms', '', 'info'), section('about', '', 'info')],
-    events: kept, undated, readingsLeftOut: once.length - kept.length, newest, mileage, latest, perYear: mileageBrand || doubted || replaced ? '' : perYearOf(mileage, h), damage, photos, warranty, grade,
-    notes: notesOf(h, { warranty, start, grave: offRoad.length + salvageBrands.length + h.salvage.length > 0, drop: drop.length > 0, repeat }), steps: [],
+    events: kept, undated, readingsLeftOut: once.length - kept.length, newest, mileage, latest, perYear: perYear ? `About ${milesOf(perYear.miles)}` : '', perYearSpan: perYear?.span ?? '', damage, photos, warranty, grade,
+    notes: notesOf(h, { warranty, start, grave: offRoad.length + salvageBrands.length + h.salvage.length > 0, drop: drop.length > 0, repeat, compare: !!perYear && !wellUsed }), steps: [],
   };
   m.verdict = verdictOf(m, { offRoad: offRoad[0], loss: losses[0], salvage: salvageBrands.length + h.salvage.length > 0, theft: activeTheft.length > 0, mileage: drop.length > 0 || !!mileageBrand });
   m.steps = stepsOf(m, { offRoad: offRoad[0], doubt: drop.length > 0 || repeat || doubted || replaced || !!mileageBrand });
@@ -779,14 +800,45 @@ function newestTitle(h: VehicleHistory): { state: string; date: string } | undef
 /** What the provider's model counted for the grade: "Yes", "127,000 mi". */
 const counted = (h: VehicleHistory, name: string): string => h.grade?.criteria.find((c) => c.name === name)?.value ?? '';
 
-/** Whether the values are for a version with another name than the decoded one ("XSE" and "TRD"). */
-const otherVersion = ({ vehicle, values }: VehicleHistory): boolean => {
+/** Words in a trim that name the drive, the body or the gearbox, not the version. */
+const NOT_VERSION = /^(?:[2a4fr]wd|4x[24]|4matic|quattro|qtro|xdrive|sdrive|awd|crew|double|extended|ext|king|quad|regular|reg|access|cab|long|short|standard|std|box|bed|[ls]wb|sedan|coupe|wagon|hatchback|convertible|roadster|suv|van|truck|\d[a-z]?t|[a-z]?at|[a-z]?mt|cvt|dct|auto|automatic|manual|with|tiptronic|[vilh]-?\d{1,2}|\d-?cyl|\d-?(?:dr|door|passenger)|\d\.\dl?)$/i;
+/** Whether the values are for another version than the decoded one: "XSE" and "TRD", "Standard Range Plus" and
+ *  "Standard Range", but not "Laredo 2WD" and "Laredo". The same price when new means the same version. */
+const otherVersion = ({ vehicle, values, specs }: VehicleHistory): boolean => {
+  if (!values?.version || !vehicle.trim) return false;
+  const price = Number(specs.find((g) => g.title === 'When new')?.rows.find((r) => r.label === 'MSRP')?.value.replace(/[^\d.]/g, ''));
+  if (price && price === values.msrp) return false;
+  const words = (t: string) => t.toLowerCase().split(/[^a-z0-9.-]+/).filter(Boolean);
   const plain = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return !!values?.version && !!vehicle.trim && !plain(vehicle.trim).includes(plain(values.version));
+  const version = words(values.version);
+  return !plain(vehicle.trim).includes(plain(values.version)) || words(vehicle.trim).some((w) => !version.includes(w) && !plain(values.version).includes(plain(w)) && !NOT_VERSION.test(w));
 };
 
+/** What the table of values leaves out: the best condition, and what the values count already. */
+function valueNotes({ rows, counted: options = [], assumes = [], without = [] }: MarketValues): string[] {
+  const best = rows.filter((r) => r.extraClean).map((r) => `${usd(r.extraClean)} ${r.kind.toLowerCase()}`);
+  const priced = options.map((o) => `${o.name}, ${o.amount < 0 ? '–' : '+'}${usd(Math.abs(o.amount))}`);
+  return [
+    ...(best.length ? [`In “extra clean” condition, one step above “clean”: ${listed(best)}.`] : []),
+    ...(priced.length ? [`The values already count ${priced.length > 1 ? 'options' : 'an option'} found on this vehicle by its VIN: ${priced.join('; ')}.`] : []),
+    ...(assumes.length ? [`The values assume ${listed(assumes)}.`] : []),
+    ...(without.length ? [`Black Book takes off about ${listed(without.map((o, i) => `${usd(o.amount)} ${i ? '' : 'for a vehicle '}without ${o.name}`))}.`] : []),
+  ];
+}
+
+/** The provider's model answers "Liens" with yes for any lien, impound or theft record of the National Vehicle
+ *  Service, and doesn't look at the titles (checked on 22 reports). Without a word the table contradicts our records. */
+function liensNote(h: VehicleHistory): string[] {
+  const said = counted(h, 'Liens');
+  const others = [h.impounds.length > 0 && 'an impound', h.thefts.length > 0 && 'a theft'].filter((x): x is string => !!x);
+  const titles = h.titleEntries.some((t) => t.lien);
+  if (said === 'Yes' && !h.liens.length && others.length) return [`“Liens: Yes” stands for ${listed(others)} record here. The model counts liens, impounds and thefts as one${titles ? '. Titles in this report also report a lien, so ask for a lien release.' : ', and no lien record came with this report.'}`];
+  if (said === 'No' && titles) return ['“Liens: No” only means that the National Vehicle Service has no lien record. Titles in this report do report a lien, so ask for a lien release.'];
+  return [];
+}
+
 /** What a reader has to know about the records of a section. */
-function notesOf(h: VehicleHistory, is: { warranty: WarrantyRow[]; start: Day | null; grave: boolean; drop: boolean; repeat: boolean }): HistoryModel['notes'] {
+function notesOf(h: VehicleHistory, is: { warranty: WarrantyRow[]; start: Day | null; grave: boolean; drop: boolean; repeat: boolean; compare: boolean }): HistoryModel['notes'] {
   const statuses = [...new Set(h.auctions.map((a) => a.status))].filter((s) => SALE_STATUS[s]);
   const aftermarket = h.recalls.filter(isAftermarketRecall).length;
   // The provider's model can count something that it doesn't send as a record.
@@ -806,11 +858,13 @@ function notesOf(h: VehicleHistory, is: { warranty: WarrantyRow[]; start: Day | 
     sales: [
       ...statuses.map((s) => `“${s}”: ${lower(SALE_STATUS[s])}`),
       ...(h.auctions.some((a) => a.cashValue) ? ['“Actual cash value” is what the seller, often an insurer, said the vehicle was worth before the damage.'] : []),
+      ...(h.auctions.some((a) => a.recommendedBid) ? ['“Recommended bid” is what the listing suggested to bidders. It is not an appraisal.'] : []),
     ],
     photos: [`The photos were taken for the auction ${h.auctions.length > 1 ? 'listings' : 'listing'} and show the vehicle as it was at that time.`],
     odometer: [
       ...(is.drop ? ['A lower reading can be a typing mistake, a replaced odometer or a rollback. Ask the seller to explain it, and compare service records.'] : []),
-      ...(is.repeat ? ['A new title is sometimes issued with the mileage of the title before it, so a repeated reading is not a rollback by itself.'] : []),
+      ...(is.repeat ? ['A new title is sometimes issued with the mileage of the title before it, so a repeated reading does not prove a rollback. It does not rule one out either: compare service records and the wear on the vehicle.'] : []),
+      ...(is.compare ? [`For comparison: the average gasoline vehicle in the US is driven around ${thousands(TYPICAL_YEAR)} miles a year (EPA).`] : []),
     ],
     owners: later ? [`After the last owner on this list got it, the vehicle was with an insurer, a salvage business or an auction (${dateText(later)}), so it may have changed hands since.`] : [],
     theft: ['The date is the last change to the record, not always the day of the theft. NICB VINCheck (nicb.org/vincheck) is a free second check.'],
@@ -820,14 +874,19 @@ function notesOf(h: VehicleHistory, is: { warranty: WarrantyRow[]; start: Day | 
       ...(aftermarket ? [`${countText(aftermarket, 'recall concerns', 'recalls concern')} parts or accessories that were sold separately, such as replacement headlights, and only ${aftermarket === 1 ? 'matters' : 'matter'} if they were fitted to this vehicle.`] : []),
     ],
     value: h.values
-      ? [`Values for a ${h.values.of}${h.values.date ? `, published ${dateText(h.values.date)}` : ''}.${otherVersion(h) ? ` This vehicle was decoded as ${h.vehicle.trim}, so these values can be too high or too low.` : ''} They are not adjusted for this vehicle’s mileage, condition or region.${is.grave ? ' A vehicle with a branded title or a salvage history is usually worth less.' : ''}`]
+      ? [...valueNotes(h.values), `Values for a ${h.values.of}${h.values.msrp ? ` (MSRP ${usd(h.values.msrp)} when new)` : ''}${h.values.date ? `, published ${dateText(h.values.date)}` : ''}.${otherVersion(h) ? ` This vehicle was decoded as ${h.vehicle.trim}, so these values can be too high or too low.` : ''} They are not adjusted for this vehicle’s mileage, condition or region.${is.grave ? ' A vehicle with a branded title or a salvage history is usually worth less.' : ''}`]
       : [],
     warranty: [
       `${is.start ? `Counted from ${monthText(is.start)}, the first title, owner or mileage on record. ` : 'The records do not show when the first owner got the vehicle. '}Whether a warranty still applies is up to the manufacturer${is.grave ? ', and a salvage, junk or total-loss history can end it' : ''}. Ask a dealer of the brand with the VIN.`,
+      ...(is.warranty.some((w) => w.by) ? ['Our two sources name different limits for this vehicle, so both are shown.'] : []),
     ],
+    specs: otherVersion(h)
+      ? [`Details from Black Book are for a ${h.values!.of}. They also fill in what the VIN decoder leaves out. This vehicle was decoded as ${h.vehicle.trim}, so they can differ from it.`]
+      : [],
     grade: [
       `The grade rates the records, from A (best) to F. It is a model’s opinion and says nothing about the vehicle’s condition today.${is.grave ? ' It does not outweigh the problems listed in this report.' : ''}`,
       ...(unseen.length ? [`It counts ${listed(unseen)}, which no record in this report shows. Ask the seller about it.`] : []),
+      ...liensNote(h),
     ],
   };
   return notes;
@@ -861,7 +920,7 @@ function verdictOf(
   if (is.salvage) return { tone: 'bad', title: 'This vehicle has a salvage history', text: inspect };
   if (is.mileage) return { tone: 'bad', title: 'The mileage on record does not add up', text: 'Compare service records and the wear on the vehicle with the readings below, and ask the seller to explain the difference.' };
   if (m.findings.some((f) => f.tone === 'bad')) return { tone: 'bad', title: 'Problems are on record for this vehicle', text: inspect };
-  const open = m.findings.filter((f) => f.to !== 'recalls');
+  const open = m.findings.filter((f) => f.to !== 'recalls' && !f.minor);
   if (gaps.length) {
     return {
       tone: 'warn', title: 'Part of this report is not available',
@@ -877,7 +936,7 @@ function verdictOf(
   }
   return {
     tone: 'ok', title: 'No major problems reported',
-    text: `${m.findings.length ? 'Check the safety recalls below. ' : ''}The records we checked show no title brand, total loss, theft or mileage problem. That is not proof that nothing happened, so have the vehicle inspected before you buy.`,
+    text: `${m.findings.some((f) => f.to === 'recalls') ? 'Check the safety recalls below. ' : ''}The records we checked show no title brand, total loss, theft or mileage problem. That is not proof that nothing happened, so have the vehicle inspected before you buy.`,
   };
 }
 
@@ -898,7 +957,10 @@ function stepsOf(m: HistoryModel, is: { offRoad?: BrandRecord; doubt: boolean })
     add('Ask what happened.', 'Ask for photos from before the repair, the repair invoices and the paperwork behind the title brand or salvage record.');
     add('Call your insurer before you buy.', 'Ask whether it will cover this vehicle, and for how much.');
   }
-  if (m.damage.length) add('Have the body checked.', `Ask a body shop to look for old repairs and hidden damage (on record: ${m.damage.slice(0, 3).map((d) => lower(d.text)).join(', ')}).`);
+  const water = m.damage.filter((d) => /flood|water/i.test(d.text));
+  const other = m.damage.filter((d) => !water.includes(d));
+  if (water.length) add('Have it checked for water damage.', `Ask a mechanic to look for rust, mud and damp under the carpet and in the lights, and for faults in the wiring, the airbags and the brakes (on record: ${water.map((d) => lower(d.text)).join(', ')}).`);
+  if (other.length) add('Have the body checked.', `Ask a body shop to look for old repairs and hidden damage (on record: ${other.map((d) => lower(d.text)).join(', ')}).`);
   if (h.liens.length) add('Get the lien released.', `Ask ${listed([...new Set(h.liens.map((l) => l.holder).filter(Boolean))].slice(0, 2)) || 'the lender'} for written proof that the loan is paid off before you hand over money.`);
   else if (h.titleEntries.some((t) => t.lien)) add('Ask about the loan.', 'A lender was noted on at least one title. Ask the seller for the lien release if the current title still names a lender.');
   if (h.impounds.length) add('Ask about the impound.', 'Ask the seller for papers that show the vehicle was released and nothing is owed.');

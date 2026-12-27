@@ -12,10 +12,9 @@
  */
 export const REPORT_SANDBOX = 'allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox';
 
-/** `original` asks for the provider's own PDF, whichever design is on. */
-export function reportUrl(kind: 'html' | 'pdf', vin: string, sessionId?: string, original = false): string {
+export function reportUrl(kind: 'html' | 'pdf', vin: string, sessionId?: string): string {
   const query = new URLSearchParams({ vin });
   if (sessionId) query.set('session_id', sessionId);
-  if (original) query.set('design', 'original');
+  if (kind === 'html') query.set('frame', '1'); // asked for by our own page, see /api/report/html
   return `/api/report/${kind}?${query}`;
 }

@@ -6,8 +6,7 @@
 // - A date at midnight UTC is that calendar day. (ClearVin's page prints it one day early.)
 // - `brandsInformation` lists every NMVTIS brand. One with a `record` was reported for this car;
 //   `brandsRecordCount` can be too high.
-// - There is no list of accidents. ClearVin's page says "Accident & Damage: 0" on every report,
-//   also for a total loss, so our report never says "no accidents".
+// - There is no list of accidents, not even for a total loss, so our report never says "no accidents".
 // - A key that is absent was not supplied (`missing`). null, [] or {} means: nothing reported.
 // - Auctions with a mileage of 0 had none on record, so a 0 is left out.
 
@@ -191,21 +190,26 @@ const inspectionsOf = (v: unknown): InspectionRecord[] =>
 /** A reading to compare with others, also when it was sent in kilometres. */
 const inMiles = (r: { miles?: number; approx?: number }): number | undefined => r.miles ?? r.approx;
 
-/** Every reading, oldest first. One that only an inspection or a title entry has is added. */
+/** Every reading, oldest first. The provider's list names a mileage once, with one day. The other days on
+ *  which an inspection, a motor vehicle department, an auction or an offer had it are added. */
 function odometerOf(v: unknown, more: { date: string; place: string; source: string; miles?: number; approx?: number; mileage?: string; what: string }[]): OdometerRecord[] {
   const list = rows(v).map((r): OdometerRecord => ({
     date: day(r.date), ...reading(r.mileage ?? r.odometer, r.unitCode ?? r.odometerUnit),
     source: source(r.source || r.dataSource), place: place(r.location), event: together(events(r.details)), ...(r.isError === true && { doubtful: true as const }),
   })).filter((r) => r.mileage);
-  const known = new Set(list.map(inMiles));
+  const key = (r: { date: string; miles?: number; mileage?: string }) => `${r.date}|${r.miles ?? r.mileage}`;
+  const known = new Set(list.map(key));
+  const numbers = new Set(list.map(inMiles));
+  const wrong = new Set(list.filter((r) => r.doubtful).map(inMiles)); // the source's doubt is about the mileage, on any day
   for (const m of more) {
     const n = inMiles(m);
-    if (n === undefined) continue;
-    // The provider's list names a mileage once. The same one after a higher one is new: the mileage went down.
-    const back = known.has(n) && list.some((r) => r.date && r.date < m.date && (inMiles(r) ?? 0) > n && list.every((s) => inMiles(s) !== n || s.date < r.date));
-    if (known.has(n) && !back) continue;
-    known.add(n);
-    list.push({ date: m.date, miles: m.miles, ...(m.approx && { approx: m.approx }), mileage: m.mileage || miles(m.miles), source: m.source, place: m.place, event: m.what });
+    if (n === undefined || known.has(key(m)) || (!m.date && numbers.has(n))) continue;
+    known.add(key(m));
+    numbers.add(n);
+    list.push({
+      date: m.date, miles: m.miles, ...(m.approx && { approx: m.approx }), mileage: m.mileage || miles(m.miles), source: m.source, place: m.place, event: m.what,
+      ...(wrong.has(n) && { doubtful: true as const }),
+    });
   }
   return byDate(list);
 }
@@ -222,16 +226,27 @@ function withTitles(list: OdometerRecord[], titles: TitleRecord[]): OdometerReco
   return byDate([...list, ...more].sort((a, b) => (inMiles(a) ?? 0) - (inMiles(b) ?? 0)));
 }
 
-function ownersOf(v: unknown, readings: Pick<OdometerRecord, 'date' | 'miles' | 'doubtful'>[]): OwnerRecord[] {
+type Reading = Pick<OdometerRecord, 'date' | 'miles' | 'doubtful'>;
+const monthOf = (date: string): number => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+function ownersOf(v: unknown, readings: Reading[], deeds: Reading[]): OwnerRecord[] {
   const list = rows(v).sort((a, b) => (above0(a.owner) ?? 0) - (above0(b.owner) ?? 0)); // the time of one ends where the next one's begins
   const from = list.map((o) => day(o.ownedFrom || obj(o.period).from).slice(0, 7));
   const count = (n: unknown, unit: string) => (above0(n) ? `${str(n)} ${unit}${Number(n) === 1 ? '' : 's'}` : '');
+  const good = (r: Reading) => r.miles !== undefined && !r.doubtful && !!r.date;
+  const soon = (date: string, month: string) => monthOf(date) - monthOf(month) <= 2;
+  // The title that comes with each sale. It has the seller's last mileage, and can be issued up to two months later.
+  const sales = from.map((month) => (month ? byDate(deeds.filter((r) => good(r) && r.date.slice(0, 7) >= month))[0] : undefined)).map((r, i) => (r && soon(r.date, from[i]) ? r : undefined));
   return list.map((o, i) => {
     const period = obj(o.period);
     const total = obj(period.total);
-    // The highest reading from the month this owner bought the car until the month the next one did: the title that comes
-    // with a sale has the seller's last mileage, and a later title can repeat an old one.
-    const mine = from[i] ? readings.filter((r) => r.miles !== undefined && !r.doubtful && r.date.slice(0, 7) >= from[i] && !(from[i + 1] && r.date.slice(0, 7) > from[i + 1])).map((r) => r.miles!) : [];
+    // The highest reading from the month this owner bought the car until the month the next one did, with the title of
+    // that sale. The figures he bought it with (title and auction) say nothing about his own time, so for a past owner
+    // they don't count.
+    const next = from[i + 1];
+    const [bought, sold] = [sales[i], sales[i + 1]];
+    const mine = from[i]
+      ? [...readings.filter((r) => good(r) && r.date.slice(0, 7) >= from[i] && !(next && (r.date.slice(0, 7) > next || (bought && r.miles! <= bought.miles! && soon(r.date, from[i]))))), ...(sold ? [sold] : [])].map((r) => r.miles!)
+      : [];
     return {
       number: above0(o.owner) ?? i + 1,
       current: /current/i.test(str(o.ownerStatus)) || (i === list.length - 1 && !period.to),
@@ -252,20 +267,33 @@ const CONDITION: Record<string, string> = {
   'run & drive verified': 'Run and drive', 'run & drive': 'Run and drive', 'vehicle starts': 'Engine starts', default: '', yes: '',
 };
 
+/** "6.6L  8", 8, "Rear Wheel Drive", "GAS" → "6.6L, 8 cylinders, rear wheel drive, gas" */
+function listedEngine(a: Obj): string {
+  const n = above0(a.cylinders);
+  // "U U" and "Unknown" say nothing.
+  const [engine, drive, fuel] = [a.engine, a.drive, a.fuel].map((v) => str(v).replace(/\s+/g, ' ').replace(/^(?:(?:[A-Z] )*[A-Z]|unknown|n\/?a|none)$|,$/i, ''));
+  const all = [
+    n ? engine.replace(new RegExp(` ${n}$`), '') : engine, n && !new RegExp(`[A-Z]-?${n}\\b`).test(engine) ? `${n} cylinders` : '',
+    /^\w{2,3}$/.test(drive) ? drive : drive.toLowerCase().replace(/\bw\/ ?/, 'with ').replace(/\bdrv\b/, 'drive'), fuel.toLowerCase(),
+  ].filter(Boolean).join(', ');
+  return all && all[0].toUpperCase() + all.slice(1);
+}
 function auctionsOf(v: unknown): AuctionRecord[] {
   const list = rows(v).map((a): AuctionRecord => {
     const document = str(a.own_doc);
     const [stateCode, rest] = STATES.has(document.slice(0, 2).toUpperCase()) && document[2] === ' ' ? [document.slice(0, 2).toUpperCase(), document.slice(3)] : ['', document];
+    const issued = document && !stateCode ? state(a.title_state) : '';
     const condition = str(a.condition).toLowerCase();
     const status = str(a.sale_status).toLowerCase();
     return {
       house: HOUSES[str(a.vendor).toLowerCase()] ?? (named(a.vendor) || 'Salvage auction'), lot: str(a.auctionId),
       listed: day(a.announced_at_auction), date: day(a.date || a.sale_date || a.announced_at_auction), place: place(a.location),
       document: document ? [stateCode, named(rest)].filter(Boolean).join(' ') : a.title_state ? `${state(a.title_state)} title` : '',
+      ...(issued && { documentState: issued }), recommendedBid: above0(a.recommended_bid),
       damage: [a.primary_damage, a.secondary_damage].map((d) => sentence(val(d)).replace(/^(?:all over|overall)$/i, 'All over the vehicle')).filter((d) => d && d !== 'Unknown'),
       condition: CONDITION[condition] ?? sentence(condition), status: SALE_STATUS[status] ?? sentence(status),
       price: above0(a.sale_price), cashValue: above0(a.acv), repairCost: above0(a.repair_cost), miles: above0(a.odometer),
-      mileageStatus: sentence(a.odometer_status), seller: named(a.seller), color: sentence(a.color),
+      mileageStatus: sentence(a.odometer_status), seller: named(a.seller), color: sentence(a.color), engine: listedEngine(a),
       photos: (Array.isArray(a.images) ? a.images : []).map(str).filter((u) => /^https:\/\/\S+$/i.test(u)),
     };
   });
@@ -314,14 +342,33 @@ const recallsOf = (v: unknown): RecallRecord[] =>
 
 function valuesOf(b: Obj): MarketValues | null {
   const row = (kind: MarketValues['rows'][number]['kind'], key: string, about: string) => ({
-    kind, about, clean: above0(b[`adjusted_${key}_clean`]), average: above0(b[`adjusted_${key}_avg`]), rough: above0(b[`adjusted_${key}_rough`]),
+    kind, about, extraClean: above0(b[`adjusted_${key}_xclean`]),
+    clean: above0(b[`adjusted_${key}_clean`]), average: above0(b[`adjusted_${key}_avg`]), rough: above0(b[`adjusted_${key}_rough`]),
   });
   const all = [
     row('Retail', 'retail', 'What a dealer would ask'), row('Trade-in', 'tradein', 'What a dealer would give on a trade-in'),
     row('Wholesale', 'whole', 'What dealers pay each other'),
   ].filter((r) => r.clean || r.average || r.rough);
   const of = [str(b.model_year), named(b.make), named(b.model), val(b.series)].filter(Boolean).join(' ');
-  return all.length ? { date: day(b.publish_date), of, version: val(b.series), rows: all } : null;
+  const counted = optionsOn(b).map((o) => ({ name: str(o.name), amount: Number(o.avg) })).filter((o) => Number.isFinite(o.amount) && o.amount !== 0);
+  // "w/o Leather", -800: found on no car by its VIN, but the values take it for granted.
+  const without = rows(b.add_deduct_list).filter((o) => /^w\/o /i.test(str(o.name)) && !/^y/i.test(str(o.auto)) && Number(o.avg) < 0)
+    .map((o) => ({ name: partName(str(o.name).slice(4)), amount: -Number(o.avg) }));
+  return all.length
+    ? { date: day(b.publish_date), of, version: val(b.series), rows: all, counted, msrp: above0(b.msrp), assumes: val(b.price_includes).split(' ').filter(Boolean).map((c) => INCLUDES[c.toUpperCase()] ?? `“${c}”`), without }
+    : null;
+}
+/** Black Book's codes for what its values include, as they agree with its own lists of extras ("w/o Leather")
+ *  and with the decoder's equipment. */
+const INCLUDES: Record<string, string> = {
+  AC: 'air conditioning', AT: 'an automatic transmission', LTH: 'leather', SR: 'a sunroof', NAV: 'navigation', EW: 'power windows', ES: 'power seats',
+  '4CY': 'a four-cylinder engine', '6CY': 'a six-cylinder engine', '8CY': 'an eight-cylinder engine',
+};
+/** "Auto Trans" → "an automatic transmission", "3rd Seat" → "a third row of seats" */
+function partName(v: string): string {
+  const known: Record<string, string> = { 'auto trans': 'an automatic transmission', '3rd seat': 'a third row of seats', 'rear ac': 'rear air conditioning', sunroof: 'a sunroof', 'panoramic sunroof': 'a panoramic sunroof' };
+  const t = v.toLowerCase();
+  return known[t] ?? t;
 }
 
 function warrantyOf(d: Obj, b: Obj): WarrantyRecord[] {
@@ -334,16 +381,22 @@ function warrantyOf(d: Obj, b: Obj): WarrantyRecord[] {
       miles: above0(far), months: months || undefined,
     };
   };
+  /** Both, when Black Book names other limits than the decoder. "12-year/Limited-mile" has a distance nobody can read. */
+  const two = (name: string, distance: unknown, time: unknown, other: unknown): (WarrantyRecord | null)[] => {
+    const [own, theirs] = [row(name, val(distance), val(time)), book(name, other)];
+    const differs = !!own && !!theirs && ((!!theirs.months && theirs.months !== own.months) || (!!theirs.distance && theirs.distance !== own.distance));
+    return differs ? [own, { ...theirs, by: 'Black Book' }] : [own ?? theirs];
+  };
   /** "5-year/60,000-mile, Limited", Black Book's way to write a warranty. */
   const book = (name: string, v: unknown) => {
     const [time, distance = ''] = val(v).split('/');
     return row(name, distance, time);
   };
   return [
-    row('Basic', val(d.basicDistance), val(d.basicDuration)) ?? book('Basic', b.basic_warranty ?? b.bumper_to_bumper_warranty),
-    row('Powertrain', val(d.powertrainDistance), val(d.powertrainDuration)) ?? book('Powertrain', b.powertrain_warranty),
-    row('Rust', val(d.rustDistance), val(d.rustDuration)) ?? book('Rust', b.anti_corrosion_warranty),
-    book('Hybrid or electric system', b.hybrid_warranty), book('Roadside assistance', b.road_assist_warranty),
+    ...two('Basic', d.basicDistance, d.basicDuration, b.basic_warranty ?? b.bumper_to_bumper_warranty),
+    ...two('Powertrain', d.powertrainDistance, d.powertrainDuration, b.powertrain_warranty),
+    ...two('Rust', d.rustDistance, d.rustDuration, b.anti_corrosion_warranty),
+    book(/battery/i.test(val(b.hybrid_warranty)) ? 'Hybrid or electric battery' : 'Hybrid or electric system', b.hybrid_warranty), book('Roadside assistance', b.road_assist_warranty),
   ].filter((w): w is WarrantyRecord => !!w);
 }
 
@@ -382,20 +435,54 @@ const engineOf = (d: Obj, b: Obj) => (val(d.engine) || val(b.engine_description)
 /** "SEDAN 4-DR" → "Sedan 4-door" */
 const bodyStyle = (v: unknown) => sentence(val(v)).replace(/\b(\d)-dr\b/g, '$1-door').replace(/\b(?:suv|mpv|cuv)\b/gi, (w) => w.toUpperCase());
 
+/** Black Book gives torque without a unit. It is lb-ft, except where that would mean more power than the engine
+ *  has ("400 @ 5000" beside "306 @ 5800"): then it can only be newton-metres. */
+function torqueOf(b: Obj): string {
+  const [hp, torque] = [b.base_hp, b.torque].map((v) => val(v).match(/^([\d.]+) ?@ ?(\d+)$/)?.slice(1).map(Number));
+  return atRpm(b.torque, hp && torque && (torque[0] * torque[1]) / 5252 > hp[0] * 1.03 ? 'Nm' : 'lb-ft');
+}
+/** "8" and "A" → "8-Speed Automatic", the way the decoder writes it. */
+const gearsOf = (b: Obj): string => (above0(b.num_gears) && /^[am]$/i.test(val(b.transmission)) ? `${val(b.num_gears)}-Speed ${/^a/i.test(val(b.transmission)) ? 'Automatic' : 'Manual'}` : '');
+/** The transmission for the short list on page 1. When Black Book knows another one than the decoder, only what is sure. */
+function transmissionOf(d: Obj, b: Obj): string {
+  const all = val(d.transmissionLong).split(/\s*\|\s*/).filter(Boolean);
+  const other = gearsOf(b);
+  if (!other || !all.length || all.includes(other)) return all.join(' or ') || other;
+  const kinds = [...new Set([...all, other].map((t) => t.replace(/^\d+-speed /i, '')))];
+  return kinds.length > 1 ? all.join(' or ') : sentence(kinds[0]);
+}
+/** The litres of "3.2L V6 FSI DOHC". */
+const litres = (v: unknown): string => val(v).match(/^(\d+\.\d) ?L\b/i)?.[1] ?? '';
+
+/** The priced options that Black Book found on this car by its VIN. */
+const optionsOn = (b: Obj): Obj[] => rows(b.add_deduct_list).filter((o) => /^y/i.test(str(o.auto)) && str(o.name));
+/** One of them is another engine ("Duramax Diesel"): Black Book's power, payload and towing are then those of the standard one. */
+const otherEngine = (b: Obj): boolean => optionsOn(b).some((o) => ENGINE.test(str(o.name)) && !NO_ENGINE.test(str(o.name)));
+const ENGINE = /diesel|duramax|cummins|power ?stroke|hemi|eco ?boost|turbo|supercharg|hybrid|engine|\b\d{1,2}[- ]?cyl|\b[vihw]-?(?:[2-8]|1[0-6])\b|\b\d\.\d ?(?:l|t|liter)\b/i;
+const NO_ENGINE = /wheel|badge|emblem|heater|cover|start|brake|sound/i;
+/** "Side Curtain; Supplemental Restraint System" → "Side curtain; supplemental restraint system" */
+const inWords = (v: unknown): string => sentence(val(v)).replace(/\b(?:gps|dvd|cd|hdd)\b/gi, (w) => w.toUpperCase());
+
 /** The decoder and Black Book can name another size for a version: then both. "P" and "LT" are kinds of tire, not sizes. */
 const tiresOf = (a: string, b: string) => (a && b && !a.includes(b.replace(/^(?:P|LT)/, '')) ? `${a} or ${b}` : a || b);
 
 function specsOf(d: Obj, b: Obj): SpecGroup[] {
   const battery = /kwh/i.test(val(b.engine_displacement));
   // An electric car's figure is miles per gallon equivalent.
-  const mpg = (v: unknown) => inches(v).replace(/ mpg$/, /^electric$/i.test(val(b.fuel_type)) ? ' MPGe' : ' mpg');
+  const perGallon = /^electric$/i.test(val(b.fuel_type)) ? ' MPGe' : ' mpg';
+  const mpg = (v: unknown, book: unknown) => inches(v).replace(/ mpg$/, perGallon) || standard(amount(book, perGallon));
+  // What the decoder leaves out, Black Book can have. It writes figures without their unit.
+  const amount = (v: unknown, unit: string) => (above0(v) ? `${val(v).replace(/\.0+$/, '').replace(/^\d{4,}$/, (n) => thousands(Number(n)))}${unit}` : '');
+  const other = otherEngine(b);
+  const standard = (figure: string) => (figure && other ? `${figure} with the standard engine` : figure);
   const groups: [string, [string, string][]][] = [
     ['Engine and drive', [
-      ['Engine', engineOf(d, b)], ['Fuel', val(b.fuel_type)], ['Horsepower', atRpm(b.base_hp, 'hp')],
-      ['Torque', atRpm(b.torque, 'lb-ft')], ['Cylinders', above0(b.cylinders) ? val(b.cylinders) : ''],
-      [battery ? 'Battery' : 'Displacement', val(b.engine_displacement).replace(/^([\d.]+)L$/, '$1 L')], ['Transmission', either(d.transmissionLong)],
-      ['Drive', val(b.drivetrain) || val(d.driveline)], ['Fuel economy, city', mpg(d.cityMileage)], ['Fuel economy, highway', mpg(d.highwayMileage)],
-      ['Fuel tank', inches(d.fuelTank)],
+      ['Engine', engineOf(d, b)], ['Fuel', val(b.fuel_type)], ['Horsepower', standard(atRpm(b.base_hp, 'hp'))],
+      ['Torque', standard(torqueOf(b))], ['Cylinders', above0(b.cylinders) ? val(b.cylinders) : ''],
+      // The Audi 3.2 is "3.1L" to the decoder. Then only Black Book's own group says "3.2L".
+      [battery ? 'Battery' : 'Displacement', litres(d.engine) && litres(d.engine) !== litres(b.engine_displacement) ? '' : val(b.engine_displacement).replace(/^([\d.]+)L$/, '$1 L')], ['Transmission', either(d.transmissionLong)],
+      ['Drive', val(b.drivetrain) || val(d.driveline)], ['Fuel economy, city', mpg(d.cityMileage, b.city_mpg)], ['Fuel economy, highway', mpg(d.highwayMileage, b.hwy_mpg)],
+      ['Fuel tank', inches(d.fuelTank) || standard(amount(b.fuel_cap, ' gal'))],
     ]],
     ['Chassis', [
       ['Brakes', both(val(d.frontBrakeType), val(d.rearBrakeType))], ['Anti-lock brakes', either(d.antiBrakeSystem)], ['Steering', chassis(d.steeringType)],
@@ -415,7 +502,16 @@ function specsOf(d: Obj, b: Obj): SpecGroup[] {
     ]],
     ['Weight and towing', [
       ['Curb weight', [...new Set([pounds(d.curbWeightAutomatic) && `${pounds(d.curbWeightAutomatic)}${val(d.curbWeightManual) ? ' (automatic)' : ''}`, pounds(d.curbWeightManual) && `${pounds(d.curbWeightManual)}${val(d.curbWeightAutomatic) ? ' (manual)' : ''}`])].filter(Boolean).join(', ')],
-      ['Gross weight rating', upTo(d.standardGvwr, d.maximumGvwr)], ['Payload', upTo(d.standardPayload, d.maximumPayload)], ['Towing', upTo(d.standardTowing, d.maximumTowing)],
+      ['Gross weight rating', upTo(d.standardGvwr, d.maximumGvwr)], ['Payload', upTo(d.standardPayload, d.maximumPayload) || standard(amount(b.payload_cap, ' lb'))],
+      ['Towing', upTo(d.standardTowing, d.maximumTowing) || standard(amount(b.tow_cap, ' lb'))],
+    ]],
+    // The decoder can say otherwise about one of these, so this group names its source.
+    ['Listed by Black Book', [
+      ['MSRP', above0(b.msrp) && money(d.msrp).replace(/\D/g, '') !== str(b.msrp) ? `$${thousands(above0(b.msrp)!)}` : ''], ['Vehicle class', val(b.class_name)], ['Model number', (Array.isArray(b.model_number_list) ? b.model_number_list : []).map(val).filter(Boolean).join(' or ')],
+      ['Engine', battery ? '' : val(b.engine_description)], ['Transmission', gearsOf(b) === either(d.transmissionLong) ? '' : gearsOf(b)],
+      ['Sunroof', inWords(b.moon_sunroof)], ['Navigation', inWords(b.navigation)], ['Entertainment', inWords(b.entertain)], ['Airbags', inWords(b.airbags)],
+      ['Seat type', inWords(b.seats)], ['Fuel delivery', other ? '' : FUEL_DELIVERY[val(b.fuel_delivery).toUpperCase()] ?? inWords(b.fuel_delivery)],
+      ['Turbocharger', /turbo/i.test(val(b.engine_turbocharged)) ? 'Yes' : ''], ['Supercharger', /super/i.test(val(b.engine_turbocharged)) ? 'Yes' : ''],
     ]],
     ['When new', [
       ['MSRP', money(d.msrp)], ['Dealer invoice', money(d.invoice)], ['Destination charge', money(d.destinationCharge)], ['Made in', named(d.madeIn)],
@@ -426,6 +522,9 @@ function specsOf(d: Obj, b: Obj): SpecGroup[] {
     .map(([title, all]) => ({ title, rows: all.filter(([, value]) => value).map(([label, value]) => ({ label, value })) }))
     .filter((g) => g.rows.length);
 }
+const FUEL_DELIVERY: Record<string, string> = {
+  MPI: 'Multi-point injection', SMPI: 'Sequential multi-point injection', SFI: 'Sequential fuel injection', EFI: 'Electronic fuel injection',
+};
 const money = (v: unknown) => val(v).replace(/\s*USD$/i, '').replace(/^\$0$/, '');
 /** Standard and maximum: one figure when they are the same. */
 function upTo(standard: unknown, maximum: unknown): string {
@@ -476,12 +575,14 @@ const nvsRows = (nvs: Obj, name: RegExp): Obj[] => {
   return [...new Map(all.map((r) => [JSON.stringify(r), r])).values()];
 };
 
-/** What keeps this answer from being shown as our own report. '' when it is fit. */
+/** What keeps this answer from being shown as our own report. '' when it is fit. A part that didn't come is
+ *  no reason: our report says "Not available" there, and its first page says so too. */
 export function cannotMap(report: unknown): string {
   if (!isObj(report)) return 'the answer has no report data';
-  if (!isObj(report.nmvtis) || !Array.isArray(report.nmvtis.brandsInformation)) return 'the report has no NMVTIS data';
-  if (!val(obj(report.decoder).make) && !val(obj(report.blackbook).make)) return 'the report names no vehicle';
-  return '';
+  const missing = missingParts(report);
+  if (!missing.includes('titles')) return '';
+  if (!val(obj(report.decoder).make) && !val(obj(report.blackbook).make)) return 'the report has neither titles nor the name of the vehicle';
+  return missing.length > 4 ? 'most parts of the report are missing' : '';
 }
 
 /** Two lists are null when there is nothing to report. The other parts are always lists, also when they are empty. */
@@ -516,7 +617,7 @@ export function mapClearvinReport(vin: string, reportId: string, madeOn: string,
   const odometer = odometerOf(r.odometer, [
     ...inspections.map((i) => ({ ...i, what: together(i.results) })),
     ...titleEntries.map((t) => ({ ...t, what: together(t.events) })),
-    ...auctions.map((a) => ({ ...a, source: SOURCES['auto auction'], what: '' })),
+    ...auctions.map((a) => ({ ...a, source: SOURCES['auto auction'], what: a.mileageStatus && !/^actual$/i.test(a.mileageStatus) ? `Listed as “${a.mileageStatus.toLowerCase()}”` : '' })),
     ...listings.map((l) => ({ ...l, source: l.what, place: '', what: '' })),
   ]);
   const titles = titlesOf(nmvtis);
@@ -525,7 +626,7 @@ export function mapClearvinReport(vin: string, reportId: string, madeOn: string,
     vin, reportId, madeOn: day(madeOn), missing: missingParts(r),
     vehicle: {
       year: val(d.year) || val(b.model_year), make: val(d.make) || named(b.make), model: val(d.model) || named(b.model), trim: val(d.trim) || val(b.series),
-      body: bodyStyle(d.style || b.style), engine: engineOf(d, b), transmission: either(d.transmissionLong),
+      body: bodyStyle(d.style || b.style), engine: engineOf(d, b), transmission: transmissionOf(d, b),
       drive: val(b.drivetrain) || val(d.driveline), fuel: val(b.fuel_type), country: named(val(d.madeIn)),
     },
     grade: gradeOf(r.rating),
@@ -537,7 +638,7 @@ export function mapClearvinReport(vin: string, reportId: string, madeOn: string,
     impounds: byDate(nvsRows(nvs, NVS.impound).map((i) => ({ date: day(i.ImpoundDate ?? i.date), state: state(i.State) }))),
     liens: byDate(nvsRows(nvs, NVS.lien).map((l) => ({ date: day(l.LienDate ?? l.date), holder: named(l.Lienholder) }))),
     titleEntries, auctions, listings, recalls: recallsOf(r.recalls),
-    owners: ownersOf(r.owners, [...withTitles(odometer, titles), ...titleEntries.flatMap((t) => (t.miles === undefined || odometer.some((r) => r.doubtful && r.miles === t.miles) ? [] : [{ date: t.date, miles: t.miles }]))]), inspections, values: valuesOf(b), warranty: warrantyOf(d, b), specs: specsOf(d, b), equipment: equipmentOf(d),
+    owners: ownersOf(r.owners, [...withTitles(odometer, titles), ...titleEntries.flatMap((t) => (t.miles === undefined || odometer.some((r) => r.doubtful && r.miles === t.miles) ? [] : [{ date: t.date, miles: t.miles }]))], [...titles, ...titleEntries]), inspections, values: valuesOf(b), warranty: warrantyOf(d, b), specs: specsOf(d, b), equipment: equipmentOf(d),
     other: Object.entries(nvs)
       .filter(([key, v]) => !Object.values(NVS).some((name) => name.test(key)) && rows(v).length)
       .map(([key, v]) => ({ title: humanizeKey(key), records: rows(v).map(text).filter((f) => f.length) })),

@@ -846,8 +846,10 @@ export class Sheet {
       // one always shows; another that would touch a label already there is left out (the
       // readings are all in the table below the chart).
       const placed: { x: number; y: number; w: number }[] = [];
-      /** Whether the line runs through a label. */
-      const crossed = (cx: number, ty: number, lw: number) =>
+      /** Whether the line or the dot of another reading runs through a label. */
+      const crossed = (cx: number, ty: number, lw: number, own: number) =>
+        at.some(([dx, dy], k) => k !== own && (few || k === 0 || k === newest || points[k].drop || points[k].repeat) && Math.hypot(dx - at[own][0], dy - at[own][1]) > 1
+          && Math.abs(dx - cx) < lw / 2 + 3.5 && dy > ty - 9 && dy < ty + 3.5) ||
         path.some(([bx, by], k) => {
           const [ax, ay] = path[Math.max(0, k - 1)];
           const [from, to] = [Math.max(ax, cx - lw / 2 - 2), Math.min(bx, cx + lw / 2 + 2)];
@@ -863,9 +865,9 @@ export class Sheet {
         const lw = textWidth(label, 'semibold', 7.4);
         let lx = Math.min(Math.max(ax, left + lw / 2 + 2), right + 24 - lw / 2);
         let ly = points[i].drop ? Math.min(ay + 12, base - 2) : ay - 7; // the line comes down to a drop
-        if (clear && crossed(lx, ly, lw)) {
+        if (clear && crossed(lx, ly, lw, i)) {
           const other = [[lx, ay - 7], [lx, ay + 12.5], [ax - lw / 2 - 6, ay - 2], [ax + lw / 2 + 6, ay + 6]].find(
-            ([ox, oy]) => ox - lw / 2 > left && ox + lw / 2 < right + 26 && oy < base - 1 && !crossed(ox, oy, lw),
+            ([ox, oy]) => ox - lw / 2 > left && ox + lw / 2 < right + 26 && oy < base - 1 && !crossed(ox, oy, lw, i),
           );
           if (other) [lx, ly] = other;
           else if (i !== newest && !points[i].drop) continue;

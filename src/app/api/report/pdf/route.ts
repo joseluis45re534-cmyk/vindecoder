@@ -7,6 +7,7 @@ import { PAYMENT_UNCHECKED, verifyReportEntitlement } from '@/lib/report-entitle
 import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
 import { openReport } from '@/lib/clearvin';
 import { ownReport, ownReportPdf } from '@/lib/own-report';
+import { shortError } from '@/lib/short-error';
 
 export const runtime = 'edge';
 
@@ -45,15 +46,13 @@ export async function GET(request: Request) {
   try {
     order = await clearvinReportFor(env, vin, { email, sessionId });
     if (order) {
-      // The page asks for the original when our own PDF didn't arrive (see downloadPdf in UnlockedReport.tsx).
-      const original = url.searchParams.get('design') === 'original';
-      if (original) console.error('[report/pdf] ⚠ ACTION NEEDED: our own PDF did not arrive in the browser (computing time?), sending the original:', vin);
-      const history = original ? null : await ownReport(env, vin, order);
+      const history = await ownReport(env, vin, order);
       if (history) {
         try {
           return pdfFile((await ownReportPdf(history)) as unknown as BodyInit, `carvinlookup-${vin}`);
         } catch (err) {
-          console.error('[report/pdf] ⚠ ACTION NEEDED: our own PDF failed, sending the original:', vin, err);
+          // The page draws our PDF itself then. It takes the original only when its report is the original too.
+          console.error('[report/pdf] ⚠ ACTION NEEDED: our own PDF failed:', vin, shortError(err));
         }
       }
       const pdf = await openReport(env, order.reportId, 'pdf');

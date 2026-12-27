@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import {
   Loader2, FileText, AlertTriangle, Car, Gauge, ShieldCheck, BadgeDollarSign, Gavel, Bell, RefreshCw, CheckCircle2, Download,
   Camera, FlaskConical, ListPlus,
@@ -242,6 +242,7 @@ export default function UnlockedReport({
 }) {
   const [report, setReport] = useState<ReportData | null>(null);
   const [own, setOwn] = useState<{ m: HistoryModel; Summary: Summary } | null>(null);
+  const history = useRef<VehicleHistory | null>(null); // the data of our own report
   const [originalId, setOriginalId] = useState(''); // the number of the provider's original
   const [slow, setSlow] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'retry' | 'error' | 'notfound' | 'signin'>('loading');
@@ -252,27 +253,41 @@ export default function UnlockedReport({
   const downloadPdf = useCallback(async () => {
     setDownloading(true);
     setDlError('');
-    let why = 'Could not get the PDF. Please try again.';
+    let why = 'Could not get the PDF. Please reload this page and try again.';
     try {
-      const kind = (r: Response) => r.headers.get('content-type') ?? '';
-      let res = await fetch(reportUrl('pdf', vin, sessionId));
-      // Our server answers with a PDF or with JSON. Anything else comes from Cloudflare, which ends a request that
-      // computes for too long, as drawing our own PDF can: the provider's original needs no drawing.
-      if (own && !/pdf|json/.test(kind(res))) res = await fetch(reportUrl('pdf', vin, sessionId, true));
-      if (!res.ok || !kind(res).includes('pdf')) {
-        why = ((await res.json().catch(() => null)) as { error?: string } | null)?.error || why;
+      const ours = `carvinlookup-${vin.toUpperCase()}.pdf`;
+      // This page can draw our PDF itself, so it waits 30 seconds at most for the server's answer to begin.
+      const ctrl = new AbortController();
+      const late = history.current ? setTimeout(() => ctrl.abort(), 30_000) : undefined;
+      const res = await fetch(reportUrl('pdf', vin, sessionId), { signal: ctrl.signal }).catch(() => null);
+      clearTimeout(late);
+      let name = /filename="([^"]+)"/.exec(res?.headers.get('content-disposition') ?? '')?.[1] ?? `vehicle-history-report-${vin}.pdf`;
+      let pdf = res?.ok && res.headers.get('content-type')?.includes('pdf') ? await res.blob().catch(() => null) : null;
+      // `typeof window` keeps the drawing code out of our server's copy of this page.
+      if (typeof window !== 'undefined' && history.current && !(pdf && name === ours)) {
+        // Cloudflare ends a request that computes for too long, as drawing our PDF can. This page has all the
+        // report's data, so the browser draws the same PDF.
+        try {
+          const { drawOwnReportPdf } = await import('@/lib/own-report-pdf');
+          pdf = new Blob([(await drawOwnReportPdf(history.current)) as BlobPart], { type: 'application/pdf' });
+          name = ours;
+        } catch (err) {
+          console.error('[report] our own PDF failed:', err);
+          if (own) pdf = null; // the provider's PDF belongs only to the provider's page
+        }
+      }
+      if (!pdf) {
+        why = ((await res?.json().catch(() => null)) as { error?: string } | null)?.error || why;
         throw new Error(why);
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(pdf);
       const link = document.createElement('a');
       link.href = url;
-      // The PDF can be the provider's original although the page is ours, so the answer names the file.
-      link.download = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? `vehicle-history-report-${vin}.pdf`;
+      link.download = name;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000); // Safari can still be reading the file after the click
     } catch {
       setDlError(why);
     } finally {
@@ -313,6 +328,7 @@ export default function UnlockedReport({
           import('@/lib/history-model'), import('@/components/report/history/HistorySummary'), import('@/components/report/history/HistoryReport'),
         ]);
         const { reportId } = d.history;
+        history.current = d.history;
         try {
           const m = historyModel(d.history);
           setOwn({ m, Summary });
@@ -342,7 +358,7 @@ export default function UnlockedReport({
         if (res.status === 402) onUnpaid?.();
       }
     } catch {
-      setMsg('Network error.');
+      setMsg('Network error. If “Retry” doesn’t help, reload this page.');
       setState('error');
     }
   }, [vin, sessionId, owned, onWide, onUnpaid, onNotUsed, toOriginal]);

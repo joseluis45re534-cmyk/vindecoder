@@ -10,6 +10,7 @@
 
 import type { Env } from '@/db';
 import { goodcarBrandImageUrl, type FullReport } from '@/lib/goodcar';
+import { loadPhotos, type PdfPhoto } from '@/lib/own-report-pdf';
 import { isReportPhoto, PHOTO_AGENT } from '@/lib/report-photo';
 import {
   previewVin,
@@ -97,53 +98,8 @@ export function clientReport(report: FullReport): FullReport {
 
 // ---------- Photos for the PDF ----------
 
-export interface PdfPhoto {
-  bytes: Uint8Array;
-  kind: 'jpg' | 'png';
-  /** Where it was loaded from: it tells which auction listing the photo belongs to. */
-  url?: string;
-}
+export type { PdfPhoto } from '@/lib/own-report-pdf';
 
-const MAX_PHOTO_BYTES = 2_500_000;
-const MAX_TOTAL_PHOTO_BYTES = 8_000_000;
-
-async function fetchPhoto(url: string): Promise<PdfPhoto | null> {
-  if (!/^https:\/\//i.test(url)) return null;
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 6000);
-  try {
-    const headers = { Accept: 'image/jpeg,image/png', ...(isReportPhoto(url) && { 'User-Agent': PHOTO_AGENT }) };
-    const res = await fetch(url, { signal: ctrl.signal, headers });
-    const len = Number(res.headers.get('content-length') || 0);
-    if (!res.ok || len > MAX_PHOTO_BYTES) {
-      await res.body?.cancel();
-      return null;
-    }
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    if (bytes.length < 100 || bytes.length > MAX_PHOTO_BYTES) return null;
-    // Trust the bytes, not the content-type: pdf-lib embeds only JPEG and PNG.
-    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { bytes, kind: 'jpg' };
-    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { bytes, kind: 'png' };
-    return null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-/** Downloads up to `max` of the report's photos for the PDF. A photo that fails,
- *  is too big or isn't JPEG/PNG is skipped: photos never block the PDF. */
-export async function loadPdfPhotos(urls: string[], max = 12): Promise<PdfPhoto[]> {
-  const results = await Promise.all(urls.slice(0, max + 3).map(fetchPhoto));
-  // Keep the PDF a sensible download: stop adding photos past ~8 MB in total.
-  const out: PdfPhoto[] = [];
-  let total = 0;
-  for (const [i, p] of results.entries()) {
-    if (!p || out.length >= max) continue;
-    if (total + p.bytes.length > MAX_TOTAL_PHOTO_BYTES) break;
-    total += p.bytes.length;
-    out.push({ ...p, url: urls[i] });
-  }
-  return out;
-}
+/** Downloads up to `max` of the report's photos for the PDF, on our server. */
+export const loadPdfPhotos = (urls: string[], max = 12): Promise<PdfPhoto[]> =>
+  loadPhotos(urls, max, (url): Record<string, string> => (isReportPhoto(url) ? { 'User-Agent': PHOTO_AGENT } : {}), 6000);

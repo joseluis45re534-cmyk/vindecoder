@@ -119,6 +119,14 @@ export async function setReportDesign(env: Partial<Env>, design: ReportDesign): 
   return writeSetting(env, 'report_design', { design });
 }
 
+/** The last time a customer got ClearVin's original although our own design is switched on. */
+export interface OriginalShown { at: string; reportId: string; why: string }
+
+export const getOriginalShown = (env: Partial<Env>): Promise<OriginalShown | null> => readSetting<OriginalShown>(env, 'report_original_shown');
+
+export const noteOriginalShown = (env: Partial<Env>, reportId: string, why: string): Promise<boolean> =>
+  writeSetting(env, 'report_original_shown', { at: new Date().toISOString(), reportId, why: why.slice(0, 300) });
+
 // ---------- Payment credentials ----------
 
 export interface PaymentConfig {

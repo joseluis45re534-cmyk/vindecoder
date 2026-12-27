@@ -134,12 +134,16 @@ export interface AuctionRecord {
   place: string;
   /** The ownership document the car was sold with. */
   document: string;
+  /** The state that issued it, when its name doesn't say so. */
+  documentState?: string;
   /** Primary and secondary damage as listed. */
   damage: string[];
   condition: string;
   /** "Sold", "On minimum bid", "Pure sale" */
   status: string;
   price?: number;
+  /** The bid that the listing recommended. */
+  recommendedBid?: number;
   /** Actual cash value before the loss, as stated by the seller. */
   cashValue?: number;
   repairCost?: number;
@@ -148,6 +152,8 @@ export interface AuctionRecord {
   mileageStatus: string;
   seller: string;
   color: string;
+  /** Engine, drive and fuel in the words of the listing. They can differ from what the VIN decodes to. */
+  engine?: string;
   photos: string[];
 }
 
@@ -208,7 +214,16 @@ export interface MarketValues {
   date: string;
   /** The version the values are for: "2012 Dodge Grand Caravan SXT". */
   of: string;
-  rows: { kind: 'Retail' | 'Trade-in' | 'Wholesale'; about: string; clean?: number; average?: number; rough?: number }[];
+  /** `extraClean` is a condition above "clean". Black Book has none for trade-ins and old cars. */
+  rows: { kind: 'Retail' | 'Trade-in' | 'Wholesale'; about: string; extraClean?: number; clean?: number; average?: number; rough?: number }[];
+  /** Options found on this car whose price the values already count: "Duramax Diesel", 6000. */
+  counted?: { name: string; amount: number }[];
+  /** What Black Book asked for that version when it was new. */
+  msrp?: number;
+  /** Equipment that the values take for granted: "leather", "a sunroof". */
+  assumes?: string[];
+  /** What Black Book takes off for a car without something: "leather", 800. */
+  without?: { name: string; amount: number }[];
 }
 
 /** The manufacturer's original warranty. */
@@ -221,6 +236,8 @@ export interface WarrantyRecord {
   time: string;
   miles?: number;
   months?: number;
+  /** Who lists it, when two sources name different limits: "Black Book". */
+  by?: string;
 }
 
 export interface Field {

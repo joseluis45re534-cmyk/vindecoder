@@ -1,26 +1,41 @@
 // A bought ClearVin report in our own design: opened as data (free) and read into our own report.
 //
-// The buyer has paid, so whenever we can't make our report while the provider's original opens, they
-// get the original page and PDF, and the log says so loudly. Only when the original doesn't open
-// either is it an error, and the page says what to do.
+// The buyer has paid, so when the data can't be read into our report while the provider's original
+// opens, they get the original page and PDF, and /admin/settings and the log say so. Only when the
+// original doesn't open either is it an error, and the page says what to do. A PDF of ours that our
+// server can't draw is no such case: the browser draws it then (own-report-pdf.ts).
 
 import type { Env } from '@/db';
 import { ClearvinError, openReport, openReportData } from '@/lib/clearvin';
 import { cannotMap, mapClearvinReport } from '@/lib/clearvin-report';
 import { lastBoughtReport, type ReportOrder } from '@/lib/clearvin-orders';
+import { drawOwnReportPdf } from '@/lib/own-report-pdf';
 import { loadPdfPhotos } from '@/lib/report-build';
 import { historyModel } from '@/lib/history-model';
-import { getReportDesign, readSettingOrThrow } from '@/lib/settings';
+import { getReportDesign, noteOriginalShown, readSettingOrThrow } from '@/lib/settings';
 import type { HistoryPart, VehicleHistory } from '@/lib/vehicle-history';
 
-/** Photos in the PDF. The web report shows all of them. */
-const PDF_PHOTOS = 12;
+/** The data of a report. One broken connection, or one answer without the data, must not cost the buyer
+ *  our design: it asks again, once. */
+async function dataOf(env: Partial<Env>, vin: string, reportId: string): Promise<unknown> {
+  const started = Date.now();
+  try {
+    const report = await openReportData(env, vin, reportId);
+    if (!cannotMap(report)) return report;
+  } catch (err) {
+    // Only an answer that broke off, or an outage noticed quickly, is worth asking again at once. A refusal
+    // stays one, and nobody should wait twice for a server that doesn't answer.
+    if (err instanceof ClearvinError && err.problem !== 'bad_answer' && (err.problem !== 'outage' || Date.now() - started > 10_000)) throw err;
+  }
+  await new Promise((wait) => setTimeout(wait, 1000));
+  return openReportData(env, vin, reportId);
+}
 
 /** Our version of a report, or an Error that says why there is none. Throws ClearvinError only
  *  when the provider refused the data or didn't answer. */
 async function read(env: Partial<Env>, vin: string, order: Pick<ReportOrder, 'reportId' | 'madeOn'>): Promise<VehicleHistory | Error> {
   try {
-    const report = await openReportData(env, vin, order.reportId);
+    const report = await dataOf(env, vin, order.reportId);
     const why = cannotMap(report);
     return why ? new Error(why) : mapClearvinReport(vin, order.reportId, order.madeOn, report);
   } catch (err) {
@@ -37,20 +52,21 @@ export async function ownReport(env: Partial<Env>, vin: string, order: ReportOrd
     // alone, so see whether the original opens. When it doesn't either, this throws, and the page says so.
     if (!(err instanceof ClearvinError) || err.problem === 'busy') throw err;
     await openReport(env, order.reportId, 'html');
-    return err;
+    if (err.problem !== 'outage') return err;
+    // It opens, so a short outage is over: ask for the data a last time before the buyer sees the original.
+    return read(env, vin, order).catch((last) => {
+      if (last instanceof ClearvinError && last.problem === 'busy') throw last;
+      return err;
+    });
   });
   if (!(history instanceof Error)) return history;
   console.error('[report] ⚠ ACTION NEEDED: our own report could not be made, showing the original:', vin, order.reportId, history.message);
+  await noteOriginalShown(env, order.reportId, history.message);
   return null;
 }
 
-/** Our PDF of a report, with up to 12 of its photos. */
-export async function ownReportPdf(history: VehicleHistory): Promise<Uint8Array> {
-  const urls = history.auctions.flatMap((a) => a.photos);
-  const photos = await loadPdfPhotos(urls, PDF_PHOTOS); // one that fails is left out
-  const { buildHistoryPdf } = await import('@/lib/history-pdf'); // heavy: only when a PDF is asked for
-  return buildHistoryPdf(history, new Date().toISOString(), { photos, photoTotal: urls.length });
-}
+/** Our PDF of a report, drawn on our server. */
+export const ownReportPdf = (history: VehicleHistory): Promise<Uint8Array> => drawOwnReportPdf(history, loadPdfPhotos);
 
 // ---------- Trying it out (admin) ----------
 

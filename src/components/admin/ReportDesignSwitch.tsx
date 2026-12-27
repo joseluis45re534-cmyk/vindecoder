@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { FileText, Loader2, Palette } from 'lucide-react';
 import { adminError, adminFetch } from '@/lib/admin-fetch';
-import type { ReportDesign } from '@/lib/settings';
+import type { OriginalShown, ReportDesign } from '@/lib/settings';
 
-/** How customers see a bought ClearVin report: as ClearVin's own page and PDF, or as ours. */
-export default function ReportDesignSwitch({ current }: { current: ReportDesign }) {
+/** How customers see a bought ClearVin report: as ClearVin's own page and PDF, or as ours.
+ *  `original` is the last time a customer got theirs although ours was switched on. */
+export default function ReportDesignSwitch({ current, original }: { current: ReportDesign; original: OriginalShown | null }) {
   const [design, setDesign] = useState<ReportDesign>(current);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState<'look' | 'use' | null>(null);
@@ -27,7 +28,7 @@ export default function ReportDesignSwitch({ current }: { current: ReportDesign 
         return;
       }
       tab?.close();
-      setNote({ ok: false, text: adminError(res, (await res.json().catch(() => ({}))) as { error?: string }, 'Our PDF could not be made. Please try again.') });
+      setNote({ ok: false, text: adminError(res, (await res.json().catch(() => ({}))) as { error?: string }, 'Our server could not finish the PDF. Please try again. Customers who see our report get it even then: their browser draws it.') });
     } catch {
       tab?.close();
       setNote({ ok: false, text: 'Network error. Please try again.' });
@@ -68,6 +69,11 @@ export default function ReportDesignSwitch({ current }: { current: ReportDesign 
           ? ": our design and brand, made from ClearVin's data. If a report can't be made that way, that customer gets the original instead."
           : ": ClearVin's own page and PDF, with its logo."}
       </p>
+      {own && original && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mt-3">
+          The last time that happened was {original.at.slice(0, 10)} at {original.at.slice(11, 16)} UTC, with report {original.reportId}: {original.why}
+        </p>
+      )}
       {!own && (
         <>
           <p className="text-sm text-slate-600 mt-2">

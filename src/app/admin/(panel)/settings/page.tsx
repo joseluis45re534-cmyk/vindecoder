@@ -8,7 +8,7 @@ import ReportDesignSwitch from '@/components/admin/ReportDesignSwitch';
 import GoogleTagEditor from '@/components/admin/GoogleTagEditor';
 import { clearvinAccess } from '@/lib/clearvin';
 import { emailStatus } from '@/lib/order-email';
-import { getGoogleTag, getReportDesign, getReportProvider } from '@/lib/settings';
+import { getGoogleTag, getOriginalShown, getReportDesign, getReportProvider } from '@/lib/settings';
 
 export const runtime = 'edge';
 
@@ -65,7 +65,7 @@ export default async function SettingsPage() {
       {clearvinAccess(env) && (
         <section>
           <h3 className="font-bold text-slate-900 mb-3">Report design</h3>
-          <ReportDesignSwitch current={await getReportDesign(env)} />
+          <ReportDesignSwitch current={await getReportDesign(env)} original={await getOriginalShown(env)} />
         </section>
       )}
 
