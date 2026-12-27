@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Database, ExternalLink } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
-import { SITE_URL, formatRevised, NMVTIS_DISCLAIMER_URL, NMVTIS_DISCLAIMER_SUMMARY_URL } from '@/lib/site';
+import { SITE_URL, DATA_SOURCES_REVIEWED, formatRevised, NMVTIS_DISCLAIMER_URL, NMVTIS_DISCLAIMER_SUMMARY_URL } from '@/lib/site';
 
 export const runtime = 'edge';
 
@@ -49,7 +49,7 @@ const SOURCES = [
     full: 'National Highway Traffic Safety Administration',
     href: 'https://www.nhtsa.gov/recalls',
     provides:
-      'Safety recall campaigns for the make, model and year (enter the VIN at nhtsa.gov/recalls to see which ones are still open on one vehicle).',
+      'Safety recall campaigns for the make, model and year. The list can miss some, so enter the VIN at nhtsa.gov/recalls too: it is free and shows the ones still open on one vehicle.',
     overseenBy: 'U.S. Department of Transportation.',
   },
   {
@@ -78,9 +78,6 @@ const SOURCES = [
   },
 ];
 
-/** The day this page was last checked against what the provider supplies. */
-const REVIEWED = '2026-12-27';
-
 export default function DataSourcesPage() {
   return (
     <main className="min-h-screen bg-white">
@@ -92,7 +89,7 @@ export default function DataSourcesPage() {
             '@id': `${SITE_URL}/data-sources`,
             name: 'Data sources & methodology',
             url: `${SITE_URL}/data-sources`,
-            dateModified: REVIEWED,
+            dateModified: DATA_SOURCES_REVIEWED,
             isPartOf: { '@id': `${SITE_URL}/#website` },
             publisher: { '@id': `${SITE_URL}/#organization` },
           },
@@ -120,7 +117,7 @@ export default function DataSourcesPage() {
             A CarVinLookup report combines NMVTIS title data with insurance, salvage, auction, theft, lien, and recall records —
             here&apos;s exactly what each source contributes, and what a report can&apos;t tell you.
           </p>
-          <p className="text-xs text-slate-400 mt-4">Last reviewed {formatRevised(REVIEWED)}</p>
+          <p className="text-xs text-slate-400 mt-4">Last reviewed {formatRevised(DATA_SOURCES_REVIEWED)}</p>
         </div>
       </section>
 
@@ -174,7 +171,13 @@ export default function DataSourcesPage() {
             insurance or salvage event that was never reported won&apos;t appear in any database.
           </li>
           <li>
-            <strong>Records can lag.</strong> A very recent accident, sale, or title change may not have been reported
+            <strong>Accident reports aren&apos;t included.</strong> Police reports, body-shop records, and ordinary
+            insurance claims are not part of our data. Damage shows up only when a salvage auction listed it, a state
+            branded the title for it, or an insurer or salvage yard reported the car, so a crash that was repaired
+            without any of these can be missing.
+          </li>
+          <li>
+            <strong>Records can lag.</strong> A very recent total loss, sale, or title change may not have been reported
             to the underlying database yet. A report shows what was on record on the day it was made.
           </li>
           <li>

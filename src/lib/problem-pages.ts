@@ -57,7 +57,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       {
         h2: 'How to check before you buy',
         paragraphs: [
-          'A total loss leaves a record. Run the VIN and review the title and accident sections for a salvage brand or total-loss event — in any state, since cars are often retitled across state lines to hide it.',
+          "A total loss usually leaves a record. Run the VIN and look for a salvage brand from any state, since cars are often retitled across state lines to hide one. Look for an insurer's total-loss report or a salvage-yard record, too.",
         ],
       },
     ],
@@ -65,7 +65,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       { q: 'Can you buy a totaled car?', a: 'Yes — once repaired and re-inspected it may receive a rebuilt title. But you should know it was totaled, why, and pay accordingly. Financing and insurance are often harder.' },
       { q: 'Does a totaled car always have a salvage title?', a: 'A total loss typically results in a salvage brand. If a "clean" title contradicts a total-loss record in the report, that is a red flag for title washing.' },
     ],
-    cta: { href: '/accident-check', label: 'Run an accident & total-loss check' },
+    cta: { href: '/accident-check', label: 'Check a VIN for a total loss' },
   },
   {
     slug: 'most-flooded-cars',
@@ -96,13 +96,13 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       {
         h2: 'How to check for flood damage',
         paragraphs: [
-          'Combine a physical inspection (hidden moisture, corrosion, silt, electrical faults) with a VIN history check for a flood or water-damage title brand recorded in any state.',
+          'Combine a physical inspection (hidden moisture, corrosion, silt, electrical faults) with a VIN history check. Look for a flood or water-damage title brand recorded in any state, and for a salvage-auction listing that names flood as the damage.',
         ],
       },
     ],
     faq: [
       { q: 'Why is flood damage so dangerous?', a: 'Water causes electrical faults, mold, and corrosion that keep surfacing months or years after a cosmetic clean-up. It is the one problem that tends to get worse after you buy.' },
-      { q: 'Will a report always show flood damage?', a: 'It shows flood and water-damage title brands recorded in NMVTIS. Because a privately repaired flood car may not always be branded, pair the report with a hands-on inspection.', sources: [SRC.nmvtis] },
+      { q: 'Will a report always show flood damage?', a: 'Not always. It shows flood and water-damage title brands recorded in NMVTIS, and flood named as the damage in a salvage-auction listing. A flooded car that was repaired privately may have neither, so pair the report with a hands-on inspection.', sources: [SRC.nmvtis] },
     ],
     cta: { href: '/flood-damage-check', label: 'Run a flood damage check' },
   },

@@ -138,7 +138,7 @@ export default async function StatePlatePage({
               'Vehicle identity — year, make, and model',
               `Plate-to-VIN for ${s.name} plates (launching soon)`,
               'Title brands: salvage, rebuilt, junk, and flood (NMVTIS)',
-              'Theft check, open liens, and odometer history',
+              'Theft check, lien records, and odometer history',
             ].map((r) => (
               <li key={r} className="flex items-start gap-3 text-slate-700">
                 <Check className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" aria-hidden="true" />

@@ -5,7 +5,7 @@ const RISKS = [
   { href: '/salvage-check', icon: FileWarning, c: 'text-rose-600 bg-rose-50', label: 'Salvage / rebuilt title', d: 'Totaled, then patched back together' },
   { href: '/flood-damage-check', icon: Droplets, c: 'text-sky-600 bg-sky-50', label: 'Flood damage', d: 'Hidden corrosion & electrical faults' },
   { href: '/odometer-check', icon: Gauge, c: 'text-amber-600 bg-amber-50', label: 'Odometer rollback', d: 'Inflated value, masked wear' },
-  { href: '/recalls', icon: AlertTriangle, c: 'text-orange-600 bg-orange-50', label: 'Open safety recalls', d: 'Unfixed manufacturer defects' },
+  { href: '/recalls', icon: AlertTriangle, c: 'text-orange-600 bg-orange-50', label: 'Safety recalls', d: 'Defects that may never have been fixed' },
 ];
 
 export default function ProblemBlock() {

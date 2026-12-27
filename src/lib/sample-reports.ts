@@ -24,7 +24,7 @@ export interface SampleReport {
   finding: string; // one-line summary shown on the homepage card
   sections: {
     titleBrand: string;
-    accidents: string;
+    damage: string; // damage named in an auction listing or a title brand; the report has no accident reports
     odometer: string;
     theft: string;
     liens: string;
@@ -49,15 +49,15 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     alt: 'White Toyota sedan parked outdoors',
     statusLabel: 'Clean history',
     badgeClass: 'bg-emerald-600',
-    finding: 'No brands, liens, or theft flags found. Odometer readings consistent.',
+    finding: 'No brands, liens, or theft records found. Odometer readings consistent.',
     sections: {
       titleBrand: 'Clean — no brands recorded',
-      accidents: 'No accidents reported',
+      damage: 'None found',
       odometer: '62,340 mi — last of 5 reported readings',
-      theft: 'No theft risk flagged',
+      theft: 'No theft records found',
       liens: 'None found',
-      auction: '1 sale record (dealer auction, 2023)',
-      recalls: 'No open recalls',
+      auction: 'No auction records',
+      recalls: '1 listed for the 2021 Camry — see if it is still open at nhtsa.gov/recalls',
     },
   },
   {
@@ -73,17 +73,17 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     country: 'USA',
     img: 'https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=800&q=60',
     alt: 'Blue Subaru sports sedan on a road',
-    statusLabel: 'Theft flag',
+    statusLabel: 'Theft record',
     badgeClass: 'bg-red-600',
-    finding: 'The theft check flagged this VIN. Confirm with the free NICB VINCheck and police before you buy.',
+    finding: 'A theft record is still active for this VIN. Confirm with the free NICB VINCheck and police before you buy.',
     sections: {
       titleBrand: 'Clean — no brands recorded',
-      accidents: 'No accidents reported',
+      damage: 'None found',
       odometer: '41,120 mi — last of 4 reported readings',
-      theft: 'Theft risk flagged — confirm with NICB VINCheck',
+      theft: 'Active theft record — confirm with NICB VINCheck',
       liens: 'None found',
       auction: 'No auction records',
-      recalls: 'No open recalls',
+      recalls: 'Listed for the 2019 WRX — see which are still open at nhtsa.gov/recalls',
     },
   },
   {
@@ -104,12 +104,12 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     finding: 'Branded salvage after an insurance total loss. Expect heavy repairs.',
     sections: {
       titleBrand: 'Salvage — insurance total loss',
-      accidents: '1 accident/damage record (front-end damage)',
+      damage: 'Front-end damage, named in a salvage-auction listing',
       odometer: '78,450 mi — last of 6 reported readings',
-      theft: 'No theft risk flagged',
+      theft: 'No theft records found',
       liens: 'None found',
       auction: '1 salvage-auction sale record',
-      recalls: 'No open recalls',
+      recalls: 'Listed for the 2015 Malibu — see which are still open at nhtsa.gov/recalls',
     },
   },
   {
@@ -125,17 +125,17 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     country: 'USA',
     img: 'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=800&q=60',
     alt: 'Black Ford pickup truck on a desert road',
-    statusLabel: 'Active lien',
+    statusLabel: 'Lien on record',
     badgeClass: 'bg-violet-600',
-    finding: 'A lender still holds a lien — the seller cannot transfer a clean title yet.',
+    finding: 'A lien is on record for this truck. Get written proof that the loan is paid off before you pay.',
     sections: {
       titleBrand: 'Clean — no brands recorded',
-      accidents: 'No accidents reported',
+      damage: 'None found',
       odometer: '18,760 mi — last of 3 reported readings',
-      theft: 'No theft risk flagged',
-      liens: 'Active lien — lender has not released the title',
+      theft: 'No theft records found',
+      liens: 'Lien on record — ask for the lender’s written release',
       auction: 'No auction records',
-      recalls: '1 open recall (fuel pump)',
+      recalls: 'Listed for the 2023 F-150 — see which are still open at nhtsa.gov/recalls',
     },
   },
 ];

@@ -105,8 +105,20 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Recall',
     definition:
-      'A manufacturer- or NHTSA-ordered correction for a safety defect or non-compliance issue, offered to owners at no cost. Open recalls are searchable by VIN at NHTSA.gov/Recalls.',
+      'A manufacturer- or NHTSA-ordered correction for a safety defect or non-compliance issue, offered to owners at no cost. NHTSA gives each recall a campaign number, such as 24V128000, so a “recall campaign” is simply one recall. Open recalls are searchable by VIN at NHTSA.gov/Recalls.',
     related: { label: 'Our data sources', href: '/data-sources' },
+  },
+  {
+    term: 'Salvage auction',
+    definition:
+      'An auction that sells damaged, totaled, flooded, or recovered-theft vehicles, often for insurers. The listing usually names the main damage and often has photos, so it can show what a car looked like before it was repaired and resold.',
+    related: { label: 'Salvage auction guide', href: '/auctions' },
+  },
+  {
+    term: 'Impound record',
+    definition:
+      'A record that a vehicle was towed and held, usually by police or a city, for example after an arrest, a crash, or unpaid tickets. It doesn’t mean that the car was stolen. Ask the seller what happened and whether the car was properly released.',
+    related: { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
   },
   {
     term: 'VIN cloning',

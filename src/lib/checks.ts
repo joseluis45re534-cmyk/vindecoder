@@ -2,10 +2,13 @@
 // /vin-decoder / /license-plate-lookup / /recalls landing page, the hub links,
 // the sitemap, and llms.txt. Same source-of-truth pattern as BRANDS.
 //
-// Every claim here maps to what a CarVinLookup report ACTUALLY pulls (title
-// brands from NMVTIS, a theft check, recalls from NHTSA, liens, odometer). The
-// report provider does NOT supply NICB data — cite NICB only as the free,
-// separate VINCheck tool, never as a source of our report.
+// Every claim here maps to what a CarVinLookup report ACTUALLY pulls: title
+// brands, total-loss and salvage records (NMVTIS), damage named in salvage-auction
+// listings, odometer readings, theft, impound and lien records (NVS; a lien record
+// doesn't say whether the loan is still open), and NHTSA recall campaigns for the
+// make, model and year (not which ones are still open on one car). It has NO accident
+// reports, police or body shop, and NO NICB data: cite NICB only as the free, separate
+// VINCheck tool.
 // No feature is promised that the product does not deliver.
 
 import { SRC } from '@/lib/sources';
@@ -108,30 +111,30 @@ export const CHECK_PAGES: CheckPage[] = [
     h1: 'Flood Damage Check',
     metaTitle: 'Flood Damage Check by VIN — Free Preview',
     metaDescription:
-      'Check a car for flood damage by VIN. See flood and water-damage title brands recorded in any state via NMVTIS. Free preview, then the full history report.',
+      'Check a car for flood damage by VIN: flood and water-damage title brands from any state, plus salvage-auction listings that name flood damage.',
     icon: 'flood',
     intro:
       'After every major storm, flood cars are dried out and resold across state lines. Check the VIN before the damage becomes your problem.',
     whatItIs:
-      'A flood damage check looks for a flood or water-damage title brand and related total-loss events. Flood damage is uniquely dangerous because electrical faults, mold, and corrosion keep surfacing long after a cosmetic clean-up — which is why the records check matters as much as a test drive.',
+      'A flood damage check looks for a flood or water-damage title brand, and for a salvage-auction listing that names flood as the damage. Flood damage is uniquely dangerous because electrical faults, mold, and corrosion keep surfacing long after a cosmetic clean-up — which is why the records check matters as much as a test drive.',
     reportShows: [
       'Flood and water-damage title brands (NMVTIS)',
-      'Salvage or total-loss events tied to flooding',
+      'Flood named as the damage in salvage-auction listings, with photos when on file',
       'The state where a flood brand was recorded',
       'Other title brands that often accompany flood damage',
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
       { name: 'Preview the vehicle', text: 'Confirm the year, make, and model in the free preview.' },
-      { name: 'Check for a flood brand', text: 'Unlock the report and review the title section for any flood or water-damage record in any state.' },
+      { name: 'Look for flood in two places', text: 'Unlock the report. Check the title section for a flood or water-damage brand from any state, and the sale history for an auction listing that names flood as the damage.' },
     ],
     faq: [
-      { q: 'Does the report show flood damage?', a: 'It shows flood and water-damage title brands recorded in NMVTIS. Pair it with a physical inspection, since a privately repaired flood car may not always be branded.' },
+      { q: 'Does the report show flood damage?', a: 'Yes, when it is on record: as a flood or water-damage title brand in NMVTIS, or as the damage named in a salvage-auction listing. A car can have one without the other. A flood that nobody reported shows up in neither, so have the car inspected too.' },
       { q: 'Why check for flood damage separately?', a: 'Flood cars are frequently shipped far from the storm and retitled to hide the brand. A multi-state VIN check is the reliable way to catch it.' },
     ],
     related: ['salvage-check', 'accident-check', 'odometer-check'],
     answer:
-      "To check a car for flood damage, run its VIN through a history check for flood or water-damage title brands and insurance total-loss records, then inspect the car itself. A flood brand only appears if an insurer or state recorded the damage, so an uninsured flood car can still carry a clean title — the inspection matters as much as the records.",
+      "To check a car for flood damage, run its VIN and look for two things: a flood or water-damage title brand, and a salvage-auction listing that names flood as the damage. Then inspect the car itself. A flood that nobody reported leaves no record, so an uninsured flood car can still carry a clean title, and the inspection matters as much as the records.",
     sections: [
       {
         h2: "Signs of flood damage to look for",
@@ -150,6 +153,7 @@ export const CHECK_PAGES: CheckPage[] = [
     sources: [SRC.nicb, SRC.nmvtisTips, SRC.ftcUsed],
     guides: ['check-title-status', 'read-vin-report'],
     resources: [{ href: "/most-flooded-cars", label: "How flood cars spread nationwide" }, { href: "/glossary", label: "Flood titles defined" }],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'lien-check',
@@ -157,22 +161,22 @@ export const CHECK_PAGES: CheckPage[] = [
     h1: 'Car Lien Check',
     metaTitle: 'Car Lien Check by VIN: See If a Car Has a Lien',
     metaDescription:
-      'Run a car lien check by VIN before you buy. See if a lender still has a claim on the car, what a lienholder is, and what proof to ask the seller for.',
+      'Run a car lien check by VIN before you buy. See if a lien is on record for the car, what a lienholder is, and what proof to ask the seller for.',
     icon: 'lien',
     intro:
       "Make sure the car you are buying isn't still tied to someone else's loan. A lien check shows recorded claims, so you can ask for proof of payoff before you pay.",
     whatItIs:
       "A lien check looks for a lender or anyone else who still has a legal claim on a vehicle. The claim is attached to the car, not only to the person who borrowed the money, so it can follow the car to its next owner. Run the check by VIN before you pay, then ask to see the title and proof that any loan has been paid off.",
     reportShows: [
-      'Reported open liens recorded against the vehicle',
+      'Lien records reported for the car, old and current',
       'Lienholder information where available',
-      'Title records that indicate a loan was not released',
+      'Title records that note a lien, with the date and place',
       'Title history (the state and date of each title record)',
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
       { name: 'Preview the vehicle', text: 'Confirm you have the right car in the free preview.' },
-      { name: 'Review the lien section', text: 'Unlock the report and check for any outstanding lien before you pay.' },
+      { name: 'Review the lien section', text: 'Unlock the report and look for lien records. If there is one, get proof that the loan is paid off before you pay.' },
     ],
     faq: [
       { q: 'Why does a lien matter to a buyer?', a: "The claim usually stays with the car when it is sold. If the old loan is never paid, the lender may still be able to take the car, and you may not be able to get a title in your name. Confirm that every lien is released before you complete the sale." },
@@ -184,7 +188,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     related: ['salvage-check', 'stolen-vehicle-check', 'accident-check'],
     answer:
-      "A lien check shows whether a lender still has a legal claim on a car because the loan secured by it hasn't been paid off. Run the VIN to see recorded liens before you buy. If a lien is open, the seller usually can't give you a clear title until the loan is paid and the lender releases its claim.",
+      "A lien check shows whether a lender has a recorded claim on a car, usually for a loan the car secures. Run the VIN to see recorded liens before you buy. A record can outlast the loan, so ask for proof that it was paid. If a lien is open, the seller usually can't give you a clear title until the lender releases its claim.",
     sections: [
       {
         h2: "What is a lien on a car?",
@@ -204,7 +208,7 @@ export const CHECK_PAGES: CheckPage[] = [
         h2: "How to check if a car has a lien",
         body: [
           "Start with the title. Look for a lienholder's name on the front, and for a stamp, signature or separate letter that releases it. Compare the VIN on the title with the VIN on the car, and the seller's ID with the owner's name.",
-          "Then run the VIN. Our report lists reported open liens, with lienholder information where available. A federal title-brand report alone won't answer the question: the Justice Department does not list liens among the things an NMVTIS report contains.",
+          "Then run the VIN. Our report lists the lien records reported for the car, with the lender and the date where available. A record can be old, and it doesn't show whether the loan has been paid off since, so ask for the lien release. A federal title-brand report alone won't answer the question: the Justice Department does not list liens among the things an NMVTIS report contains.",
           "Next, ask the state that issued the title. Nebraska, New York and Vermont each have an online lien lookup, and Nebraska lists its lookup as free. You need the VIN; New York also asks for the model year and make, then shows the number of liens and each lienholder's name and address. In other states, ask the motor vehicle agency what it can tell a buyer.",
           "Last, call the lender the seller names, using the number on the lender's own website. Ask whether the loan is open, what the payoff amount is, and when the title or lien release would be sent.",
         ],
@@ -235,44 +239,47 @@ export const CHECK_PAGES: CheckPage[] = [
     sources: [SRC.ftcFinance, SRC.nyTitle, SRC.nyLienStatus, SRC.nyLienRelease, SRC.nyBuyer, SRC.vtLiens, SRC.neServices, SRC.inLien, SRC.txLien, SRC.wvTitles, SRC.orBuySell, SRC.uccLien, SRC.uccRepairLien, SRC.nmvtis, SRC.usaDmv],
     guides: ['check-title-status', 'avoid-curbstoner'],
     resources: [{ href: "/glossary", label: "Lien and title terms, defined" }, { href: "/pricing", label: "Report pricing" }],
-    reviewed: '2026-12-16',
+    reviewed: '2026-12-27',
   },
   {
     slug: 'accident-check',
     name: 'Accident check',
-    h1: 'Accident History Check',
-    metaTitle: 'Accident History Check by VIN — Free Preview',
+    h1: 'Accident Check by VIN',
+    metaTitle: 'Accident Check by VIN: What the Records Show',
     metaDescription:
-      "Check a car's accident history by VIN. See reported accidents, total-loss events, and damage records — a clean title does not always mean a clean past.",
+      'Check a car for past accident damage by VIN: total losses, salvage titles, and damage listed at auction. See what records can miss and what to inspect.',
     icon: 'accident',
     intro:
-      "A clean title does not guarantee a clean past. Check a car's reported accident and damage history before you buy.",
+      'A clean title does not guarantee a clean past. See what a serious crash leaves in the records, such as a total loss, a salvage title, or damage listed at auction, and what to check on the car itself.',
     whatItIs:
-      'An accident check surfaces reported collisions, damage events, and total-loss records tied to a VIN. Not every fender-bender gets reported, but severe damage — the kind that leads to a total loss or salvage brand — is exactly what a records check is built to catch.',
+      "An accident check looks for the marks a crash leaves in a car's records. A serious crash can leave a total loss (the insurer paid out the car's value instead of repairing it), a title brand (a warning the state puts on the title, such as salvage), or a listing at a salvage auction, where damaged cars are sold with the damage listed. Our report shows these in one place when they are on record, so a wreck that was rebuilt and resold is harder to hide.",
     reportShows: [
-      'Reported accidents and damage events',
       'Total-loss and salvage records reported by insurers and salvage yards (NMVTIS)',
-      'Damage details as recorded in each reported accident or total-loss record',
-      'Title brands that follow a serious accident',
+      'Title brands for damage, such as salvage, collision, flood, or fire',
+      'Damage named in salvage-auction listings, with photos when on file',
+      "Title records by state and date, to compare with the seller's story",
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
       { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
-      { name: 'Review the history', text: 'Unlock the report and check for reported accidents, damage, and total-loss events.' },
+      { name: 'Review the damage records', text: 'Unlock the report and read the title brands, the total-loss and salvage records, and the sale history, where auction listings name the damage. Look at the photos, too, when there are any.' },
+      { name: 'Have the car inspected', text: 'Ask an independent mechanic or body shop to check the frame, the airbags, and the paint. They can find repairs that never reached any record.' },
     ],
     faq: [
-      { q: 'Will the report show every accident?', a: 'It shows accidents and damage that were reported to records providers. A crash repaired privately and never reported may not appear, so add a physical inspection.' },
-      { q: 'Can a car with a clean title have accidents?', a: "Yes. A state brands a title only for specific events, usually an insurance total loss or damage above the state's threshold, so smaller repaired accidents can leave the title clean. That's why you check the history." },
+      { q: 'Will the report show every accident?', a: 'No. Our report has no police accident reports, body-shop records, or ordinary insurance claims. An accident shows up only when it led to a total loss or salvage record, a title brand, or a salvage-auction listing that names the damage, so add a physical inspection.' },
+      { q: 'Does “no damage on record” mean the car was never in an accident?', a: "No. It means no title brand, total-loss or salvage record, or auction listing shows damage for that VIN, and a crash can be repaired without leaving any of those. If a report says 0 accident records, don't rely on that, either: ours has no accident reports to count, so the line can read 0 even for a totaled car. Read the title brands, the total-loss records, and the sale history, and have the car inspected." },
+      { q: 'Can a car with a clean title have accidents?', a: "Yes. A state brands a title only for specific events, usually an insurance total loss or damage above the state's threshold, so smaller repaired accidents can leave the title clean. That's why the inspection matters as much as the records." },
     ],
     related: ['salvage-check', 'flood-damage-check', 'odometer-check'],
     answer:
-      "To check a car's accident history, run its VIN through a history report that includes insurance total-loss, salvage, and auction-damage records, then have the car inspected. Reports only show accidents that reached a reporting source — minor damage paid for in cash often never appears — so a clean report is a good sign, not a guarantee.",
+      "To check a car's accident history, run its VIN through a history report, then have the car inspected. Our report shows what a serious crash leaves behind: an insurance total loss, a salvage title, or damage listed at a salvage auction. It has no police or body-shop reports, so a crash repaired without a total loss can be missing. A clean report is a good sign, not a guarantee.",
     sections: [
       {
         h2: "What an accident check can and can't find",
         body: [
-          "Serious accidents tend to leave a trail: an insurer declaring the car a total loss, a salvage brand on the title, or a salvage-auction listing with damage photos. Those are the events a VIN report is best at catching.",
-          "Smaller accidents repaired privately, or claims that never reached a reporting database, may not show up anywhere. That's why the FTC recommends an independent inspection by a mechanic you choose, in addition to a history report.",
+          "Serious crashes are what a VIN report is best at catching. If the car was sold at a salvage auction, the listing can include photos of the damage, which show you and your mechanic where to look.",
+          "Smaller accidents can leave no trace in the report. Police reports, body-shop records, and ordinary insurance claims aren't part of our data, and a repair paid for in cash may not be on record anywhere. So have the car inspected as well: the FTC recommends an independent inspection by a mechanic you choose, in addition to a history report.",
+          "Ask the seller directly, too: was the car ever in a crash, who repaired it, and is there an invoice? An invoice shows which parts were replaced, so the mechanic knows where to look.",
         ],
       },
       {
@@ -284,7 +291,8 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.ftcDealer, SRC.nmvtis],
     guides: ['read-vin-report', 'value-used-car'],
-    resources: [{ href: "/most-totaled-cars", label: "What makes a car a total loss" }, { href: "/glossary", label: "Total loss and ACV defined" }],
+    resources: [{ href: "/most-totaled-cars", label: "What makes a car a total loss" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'stolen-vehicle-check',
@@ -299,8 +307,8 @@ export const CHECK_PAGES: CheckPage[] = [
     whatItIs:
       'A stolen vehicle check screens a VIN against theft records. If you unknowingly buy a stolen car, it can be seized and you may lose your payment. Checking theft records and confirming the VIN plates match the title is how buyers avoid that.',
     reportShows: [
-      'A theft-risk check for the VIN (a flag from our data provider)',
-      'Unrecovered-theft flags where available',
+      'Theft records, and impound records (the car was towed and held), from the National Vehicle Service (NVS), when on file',
+      'Whether a theft record is still active, with its state and date',
       'Salvage and total-loss events that can accompany theft-recovery',
       "Title history (state and date of each title record) to compare with the seller's paperwork",
     ],
@@ -311,7 +319,7 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Match the seller to the title', text: "The seller's photo ID should match the name on the title. Be wary of a rushed, cash-only sale with no paperwork." },
     ],
     faq: [
-      { q: 'Is there a free stolen-car check?', a: 'Yes. The National Insurance Crime Bureau (NICB) runs a free VINCheck that screens for unrecovered theft and salvage reports from participating insurers. A full CarVinLookup report is a separate product that adds NMVTIS title, lien, and odometer history alongside its own theft check.' },
+      { q: 'Is there a free stolen-car check?', a: 'Yes. The National Insurance Crime Bureau (NICB) runs a free VINCheck that screens for unrecovered theft and salvage reports from participating insurers. A full CarVinLookup report is a separate product: it has its own theft and impound records, plus title brands, total losses, liens, and odometer readings.' },
       { q: 'What is VIN cloning?', a: 'Cloning copies a real VIN onto a stolen car. Matching the windshield, door-jamb, and title VINs is how you catch it.' },
       { q: 'What should I do if I think a car is stolen?', a: "Don't buy it, and report the suspected stolen vehicle to local police. If your own car is stolen, NICB advises filing a police report right away, with the make, model, color, plate, and VIN ready, and then telling your insurer." },
     ],
@@ -330,7 +338,7 @@ export const CHECK_PAGES: CheckPage[] = [
         h2: "What the free NICB VINCheck covers — and what it misses",
         body: [
           "NICB's VINCheck is free. It covers vehicles that participating insurers reported stolen in the past five years and that were not recovered, plus vehicles they reported as salvage. NICB says it is not complete: many stolen, salvage, and total-loss vehicles are not in it, and NICB does not verify the data. You can run up to five checks per 24 hours from one IP address.",
-          "A clean VINCheck result is not proof that a car was never stolen, and our report doesn't include NICB data either. Use both, then match the VIN on the car to the title.",
+          "A clean result isn't proof that a car was never stolen. VINCheck and our report use different records (ours come from the National Vehicle Service, not NICB), and either can miss a theft, especially a recent one. Use both, then match the VIN on the car to the title.",
         ],
       },
       {
@@ -343,7 +351,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.nicb, SRC.nicbTerms, SRC.nicbBuying, SRC.nicbTheft, SRC.vinPlacement, SRC.ftcUsed],
     guides: ['avoid-curbstoner', 'check-vin-number'],
-    reviewed: '2026-12-13',
+    reviewed: '2026-12-27',
     resources: [{ href: "/most-stolen-cars", label: "Most stolen cars in the U.S." }, { href: "/glossary", label: "VIN cloning defined" }],
   },
   {
@@ -352,17 +360,17 @@ export const CHECK_PAGES: CheckPage[] = [
     h1: 'Odometer Check',
     metaTitle: 'Odometer Rollback Check by VIN — Free Preview',
     metaDescription:
-      'Run an odometer check by VIN. Compare reported mileage readings over time and flag rollbacks or tampering before you overpay for a used car.',
+      'Run an odometer check by VIN. Compare reported mileage readings over time to spot a possible rollback or tampering before you overpay for a used car.',
     icon: 'odometer',
     intro:
       'Odometer fraud is common and illegal. Check the reported mileage history before you trust the number on the dash.',
     whatItIs:
-      'An odometer check lines up the mileage readings reported over time, such as at title transfers and auction sales. Because legitimate readings only ever increase, a later reading that is lower than an earlier one is a strong signal the odometer was rolled back.',
+      'An odometer check lines up the mileage readings reported over time, such as at title transfers and auction sales. Mileage should only go up, so a later reading that is lower than an earlier one is a warning sign that the odometer may have been rolled back.',
     reportShows: [
       'Reported odometer readings with their dates',
-      'Rollback and tampering alerts where a reading dropped',
+      'A warning when a later reading is lower than an earlier one',
       'Mileage disclosures recorded at title transfer',
-      'Inconsistencies between reported readings',
+      'Title brands about the mileage, such as “Not Actual”',
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
@@ -370,12 +378,12 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Review the odometer trend', text: 'Unlock the report and check that reported readings only ever increase over time.' },
     ],
     faq: [
-      { q: 'How does an odometer check catch fraud?', a: 'It gathers reported readings by date. If a newer reading is lower than an older one, the mileage was almost certainly rolled back.' },
+      { q: 'How does an odometer check catch fraud?', a: 'It lines up the reported readings by date. A newer reading that is lower than an older one can mean a rollback. It can also be a typing mistake, a replaced odometer, or an old mileage repeated on a new title, so ask the seller to explain it and compare it with service records.' },
       { q: 'Is odometer rollback illegal?', a: 'Yes. Rolling back an odometer is a federal crime, but it still happens on both mechanical and digital dashboards — which is why you check the records.' },
     ],
     related: ['accident-check', 'salvage-check', 'vin-decoder'],
     answer:
-      "To check for odometer rollback, compare the car's current mileage with the readings recorded over time in its title and history records — a reading lower than an earlier one is a red flag. Federal law requires sellers to disclose the mileage when ownership changes (for model-year 2011 and newer vehicles until they're 20 years old; older vehicles are exempt), and NHTSA estimates more than 450,000 vehicles are sold each year with false odometer readings.",
+      "To check for odometer rollback, compare the car's mileage with the readings recorded over time in its title and history records. A reading lower than an earlier one is a red flag. Federal law requires sellers to disclose the mileage of model-year 2011 and newer vehicles until they're 20 years old. NHTSA estimates that more than 450,000 vehicles are sold each year with false odometer readings.",
     sections: [
       {
         h2: "How odometer fraud works",
@@ -394,55 +402,60 @@ export const CHECK_PAGES: CheckPage[] = [
     sources: [SRC.nhtsaOdometer, SRC.nmvtis],
     guides: ['read-vin-report', 'value-used-car'],
     resources: [{ href: "/glossary", label: "Odometer rollback defined" }],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'recalls',
     name: 'Recall check',
     h1: 'Recall Check by VIN',
-    metaTitle: 'Open Recall Check by VIN — Free Preview',
+    metaTitle: 'Recall Check by VIN: How to Find Open Recalls',
     metaDescription:
-      'Check open safety recalls by VIN. See NHTSA recall records so you can confirm a used car was repaired before you buy. Free preview, then the full report.',
+      "Check a used car for safety recalls by VIN: how to see which ones are still open with NHTSA's free lookup, and what our report lists for the model and year.",
     icon: 'recall',
     intro:
-      'Open safety recalls are free to fix — but only if you know about them. Check a VIN for outstanding recalls before you buy.',
+      "Safety recalls are usually free to fix — but only if you know about them. See recalls for a car's make, model, and year, then check which ones are still open on that car.",
     whatItIs:
-      'A recall check looks for open safety recalls issued for a vehicle. Manufacturers must repair safety recalls at no charge, but an unrepaired recall on a used car is a safety risk you inherit. Recall data comes from the National Highway Traffic Safety Administration (NHTSA).',
+      "A recall check looks for safety recalls that apply to a vehicle. An unrepaired recall on a used car is a safety risk you inherit. The National Highway Traffic Safety Administration (NHTSA) gives every recall a campaign number, and our report lists campaigns for the car's make, model, and year. The list can miss some, and it doesn't say whether the work was done on one particular car. NHTSA's free VIN lookup does.",
     reportShows: [
-      'Open safety recalls flagged for the vehicle',
-      'The nature of the recall where available',
-      'A prompt to confirm the repair was completed',
-      'Full vehicle identity to match the recall to the car',
+      'Safety recalls from NHTSA for the make, model, and year',
+      'The part affected, the defect, and the remedy, where available',
+      'The campaign number to quote to the seller or a dealer',
+      "The car's decoded details, such as trim and engine, to compare with each recall",
     ],
     steps: [
       { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
       { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
-      { name: 'Check for open recalls', text: 'Review the recall section and ask the seller for proof any open recall was repaired.' },
+      { name: 'Read the recall section', text: 'Unlock the report and note the recalls listed for the make, model, and year. The list can miss some, so do the next step even when it is empty.' },
+      { name: 'See which ones are still open', text: 'Enter the same VIN at nhtsa.gov/recalls, free. If a recall is still open, ask the seller to have it repaired before you buy.' },
     ],
     faq: [
       { q: 'Are recall repairs free?', a: 'Usually. Manufacturers must provide the safety-recall remedy free of charge, except for vehicles first sold more than 15 years before the recall notice. The risk with a used car is an open recall that was never taken care of.' },
+      { q: 'Does the report show which recalls are still open?', a: "No. It lists recalls for the make, model, and year, and it can miss some, for example newer ones or ones NHTSA files under another model name. To see which recalls haven't been repaired on one car, enter its VIN at nhtsa.gov/recalls. It's free." },
       { q: 'Where does recall data come from?', a: 'Safety recall information originates with the National Highway Traffic Safety Administration (NHTSA), which tracks manufacturer recalls.' },
     ],
     related: ['salvage-check', 'accident-check', 'vin-decoder'],
     answer:
-      "To check a car for open safety recalls, enter its 17-character VIN in NHTSA's free recall lookup at nhtsa.gov/recalls, or run it through a history report that includes recall records. Recall repairs are free at an authorized dealer for most vehicles. Except for rental companies with fleets of 35 or more vehicles, which must fix an open recall before renting or selling a car (Safe Rental Car Act), federal law doesn't require used-car sellers to repair open recalls before a sale, so check before you buy.",
+      "To check a car for open safety recalls, enter its 17-character VIN in NHTSA's free recall lookup at nhtsa.gov/recalls. It shows the recalls that haven't been repaired on that car. Our report lists recalls for the make, model, and year, but it can miss some. Repairs are free at an authorized dealer for most vehicles, but used-car sellers generally don't have to fix an open recall before a sale.",
     sections: [
       {
         h2: "How recall repairs work",
         body: [
           "When a vehicle has a safety defect, the manufacturer must notify owners and provide a remedy, typically a free repair at an authorized dealer. You don't have to be the original owner: the remedy follows the vehicle, so a used car with an open recall can usually still be fixed at no cost.",
           "NHTSA's VIN lookup covers recalls from the past 15 years and shows only recalls that haven't been repaired yet. Some very recent recalls may not have every VIN loaded, so check again close to purchase.",
+          "Federal law doesn't require used-car sellers to repair open recalls before a sale. The exception is rental companies with fleets of 35 or more vehicles, which must fix an open recall before renting or selling a car (Safe Rental Car Act).",
         ],
       },
       {
         h2: "Recalls vs. vehicle history",
         body: [
-          "A recall is about a design or manufacturing defect shared by many cars. It says nothing about how this particular car was treated, so check the title, accident, and odometer history too.",
+          "A recall is about a design or manufacturing defect shared by many cars. It says nothing about how this particular car was treated. That is what the rest of the report is for: title brands, total losses, damage listed at salvage auctions, theft records, liens, and odometer readings, when they are on record.",
         ],
       },
     ],
-    sources: [SRC.nhtsaRecalls],
+    sources: [SRC.nhtsaRecalls, SRC.recallFree],
     guides: ['check-vin-number', 'read-vin-report'],
     resources: [{ href: "/glossary", label: "What a recall is" }],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'vin-decoder',
@@ -469,7 +482,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     faq: [
       { q: 'Is the VIN decoder free?', a: 'Yes. Decoding the VIN identity — make, model, year, and validation — is free. The full history report is a paid unlock.' },
-      { q: 'What can a VIN decoder not tell me?', a: 'It cannot tell you what happened to the car — salvage titles, accidents, and odometer rollbacks live in title and records data, not the VIN itself.' },
+      { q: 'What can a VIN decoder not tell me?', a: 'It cannot tell you what happened to the car — salvage titles, total losses, and odometer rollbacks live in title and insurance records, not in the VIN itself.' },
     ],
     related: ['odometer-check', 'salvage-check', 'license-plate-lookup'],
     answer:
@@ -485,14 +498,14 @@ export const CHECK_PAGES: CheckPage[] = [
       {
         h2: "Free decode vs. full history",
         body: [
-          "Decoding is free: CarVinLookup's preview decodes the VIN instantly, and NHTSA's public vPIC decoder does too. But a decoder can't tell you about salvage brands, accidents, liens, or odometer rollback — those live in title and insurance records, which is what the full report checks.",
+          "Decoding is free: CarVinLookup's preview decodes the VIN instantly, and NHTSA's public vPIC decoder does too. But a decoder can't tell you about salvage brands, total losses, liens, or odometer rollback — those live in title and insurance records, which is what the full report checks.",
         ],
       },
     ],
     sources: [SRC.vpic, SRC.cfr565],
     guides: ['check-vin-number', 'decode-wmi', 'find-motorcycle-vin'],
     resources: [{ href: "/glossary", label: "VIN, WMI, and check digit defined" }, { href: "/vin-check", label: "VIN check by brand" }],
-    reviewed: '2026-11-25',
+    reviewed: '2026-12-27',
   },
   {
     slug: 'license-plate-lookup',

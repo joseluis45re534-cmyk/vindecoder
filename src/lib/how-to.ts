@@ -89,24 +89,25 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'A report is only useful if you know which sections to trust and what to compare. Here is how to read one section by section.',
     takeaways: [
       'Read the title section first — any brand changes the price you should pay.',
-      'Odometer readings should only ever increase over time; a later, lower number means a rollback.',
-      'Cross-check every section against the seller paperwork before you decide.',
+      'Odometer readings should climb over time; a later, lower number can mean a rollback or a recording error.',
+      "Cross-check every section against the seller's paperwork before you decide.",
     ],
     steps: [
       { name: 'Start with the title section', text: 'Look for any brand — salvage, rebuilt, junk, or flood. A branded title is the single biggest hit to value and safety.' },
-      { name: 'Follow the odometer trend', text: 'Put the reported readings in date order. They should climb steadily. A drop between two dates signals tampering.' },
-      { name: 'Check theft and total-loss records', text: 'A theft or total-loss event means the car may hide structural damage even if it looks clean now.' },
+      { name: 'Follow the odometer trend', text: 'Put the reported readings in date order. They should climb steadily. If one drops, ask the seller to explain it and compare it with service records.' },
+      { name: 'Check theft, total-loss, and damage records', text: "Look for a theft record, an insurer's total loss, a salvage record, or, in the sale history, an auction listing that names damage. Any of them means the car may hide structural damage even if it looks clean now. If a report says 0 accident records, don't stop there: ours has no accident reports to count, so the line can read 0 even for a totaled car." },
       { name: 'Review liens', text: 'An open lien means a lender still has a claim. Confirm it is released before money changes hands.' },
-      { name: 'Confirm recalls are closed', text: 'Note any open safety recalls and ask the seller for proof the repairs were completed.' },
+      { name: 'Confirm recalls are closed', text: 'Our report lists recalls for the make, model, and year, but it can miss some. Enter the VIN at nhtsa.gov/recalls to see which are still open, and ask the seller for proof of the repairs.' },
     ],
     faq: [
-      { q: 'Does a clean report guarantee no accidents?', a: 'No. A report shows what was reported to records providers. A crash repaired privately and never reported may not appear — always add a physical inspection.' },
+      { q: 'Does a clean report guarantee no accidents?', a: 'No. A report shows only what reached its sources. Ours has no police or body-shop accident reports: a crash appears only when it led to a total loss or salvage record, a title brand, or a salvage-auction listing. Always add a physical inspection.' },
       { q: 'What is the most important section?', a: 'The title/brand section. A salvage or flood brand affects safety, insurability, financing, and resale all at once.' },
     ],
     related: ['check-title-status', 'check-vin-number', 'avoid-curbstoner'],
     answer:
-      "Read a vehicle history report from the title section down: look for brands such as salvage, flood, or rebuilt first, then confirm the odometer readings only increase, check for open liens and theft flags, and review accident and auction records. Compare every section with the seller's paperwork, and remember a clean report only means nothing was reported.",
-    sources: ['nmvtis', 'ftcDealer'],
+      "Read a vehicle history report from the title section down: look for brands such as salvage, flood, or rebuilt first, then confirm the odometer readings only increase, check for open liens and theft records, and look for a total loss or damage listed at a salvage auction. Compare every section with the seller's paperwork, and remember a clean report only means nothing was reported.",
+    sources: ['nmvtis', 'ftcDealer', 'nhtsaRecalls'],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'decode-wmi',
@@ -149,7 +150,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     category: 'Buying safely',
     readingMinutes: 5,
     intro:
-      'A fair price starts with a fair valuation. Here is how to build one from public data and the car actual history.',
+      "A fair price starts with a fair valuation. Here is how to build one from public data and the car's actual history.",
     takeaways: [
       'Start from published book values, then adjust for real condition and history.',
       "A branded title (salvage, rebuilt, flood) can substantially cut a car's value.",
@@ -158,18 +159,19 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     steps: [
       { name: 'Gather the details', text: 'Note the VIN, exact trim, mileage, options, and honest condition — these drive every valuation tool.' },
       { name: 'Check published book values', text: 'Compare estimates from major valuation guides for the same year, trim, and mileage to get a baseline range.' },
-      { name: 'Adjust for history', text: 'Run the VIN. Subtract for any title brand, accident, or odometer discrepancy — these materially lower a fair price.' },
+      { name: 'Adjust for history', text: 'Run the VIN. Subtract for any title brand, damage on record, or odometer discrepancy — these materially lower a fair price.' },
       { name: 'Compare local listings', text: 'Look at what the same model actually sells for in your area, not just national averages.' },
       { name: 'Factor in needed repairs', text: 'Deduct the cost of tires, brakes, or deferred maintenance the car needs now.' },
     ],
     faq: [
       { q: 'How much does a salvage title lower value?', a: 'It varies by car and market, but a branded title typically sells well below a comparable clean-title car, and it can limit financing and insurance. See our salvage title check for what the brand means.' },
-      { q: 'Do valuation tools account for accidents?', a: 'Not automatically. You have to adjust for reported accidents and brands yourself — which is why you pull the history first.' },
+      { q: 'Do valuation tools account for accidents?', a: 'Not automatically. You have to adjust for past damage and title brands yourself — which is why you pull the history and have the car inspected first.' },
     ],
     related: ['negotiate-used-car-price', 'check-title-status', 'avoid-curbstoner'],
     answer:
-      "To value a used car, start from published market values for the same year, make, model, trim, and mileage, then adjust for condition, options, and history. A branded title or past accident lowers what a car is worth, and an open lien must be paid off and released before the title can transfer to you, so run a history check and get an independent inspection before you settle on a number.",
+      "To value a used car, start from published market values for the same year, make, model, trim, and mileage, then adjust for condition, options, and history. A branded title or past accident lowers what a car is worth, and an open lien must be paid off and released before the title can transfer, so run a history check and get an independent inspection before you settle on a number.",
     sources: ['ftcDealer'],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'avoid-curbstoner',
@@ -282,13 +284,14 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Cross-check with a second source', text: 'Because providers draw on different data, a second report can surface events the first missed.' },
     ],
     faq: [
-      { q: 'Do all history reports show the same data?', a: 'No. Providers license different data sets, so coverage varies. Running more than one source, and adding a physical inspection, gives the fullest picture.' },
+      { q: 'Do all history reports show the same data?', a: 'No. Providers license different data sets, so coverage varies. Ours, for example, shows title brands, total losses, and damage listed at salvage auctions, but has no police or body-shop accident reports. Running more than one source, and adding a physical inspection, gives the fullest picture.' },
       { q: 'Can a report miss an accident?', a: 'Yes. Only reported events appear. A crash repaired privately and never reported to any provider can be invisible on paper.' },
     ],
     related: ['read-vin-report', 'check-title-status', 'value-used-car'],
     answer:
       "Read a Carfax-style report the same way as any vehicle history report: check the title section for brands first, then the odometer readings, reported accidents and damage, ownership and service entries, and open recalls. Treat it as a record of what was reported, not an inspection, and compare it with a second source and the seller's paperwork.",
     sources: ['ftcDealer', 'nhtsaRecalls'],
+    reviewed: '2026-12-27',
   },
   {
     slug: 'find-motorcycle-vin',
@@ -427,13 +430,14 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Be ready to walk', text: 'The willingness to leave is your strongest position. There is always another car.' },
     ],
     faq: [
-      { q: 'How does a history report help me negotiate?', a: 'A documented accident, brand, or odometer issue is objective leverage. It moves the conversation from opinion to fact and justifies a lower price.' },
+      { q: 'How does a history report help me negotiate?', a: 'A documented total loss, title brand, or odometer issue is objective leverage. It moves the conversation from opinion to fact and justifies a lower price.' },
       { q: 'Should I negotiate on monthly payments?', a: 'No. Always negotiate the total out-the-door price. Monthly-payment framing can hide a higher price stretched over a longer loan.' },
     ],
     related: ['value-used-car', 'check-title-status', 'read-vin-report'],
     answer:
       "To negotiate a used car price, research the market value for the same model, mileage, and condition, set a walk-away number, and use documented problems — a history-report finding or an inspection result — as leverage. Negotiate the total out-the-door price rather than the monthly payment, and be ready to walk away.",
     sources: ['ftcDealer'],
+    reviewed: '2026-12-27',
   },
 ];
 

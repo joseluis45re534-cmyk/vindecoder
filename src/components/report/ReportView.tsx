@@ -82,13 +82,13 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 // Data-point categories revealed in the full report (locked in the preview).
 const CHECKS = [
   { icon: FileText, label: 'Title & brand history', hint: 'Clean · salvage · rebuilt · junk', color: 'text-blue-600 bg-blue-50' },
-  { icon: AlertTriangle, label: 'Salvage / total loss', hint: 'Insurance write-offs', color: 'text-amber-600 bg-amber-50' },
+  { icon: AlertTriangle, label: 'Salvage / total loss', hint: 'From insurers and salvage yards', color: 'text-amber-600 bg-amber-50' },
   { icon: Car, label: 'Damage on record', hint: 'From auctions and title brands', color: 'text-rose-600 bg-rose-50' },
   { icon: Gauge, label: 'Odometer readings', hint: 'Reported readings by date', color: 'text-blue-600 bg-blue-50' },
   { icon: ShieldCheck, label: 'Theft check', hint: 'Theft and impound records', color: 'text-emerald-600 bg-emerald-50' },
-  { icon: BadgeDollarSign, label: 'Liens & loans', hint: 'Open financial claims', color: 'text-violet-600 bg-violet-50' },
+  { icon: BadgeDollarSign, label: 'Liens & loans', hint: 'Lien records, when on file', color: 'text-violet-600 bg-violet-50' },
   { icon: Gavel, label: 'Auction & sale history', hint: 'Past listings & sales', color: 'text-sky-600 bg-sky-50' },
-  { icon: Camera, label: 'Vehicle photos', hint: 'Historical condition photos', color: 'text-fuchsia-600 bg-fuchsia-50' },
+  { icon: Camera, label: 'Vehicle photos', hint: 'From auction listings, when on file', color: 'text-fuchsia-600 bg-fuchsia-50' },
   { icon: Bell, label: 'Safety recalls', hint: 'NHTSA recall data', color: 'text-orange-600 bg-orange-50' },
 ];
 
@@ -99,7 +99,7 @@ function sampleSectionRows(sample: SampleReport): { label: string; value: string
   const s = sample.sections;
   return [
     { icon: FileText, label: 'Title & brand history', value: s.titleBrand },
-    { icon: Car, label: 'Accident history', value: s.accidents },
+    { icon: Car, label: 'Damage on record', value: s.damage },
     { icon: Gauge, label: 'Odometer readings', value: s.odometer },
     { icon: ShieldCheck, label: 'Theft check', value: s.theft },
     { icon: BadgeDollarSign, label: 'Liens & loans', value: s.liens },
@@ -509,10 +509,11 @@ function Page({
   // pre-payment; only the underlying detail lives behind the paywall.
   const rf = data.recordsFound;
   // The kinds of damage named in auction listings aren't accident records, so that count
-  // gets its own label and isn't added to the total twice.
+  // gets its own label and isn't added to the total twice. Recall campaigns are filed for a
+  // make, model and year, not for this VIN, so they have their own tile and stay out of it.
   const auctionDamage = data.auctionDamage;
   const totalRecords = rf
-    ? rf.titleRecords + (auctionDamage ? 0 : rf.accidentOrDamage) + rf.odometerReadings + rf.auctionRecords + rf.recalls + rf.photos
+    ? rf.titleRecords + (auctionDamage ? 0 : rf.accidentOrDamage) + rf.odometerReadings + rf.auctionRecords + rf.photos
     : 0;
   // VinCheck's free preview returns a count per category, or `null` when it
   // hasn't computed one pre-payment (mapped to 0). We only surface tiles for
@@ -525,7 +526,7 @@ function Page({
         { icon: Gauge, label: 'Odometer readings', count: rf.odometerReadings, alert: false },
         { icon: Gavel, label: 'Auction sales', count: rf.auctionRecords, alert: false },
         { icon: Camera, label: 'Photos on file', count: rf.photos, alert: false },
-        { icon: Bell, label: 'Safety recalls', count: rf.recalls, alert: true },
+        { icon: Bell, label: 'Recalls for this model year', count: rf.recalls, alert: false },
       ]
     : []
   ).filter((t) => t.count > 0) as { icon: typeof FileText; label: string; count: number; alert: boolean }[];
@@ -845,7 +846,7 @@ function Page({
                   className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-slate-50 border border-slate-100 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
                 >
                   <Lock className="w-4 h-4" aria-hidden="true" />
-                  Unlock the full history — {totalRecords > 0 ? `${totalRecords} records` : 'every record we find'}
+                  Unlock the full history — {totalRecords > 0 ? `${totalRecords} record${totalRecords === 1 ? '' : 's'}` : 'every record we find'}
                 </a>
               </motion.div>
             ) : (

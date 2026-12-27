@@ -29,18 +29,18 @@ const TABS: { id: string; icon: typeof FileText; label: string; rows: Row[]; not
   {
     id: 'odometer', icon: Gauge, label: 'Odometer',
     rows: [
-      { k: 'Last reported', v: '60,431 mi' },
-      { k: 'Reading history', v: '6 records' },
+      { k: 'Last reported', v: '62,340 mi' },
+      { k: 'Reading history', v: '5 readings' },
     ],
     note: 'Each reported reading with its date. A later, lower reading is a red flag to ask about.',
   },
   {
-    id: 'accidents', icon: Car, label: 'Accidents',
+    id: 'damage', icon: Car, label: 'Damage',
     rows: [
-      { k: 'Accidents', v: 'None reported', ok: true },
-      { k: 'Damage records', v: '0' },
+      { k: 'Damage on record', v: 'None found', ok: true },
+      { k: 'Total loss', v: 'None found', ok: true },
     ],
-    note: 'Reported accident, total-loss, and auction damage records, where available.',
+    note: 'Catches serious damage that was reported: total losses, damage brands on the title, and damage listed at salvage auctions. Police and body-shop reports are not included.',
   },
   {
     id: 'photos', icon: Camera, label: 'Photos',
@@ -53,10 +53,10 @@ const TABS: { id: string; icon: typeof FileText; label: string; rows: Row[]; not
   {
     id: 'recalls', icon: Bell, label: 'Recalls',
     rows: [
-      { k: 'Open recalls', v: '1 open', warn: true },
+      { k: 'Safety recalls', v: '1 for the model year', warn: true },
       { k: 'Source', v: 'NHTSA' },
     ],
-    note: 'Manufacturer safety recalls (NHTSA data). Confirm open status free at',
+    note: 'Recalls for the make, model, and year. The list can miss some. To see which ones are still open on one car, enter its VIN, free, at',
     noteLink: 'nhtsa.gov/recalls',
   },
 ];

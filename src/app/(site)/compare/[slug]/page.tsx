@@ -34,7 +34,7 @@ const ROWS = [
   { feature: 'Free identity preview before paying', us: 'Yes — always', them: 'Varies by provider' },
   { feature: 'Title brands (salvage, rebuilt, flood)', us: 'Yes — NMVTIS, all 50 states', them: 'Typically yes' },
   { feature: 'Theft check', us: 'Yes', them: 'Varies' },
-  { feature: 'Open lien check', us: 'Yes', them: 'Varies' },
+  { feature: 'Lien records', us: 'Yes', them: 'Varies' },
   { feature: 'Odometer history', us: 'Yes', them: 'Typically yes' },
   { feature: 'Search by license plate', us: 'Launching soon', them: 'Varies' },
   { feature: 'Pricing model', us: 'One-time packs, or a monthly plan if you want one', them: 'Varies by provider' },
@@ -95,7 +95,7 @@ export default async function ComparePage({
       </section>
 
       {/* Verdict */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
+      <section className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-wide text-blue-600 mb-2">The short answer</p>
           <p className="text-slate-700 leading-relaxed">

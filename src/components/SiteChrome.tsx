@@ -18,7 +18,7 @@ const CHECK_TYPES: { label: string; href: string }[] = [
   { label: "Odometer check", href: "/odometer-check" },
   { label: "Lien check", href: "/lien-check" },
   { label: "Flood damage check", href: "/flood-damage-check" },
-  { label: "Accident history", href: "/accident-check" },
+  { label: "Accident check", href: "/accident-check" },
   { label: "Recall check", href: "/recalls" },
   { label: "VIN decoder", href: "/vin-decoder" },
 ];

@@ -92,7 +92,7 @@ export function serviceLd(): Json {
     provider: { '@id': ORG_ID },
     areaServed: { '@type': 'Country', name: 'United States' },
     description:
-      'U.S. vehicle history reports covering title brands, salvage and flood records, a theft check, open liens, and odometer readings.',
+      'U.S. vehicle history reports covering title brands, salvage and flood records, a theft check, lien records, and odometer readings.',
     offers: reportOffers(),
   };
 }
@@ -188,7 +188,7 @@ export function sampleReportLd(sample: { vin: string; title: string; url: string
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: `Sample vehicle history report — ${sample.title}`,
-    description: `An illustrative example vehicle history report for a ${sample.title}, showing the kind of title, accident, odometer, theft, lien, and recall data a real CarVinLookup report covers. Not a record of an actual vehicle.`,
+    description: `An illustrative example vehicle history report for a ${sample.title}, showing the kind of title, damage, odometer, theft, lien, and recall data a real CarVinLookup report covers. Not a record of an actual vehicle.`,
     url: sample.url,
     isPartOf: { '@id': `${SITE_URL}/#website` },
     about: { '@id': `${SITE_URL}/#service` },

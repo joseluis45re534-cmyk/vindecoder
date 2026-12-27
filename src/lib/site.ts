@@ -25,7 +25,7 @@ export const SITE_NAME = 'CarVinLookup';
 // provider actually supplies — see /data-sources. License-plate search is not
 // live yet (it ships with the ClearVin integration), so it is not promised here.
 export const SITE_DESCRIPTION =
-  'Run a U.S. vehicle history report by VIN: a free preview, then title brands, salvage and flood records, a theft check, open liens, and odometer readings.';
+  'Run a U.S. vehicle history report by VIN: a free preview, then title brands, salvage and flood records, a theft check, lien records, and odometer readings.';
 
 export const SITE_TAGLINE = 'U.S. Vehicle History Reports by VIN';
 
@@ -38,6 +38,9 @@ export const CONTENT_REVISED = '2026-11-24';
 export function isIsoDate(s: unknown): s is string {
   return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 }
+
+/** YYYY-MM-DD that /data-sources was last checked against what the provider supplies: the page prints it, the sitemap repeats it. */
+export const DATA_SOURCES_REVIEWED = '2026-12-27';
 
 /** "November 24, 2026" — human form of CONTENT_REVISED for visible dates. */
 export function formatRevised(iso: string = CONTENT_REVISED): string {

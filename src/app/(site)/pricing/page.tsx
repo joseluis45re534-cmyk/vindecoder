@@ -136,8 +136,9 @@ export default function PricingPage() {
             <li><strong>Title brands</strong>: salvage, rebuilt, junk, and flood brands from <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>, across every state</li>
             <li><strong>Total-loss and salvage records</strong> reported by insurers and salvage yards</li>
             <li><strong>Salvage-auction records</strong> with damage type and photos, where available</li>
-            <li><strong>Theft check, open liens, and odometer readings</strong> over time</li>
-            <li><strong>Open safety recalls</strong> from <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">NHTSA</a> data, and the decoded factory specs</li>
+            <li><strong>Theft check, lien records, and odometer readings</strong> over time</li>
+            <li><strong>Safety recall campaigns</strong> from <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">NHTSA</a> for the make, model, and year</li>
+            <li><strong>Factory specs</strong> decoded from the VIN</li>
           </ul>
           <p>
             A report shows what was reported to these sources. See our <Link href="/data-sources">data sources</Link> for the

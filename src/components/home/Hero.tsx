@@ -6,12 +6,12 @@ import SearchForm from '@/components/SearchForm';
 import { lowestPrice, singlePrice } from '@/lib/pricing';
 
 
-const MOCK_SPECS = ['2021', 'Sedan', '2.5L I4', '60,431 mi'];
+const MOCK_SPECS = ['2021', 'Sedan', '2.5L I4', '62,340 mi'];
 const MOCK_ROWS: [string, string][] = [
   ['Title brand', 'Clean'],
-  ['Accidents', 'None reported'],
+  ['Damage on record', 'None found'],
   ['Title records', '4 found'],
-  ['Open liens', 'None found'],
+  ['Lien records', 'None found'],
   ['Odometer', 'No rollback flagged'],
 ];
 
@@ -41,7 +41,7 @@ export default function Hero() {
           </h1>
 
           <p className="animate-rise-delay-1 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-300 mb-8">
-            Run any 17-character VIN for a vehicle history report — title brands, salvage &amp; flood records, a theft check, open liens, and odometer readings. See the vehicle free before you pay.
+            Run any 17-character VIN for a vehicle history report — title brands, salvage &amp; flood records, a theft check, lien records, and odometer readings. See the vehicle free before you pay.
           </p>
 
           <div className="animate-rise-delay-1 lg:[&_form]:mx-0 lg:[&>div]:mx-0">
@@ -69,7 +69,7 @@ export default function Hero() {
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Sample report
               </span>
-              <span className="text-[11px] text-slate-400 font-mono">1HG…CM82</span>
+              <span className="text-[11px] text-slate-400 font-mono">4T1…6321</span>
             </div>
             <div className="relative rounded-2xl h-36 bg-slate-100 mb-4 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,7 +89,7 @@ export default function Hero() {
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100 text-center">Sample preview · Title · Salvage · Theft · Liens · Odometer</p>
+            <p className="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100 text-center">Sample report · Title · Salvage · Theft · Liens · Odometer</p>
           </div>
           {/* floating accent chip */}
           <motion.div

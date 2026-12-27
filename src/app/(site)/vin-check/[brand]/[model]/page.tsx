@@ -338,15 +338,16 @@ export default async function ModelVinCheckPage({
         </p>
 
         <h2>What to watch for on {an(b.name)} {b.name}</h2>
-        <p>{b.watchFor} Beyond the mechanicals, the records that matter most are the ones a seller cannot see at a glance: a <strong>salvage or flood title</strong> applied in another state, an <strong>open lien</strong>, an <strong>odometer rollback</strong>, or a <strong>theft record</strong>.</p>
+        <p>{b.watchFor} Beyond the mechanicals, the records that matter most are the ones a buyer cannot see at a glance: a <strong>salvage or flood title</strong> applied in another state, an <strong>open lien</strong>, an <strong>odometer rollback</strong>, or a <strong>theft record</strong>.</p>
 
         <h2>What is included in {an(label)} {label} report</h2>
         <ul>
           <li><strong>Title &amp; brand history</strong> — salvage, rebuilt, junk, and flood titles across all 50 states (<a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>).</li>
-          <li><strong>Theft check</strong> — a theft-risk flag for the VIN from our data provider.</li>
-          <li><strong>Lien check</strong> — outstanding loans recorded against the vehicle.</li>
+          <li><strong>Damage &amp; total loss</strong> — total-loss and salvage records, plus damage and photos from salvage-auction listings, when on file.</li>
+          <li><strong>Theft check</strong> — theft and impound records for the VIN, when on file.</li>
+          <li><strong>Lien check</strong> — lien records reported for the VIN, with the lender and date when known.</li>
           <li><strong>Odometer readings</strong> — reported mileage by date, so you can see whether a reading goes backwards.</li>
-          <li><strong>Recalls &amp; specs</strong> — safety recalls (NHTSA data) for the VIN plus the decoded {label} specs.</li>
+          <li><strong>Recalls &amp; specs</strong> — NHTSA recall campaigns for the make, model, and year, where available, plus the decoded {label} specs.</li>
         </ul>
 
         <h2>How to check {an(label)} {label} VIN</h2>
@@ -368,9 +369,9 @@ export default async function ModelVinCheckPage({
         <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             { icon: AlertTriangle, c: 'text-amber-600 bg-amber-50', t: 'Title brands', d: `Salvage, rebuilt & flood ${b.name} titles.` },
-            { icon: ShieldCheck, c: 'text-emerald-600 bg-emerald-50', t: 'Theft check', d: 'Theft-risk flag for the VIN.' },
+            { icon: ShieldCheck, c: 'text-emerald-600 bg-emerald-50', t: 'Theft check', d: 'Theft and impound records on file.' },
             { icon: Gauge, c: 'text-blue-600 bg-blue-50', t: 'Odometer', d: 'Reported readings by date.' },
-            { icon: FileText, c: 'text-violet-600 bg-violet-50', t: 'Liens & recalls', d: `Open liens + ${found.model.name} recalls.` },
+            { icon: FileText, c: 'text-violet-600 bg-violet-50', t: 'Liens & recalls', d: `Lien records + ${found.model.name} recalls.` },
           ].map(({ icon: Icon, c, t, d: text }) => (
             <div key={t} className="bg-slate-50 rounded-2xl border border-slate-100 p-6">
               <span className={`inline-flex w-11 h-11 rounded-xl items-center justify-center mb-4 ${c}`}>

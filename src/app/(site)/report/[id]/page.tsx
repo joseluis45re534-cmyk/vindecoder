@@ -35,11 +35,11 @@ export async function generateMetadata({
     // dynamic-route generateMetadata result — keep the site's "X | CarVinLookup"
     // convention explicit here rather than relying on template inheritance.
     const title = `Sample report: ${sample.title} | ${SITE_NAME}`;
-    // Each sample's own scenario (clean, theft flag, salvage, lien) — one shared
+    // Each sample's own scenario (clean, theft record, salvage, lien) — one shared
     // template description made the four look like duplicates to Google.
     const description =
       getSampleGuide(sample.vin)?.metaDescription ??
-      `Sample CarVinLookup report for a ${sample.title}: title status, accidents, odometer, theft, liens, and recalls. An illustrative example only.`;
+      `Sample CarVinLookup report for a ${sample.title}: title status, damage, odometer, theft, liens, and recalls. An illustrative example only.`;
     const url = `${SITE_URL}/report/${sample.vin}`;
     return {
       title: { absolute: title },

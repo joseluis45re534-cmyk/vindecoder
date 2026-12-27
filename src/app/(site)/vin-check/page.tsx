@@ -76,7 +76,7 @@ export default function VinCheckHub() {
           <p>
             A VIN check looks up a car&apos;s 17-character Vehicle Identification Number in title, insurance, and salvage
             records to show its recorded history: title brands such as salvage or flood, total-loss and auction records,
-            open liens, odometer readings, theft-related records, and open safety recalls. The VIN itself also decodes to
+            lien records, odometer readings, theft-related records, and safety recall campaigns. The VIN itself also decodes to
             the car&apos;s factory details, so you can confirm the year, make, model, and engine match the listing.
           </p>
           <h2>Why check by brand?</h2>

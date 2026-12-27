@@ -60,7 +60,7 @@ export default function LeaseCalculatorPage() {
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 prose-content">
         <h2>Leasing a used car? Check the VIN first</h2>
         <p>
-          Lease deals hinge on the residual value — and a hidden accident or title brand quietly lowers what a car is really
+          Lease deals hinge on the residual value — and a title brand or past damage quietly lowers what a car is really
           worth. Before you sign, run a <Link href="/#vin-search">VIN check</Link> to confirm the history. Compare financing
           with our <Link href="/auto-loan-calculator">auto loan calculator</Link> and{' '}
           <Link href="/depreciation-calculator">depreciation calculator</Link>.

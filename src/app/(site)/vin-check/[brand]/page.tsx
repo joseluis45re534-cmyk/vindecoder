@@ -154,7 +154,7 @@ export default async function BrandPage({
       ? [{ q: `What do ${brand.name} VINs start with?`, a: `${brand.name} VINs begin with a three-character World Manufacturer Identifier (WMI). ${startsLine}; the table on this page shows the ${listJoin(typeWords)} ${oneCode ? 'code' : 'codes'} we found there, not every code the brand has used, so decode the full VIN to confirm the make.` }]
       : []),
     ...(top
-      ? [{ q: `How many recall campaigns cover the ${recallFrom}–${recallTo} ${brand.name} ${top.model}?`, a: `NHTSA's recall database lists ${top.campaigns} recall campaign${top.campaigns === 1 ? '' : 's'} filed under the model name "${top.model}" for ${recallFrom}–${recallTo} model years${top.byOthers ? ` (${byOthersText(top.byOthers, top.campaigns)}, such as a conversion or equipment maker)` : ''}${top.topComponent ? `; the most common component category is "${top.topComponent}"` : ''}. That counts campaigns, not affected cars; a model sold for only part of that period has fewer model years counted, and versions NHTSA files under another name (such as a hybrid or EV) aren't included. Check a specific car's open recalls with its VIN.` }]
+      ? [{ q: `How many recall campaigns cover the ${recallFrom}–${recallTo} ${brand.name} ${top.model}?`, a: `NHTSA's recall database lists ${top.campaigns} recall campaign${top.campaigns === 1 ? '' : 's'} filed under the model name "${top.model}" for ${recallFrom}–${recallTo} model years${top.byOthers ? ` (${byOthersText(top.byOthers, top.campaigns)}, such as a conversion or equipment maker)` : ''}${top.topComponent ? `; the most common component category is "${top.topComponent}"` : ''}. That counts campaigns, not affected cars; a model sold for only part of that period has fewer model years counted, and versions NHTSA files under another name (such as a hybrid or EV) aren't included. To see which recalls are still open on one car, enter its VIN at nhtsa.gov/recalls.` }]
       : []),
     { q: `Where is the VIN on ${an(brand.name)} ${brand.name}?`, a: `Look at the lower-left corner of the windshield (visible from outside), the label on the driver-side door jamb, and the title, registration, or insurance card. All of them should show the same 17 characters.` },
   ];
@@ -278,9 +278,9 @@ export default async function BrandPage({
             <h2>NHTSA safety recalls for popular {brand.name} models</h2>
             <p>
               The table counts the recall campaigns NHTSA lists for each model&apos;s {recallFrom}–{recallTo} model years —
-              campaigns, not how many cars were affected or fixed. Check a specific VIN free at{' '}
+              campaigns, not how many cars were affected or fixed. To see which are still open on one car, enter its VIN free at{' '}
               <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a>; our full
-              report lists recalls too (see our <Link href="/recalls">recall check</Link>).
+              report lists campaigns for the make, model, and year (see our <Link href="/recalls">recall check</Link>).
             </p>
             <div className="not-prose overflow-x-auto my-6">
               <table className="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">

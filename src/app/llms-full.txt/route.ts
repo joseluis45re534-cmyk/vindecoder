@@ -79,7 +79,7 @@ reveal inconsistencies; a reading lower than a prior record is a red flag.
 
 ### What is a lien?
 A lender's legal claim on a vehicle securing a loan. A seller with an open lien
-cannot transfer a clean title until the loan is paid.
+cannot transfer a clear title until the loan is paid.
 
 ## Data sources & methodology
 

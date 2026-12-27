@@ -47,7 +47,7 @@ export default function AboutPage() {
         <p>
           CarVinLookup is a U.S. vehicle history report service. Enter a car&apos;s 17-character VIN and we show you a
           free preview of the vehicle — year, make, model, and engine — then the full history: title brands, salvage
-          and flood records, a theft check, open liens, odometer readings, and open safety recalls. License-plate search
+          and flood records, a theft check, lien records, odometer readings, and safety recall campaigns. License-plate search
           is launching soon.
         </p>
 

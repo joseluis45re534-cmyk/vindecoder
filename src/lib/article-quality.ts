@@ -147,6 +147,16 @@ export function scoreQuality(body: string, keyword: string): { score: number; no
   if (claims?.some((c) => !/\b(?:not|never|no|without|separate)\b|n't\b/i.test(c))) {
     lose(21, 'Says our report contains something it does not.');
   }
+  // It has theft records, lien records, recall campaigns for the model year and the damage named in
+  // auction listings: no theft flag, no accident records, and nothing that says what is still open.
+  const about = /\b(?:our|carvinlookup(?:['’]s)?) (?:(?:own|full|paid|vehicle history|vin) )*(?:reports?|checks?)\b/i;
+  const denied = /\b(?:not|never|no|without|separate)\b|n['’]t\b/i;
+  const wrong = text.split(/\n|(?<=[.!?])\s/).find((s) =>
+    about.test(s) && !denied.test(s) &&
+    (/\b(?:theft flags?|theft[- ]risk|open liens?|accident (?:history|records?|reports?))\b/i.test(s) ||
+      // "Our report lists the campaigns; NHTSA's lookup shows which open recalls the car still has" is right.
+      (/\bopen (?:(?:nhtsa|safety) )*recalls?\b/i.test(s) && !/\b(?:campaigns?|look ?up)\b/i.test(s))));
+  if (wrong) lose(21, `Says our report shows something it does not: "${wrong.trim().slice(0, 160)}"`);
   if (/\bofficial (?:nmvtis|vehicle history|vin|title) (?:reports?|checks?|data|records?)\b/i.test(text)) lose(21, 'Calls report data "official".');
   const brand = text.match(REPORT_BRANDS);
   if (brand) lose(21, `Names another report company (${brand[0]}).`);

@@ -53,8 +53,8 @@ const FAQ: { q: string; a: string; sources?: { label: string; href: string }[] }
 const CHECKS = [
   { href: '/salvage-check', icon: AlertTriangle, color: 'text-amber-600 bg-amber-50', title: 'Title brands', desc: 'Salvage, rebuilt, junk, and flood-damage titles across all 50 states.' },
   { href: '/odometer-check', icon: Gauge, color: 'text-blue-600 bg-blue-50', title: 'Odometer history', desc: 'Reported mileage readings with their dates, so a reading that went backwards stands out.' },
-  { href: '/stolen-vehicle-check', icon: ShieldCheck, color: 'text-emerald-600 bg-emerald-50', title: 'Theft check', desc: 'A theft-risk flag for the VIN, plus a pointer to the free NICB VINCheck.' },
-  { href: '/lien-check', icon: BadgeDollarSign, color: 'text-violet-600 bg-violet-50', title: 'Open liens', desc: 'Outstanding loans or liens recorded against the vehicle.' },
+  { href: '/stolen-vehicle-check', icon: ShieldCheck, color: 'text-emerald-600 bg-emerald-50', title: 'Theft check', desc: 'Theft and impound records on file for the VIN. The free NICB VINCheck is a useful second check.' },
+  { href: '/lien-check', icon: BadgeDollarSign, color: 'text-violet-600 bg-violet-50', title: 'Lien records', desc: 'Loans and other claims reported against the vehicle, with the lender when known.' },
   { href: '/how-to/check-title-status', icon: Database, color: 'text-sky-600 bg-sky-50', title: 'Title history', desc: 'Title records and the title timeline across the states the car has been titled in.' },
   { href: '/vin-decoder', icon: FileText, color: 'text-rose-600 bg-rose-50', title: 'Vehicle identity', desc: 'Make, model, year, body type, engine, and factory specifications.' },
 ];
@@ -135,7 +135,7 @@ export default function Home() {
             Popular VIN checks by car brand
           </h2>
           <p className="text-center text-slate-500 max-w-2xl mx-auto mb-12">
-            Run a brand-specific report with the common issues and VIN patterns for your make.
+            Each brand page lists common issues and VIN patterns for that make, and runs the same VIN check.
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {BRANDS.slice(0, 18).map((b) => (

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, CONTENT_REVISED as CONTENT_REVISED_ISO, isIsoDate } from "@/lib/site";
+import { SITE_URL, CONTENT_REVISED as CONTENT_REVISED_ISO, DATA_SOURCES_REVIEWED, isIsoDate } from "@/lib/site";
 import { listPublishedPosts } from "@/lib/blog-posts";
 import { allGuides } from "@/lib/how-to";
 import { MOST_STOLEN_REVIEWED } from "@/lib/problem-pages";
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/most-flooded-cars`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/worst-cars-to-buy`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/glossary`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/data-sources`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/data-sources`, lastModified: new Date(`${DATA_SOURCES_REVIEWED}T00:00:00Z`), changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
