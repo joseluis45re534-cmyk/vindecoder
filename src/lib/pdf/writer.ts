@@ -35,6 +35,7 @@ const HIGH: Record<number, number> = {
 /** Text as the PDF's fonts can show it. Any other character loses its accent ("Š" → "S") or
  *  becomes "?", so one odd character in a record can never break the file. */
 export function pdfSafe(text: string): string {
+  if (/^[\n\x20-\x7e]*$/.test(text)) return curly(text); // nearly every text
   let out = '';
   for (const ch of text.normalize('NFC')) {
     const c = ch.codePointAt(0) ?? 0x3f;
@@ -46,12 +47,16 @@ export function pdfSafe(text: string): string {
     else if (/\p{Z}/u.test(ch)) out += ' ';
     else if (/\p{Cf}|\p{M}/u.test(ch)) continue; // zero-width marks
     else {
-      const base = ch.normalize('NFKD').replace(/\p{M}/gu, '');
+      const base = PLAIN[ch] ?? ch.normalize('NFKD').replace(/\p{M}/gu, '');
       out += /^[\x20-\x7e]+$/.test(base) ? base : '?';
     }
   }
-  return out.replace(/([a-z])'(?=[a-z])/gi, '$1’'); // seller's → seller’s
+  return curly(out);
 }
+/** Letters that are not a plain letter with an accent. */
+const PLAIN: Record<string, string> = { Ł: 'L', ł: 'l', Đ: 'D', đ: 'd', Ħ: 'H', ħ: 'h', Ŧ: 'T', ŧ: 't', ı: 'i' };
+/** seller's → seller’s */
+const curly = (text: string) => (text.includes("'") ? text.replace(/([a-z])'(?=[a-z])/gi, '$1’') : text);
 
 interface Font extends PdfFontData {
   kern?: Int8Array;
@@ -74,12 +79,11 @@ function kernOf(f: Font, a: number, b: number): number {
 
 const codeOf = (text: string, i: number) => {
   const c = text.charCodeAt(i);
-  return HIGH[c] ?? (c > 255 ? 0x3f : c);
+  return c < 256 ? c : (HIGH[c] ?? 0x3f);
 };
 
-/** Width of `text` (already pdfSafe) in points. */
-export function textWidth(text: string, name: FontName, size: number, track = 0): number {
-  const f = font(name);
+/** Width per 1000 of the font size. These are whole numbers, so sums of them are exact. */
+function units(text: string, f: Font): number {
   let w = 0;
   let prev = 0;
   for (let i = 0; i < text.length; i++) {
@@ -88,31 +92,44 @@ export function textWidth(text: string, name: FontName, size: number, track = 0)
     w += f.widths[c - 32] + (prev ? kernOf(f, prev, c) : 0);
     prev = c;
   }
-  return (w * size) / 1000 + track * Math.max(0, text.length - 1);
+  return w;
 }
+
+/** Width of `text` (already pdfSafe) in points. */
+export const textWidth = (text: string, name: FontName, size: number, track = 0): number =>
+  (units(text, font(name)) * size) / 1000 + track * Math.max(0, text.length - 1);
 
 /** Word wrap. A word wider than the line (a link, a long code) is split. */
 export function wrap(text: string, name: FontName, size: number, maxW: number): string[] {
+  const f = font(name);
   const out: string[] = [];
-  const width = (t: string) => textWidth(t, name, size);
+  const width = (w: number) => (w * size) / 1000;
   for (const raw of text.split('\n')) {
     let line = '';
-    for (let word of raw.split(/ +/).filter(Boolean)) {
-      if (width(word) > maxW) {
+    let sum = 0; // the line's width: adding up is much quicker than measuring it again for every word
+    for (let word of raw.split(/ +/)) {
+      if (!word) continue;
+      let w = units(word, f);
+      if (width(w) > maxW) {
         if (line) out.push(line);
         line = '';
-        while (word.length > 1 && width(word) > maxW) {
-          let cut = Math.max(1, Math.floor((word.length * maxW) / width(word)));
-          while (cut > 1 && width(word.slice(0, cut)) > maxW) cut -= 1;
+        while (word.length > 1 && width(w) > maxW) {
+          let cut = Math.max(1, Math.floor((word.length * maxW) / width(w)));
+          while (cut > 1 && width(units(word.slice(0, cut), f)) > maxW) cut -= 1;
           out.push(word.slice(0, cut));
           word = word.slice(cut);
+          w = units(word, f);
         }
       }
-      const next = line ? `${line} ${word}` : word;
+      const next = line ? sum + f.widths[0] + kernOf(f, codeOf(line, line.length - 1), 32) + kernOf(f, 32, codeOf(word, 0)) + w : w;
       if (line && width(next) > maxW) {
         out.push(line);
         line = word;
-      } else line = next;
+        sum = w;
+      } else {
+        line = line ? `${line} ${word}` : word;
+        sum = next;
+      }
     }
     out.push(line);
   }
@@ -440,18 +457,20 @@ export class Pdf {
     const f = font(style.font);
     if (!this.fonts.has(style.font)) this.fonts.set(style.font, this.reserve());
     const track = style.track ?? 0;
-    const w = textWidth(text, style.font, style.size, track);
-    const left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
     let s = '(';
+    let sum = 0;
     let prev = 0;
     for (let i = 0; i < text.length; i++) {
       const c = codeOf(text, i);
       if (c < 32) continue;
       const k = prev ? kernOf(f, prev, c) : 0;
+      sum += f.widths[c - 32] + k;
       if (k) s += `)${-k}(`;
       s += c === 0x28 || c === 0x29 || c === 0x5c ? `\\${String.fromCharCode(c)}` : String.fromCharCode(c);
       prev = c;
     }
+    const w = (sum * style.size) / 1000 + track * Math.max(0, text.length - 1);
+    const left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
     this.op(
       `BT /${style.font} ${n(style.size)} Tf ${style.color} rg ${track ? `${n(track)} Tc ` : ''}${n(left)} ${n(PAGE_H - y)} Td [${s})] TJ${track ? ' 0 Tc' : ''} ET`,
     );

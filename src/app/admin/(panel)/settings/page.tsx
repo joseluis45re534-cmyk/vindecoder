@@ -1,11 +1,14 @@
 import { requireAdminPage } from '@/lib/admin-page';
 import { getEnv } from '@/lib/cf';
 import { Check, X, KeyRound } from 'lucide-react';
+import EmailEditor from '@/components/admin/EmailEditor';
 import PaymentsEditor from '@/components/admin/PaymentsEditor';
 import ProviderSwitch from '@/components/admin/ProviderSwitch';
+import ReportDesignSwitch from '@/components/admin/ReportDesignSwitch';
 import GoogleTagEditor from '@/components/admin/GoogleTagEditor';
 import { clearvinAccess } from '@/lib/clearvin';
-import { getGoogleTag, getReportProvider } from '@/lib/settings';
+import { emailStatus } from '@/lib/order-email';
+import { getGoogleTag, getReportDesign, getReportProvider } from '@/lib/settings';
 
 export const runtime = 'edge';
 
@@ -39,7 +42,7 @@ export default async function SettingsPage() {
       <div>
         <h2 className="text-2xl font-extrabold text-slate-900">Settings</h2>
         <p className="text-slate-500 text-sm mt-1">
-          Manage payment credentials here. Other secrets are set as Cloudflare Pages secrets (or
+          Manage payment and email credentials here. Other secrets are set as Cloudflare Pages secrets (or
           <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded mx-1">.dev.vars</code> locally).
         </p>
       </div>
@@ -50,9 +53,21 @@ export default async function SettingsPage() {
       </section>
 
       <section>
+        <h3 className="font-bold text-slate-900 mb-3">Emails after a purchase</h3>
+        <EmailEditor initial={await emailStatus(env)} />
+      </section>
+
+      <section>
         <h3 className="font-bold text-slate-900 mb-3">Vehicle data</h3>
         <ProviderSwitch current={await getReportProvider(env)} access={clearvinAccess(env)} />
       </section>
+
+      {clearvinAccess(env) && (
+        <section>
+          <h3 className="font-bold text-slate-900 mb-3">Report design</h3>
+          <ReportDesignSwitch current={await getReportDesign(env)} />
+        </section>
+      )}
 
       <section>
         <h3 className="font-bold text-slate-900 mb-3">Google tag</h3>

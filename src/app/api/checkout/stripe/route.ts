@@ -1,18 +1,19 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getEnv, returnUrl } from '@/lib/cf';
-import { getPlan, isTrialPlan } from '@/lib/pricing';
-import { getPricing, getPaymentConfig } from '@/lib/settings';
-import { signedInUser } from '@/lib/signed-in';
+import { countReports, getPlan, planName } from '@/lib/pricing';
+import { getPaymentConfig } from '@/lib/settings';
+import { whoIsSignedIn } from '@/lib/signed-in';
 import { emailOwnsReport } from '@/lib/account';
 import { clientIp, ipBucket } from '@/lib/ip';
 import { allowRequestAtomic } from '@/lib/rate-limit';
-import { getCachedDecode } from '@/lib/report-cache';
+import { catchUpCheckouts, catchUpRenewals, reportsLeft } from '@/lib/packs';
 import { verifyReportEntitlement } from '@/lib/report-entitlement';
 import { isValidVin, normalizeVin } from '@/lib/vincheck';
-import { TRIAL, payPageAgreement, trialLineItems } from '@/lib/stripe-billing';
-import { buyerBilling, vinOf, type BuyerBilling } from '@/lib/subscriptions';
+import { payPageAgreement, planLineItems } from '@/lib/stripe-billing';
+import { buyerBilling, runningPlan, vinOf, type BuyerBilling } from '@/lib/subscriptions';
 import { isEmail } from '@/lib/visitor';
+import { shortError } from '@/lib/short-error';
 
 export const runtime = 'edge';
 
@@ -29,7 +30,12 @@ export async function POST(request: Request) {
     // (Until Dec 2026 an account with a confirmed email came first: of 19 vehicles sent through
     // that, 11 were never paid for.) Nobody has checked a typed email, so it may be somebody
     // else's: a guest never gets that person's Stripe customer, saved card or report.
-    const account = (await signedInUser())?.email;
+    const user = await whoIsSignedIn();
+    // Nobody could say. Sold to as a guest, a customer would pay for reports they still have.
+    if (user === undefined) {
+        return NextResponse.json({ error: "We couldn't check your account just now. Please try again in a moment." }, { status: 503 });
+    }
+    const account = user?.email;
     const guest = !account;
     const email = account ?? (typeof body.email === 'string' ? body.email.trim().toLowerCase() : '');
     if (!email) {
@@ -37,16 +43,16 @@ export async function POST(request: Request) {
     }
     if (guest && !isEmail(email)) return badEmail();
 
-    // Access is per VIN, so a payment without a real one would unlock nothing.
+    // Every sale opens a vehicle at once, so it starts from a real VIN.
     const vin = normalizeVin(typeof body.reportId === 'string' ? body.reportId : '');
     if (!isValidVin(vin)) {
         return NextResponse.json({ error: 'Start from a VIN: look up the vehicle first, then unlock its report.' }, { status: 400 });
     }
 
-    const plans = await getPricing(env);
-    const plan = getPlan(body.planId || 'single', plans);
+    // Also what a page opened before a price change sends: it must not sell at a price nobody saw.
+    const plan = getPlan(body.planId);
     if (!plan) {
-        return NextResponse.json({ error: 'Unknown plan' }, { status: 400 });
+        return NextResponse.json({ error: 'Our prices have changed. Please reload this page to see them.' }, { status: 409 });
     }
 
     const cfg = await getPaymentConfig(env);
@@ -62,7 +68,7 @@ export async function POST(request: Request) {
     });
 
     const base = returnUrl(request, env);
-    const success = `${base}/report/${vin}?paid=1&session_id={CHECKOUT_SESSION_ID}`;
+    const opens = `${base}/report/${vin}?paid=1&plan=${plan.id}&session_id=`;
     const back = `${base}/report/${vin}`; // Stripe's own back link
 
     const metadata = { planId: plan.id, reportId: vin, email, ...(guest && { guest: '1' }) };
@@ -82,9 +88,15 @@ export async function POST(request: Request) {
         // One Stripe customer per account. If Stripe can't say who they are, sell anyway: the
         // account page also finds a subscription that landed on a new customer.
         const billing = await buyerBilling(stripe, email).catch((err): BuyerBilling => {
-            console.error('Stripe customer lookup failed:', err);
+            console.error('Stripe customer lookup failed:', shortError(err));
             return { subscriptions: [], complete: false };
         });
+        // A payment of the last days that never reached us: it may have opened this vehicle, or left
+        // reports to use. When Stripe can't list them, sell anyway.
+        await catchUpCheckouts(env, stripe, email, billing.customerId).catch((err) => console.error('Recent payments could not be checked:', shortError(err)));
+        if (await emailOwnsReport(env, email, vin)) {
+            return guest ? alreadyUnlocked() : NextResponse.json({ url: `${base}/report/${vin}` });
+        }
         const buyer = !guest && billing.customerId ? { customer: billing.customerId } : { customer_email: email };
 
         // Still paying for this vehicle, but the order never reached us (webhook down and the
@@ -94,58 +106,52 @@ export async function POST(request: Request) {
             const [paid] = (await stripe.checkout.sessions.list({ subscription: paidFor.id, limit: 1 })).data;
             if (guest) {
                 // A guest never gets that address, so record the order here. Without it the report
-                // asks for $1 again once they have signed in.
+                // asks for money again once they have signed in.
                 if (paid) await verifyReportEntitlement(env, vin, paid.id);
                 return alreadyUnlocked();
             }
-            if (paid) return NextResponse.json({ url: success.replace('{CHECKOUT_SESSION_ID}', paid.id) });
+            // Without the plan and `paid`: this isn't a new purchase.
+            if (paid) return NextResponse.json({ url: `${base}/report/${vin}?session_id=${paid.id}` });
         }
 
-        // Trial subscription: $1 today, then Stripe charges $29/month by itself
-        // when the 3-day trial ends (see src/lib/stripe-billing.ts).
-        if (isTrialPlan(plan)) {
-            // Stripe's billing page prints this under the plan, so a buyer can tell vehicles apart.
-            const car = await getCachedDecode(env, vin).catch(() => null);
-            const name = [car?.year, car?.make, car?.model].filter(Boolean).join(' ');
-            const description = `${name && `${name}, `}VIN ${vin}`;
-            const session = await stripe.checkout.sessions.create({
-                mode: 'subscription',
-                line_items: trialLineItems(),
-                ...buyer,
-                success_url: success,
-                cancel_url: back,
-                custom_text: { submit: { message: payPageAgreement() } },
-                metadata,
-                // Mirror metadata onto the subscription so the webhook can unlock
-                // the right report from subscription/invoice events too.
-                subscription_data: { trial_period_days: TRIAL.days, description, metadata },
-            });
-            return NextResponse.json({ url: session.url, id: session.id });
+        // Somebody who still has reports uses one instead of paying again. A guest isn't told: that
+        // would show anybody who bought what under an email address.
+        if (account) {
+            let left = await reportsLeft(env, account);
+            if (!left) {
+                await catchUpRenewals(env, stripe, billing.subscriptions);
+                left = await reportsLeft(env, account);
+            }
+            if (left) {
+                return NextResponse.json({ error: `You still have ${countReports(left)} to use.`, left }, { status: 409 });
+            }
+            const running = plan.monthly && runningPlan(billing.subscriptions);
+            if (running) {
+                return NextResponse.json(
+                    { error: `You already have a monthly plan (${countReports(running.reports)} a month). If you need more before it renews, buy them once.`, hasPlan: true },
+                    { status: 409 },
+                );
+            }
         }
 
         const session = await stripe.checkout.sessions.create({
-            mode: plan.interval === 'month' ? 'subscription' : 'payment',
-            line_items: [
-                {
-                    price_data: {
-                        currency: plan.currency,
-                        product_data: { name: `${plan.name} — CarVinLookup` },
-                        unit_amount: plan.priceCents,
-                        ...(plan.interval === 'month' ? { recurring: { interval: 'month' as const } } : {}),
-                    },
-                    quantity: 1,
-                },
-            ],
+            line_items: planLineItems(plan),
             ...buyer,
-            success_url: success,
+            success_url: `${opens}{CHECKOUT_SESSION_ID}`,
             cancel_url: back,
+            custom_text: { submit: { message: payPageAgreement(plan) } },
             metadata,
+            // The same metadata on what stays at Stripe after the checkout: the account page and the
+            // renewals read it there. Stripe's billing page and receipt print the description.
+            ...(plan.monthly
+                ? { mode: 'subscription', subscription_data: { description: planName(plan), metadata } }
+                : { mode: 'payment', payment_intent_data: { description: `CarVinLookup: ${planName(plan)}`, metadata } }),
         });
 
         return NextResponse.json({ url: session.url, id: session.id });
     } catch (err) {
         if ((err as { code?: string }).code === 'email_invalid') return badEmail();
-        console.error('Stripe checkout error:', err);
+        console.error('Stripe checkout error:', shortError(err));
         return NextResponse.json({ error: 'Failed to create checkout session' }, { status: 500 });
     }
 }

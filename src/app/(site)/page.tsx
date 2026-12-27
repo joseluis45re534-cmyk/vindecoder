@@ -9,7 +9,7 @@ import SupportBand from '@/components/home/SupportBand';
 import ProblemBlock from '@/components/home/ProblemBlock';
 import { BRANDS } from '@/lib/brands';
 import { SAMPLE_REPORTS } from '@/lib/sample-reports';
-import { reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
+import { PACK_NOTE, reportPriceLine, singlePrice } from '@/lib/pricing';
 import { faqPageLd, vinCheckHowToLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
@@ -26,10 +26,6 @@ export const metadata = pageMetadata({
   description: SITE_DESCRIPTION,
   path: '/',
 });
-
-// Report pricing line, sourced from pricing.ts so it never goes stale.
-// Billing is per vehicle — each unlock starts its own trial (see pricing.ts).
-const REPORT_PRICE_LINE = reportPriceLine();
 
 // Single source for the FAQ — rendered visibly AND emitted as FAQPage JSON-LD,
 // so the structured data always mirrors the on-page text. `sources` are the
@@ -50,7 +46,7 @@ const FAQ: { q: string; a: string; sources?: { label: string; href: string }[] }
   },
   {
     q: 'How much does a full report cost?',
-    a: `Unlocking a vehicle’s full report costs ${REPORT_PRICE_LINE}. ${PER_VEHICLE_NOTE} You always get a free preview of the vehicle’s identity first, so you know we found the right car before you pay.`,
+    a: `A full report costs ${reportPriceLine()}. ${PACK_NOTE} You always get a free preview of the vehicle’s identity first, so you know we found the right car before you pay.`,
   },
 ];
 
@@ -215,7 +211,7 @@ export default function Home() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: DollarSign, t: 'Start for just $1', d: `Unlock a vehicle’s full history for ${REPORT_PRICE_LINE}.` },
+              { icon: DollarSign, t: 'Pay once or monthly', d: `One report is ${singlePrice()}, and less in a pack or with a monthly plan. Unused reports don’t expire.` },
               { icon: Clock, t: 'Results in moments', d: 'Enter a VIN, see the free vehicle preview right away, then unlock the full report online.' },
               { icon: Database, t: 'NMVTIS title data', d: 'Title and brand history from NMVTIS via an approved data provider, plus theft, lien, and odometer records.' },
               { icon: MapPin, t: 'All 50 states', d: 'Cross-state records catch salvage and flood titles that were washed across state lines.' },

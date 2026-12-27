@@ -18,11 +18,20 @@ import { getCachedDecode, setCachedDecode } from '@/lib/report-cache';
 import { allowRequestAtomic } from '@/lib/rate-limit';
 import { clientIp, ipBucket } from '@/lib/ip';
 import { exactVinPhoto } from '@/lib/vehicle-api';
+import { photoPath } from '@/lib/report-photo';
 import { logLookup } from '@/lib/activity-log';
+import { shortError } from '@/lib/short-error';
 
 // Total records surfaced in a preview (drives the admin activity log's count).
 function previewRecordTotal(rf?: { titleRecords: number; accidentOrDamage: number; odometerReadings: number; auctionRecords: number; recalls: number; photos: number }): number | null {
   return rf ? rf.titleRecords + rf.accidentOrDamage + rf.odometerReadings + rf.auctionRecords + rf.recalls + rf.photos : null;
+}
+
+/** The preview as sent to the browser: our address for the photo, and in place of the provider's
+ *  name only what the page needs to know. ClearVin counts the kinds of damage named in auction
+ *  listings, not accident records. The stored copy keeps the name (see the cache check below). */
+function clientPreview({ provider, ...p }: Partial<PreviewResult>) {
+  return { ...p, photoUrl: p.photoUrl && photoPath(p.photoUrl), auctionDamage: provider === 'clearvin' };
 }
 
 export const runtime = 'edge';
@@ -49,14 +58,15 @@ export async function POST(request: Request) {
   const ip = clientIp(request);
   const country = request.headers.get('cf-ipcountry') || null;
   const perHour = Number(env.PREVIEW_RATE_LIMIT_PER_HOUR) || 20;
-  if (!(await allowRequestAtomic(env, 'preview', ipBucket(ip), perHour))) {
+  // A database that fails for a moment must not cost the visitor the preview: it only counts and stores here.
+  if (!(await allowRequestAtomic(env, 'preview', ipBucket(ip), perHour).catch(() => true))) {
     return NextResponse.json({ error: 'Too many lookups right now — please try again in a little while.' }, { status: 429 });
   }
 
   // Serve from cache to avoid re-querying repeat lookups. A preview from the other
   // provider doesn't count: its record counts may not match the report we would sell.
   const provider = await getReportProvider(env);
-  const cached = (await getCachedDecode(env, vin)) as Partial<PreviewResult> | null;
+  const cached = (await getCachedDecode(env, vin).catch(() => null)) as Partial<PreviewResult> | null;
   if (cached && (cached.provider ?? 'vincheck') === provider) {
     if (!cached.brandImageUrl) cached.brandImageUrl = goodcarBrandImageUrl(cached.make);
     const c = cached;
@@ -65,7 +75,7 @@ export async function POST(request: Request) {
       make: cached.make, model: cached.model, year: cached.year,
       recordsFound: previewRecordTotal(c.recordsFound), testMode: c.testMode,
     });
-    return NextResponse.json({ success: true, vin, specs: cached, cached: true });
+    return NextResponse.json({ success: true, vin, specs: clientPreview(cached), cached: true });
   }
 
   if (provider === 'vincheck' && !env.VINCHECK_API_KEY) {
@@ -84,13 +94,13 @@ export async function POST(request: Request) {
     preview.brandImageUrl = goodcarBrandImageUrl(preview.make);
     // preview is a superset of VehicleSpecs (adds recordsFound + marketValue),
     // both cached and returned so the paywall teaser can show the record counts.
-    await setCachedDecode(env, vin, preview);
+    await setCachedDecode(env, vin, preview).catch((err) => console.error('[preview] storing it failed:', shortError(err)));
     await logLookup(env, {
       vin, type: 'preview', status: 'ok', country, ip, email, testMode: preview.testMode,
       make: preview.make, model: preview.model, year: preview.year,
       recordsFound: previewRecordTotal(preview.recordsFound),
     });
-    return NextResponse.json({ success: true, vin, specs: preview });
+    return NextResponse.json({ success: true, vin, specs: clientPreview(preview) });
   } catch (err) {
     const problem = err instanceof ClearvinError ? err.problem : null;
     if (err instanceof VinCheckNotFoundError || problem === 'not_found' || problem === 'invalid_vin') {

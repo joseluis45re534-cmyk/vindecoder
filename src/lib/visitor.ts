@@ -2,9 +2,13 @@
 // opens a report they bought. Both live in this browser's local storage. Its calls throw when a
 // browser blocks site data, so every one is guarded.
 
+import { getPlan, type Plan } from '@/lib/pricing';
+
 const EMAIL_KEY = 'cvl_lead_email';
 const CHECKOUT_KEY = 'cvl_checkout_'; // + VIN
 const PAYMENT_KEY = 'cvl_payment_'; // + VIN
+const PACK_KEY = 'cvl_pack';
+const PLAN_KEY = 'cvl_plan';
 
 /** Looks like an email address. Stripe checks it more closely at checkout. */
 export const isEmail = (v: string): boolean => v.length <= 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -78,12 +82,21 @@ export function forgetPayment(vin: string, session: string): boolean {
     return false;
 }
 
+/** Somebody without an account bought more than one report here: the next vehicle's checkout then
+ *  reminds them to sign in for the rest. */
+export const rememberPack = (): void => write(PACK_KEY, '1');
+export const hasPack = (): boolean => read(PACK_KEY) === '1';
+
+/** The pack the visitor chose last, here or on /pricing. */
+export const savePlan = (plan: Plan): void => write(PLAN_KEY, plan.id);
+export const savedPlan = (): Plan | undefined => getPlan(read(PLAN_KEY));
+
 /** Signing out: the next person at this computer must not find these reports open. */
 export function forgetVisitor(): void {
     typed = '';
     try {
         for (const key of Object.keys(localStorage)) {
-            if (key === EMAIL_KEY || key.startsWith(CHECKOUT_KEY) || key.startsWith(PAYMENT_KEY)) localStorage.removeItem(key);
+            if ([EMAIL_KEY, PACK_KEY, PLAN_KEY].includes(key) || key.startsWith(CHECKOUT_KEY) || key.startsWith(PAYMENT_KEY)) localStorage.removeItem(key);
         }
     } catch {
         /* storage blocked */

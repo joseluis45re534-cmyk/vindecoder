@@ -85,7 +85,7 @@ export default function EmailLinkForm({
                 className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white text-sm font-bold py-3 rounded-xl hover:brightness-110 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
             >
                 {state === 'sending' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                {label}
+                <span>{label}</span>
             </button>
         </form>
     );

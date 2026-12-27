@@ -5,7 +5,7 @@ own blog automation on a timer:
 
 | When | Calls | What happens |
 |---|---|---|
-| Every hour (minute 7) | `POST /api/cron/blog` | Starts a batch of drafts **only when one is due** under the schedule set in `/admin/blog`, writes the next article of that batch (one per call, 2 to 5 minutes), then draws pictures for upcoming posts inside the daily picture budget. With nothing to do it answers right away. |
+| Every hour (minute 7) | `POST /api/cron/blog` | First sends the emails of new orders that didn't go out (20 seconds at most). Then it starts a batch of drafts **only when one is due** under the schedule set in `/admin/blog`, writes the next article of that batch (one per call, 2 to 5 minutes), then draws pictures for upcoming posts inside the daily picture budget. With nothing to do it answers right away. |
 | Mondays 06:15 UTC | `POST /api/cron/keywords` | DataForSEO keyword discovery; new keywords wait for your approval in `/admin/blog`. |
 
 Publishing needs no call at all: a scheduled post carries its publishing time and

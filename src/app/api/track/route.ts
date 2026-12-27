@@ -4,6 +4,7 @@ import { getDb } from '@/db';
 import { events } from '@/db/schema';
 import { allowRequestAtomic } from '@/lib/rate-limit';
 import { clientIp, ipBucket } from '@/lib/ip';
+import { shortError } from '@/lib/short-error';
 import type { TrackEvent } from '@/lib/track';
 
 export const runtime = 'edge';
@@ -42,13 +43,13 @@ export async function POST(request: Request) {
         id: crypto.randomUUID(),
         name: body.name,
         path: text(body.path, 300),
-        referrer: text(body.referrer, 300),
+        referrer: text(body.referrer, 300)?.replace(/\bcs_(?:live|test)_\w+/g, '') ?? null, // it opens a paid report
         country,
         meta: smallMeta(body.meta),
       });
     }
   } catch (err) {
-    console.error('track error:', err);
+    console.error('track error:', shortError(err));
   }
 
   return NextResponse.json({ ok: true });

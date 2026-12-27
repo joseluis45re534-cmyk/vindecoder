@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-25';
+const UPDATED = '2026-12-26';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Cookie Policy',
@@ -45,7 +45,8 @@ export default function CookiePage() {
             local storage so you don&apos;t have to retype it. After a purchase, a short note there records that it was
             counted, so reloading the page doesn&apos;t count it again. When you go to checkout, your browser also keeps
             the payment reference and the email you used, so a report you bought opens there again without signing in.
-            Signing out removes both, and clearing your browser&apos;s site data removes all of it.
+            It also remembers which pack you chose, and that you bought several reports, to remind you of the unused ones.
+            Signing out removes the payment reference, your email and these notes about packs, and clearing your browser&apos;s site data removes all of it.
           </li>
           <li>
             <strong>Analytics.</strong> Our own first-party analytics records individual events — the page, the referring

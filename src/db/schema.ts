@@ -47,10 +47,29 @@ export const orders = sqliteTable('orders', {
     currency: text('currency').default('usd'),
     status: text('status', { enum: ['pending', 'paid', 'failed', 'refunded'] }).default('pending'),
     created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+    // The pack this vehicle's report was taken from. Null when it used up none: sales before the
+    // packs, monthly renewals (they name no vehicle), and reports that couldn't be made.
+    pack_id: text('pack_id'),
 }, (t) => ({
     emailIdx: index('orders_email_idx').on(t.email),
     userIdx: index('orders_user_id_idx').on(t.user_id),
     refIdx: index('orders_provider_ref_idx').on(t.provider_ref),
+    packIdx: index('orders_pack_id_idx').on(t.pack_id),
+}));
+
+/** The reports a buyer paid for: one row per payment, the first one and each monthly renewal. What
+ *  is left of a pack is never stored: it is reports - refunded - the paid orders with this pack_id.
+ *  See src/lib/packs.ts. */
+export const reportPacks = sqliteTable('report_packs', {
+    id: text('id').primaryKey(), // Stripe Checkout session, or the invoice of a renewal
+    email: text('email').notNull(),
+    plan_id: text('plan_id').notNull(),
+    reports: integer('reports').notNull(),
+    amount_cents: integer('amount_cents').notNull(),
+    refunded: integer('refunded').notNull().default(0), // reports taken back by a refund
+    created_at: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (t) => ({
+    reportPacksEmailIdx: index('report_packs_email_idx').on(t.email),
 }));
 
 /** ClearVin reports bought for customers: one row per purchase, so each purchase is

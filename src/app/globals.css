@@ -56,8 +56,10 @@
   --font-display: var(--font-space-grotesk), var(--font-jakarta);
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Keep anchored sections and the checkout clear of the sticky header, and of the cookie banner

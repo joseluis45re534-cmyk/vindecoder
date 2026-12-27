@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { Download, ExternalLink, FileText, Loader2 } from 'lucide-react';
 import { REPORT_SANDBOX, reportUrl } from '@/lib/report-frame';
 
-// A ClearVin report on our page. ClearVin requires its report to stay unmodified, so the
-// card below only adds buttons around it and the frame shows ClearVin's own page.
+// The data provider's own report page inside ours. Customers see it while our own design is
+// switched off (/admin/settings), or when that can't be made. It stays exactly as delivered: the
+// card only adds buttons around it, and the frame shows the provider's page.
 
-export function ClearvinCard({
+export function OriginalCard({
   vin,
   sessionId,
   reportId,
@@ -32,7 +33,7 @@ export function ClearvinCard({
         <div>
           <h3 className="font-display font-bold text-slate-900 leading-tight">Your full report is ready</h3>
           <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-            Supplied by ClearVin, an approved NMVTIS data provider, and shown below exactly as ClearVin delivers it.
+            Supplied by an approved NMVTIS data provider and shown below exactly as delivered.
           </p>
         </div>
       </div>
@@ -40,12 +41,12 @@ export function ClearvinCard({
       <div className="flex flex-wrap gap-2.5 mt-5">
         <button
           type="button"
-          onClick={onDownload}
-          disabled={downloading}
-          className="inline-flex items-center gap-2 text-sm font-bold text-white bg-primary px-4 py-2.5 rounded-xl hover:brightness-110 active:scale-[0.98] disabled:opacity-60 transition"
+          onClick={downloading ? undefined : onDownload}
+          aria-disabled={downloading}
+          className="inline-flex items-center gap-2 text-sm font-bold text-white bg-primary px-4 py-2.5 rounded-xl hover:brightness-110 active:scale-[0.98] aria-disabled:opacity-60 transition"
         >
           {downloading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Download className="w-4 h-4" aria-hidden="true" />}
-          {downloading ? 'Preparing…' : 'Download PDF'}
+          <span>{downloading ? 'Preparing…' : 'Download PDF'}</span>
         </button>
         <a
           href={reportUrl('html', vin, sessionId)}
@@ -67,7 +68,7 @@ export function ClearvinCard({
   );
 }
 
-export function ClearvinFrame({ vin, sessionId }: { vin: string; sessionId?: string }) {
+export function OriginalFrame({ vin, sessionId }: { vin: string; sessionId?: string }) {
   const [loaded, setLoaded] = useState(false);
 
   // A section picked in the report's own menu scrolls our page too: stop below our sticky header.

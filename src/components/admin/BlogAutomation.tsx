@@ -51,6 +51,7 @@ export default function BlogAutomation() {
   const [adding, setAdding] = useState(false);
   const [kwMsg, setKwMsg] = useState('');
   const [schedule, setSchedule] = useState<BlogSchedule>(DEFAULT_SCHEDULE);
+  const [loaded, setLoaded] = useState({ schedule: false, competitors: false }); // never save what we haven't read
   const [neuronsToday, setNeuronsToday] = useState(0);
   const [savingSched, setSavingSched] = useState(false);
   const [schedMsg, setSchedMsg] = useState('');
@@ -93,24 +94,26 @@ export default function BlogAutomation() {
   const loadSchedule = useCallback(async () => {
     try {
       const res = await adminFetch('/api/admin/blog/schedule');
-      if (!res.ok) return;
       const d = (await res.json()) as { schedule?: BlogSchedule; neuronsUsedToday?: number };
-      if (d.schedule) setSchedule(d.schedule);
+      if (!res.ok || !d.schedule) throw new Error();
+      setSchedule(d.schedule);
+      setLoaded((l) => ({ ...l, schedule: true }));
       setNeuronsToday(d.neuronsUsedToday || 0);
     } catch {
-      /* noop */
+      setSchedMsg('The saved schedule could not be loaded, so it cannot be changed right now. Please reload the page.');
     }
   }, []);
 
   const loadCompetitors = useCallback(async () => {
     try {
       const res = await adminFetch('/api/admin/blog/competitors');
-      if (!res.ok) return;
       const d = (await res.json()) as { domains?: string[]; max?: number };
-      setCompetitors(d.domains || []);
+      if (!res.ok || !d.domains) throw new Error();
+      setCompetitors(d.domains);
+      setLoaded((l) => ({ ...l, competitors: true }));
       if (d.max) setMaxCompetitors(d.max);
     } catch {
-      /* noop */
+      setCompMsg('The saved list could not be loaded. Please reload the page before you change it.');
     }
   }, []);
 
@@ -147,7 +150,7 @@ export default function BlogAutomation() {
 
   const addCompetitors = async () => {
     const parts = compText.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
-    if (!parts.length || savingComp) return;
+    if (!parts.length || savingComp || !loaded.competitors) return;
     if (await saveCompetitors([...competitors, ...parts])) setCompText('');
   };
 
@@ -286,7 +289,7 @@ export default function BlogAutomation() {
   const upd = (patch: Partial<BlogSchedule>) => setSchedule((s) => (s ? { ...s, ...patch } : s));
 
   const saveSchedule = async () => {
-    if (!schedule || savingSched) return;
+    if (!loaded.schedule || savingSched) return;
     setSavingSched(true);
     setSchedMsg('');
     try {
@@ -470,7 +473,7 @@ export default function BlogAutomation() {
           <button
             type="button"
             onClick={addCompetitors}
-            disabled={savingComp || !compText.trim() || competitors.length >= maxCompetitors}
+            disabled={savingComp || !loaded.competitors || !compText.trim() || competitors.length >= maxCompetitors}
             className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-violet-300 disabled:opacity-50 text-slate-700 font-semibold text-sm px-4 py-2 rounded-xl"
           >
             {savingComp ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListPlus className="w-4 h-4" />} Add
@@ -723,7 +726,7 @@ export default function BlogAutomation() {
           </div>
 
           <div className="flex items-center gap-3 mt-4">
-            <button type="button" onClick={saveSchedule} disabled={savingSched} className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-sm px-4 py-2 rounded-xl">
+            <button type="button" onClick={saveSchedule} disabled={savingSched || !loaded.schedule} className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-sm px-4 py-2 rounded-xl">
               {savingSched ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save schedule
             </button>
             {schedMsg && <span className="text-xs text-slate-500">{schedMsg}</span>}

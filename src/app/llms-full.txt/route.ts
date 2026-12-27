@@ -1,5 +1,5 @@
 import { SITE_URL } from '@/lib/site';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { PACK_NOTE, PLANS, REFUND_DAYS, formatPrice, perReport, planName, reportPriceLine } from '@/lib/pricing';
 import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
@@ -14,9 +14,9 @@ export const runtime = 'edge';
 // domain, pricing, and guide links are generated from source of truth so they
 // never drift.
 export async function GET() {
-  const fee = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
-  const monthly = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
-  const days = TRIAL_PLAN.trialDays ?? 3;
+  const prices = PLANS.map(
+    (p) => `- ${planName(p)}: ${formatPrice(p.cents)}${p.monthly ? ' every month until cancelled' : ' once'} (${perReport(p)} per report)`,
+  ).join('\n');
   const { posts } = await listPublishedPosts(); // our own published posts — same source as /blog
   const guides = allGuides();
   const checks = allCheckPages();
@@ -38,15 +38,20 @@ assembled from:
   history, accessed through an approved NMVTIS data provider
 - Total-loss and salvage reports from insurers, junk yards, and salvage yards
 - Salvage-auction sale records, where available
-- NHTSA — open safety recalls and VIN decoding
+- State motor vehicle departments — title, registration and inspection entries,
+  where a state shares them
+- National Vehicle Service (NVS) — theft, impound and lien records
+- NHTSA — safety recall campaigns
+- Black Book — market values
 
 License-plate search is launching soon and is not live yet.
 
-A free preview confirms the vehicle's identity (year, make, model). Unlocking a
-vehicle's full report costs ${fee} today for a ${days}-day trial, then
-${monthly}/month unless you cancel (cancel anytime). Billing is per vehicle: each
-vehicle unlocked starts its own trial subscription. The report shows title
-brands, a theft check, open liens, and odometer history.
+A free preview confirms the vehicle's identity (year, make, model). A full
+report costs ${reportPriceLine()}.
+${PACK_NOTE} The report shows title
+brands, total-loss and salvage records, damage listed at auctions, theft and lien
+records, and odometer history. It does not include police accident reports or
+repair history.
 
 ## Core concepts (citable answers)
 
@@ -90,7 +95,10 @@ cannot transfer a clean title until the loan is paid.
   separate VINCheck for unrecovered theft and salvage reports from participating
   insurers. CarVinLookup reports do NOT include NICB data.
 - NHTSA (National Highway Traffic Safety Administration, nhtsa.gov/recalls)
-  provides open manufacturer safety recalls.
+  provides the safety recall campaigns for a make, model and year. Which ones
+  are still open on a vehicle is shown there for its VIN.
+- The National Vehicle Service (NVS) collects theft, impound and lien records
+  from law enforcement agencies and lienholders.
 - State titling agencies report title and brand data into NMVTIS.
 - NMVTIS consumer disclaimer (full text):
   ${SITE_URL}/terms#nmvtis-disclaimer
@@ -102,8 +110,10 @@ Full detail: ${SITE_URL}/data-sources
 
 ## Pricing
 
-- Full report for one vehicle — ${fee} today for a ${days}-day trial, then ${monthly}/month unless you cancel.
-- Billed per vehicle: each vehicle unlocked starts its own trial subscription. Cancel anytime.
+${prices}
+- ${PACK_NOTE}
+- One-time packs never renew. Monthly plans can be cancelled anytime.
+- Unused reports can be refunded within ${REFUND_DAYS} days: ${SITE_URL}/refund
 - A free vehicle-identity preview is always shown before any charge.
 - Payment via Stripe. Subscriptions are managed (and cancelled) through the Stripe customer portal.
 

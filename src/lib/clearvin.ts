@@ -2,12 +2,13 @@
 // Docs: https://www.clearvin.com/en/api-subscribers/docs/ and ClearVin's "VIN History
 // Report API" guide v2.2.
 //
-// Agreed with ClearVin (Dec 2026): the free preview may use our own layout, but a report
-// is shown and downloaded exactly as ClearVin sends it. openReport() therefore returns
-// the HTML page and the PDF untouched; nothing here re-maps report data.
+// A bought report opens in two ways, both free: openReport() returns ClearVin's own page or
+// PDF untouched, and openReportData() returns the same report as data, which our own design is
+// made from (src/lib/own-report.ts). Which one customers see is a setting (getReportDesign()).
 //
 // Checked against the real API with a test token (17 Dec 2026): the preview calls its
-// recall count `recallsCount`, and the web page comes inside JSON (`html_report`).
+// recall count `recallsCount`, and the web page comes inside JSON (`html_report`). Asked for no
+// format, it answers with the whole report as data (`report`, 25 Dec 2026, 21 test cars).
 //
 // Cost: previewClearvin() is safe before payment. buyReport() uses a report credit on
 // EVERY call (the API has no idempotency key), so only src/lib/clearvin-orders.ts may
@@ -53,7 +54,8 @@ function toError(status: number, message: string): ClearvinError {
   const say = (p: ClearvinProblem) => new ClearvinError(p, `${message || 'no message'} [${status}]`);
   if (/monthly limit/.test(m)) return say('limit');
   if (/api limit/.test(m) || status === 429) return say('busy');
-  if (status === 401 || status === 403) return say('setup');
+  // Our request is wrong, not the VIN: their guide calls `format` required, and buyReport() leaves it out.
+  if (status === 401 || status === 403 || (/\bformat\b/.test(m) && !/\bvin\b/.test(m))) return say('setup');
   if (status === 404 || /vin not found/.test(m)) return say('not_found');
   if (status === 400 || /is not valid/.test(m)) return say('invalid_vin');
   if (status >= 500 || /service unavailable/.test(m)) return say('outage');
@@ -270,6 +272,23 @@ export async function openReport(env: Partial<Env>, reportId: string, format: 'h
     return { body, contentType };
   } catch (err) {
     log(`open_${format}`, started, err instanceof ClearvinError ? `${err.problem}: ${err.message}` : 'error');
+    throw err;
+  }
+}
+
+/** FREE: a bought report as data. `report` is what src/lib/clearvin-report.ts reads. */
+export async function openReportData(env: Partial<Env>, vin: string, reportId: string): Promise<unknown> {
+  const started = Date.now();
+  try {
+    const { res, bytes } = await get(env, '/report', { reportId }, OPEN_TIMEOUT_MS);
+    const r = resultOf(bytes, res.status);
+    if (str(r.id) !== reportId || normalizeVin(str(r.vin) || '') !== vin) {
+      throw new ClearvinError('bad_answer', `asked for report ${reportId} of ${vin}, got ${str(r.id)} of ${str(r.vin)}`);
+    }
+    log('open_data', started, r.report ? 'ok' : `no report in the answer (fields: ${Object.keys(r).join(', ')})`, vin);
+    return r.report;
+  } catch (err) {
+    log('open_data', started, err instanceof ClearvinError ? `${err.problem}: ${err.message}` : 'error', vin);
     throw err;
   }
 }

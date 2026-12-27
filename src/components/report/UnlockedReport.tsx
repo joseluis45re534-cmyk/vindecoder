@@ -1,15 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import {
   Loader2, FileText, AlertTriangle, Car, Gauge, ShieldCheck, BadgeDollarSign, Gavel, Bell, RefreshCw, CheckCircle2, Download,
   Camera, FlaskConical, ListPlus,
 } from 'lucide-react';
+import Link from 'next/link';
 import { recordFields, missingDetailsNote, damageElsewhereNote, riskScoreNote, riskEstimates, type RecordCounts } from '@/lib/report-format';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { reportUrl } from '@/lib/report-frame';
-import { ClearvinCard } from '@/components/report/ClearvinReport';
+import type { HistoryModel } from '@/lib/history-model';
+import type { VehicleHistory } from '@/lib/vehicle-history';
+import { OriginalCard } from '@/components/report/OriginalReport';
+import OwnReportBoundary from '@/components/report/OwnReportBoundary';
 import { SRC } from '@/lib/sources';
+
+type Summary = typeof import('@/components/report/history/HistorySummary').default;
+
+/** A report the page shows full width below its two columns: our own, or the provider's original.
+ *  `onFail` turns our own into the original, for when it can't be drawn. */
+export type WideReport = { kind: 'own'; m: HistoryModel; Report: ComponentType<{ m: HistoryModel }>; onFail: () => void } | { kind: 'original' };
 
 // ── Mapped report shapes (src/lib/vincheck.ts mapReport; partner example payloads) ──
 type Rec = Record<string, unknown>;
@@ -213,21 +223,28 @@ function fmtMoney(n: number, currency = 'USD') {
 export default function UnlockedReport({
   vin,
   sessionId,
-  onClearvin,
+  owned = false,
+  onWide,
   onUnpaid,
+  onNotUsed,
 }: {
   vin: string;
   sessionId?: string;
-  /** Called with true when this purchase is a ClearVin report, which the page shows full width. */
-  onClearvin?: (yes: boolean) => void;
+  /** The signed-in account has unlocked it, so "not paid" can only mean that the sign-in has ended. */
+  owned?: boolean;
+  /** Called with a report that is shown full width. This card is then its summary. Keep it stable. */
+  onWide?: (report: WideReport) => void;
   /** Called when our server finds no payment for this report. Keep it stable (useCallback): a new
    *  function loads the report again. */
   onUnpaid?: () => void;
+  /** Called when no report can be made, so this vehicle didn't use one up: `left` can be used for others. Keep it stable. */
+  onNotUsed?: (left: number) => void;
 }) {
   const [report, setReport] = useState<ReportData | null>(null);
-  const [clearvinId, setClearvinId] = useState(''); // ClearVin's Report ID
+  const [own, setOwn] = useState<{ m: HistoryModel; Summary: Summary } | null>(null);
+  const [originalId, setOriginalId] = useState(''); // the number of the provider's original
   const [slow, setSlow] = useState(false);
-  const [state, setState] = useState<'loading' | 'ready' | 'retry' | 'error' | 'notfound'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'retry' | 'error' | 'notfound' | 'signin'>('loading');
   const [msg, setMsg] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [dlError, setDlError] = useState('');
@@ -235,24 +252,41 @@ export default function UnlockedReport({
   const downloadPdf = useCallback(async () => {
     setDownloading(true);
     setDlError('');
+    let why = 'Could not get the PDF. Please try again.';
     try {
-      const res = await fetch(reportUrl('pdf', vin, sessionId));
-      if (!res.ok) throw new Error('pdf');
+      const kind = (r: Response) => r.headers.get('content-type') ?? '';
+      let res = await fetch(reportUrl('pdf', vin, sessionId));
+      // Our server answers with a PDF or with JSON. Anything else comes from Cloudflare, which ends a request that
+      // computes for too long, as drawing our own PDF can: the provider's original needs no drawing.
+      if (own && !/pdf|json/.test(kind(res))) res = await fetch(reportUrl('pdf', vin, sessionId, true));
+      if (!res.ok || !kind(res).includes('pdf')) {
+        why = ((await res.json().catch(() => null)) as { error?: string } | null)?.error || why;
+        throw new Error(why);
+      }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${clearvinId ? 'vehicle-history-report' : 'carvinlookup'}-${vin}.pdf`;
+      // The PDF can be the provider's original although the page is ours, so the answer names the file.
+      link.download = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? `vehicle-history-report-${vin}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setDlError('Could not generate the PDF — please try again.');
+      setDlError(why);
     } finally {
       setDownloading(false);
     }
-  }, [vin, sessionId, clearvinId]);
+  }, [vin, sessionId, own]);
+
+  /** The provider's original instead of our own design: this card and the report below it change together. */
+  const toOriginal = useCallback((reportId: string) => {
+    setOwn(null);
+    setOriginalId(reportId);
+    setState('ready');
+    onWide?.({ kind: 'original' });
+  }, [onWide]);
 
   const load = useCallback(async () => {
     setState('loading');
@@ -264,25 +298,44 @@ export default function UnlockedReport({
       });
       const d = (await res.json()) as {
         report?: ReportData;
-        provider?: string;
+        history?: VehicleHistory;
+        original?: boolean;
         reportId?: string;
         error?: string;
         retryable?: boolean;
         notFound?: boolean;
+        left?: number | null;
       };
-      if (res.ok && d.provider === 'clearvin' && d.reportId) {
-        setClearvinId(d.reportId);
-        setState('ready');
-        onClearvin?.(true);
+      if (res.ok && d.history) {
+        // For buyers only: most visitors of this page look at the free preview. All of it is here before
+        // the page changes, and a file that doesn't arrive can be asked for again with "Retry".
+        const [{ historyModel }, { default: Summary }, { default: Report }] = await Promise.all([
+          import('@/lib/history-model'), import('@/components/report/history/HistorySummary'), import('@/components/report/history/HistoryReport'),
+        ]);
+        const { reportId } = d.history;
+        try {
+          const m = historyModel(d.history);
+          setOwn({ m, Summary });
+          setState('ready');
+          onWide?.({ kind: 'own', m, Report, onFail: () => toOriginal(reportId) });
+        } catch (err) {
+          console.error('[report] our own report failed, showing the original:', err);
+          toOriginal(reportId);
+        }
+      } else if (res.ok && d.original && d.reportId) {
+        toOriginal(d.reportId);
       } else if (res.ok && d.report) {
         setReport(d.report);
         setState('ready');
       } else if (res.status === 404 || d.notFound) {
         setMsg(d.error || 'No records found for this VIN.');
         setState('notfound');
+        if (typeof d.left === 'number') onNotUsed?.(d.left);
       } else if (d.retryable) {
         setMsg(d.error || "We're preparing your report…");
         setState('retry');
+      } else if (res.status === 402 && owned) {
+        setState('signin');
       } else {
         setMsg(d.error || 'Could not load your report.');
         setState('error');
@@ -292,7 +345,7 @@ export default function UnlockedReport({
       setMsg('Network error.');
       setState('error');
     }
-  }, [vin, sessionId, onClearvin, onUnpaid]);
+  }, [vin, sessionId, owned, onWide, onUnpaid, onNotUsed, toOriginal]);
 
   useEffect(() => {
     load();
@@ -310,9 +363,9 @@ export default function UnlockedReport({
 
   if (state === 'loading') {
     return (
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 sm:p-7">
-        <div className="flex items-center gap-2 text-slate-500">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" /> Loading your full report…
+      <div key="loading" className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 sm:p-7">
+        <div className="flex items-center gap-2 text-slate-600" role="status">
+          <Loader2 className="w-5 h-5 animate-spin text-primary" aria-hidden="true" /> Loading your full report…
         </div>
         {slow && <p className="text-sm text-slate-500 mt-2">A new report can take up to a minute. Please keep this page open.</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5">
@@ -327,8 +380,15 @@ export default function UnlockedReport({
   if (state === 'retry' || state === 'error') {
     return (
       <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-7 text-center">
-        <p className="font-bold text-slate-900">{state === 'retry' ? 'Preparing your report' : 'Something went wrong'}</p>
-        <p className="text-sm text-slate-500 mt-1">{msg}</p>
+        <div role="alert">
+          <p className="font-bold text-slate-900">{state === 'retry' ? 'Preparing your report' : 'Something went wrong'}</p>
+          <p className="text-sm text-slate-600 mt-1">{msg}</p>
+          {state === 'error' && !msg.includes(SUPPORT_EMAIL) && (
+            <p className="text-sm text-slate-600 mt-1">
+              If this keeps happening, email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary underline">{SUPPORT_EMAIL}</a> with the VIN.
+            </p>
+          )}
+        </div>
         <button
           type="button"
           onClick={load}
@@ -340,20 +400,37 @@ export default function UnlockedReport({
     );
   }
 
+  if (state === 'signin') {
+    return (
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-7 text-center" role="alert">
+        <p className="font-bold text-slate-900">Please sign in again</p>
+        <p className="text-sm text-slate-600 mt-1">You were signed out. Sign in with the email you paid with to open this report.</p>
+        <Link href={`/login?next=${encodeURIComponent(`/report/${vin}`)}`} className="mt-4 inline-flex items-center bg-primary text-white font-semibold text-sm px-4 py-2 rounded-xl hover:brightness-110">Sign in</Link>
+      </div>
+    );
+  }
+
   if (state === 'notfound') {
     return (
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-7 text-center text-slate-500">
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-7 text-center text-slate-600" role="alert">
         {msg}
       </div>
     );
   }
 
-  if (clearvinId) {
+  if (own) {
     return (
-      <ClearvinCard
+      <OwnReportBoundary onFail={() => toOriginal(own.m.h.reportId)}>
+        <own.Summary m={own.m} onDownload={downloadPdf} downloading={downloading} downloadError={dlError} />
+      </OwnReportBoundary>
+    );
+  }
+  if (originalId) {
+    return (
+      <OriginalCard
         vin={vin}
         sessionId={sessionId}
-        reportId={clearvinId}
+        reportId={originalId}
         onDownload={downloadPdf}
         downloading={downloading}
         downloadError={dlError}
@@ -403,12 +480,12 @@ export default function UnlockedReport({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={downloadPdf}
-            disabled={downloading}
-            className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-primary px-3 py-1.5 rounded-full hover:brightness-110 active:scale-[0.98] disabled:opacity-60 transition"
+            onClick={downloading ? undefined : downloadPdf}
+            aria-disabled={downloading}
+            className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-primary px-3 py-1.5 rounded-full hover:brightness-110 active:scale-[0.98] aria-disabled:opacity-60 transition"
           >
             {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Download className="w-3.5 h-3.5" aria-hidden="true" />}
-            {downloading ? 'Preparing…' : 'Download PDF'}
+            <span>{downloading ? 'Preparing…' : 'Download PDF'}</span>
           </button>
           <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Unlocked

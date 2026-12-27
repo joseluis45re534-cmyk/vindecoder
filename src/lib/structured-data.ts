@@ -3,38 +3,35 @@
 // returning plain objects; render them with <JsonLd data={...} />.
 
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SUPPORT_EMAIL, SUPPORT_PHONE, SITE_ADDRESS, SOCIAL_PROFILES } from '@/lib/site';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { formatPrice, PACK_NOTE, planName, PLANS } from '@/lib/pricing';
 
 type Json = Record<string, unknown>;
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
-/** Entry price as a schema.org Offer string, e.g. "1.00". */
-function entryPrice(): string {
-  return ((TRIAL_PLAN.trialFeeCents ?? 100) / 100).toFixed(2);
-}
-
-/** Both prices, per vehicle, so agents don't read "$1" as the whole price. */
-function priceSpecification(): Json[] {
-  const days = TRIAL_PLAN.trialDays ?? 3;
-  return [
-    { '@type': 'UnitPriceSpecification', name: `${days}-day trial, per vehicle`, price: entryPrice(), priceCurrency: 'USD' },
-    {
-      '@type': 'UnitPriceSpecification',
-      name: 'Monthly after the trial, per vehicle, until cancelled',
-      price: ((TRIAL_PLAN.recurringCents ?? 2900) / 100).toFixed(2),
+/** One Offer per plan, so agents read what a payment buys and whether it repeats. */
+function reportOffers(): Json[] {
+  return PLANS.map((p) => {
+    const price = (p.cents / 100).toFixed(2);
+    return {
+      '@type': 'Offer',
+      name: planName(p),
+      price,
       priceCurrency: 'USD',
-      unitCode: 'MON',
-      referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
-    },
-  ];
-}
-
-function offerDescription(): string {
-  const fee = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
-  const monthly = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
-  const days = TRIAL_PLAN.trialDays ?? 3;
-  return `Per vehicle: ${fee} today for a ${days}-day trial, then ${monthly}/month unless you cancel. Cancel anytime.`;
+      description: p.monthly ? `${formatPrice(p.cents)} every month until cancelled. ${PACK_NOTE}` : `One-time payment. ${PACK_NOTE}`,
+      ...(p.monthly && {
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price,
+          priceCurrency: 'USD',
+          unitCode: 'MON',
+          referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      }),
+      availability: 'https://schema.org/InStock',
+      url: `${SITE_URL}/pricing`,
+    };
+  });
 }
 
 export function organizationLd(): Json {
@@ -96,15 +93,7 @@ export function serviceLd(): Json {
     areaServed: { '@type': 'Country', name: 'United States' },
     description:
       'U.S. vehicle history reports covering title brands, salvage and flood records, a theft check, open liens, and odometer readings.',
-    offers: {
-      '@type': 'Offer',
-      price: entryPrice(),
-      priceCurrency: 'USD',
-      description: offerDescription(),
-      priceSpecification: priceSpecification(),
-      availability: 'https://schema.org/InStock',
-      url: SITE_URL,
-    },
+    offers: reportOffers(),
   };
 }
 

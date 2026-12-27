@@ -103,7 +103,7 @@ export default function ReportTabs({ recallsUrl }: { recallsUrl: string }) {
           {/* Panel */}
           <div className="relative bg-slate-50 rounded-3xl border border-slate-100 p-6 sm:p-8 min-h-[280px]">
             <span className="absolute top-5 right-5 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-white px-2.5 py-1 rounded-full border border-slate-100">Sample</span>
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={tab.id}
                 initial={reduce ? false : { opacity: 0, y: 8 }}

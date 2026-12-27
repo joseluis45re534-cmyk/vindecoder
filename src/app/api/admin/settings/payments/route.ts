@@ -8,7 +8,11 @@ export const runtime = 'edge';
 export async function GET(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  return NextResponse.json(await getPaymentStatus(env));
+  try {
+    return NextResponse.json(await getPaymentStatus(env));
+  } catch {
+    return NextResponse.json({ error: "The database didn't answer. Please reload the page." }, { status: 503 });
+  }
 }
 
 export async function POST(request: Request) {
@@ -29,9 +33,9 @@ export async function POST(request: Request) {
   const ok = await setPaymentConfig(env, incoming);
   if (!ok) {
     return NextResponse.json(
-      { error: 'Could not persist — D1 database not bound. Keys save once D1 is connected (or use Cloudflare secrets).', persisted: false },
+      { error: env.DB ? "The database didn't answer, so nothing was saved. Please try again." : 'Could not persist — D1 database not bound. Keys save once D1 is connected (or use Cloudflare secrets).', persisted: false },
       { status: 503 }
     );
   }
-  return NextResponse.json({ ok: true, status: await getPaymentStatus(env) });
+  return NextResponse.json({ ok: true });
 }

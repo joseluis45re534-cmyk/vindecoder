@@ -39,8 +39,10 @@ owns identity; D1 owns data.
 5. **Emails.** Every sign-in is an email, so the project needs its own sender (Authentication →
    Emails → SMTP): Supabase's built-in one sends 2 emails an hour, and only to members of the
    project's team. With your own sender the limit starts at 30 an hour for the whole site;
-   raise it under Authentication → Rate Limits before a campaign. One address gets at most one
-   email a minute, and a link is valid for an hour.
+   raise it under Authentication → Rate Limits before a campaign. Until a Resend key is saved in
+   /admin/settings, every purchase without an account also sends one of these emails by itself, so
+   it counts toward that limit. One address gets at most one email a minute, and a link is valid
+   for an hour.
    Two templates are used: "Confirm sign up" the first time, "Magic link or OTP" after that.
    Supabase's own texts work. Better is the same wording in both, for example the subject
    "Your sign-in link for CarVinLookup" and a link to `{{ .ConfirmationURL }}`.

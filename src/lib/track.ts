@@ -98,9 +98,9 @@ export function onGoogleTagChange(fn: () => void): () => void {
   };
 }
 
-/** Our one product, as Google's ecommerce events describe it. */
-export function reportItem(price: number) {
-  return [{ item_id: 'vehicle-history-report', item_name: 'Vehicle history report', price, quantity: 1 }];
+/** What was chosen or bought (a plan of src/lib/pricing.ts), as Google's ecommerce events describe it. */
+export function reportItem(plan: { id: string; cents: number }) {
+  return [{ item_id: plan.id, item_name: 'Vehicle history report', price: plan.cents / 100, quantity: 1 }];
 }
 
 /** A Stripe Checkout session id, scrambled (SHA-256): a stable order number that lets Google
@@ -115,13 +115,20 @@ export async function orderNumber(sessionId: string): Promise<string | null> {
   }
 }
 
+/** Where the visitor came from. Our own pages without the query string: after checkout it holds the
+ *  payment that opens the report. */
+function cameFrom(): string | undefined {
+  const from = document.referrer;
+  return (from.startsWith(`${window.location.origin}/`) ? from.split('?')[0] : from) || undefined;
+}
+
 export function track(name: TrackEvent, meta?: Record<string, unknown>): void {
   try {
     if (typeof window === 'undefined') return;
     const body = JSON.stringify({
       name,
       path: window.location.pathname,
-      referrer: document.referrer || undefined,
+      referrer: cameFrom(),
       meta,
     });
     void fetch('/api/track', {

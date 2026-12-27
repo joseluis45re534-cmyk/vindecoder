@@ -9,7 +9,7 @@ import { safeNext } from '@/lib/safe-next';
 import { signInError } from '@/lib/sign-in';
 import { savedEmail } from '@/lib/visitor';
 
-const PERKS = ['All your reports in one place', 'Manage your subscription', 'Secure & private'];
+const PERKS = ['All your reports in one place', 'Use your unused reports', 'Secure & private'];
 
 /** Why someone was sent here instead of being signed in. */
 const NOTICES: Record<string, string> = {
@@ -58,7 +58,7 @@ function Form({ mode }: { mode: 'login' | 'register' }) {
                     )}
                     {!isRegister && (
                         <p className="text-center text-sm text-slate-500">
-                            {!withPassword && 'New here? The same link creates your account. '}
+                            {!withPassword && <span>New here? The same link creates your account. </span>}
                             <button
                                 type="button"
                                 onClick={() => setWithPassword(!withPassword)}
@@ -151,7 +151,7 @@ function PasswordForm({ next, email, onEmail }: { next: string; email: string; o
                 className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white text-sm font-bold py-3 rounded-xl hover:brightness-110 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
             >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                Sign in
+                <span>Sign in</span>
             </button>
         </form>
     );

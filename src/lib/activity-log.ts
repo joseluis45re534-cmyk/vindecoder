@@ -3,6 +3,7 @@
 // null-safe: it degrades to a no-op when D1 isn't bound and NEVER throws, so an
 // analytics failure can't break a customer's preview or report request.
 
+import { shortError } from '@/lib/short-error';
 import { getDb, type Env } from '@/db';
 import { lookups } from '@/db/schema';
 
@@ -57,12 +58,6 @@ export async function logLookup(env: Partial<Env>, entry: LookupEntry): Promise<
     });
   } catch (err) {
     // Analytics must never break the request path.
-    console.error('[activity] logLookup failed:', err);
+    console.error('[activity] logLookup failed:', shortError(err));
   }
-}
-
-/** Best-effort signed-in email for attribution. */
-export async function currentUserEmail(): Promise<string | null> {
-  const { signedInUser } = await import('@/lib/signed-in');
-  return (await signedInUser())?.email ?? null;
 }

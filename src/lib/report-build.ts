@@ -10,6 +10,7 @@
 
 import type { Env } from '@/db';
 import { goodcarBrandImageUrl, type FullReport } from '@/lib/goodcar';
+import { isReportPhoto, PHOTO_AGENT } from '@/lib/report-photo';
 import {
   previewVin,
   fetchAuctionLots,
@@ -99,6 +100,8 @@ export function clientReport(report: FullReport): FullReport {
 export interface PdfPhoto {
   bytes: Uint8Array;
   kind: 'jpg' | 'png';
+  /** Where it was loaded from: it tells which auction listing the photo belongs to. */
+  url?: string;
 }
 
 const MAX_PHOTO_BYTES = 2_500_000;
@@ -109,7 +112,8 @@ async function fetchPhoto(url: string): Promise<PdfPhoto | null> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 6000);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'image/jpeg,image/png' } });
+    const headers = { Accept: 'image/jpeg,image/png', ...(isReportPhoto(url) && { 'User-Agent': PHOTO_AGENT }) };
+    const res = await fetch(url, { signal: ctrl.signal, headers });
     const len = Number(res.headers.get('content-length') || 0);
     if (!res.ok || len > MAX_PHOTO_BYTES) {
       await res.body?.cancel();
@@ -135,11 +139,11 @@ export async function loadPdfPhotos(urls: string[], max = 12): Promise<PdfPhoto[
   // Keep the PDF a sensible download: stop adding photos past ~8 MB in total.
   const out: PdfPhoto[] = [];
   let total = 0;
-  for (const p of results) {
+  for (const [i, p] of results.entries()) {
     if (!p || out.length >= max) continue;
     if (total + p.bytes.length > MAX_TOTAL_PHOTO_BYTES) break;
     total += p.bytes.length;
-    out.push(p);
+    out.push({ ...p, url: urls[i] });
   }
   return out;
 }

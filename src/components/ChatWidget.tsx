@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { MessageCircle, X, Send, Loader2, Headset } from 'lucide-react';
 
 type Role = 'user' | 'assistant' | 'agent' | 'system';
@@ -16,7 +15,6 @@ const LS_SESSION = 'cvl_chat_session';
 const GREETING = "Hi! I'm the CarVinLookup assistant. Ask me about VIN checks, what a report covers, pricing, or your account.";
 
 export default function ChatWidget() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -160,8 +158,8 @@ export default function ChatWidget() {
   };
 
   const canHandoff = status === 'bot';
-  // On a phone a report page has its pay bar at the bottom: stay above it, never on its button.
-  const height = pathname.startsWith('/report/') ? 'bottom-24' : 'bottom-5';
+  // On a phone a report page can have a pay bar at the bottom: stay above it, never on its button.
+  const height = 'bottom-5 max-lg:[html:has([data-pay-bar])_&]:bottom-24';
 
   return (
     <>

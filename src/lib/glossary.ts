@@ -90,7 +90,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Odometer rollback',
     definition:
-      'Illegally setting a vehicle’s odometer back to show fewer miles than it has actually traveled, inflating its perceived value. Federal law (the Truth in Mileage Act) requires accurate mileage disclosure at every title transfer.',
+      'Illegally setting a vehicle’s odometer back to show fewer miles than it has actually traveled, inflating its perceived value. For most vehicles, federal law requires the seller to disclose the mileage in writing when ownership changes. Vehicles of model year 2010 and older are exempt, newer ones once they are 20 years old.',
   },
   {
     term: 'Lien',

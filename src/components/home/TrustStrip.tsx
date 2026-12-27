@@ -1,5 +1,5 @@
 import { Database, MapPin, Clock, ShieldCheck } from 'lucide-react';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { lowestPrice, singlePrice } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 
 // Record types the report provider actually supplies (see /data-sources) — no
@@ -18,7 +18,7 @@ const SOURCES: { label: string; href?: string }[] = [
 const METRICS = [
   { icon: ShieldCheck, value: 'Free', label: 'Vehicle preview first' },
   { icon: MapPin, value: '50', label: 'States covered' },
-  { icon: Database, value: formatPrice(TRIAL_PLAN.trialFeeCents ?? 100), label: `Trial per vehicle, then ${formatPrice(TRIAL_PLAN.recurringCents ?? 2900)}/mo` },
+  { icon: Database, value: singlePrice(), label: `One full report, or ${lowestPrice()} each with a monthly plan of 5` },
   { icon: Clock, value: '24/7', label: 'Online, no app needed' },
 ];
 

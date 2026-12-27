@@ -41,7 +41,7 @@ export const COMPETITORS: Competitor[] = [
     known: 'A subscription-based vehicle history and research service marketed around unlimited lookups.',
     bestFor: 'High-volume shoppers who run many reports every month.',
     switchAngle:
-      "Start with a free vehicle preview, then unlock only the cars you're serious about. Each unlock is its own subscription, so cancel it once you're done.",
+      "Start with a free vehicle preview, then unlock only the cars you're serious about. You can pay once, without a subscription, and reports you don't use don't expire.",
   },
   {
     slug: 'epicvin',
@@ -95,13 +95,13 @@ export function getComparisonBySlug(slug: string): Competitor | undefined {
 
 /**
  * CarVinLookup's own advantages — verifiable from the product/pricing, reused
- * across every comparison page. `{fee}` is filled in at render from pricing.ts.
+ * across every comparison page. `{price}` is filled in at render from pricing.ts.
  */
 export const OUR_ADVANTAGES: { label: string; detail: string }[] = [
   { label: 'Free preview before you pay', detail: 'Confirm the year, make, model, and VIN at no cost before unlocking anything.' },
-  { label: 'Low-cost start', detail: 'Unlock a vehicle for {price}, billed per vehicle.' },
+  { label: 'Pay once or monthly', detail: 'A full report costs {price}.' },
   { label: 'U.S. title data', detail: 'Title brands from NMVTIS via an approved data provider, plus theft, lien, and odometer records.' },
   { label: 'Any U.S. VIN', detail: 'Search any 17-character VIN for cars titled in all 50 states. License-plate search is launching soon.' },
   { label: 'Online report + PDF', detail: 'The full history appears online right after checkout, with a PDF download.' },
-  { label: 'Cancel anytime', detail: 'Manage or cancel your plan whenever you want.' },
+  { label: 'Nothing gets lost', detail: 'Unused reports stay in your account and don’t expire. A monthly plan can be cancelled anytime.' },
 ];

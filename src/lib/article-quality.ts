@@ -142,7 +142,7 @@ export function scoreQuality(body: string, keyword: string): { score: number; no
   }
   // "Our report does not include repair history" is true and welcome; the positive claim is not.
   const claims = text.match(
-    /[^.\n]*\b(?:our|carvinlookup(?:'s)?) (?:vehicle history )?(?:reports?|checks?|data)\b[^.\n]{0,90}\b(?:nicb|service history|repair history|maintenance records|number of (?:previous )?owners|airbag|market value)\b[^.\n]*/gi,
+    /[^.\n]*\b(?:our|carvinlookup(?:'s)?) (?:vehicle history )?(?:reports?|checks?|data)\b[^.\n]{0,90}\b(?:nicb|service history|repair history|maintenance records|police (?:accident )?reports?|airbag)\b[^.\n]*/gi,
   );
   if (claims?.some((c) => !/\b(?:not|never|no|without|separate)\b|n't\b/i.test(c))) {
     lose(21, 'Says our report contains something it does not.');

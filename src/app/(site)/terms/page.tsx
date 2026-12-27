@@ -7,13 +7,14 @@ import {
   NMVTIS_DISCLAIMER_URL,
   NMVTIS_DISCLAIMER_SUMMARY_URL,
 } from '@/lib/site';
-import { reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
+import { formatPrice, PACK_NOTE, REFUND_DAYS, reportPriceLine } from '@/lib/pricing';
+import { TRIAL } from '@/lib/stripe-billing';
 import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 
 export const runtime = 'edge';
 
 // Set by hand when these terms change — never computed at render time.
-const UPDATED = '2026-12-17';
+const UPDATED = '2026-12-26';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service',
@@ -94,10 +95,21 @@ export default function TermsPage() {
 
         <h2>Payments, renewals &amp; refunds</h2>
         <p>
-          Unlocking a vehicle&apos;s full report costs {reportPriceLine('long')}. {PER_VEHICLE_NOTE} You can cancel at any
-          time, and cancelling before the trial ends means you pay only the trial fee. Cancellations and refunds follow our{' '}
+          A full report costs {reportPriceLine('long')}. {PACK_NOTE} A pack is a one-time payment and never renews.
+        </p>
+        <p>
+          A monthly plan charges its price today and then every month on about the same date, until you cancel. Each payment adds the
+          plan&apos;s reports to your account. You can cancel at any time in your account or by email: the plan then doesn&apos;t
+          renew again, and the reports you haven&apos;t used stay in your account.
+        </p>
+        <p>
+          You can ask for a refund of unused reports within {REFUND_DAYS} days of the payment. The details are in our{' '}
           <Link href="/refund">refund &amp; cancellation policy</Link>. Contact{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> if a report failed to generate.
+        </p>
+        <p>
+          Subscriptions that began with a {formatPrice(TRIAL.feeCents)} trial, which we sold until December 2026, keep their terms:{' '}
+          {formatPrice(TRIAL.recurringCents)} a month for the one vehicle they were bought for, until you cancel.
         </p>
 
         <h2 id="liability" className="scroll-mt-24">Liability waiver and limitation of liability</h2>

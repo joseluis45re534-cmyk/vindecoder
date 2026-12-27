@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Loader2, Save, Check, KeyRound, ShieldAlert } from 'lucide-react';
+import { adminError, adminFetch } from '@/lib/admin-fetch';
 
 interface KeyStatus {
   set: boolean;
@@ -34,8 +35,11 @@ export default function PaymentsEditor() {
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const load = () =>
-    fetch('/api/admin/settings/payments')
-      .then((r) => r.json() as Promise<Status>)
+    adminFetch('/api/admin/settings/payments')
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json() as Promise<Status>;
+      })
       .then((d) => {
         setStatus(d);
         setPaypalEnv(d.paypalEnv?.value || 'sandbox');
@@ -50,7 +54,7 @@ export default function PaymentsEditor() {
     setSaving(true);
     setMsg(null);
     try {
-      const res = await fetch('/api/admin/settings/payments', {
+      const res = await adminFetch('/api/admin/settings/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...values, paypalEnv }),
@@ -61,7 +65,7 @@ export default function PaymentsEditor() {
         setValues({});
         await load();
       } else {
-        setMsg({ type: 'err', text: data.error || 'Save failed' });
+        setMsg({ type: 'err', text: adminError(res, data, 'Save failed') });
       }
     } catch {
       setMsg({ type: 'err', text: 'Network error' });
@@ -70,6 +74,7 @@ export default function PaymentsEditor() {
     }
   };
 
+  if (!status && msg) return <p className="text-sm text-red-600" role="alert">{msg.text}. Please reload the page.</p>;
   if (!status) {
     return (
       <div className="flex items-center gap-2 text-slate-500 text-sm">

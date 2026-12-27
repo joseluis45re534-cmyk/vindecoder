@@ -86,11 +86,11 @@ export async function nameReportVehicle(env: Partial<Env>, vin: string, specs: V
   else if (!row.make) await d.update(reports).set(named).where(eq(reports.id, row.id));
 }
 
-export async function getCachedReport(env: Partial<Env>, vin: string): Promise<FullReport | null> {
+export async function getCachedReport(env: Partial<Env>, vin: string, maxAgeDays = reportTtlDays(env)): Promise<FullReport | null> {
   const d = db(env);
   if (!d) return null;
   const row = await reportRow(d, vin);
-  if (!row || ageDays(row.created_at) > reportTtlDays(env)) return null;
+  if (!row || ageDays(row.created_at) > maxAgeDays) return null;
   const data = row.data as Partial<FullReport> | null;
   return data && data.vin ? (data as FullReport) : null; // {} placeholder = not yet fetched
 }

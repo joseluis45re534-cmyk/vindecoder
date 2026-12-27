@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-25';
+const UPDATED = '2026-12-27';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -40,9 +40,8 @@ export default function PrivacyPage() {
           <li><strong>Messages you send us</strong> through the support chat or the contact form.</li>
           <li>
             <strong>Your IP address and approximate location</strong> (country). We use the IP address to rate-limit
-            previews, checkouts without an account, the support chat, the contact form, and sign-in attempts (the preview
-            limit keeps the IP address itself in its counter; the others keep only a hash), and we store a hashed version
-            with each VIN lookup.
+            previews, checkouts without an account, the support chat, the contact form, our page counts, and sign-in attempts
+            (the counters keep only a hash of it), and we store a hashed version with each VIN lookup.
           </li>
           <li>
             <strong>Usage data</strong>: the pages you view, the page you came from, your country, and the VIN for lookups,
@@ -54,8 +53,20 @@ export default function PrivacyPage() {
         <p>To generate your reports, process payments, provide support, prevent fraud, and improve the service. We do not sell your personal information.</p>
         <h2>Service providers</h2>
         <ul>
-          <li><strong>Stripe</strong> processes payments and subscriptions. We never store full card numbers on our servers.</li>
-          <li><strong>Supabase</strong> runs account sign-in, including the sign-in emails.</li>
+          <li>
+            <strong>Stripe</strong> processes payments and subscriptions and emails your receipt. We never store full card
+            numbers on our servers.
+          </li>
+          <li>
+            <strong>Supabase</strong> runs account sign-in, including the emails with a sign-in link. If you buy without an
+            account, we may give Supabase the email address you paid with right after the payment, so that it can send you a
+            sign-in link to your report. That prepares an account for this address, which starts when you open the link.
+          </li>
+          <li>
+            <strong>Resend</strong> delivers the order confirmations we send ourselves, so it handles your email address and
+            what the email says: the vehicle, its VIN, the link that opens your report, and your payment (amount, date, card
+            type and last four digits, order number and next payment).
+          </li>
           <li><strong>Cloudflare</strong> hosts the site, protects it from abuse, and provides cookieless web analytics.</li>
           <li>
             <strong>Anthropic</strong> powers the support chat assistant: your chat messages are sent to Anthropic&apos;s API
@@ -64,8 +75,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Our vehicle-data providers</strong> receive the VIN you enter in order to return that vehicle&apos;s
             records (see <Link href="/data-sources">Data Sources</Link>). Vehicle photos, make logos and the pictures and
-            styles inside a report can load from third-party hosts (such as clearvin.com, retail.photos.vin, goodcar.com,
-            and auction sites); those hosts see your IP address and the address of the file, which can include the VIN.
+            styles inside a report can load from third-party hosts (such as our data provider&apos;s servers,
+            retail.photos.vin, goodcar.com, and auction sites); those hosts see your IP address and the address of the file,
+            which can include the VIN.
             The sample-report photos on our home page load from images.unsplash.com.
           </li>
           <li>
@@ -85,7 +97,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <h2>Data sources</h2>
-        <p>Vehicle records originate from NMVTIS, state titling agencies, insurers, salvage and auction sources, and NHTSA, and are governed by their respective terms.</p>
+        <p>Vehicle records originate from NMVTIS, state motor vehicle departments, insurers, salvage and auction sources, the National Vehicle Service, NHTSA and Black Book, and are governed by their respective terms.</p>
         <h2>Your choices</h2>
         <p>
           You can request access to or deletion of your account data by contacting{' '}

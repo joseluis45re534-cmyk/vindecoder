@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { heartbeat } from '@/lib/blog-runner';
 import { longJson } from '@/lib/long-response';
+import { catchUpOrderEmails } from '@/lib/order-email';
 
 export const runtime = 'edge';
 
@@ -10,6 +11,9 @@ export const runtime = 'edge';
 // current run (the schedule in /admin/blog decides when a run starts and how many
 // drafts it has) and adds pictures inside the daily budget. Append ?force=1 to
 // start a run right now.
+//
+// It is the site's only hourly run, so it first sends the emails of new orders that
+// didn't go out (20 seconds at most).
 export async function POST(request: Request) {
   const env = await getEnv();
 
@@ -20,5 +24,9 @@ export async function POST(request: Request) {
   if (!env.DB) return NextResponse.json({ error: 'D1 not bound' }, { status: 503 });
 
   const force = new URL(request.url).searchParams.get('force') === '1';
-  return longJson(() => heartbeat(env, { force }));
+  return longJson(async () => {
+    const orderEmails = await catchUpOrderEmails(env); // never throws
+    // D1's Free plan allows 50 queries per request: with order emails due, fewer posts get their pictures.
+    return { orderEmails, ...(await heartbeat(env, { force, posts: orderEmails.due ? 2 : undefined })) };
+  });
 }

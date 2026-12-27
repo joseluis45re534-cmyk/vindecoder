@@ -3,7 +3,8 @@
 // defaults to Haiku (fast + cheap for high-volume support chat).
 
 import type { Env } from '@/db';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { PACK_NOTE, PLANS, REFUND_DAYS, formatPrice, planName } from '@/lib/pricing';
+import { TRIAL } from '@/lib/stripe-billing';
 
 export const DEFAULT_CHAT_MODEL = 'claude-haiku-4-5-20251001';
 
@@ -18,16 +19,14 @@ export interface ApiMessage {
 export const MAX_BOT_MESSAGES = 20;
 
 export function supportSystemPrompt(): string {
-  const fee = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
-  const monthly = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
-  const days = TRIAL_PLAN.trialDays ?? 3;
+  const prices = PLANS.map((p) => `${planName(p)}: ${formatPrice(p.cents)}${p.monthly ? ', renews every month until cancelled' : ', paid once, never renews'}`).join('; ');
 
   return `You are the friendly support assistant for CarVinLookup, a U.S. vehicle-history-report service. Visitors are used-car buyers.
 
 WHAT CARVINLOOKUP DOES
 - A buyer enters a 17-character VIN and gets a vehicle history report (license-plate search is launching soon, not live yet).
-- Reports are built on NMVTIS title data (title brands: salvage, rebuilt, junk, flood) supplied through an approved NMVTIS data provider, plus insurance total-loss, salvage-auction, lien, odometer-reading, and NHTSA recall records, and a theft-risk check (a flag from the data provider, not police or NICB records). Reports do NOT include the number of previous owners, service or maintenance records, airbag deployment, or impound records — say so if asked. Never claim the report contains NICB data. License-plate search is not live yet (coming soon), so ask for the 17-character VIN. A free preview confirms the vehicle's identity first.
-- Pricing: unlocking a vehicle's full report costs ${fee} today for a ${days}-day trial, then ${monthly}/month unless cancelled. Billing is per vehicle: each vehicle unlocked starts its own trial subscription. No account is needed to buy: the buyer enters an email, pays, and the report opens. To open it on another device, or to cancel, they sign in at /login with the email they paid with: we email them a link, no password needed, and the first time it creates their free account. The account page (/account) lists every vehicle's subscription, each with its own "Cancel subscription" link (it opens Stripe's page). If a visitor can't find or cancel one there, have them use "Talk to a human" or email support@carvinlookup.us with the VIN. The free preview needs no payment.
+- Reports are built on NMVTIS title data (title brands: salvage, rebuilt, junk, flood) supplied through an approved NMVTIS data provider, plus insurance total-loss, salvage-auction, odometer-reading, and NHTSA recall records. When they are on record, a report also shows the owners (how many, from when, in which state and for what use; never names), theft, impound and lien records from the National Vehicle Service (NVS), inspections, and market values. Reports do NOT include service or maintenance records, airbag deployment, or police accident reports — say so if asked. Never claim the report contains NICB data. License-plate search is not live yet (coming soon), so ask for the 17-character VIN. A free preview confirms the vehicle's identity first.
+- Pricing: ${prices}. ${PACK_NOTE} A monthly plan adds its reports with every payment; after cancelling, unused reports stay. Unused reports can be refunded within ${REFUND_DAYS} days of the payment (/refund). Until December 2026 we sold a ${formatPrice(TRIAL.feeCents)} trial that becomes ${formatPrice(TRIAL.recurringCents)} a month for one vehicle: people who bought it keep it until they cancel, nobody can buy it now. No account is needed to buy: the buyer enters an email, pays, and the report opens. To use the other reports of a pack, to open a report on another device, or to cancel, they sign in at /login with the email they paid with: we email them a link, no password needed, and the first time it creates their free account. The account page (/account) shows how many reports are left and lists every subscription, each with its own "Cancel subscription" link (it opens Stripe's page). To use a report, they sign in, look up the VIN on the home page and press "Open the full report". If a visitor can't find or cancel one there, have them use "Talk to a human" or email support@carvinlookup.us with the VIN. The free preview needs no payment.
 - Helpful pages: VIN check is on the home page (/#vin-search); pricing (/pricing); refund & cancellation (/refund); privacy (/privacy); terms (/terms).
 
 HOW TO BEHAVE

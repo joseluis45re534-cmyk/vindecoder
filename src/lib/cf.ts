@@ -20,7 +20,7 @@ export function siteUrl(env: Partial<Env>): string {
 }
 
 /** The other addresses this site answers on. */
-const OTHER_HOSTS = ['checkcarsvin.com', 'www.checkcarsvin.com'];
+export const OTHER_HOSTS = ['checkcarsvin.com', 'www.checkcarsvin.com'];
 
 /** Where Stripe sends a visitor back to: the address they left from. Their sign-in, saved email
  *  and ad click belong to that address, so on the other one they would be a stranger. */

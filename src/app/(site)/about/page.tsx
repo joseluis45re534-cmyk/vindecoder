@@ -4,7 +4,7 @@ import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, SITE_ADDRESS, CONTENT_REVISED, formatRevised } from '@/lib/site';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { PACK_NOTE, reportPriceLine } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 
 export const runtime = 'edge';
@@ -20,9 +20,6 @@ export const metadata: Metadata = pageMetadata({
 // (pricing.ts, /data-sources, /refund). Don't add team bios, customer counts,
 // or press mentions unless they're real and citable.
 export default function AboutPage() {
-  const fee = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
-  const monthly = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
-  const days = TRIAL_PLAN.trialDays ?? 3;
   const address = `${SITE_ADDRESS.line1}${SITE_ADDRESS.line2 ? `, ${SITE_ADDRESS.line2}` : ''}, ${SITE_ADDRESS.city}, ${SITE_ADDRESS.region} ${SITE_ADDRESS.postalCode}`;
 
   return (
@@ -81,9 +78,8 @@ export default function AboutPage() {
 
         <h2>How we make money</h2>
         <p>
-          The vehicle preview is free. Unlocking a vehicle&apos;s full report costs {fee} today for a {days}-day trial,
-          then {monthly} per month until you cancel. Billing is per vehicle: each vehicle you unlock starts its own trial
-          subscription. Cancel from your account, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the VIN. See{' '}
+          The vehicle preview is free. A full report costs {reportPriceLine()}. {PACK_NOTE} A monthly plan renews until you
+          cancel it in your account or by emailing <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. See{' '}
           <Link href="/pricing">pricing</Link> and our <Link href="/refund">refund &amp; cancellation policy</Link>.
           We don&apos;t sell your personal information, and we never show vehicle owners&apos; personal information, which the
           federal Driver&apos;s Privacy Protection Act protects.

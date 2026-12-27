@@ -1,4 +1,5 @@
-// A buyer's Stripe subscriptions: one per unlocked vehicle. Used by the account page (list them),
+// A buyer's Stripe subscriptions: a monthly plan, or the trials sold until December 2026, one per
+// vehicle. Used by the account page (list them),
 // the billing portal (may this person open it?) and checkout (which Stripe customer to reuse).
 //
 // Until Dec 2026 every checkout made its own Stripe customer, so one buyer can have several.
@@ -13,6 +14,8 @@
 // card on it could be a stranger's who mistyped their own address.
 
 import type Stripe from 'stripe';
+import { getPlan, type Plan } from '@/lib/pricing';
+import { shortError } from '@/lib/short-error';
 
 const norm = (email?: string | null) => (email ?? '').trim().toLowerCase();
 
@@ -20,6 +23,13 @@ export const customerOf = (s: Stripe.Subscription): string => (typeof s.customer
 
 /** The VIN a subscription was bought for ('' if it has none). */
 export const vinOf = (s: Stripe.Subscription): string => (s.metadata.reportId ?? '').toUpperCase();
+
+/** What a subscription adds every month. Undefined for a trial of before, which covers one vehicle. */
+export const planOf = (s: Stripe.Subscription): Plan | undefined => getPlan(s.metadata.planId);
+
+/** The monthly plan that will renew, if there is one. */
+export const runningPlan = (all: Stripe.Subscription[]): Plan | undefined =>
+    all.filter((s) => !s.ended_at && !s.cancel_at).map(planOf).find((p) => p?.monthly);
 
 /** Who bought it. Sales before 8 July 2026 have no account e-mail in the metadata, but their
  *  checkout keeps the e-mail it was paid with, whatever happens to the customer later. */
@@ -51,7 +61,7 @@ export async function buyerBilling(stripe: Stripe, email: string): Promise<Buyer
             .search({ query: `metadata["email"]:${JSON.stringify(me)}`, limit: 100 })
             .then((r) => r.data)
             .catch((err) => {
-                console.error('Stripe subscription search failed:', err);
+                console.error('Stripe subscription search failed:', shortError(err));
                 return null;
             }),
         // What the customers with this e-mail have running, up to the second.

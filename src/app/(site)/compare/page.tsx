@@ -101,8 +101,7 @@ export default function CompareHub() {
             <li><strong>Honesty about limits:</strong> no report sees every event, so look for clear disclaimers.</li>
           </ul>
           <p>
-            CarVinLookup shows a free vehicle preview first; unlocking a vehicle&apos;s full report costs {reportPriceLine()}{' '}
-            (billed per vehicle). See our <Link href="/data-sources">data sources</Link> and{' '}
+            CarVinLookup shows a free vehicle preview first; a full report costs {reportPriceLine()}. See our <Link href="/data-sources">data sources</Link> and{' '}
             <Link href="/pricing">pricing</Link>. Competitors change their prices, so check each provider&apos;s own site
             for current rates.
           </p>

@@ -1,22 +1,22 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
-import { TRIAL_PLAN, formatPrice, reportPriceLine } from '@/lib/pricing';
+import { formatPrice, perReport, planFor, REFUND_DAYS } from '@/lib/pricing';
+import { TRIAL } from '@/lib/stripe-billing';
 import { SUPPORT_EMAIL, formatRevised } from '@/lib/site';
 
 export const runtime = 'edge';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Refund & Cancellation Policy',
-  description: `How CarVinLookup billing works (${reportPriceLine('short')}), how to cancel anytime, and our refund terms.`,
+  description: `How CarVinLookup billing works: packs you pay once, monthly plans you can cancel anytime, and refunds of unused reports within ${REFUND_DAYS} days.`,
   path: '/refund',
 });
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-25';
-const FEE = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
-const MONTHLY = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
-const DAYS = TRIAL_PLAN.trialDays ?? 3;
+const UPDATED = '2026-12-26';
+const pack = planFor(3, false);
+const plan = planFor(3, true);
 
 export default function RefundPage() {
   return (
@@ -33,27 +33,60 @@ export default function RefundPage() {
 
         <h2>How billing works</h2>
         <ul>
-          <li>You are charged <strong>{FEE} today</strong> to unlock the full report for one vehicle. This begins a <strong>{DAYS}-day trial</strong>.</li>
-          <li><strong>Billing is per vehicle.</strong> Each vehicle you unlock starts its own trial and, unless cancelled, its own {MONTHLY}/month subscription.</li>
-          <li>If you do <strong>not</strong> cancel within {DAYS} days, that vehicle&apos;s subscription automatically renews at <strong>{MONTHLY} per month</strong>, and continues monthly on the same date until you cancel. Your account lists every vehicle&apos;s subscription.</li>
-          <li>You always see a free preview of the vehicle&apos;s identity before any charge.</li>
+          <li>You always see a free preview of the vehicle before any charge.</li>
+          <li>
+            <strong>One-time packs</strong> (1, 3 or 5 reports) are charged once. Nothing renews.
+          </li>
+          <li>
+            <strong>Monthly plans</strong> (&quot;Subscribe &amp; Save&quot;) charge the price today and then the same price every
+            month until you cancel. Each payment adds the plan&apos;s reports to your account. For example, {plan.reports} reports a
+            month cost {formatPrice(plan.cents)} today and {formatPrice(plan.cents)} every month after that.
+          </li>
+          <li>One report covers one vehicle. Reports you don&apos;t use stay in your account and don&apos;t expire.</li>
         </ul>
+        <p>All prices are on our <Link href="/pricing">pricing page</Link>.</p>
 
-        <h2>How to cancel</h2>
+        <h2>How to cancel a monthly plan</h2>
         <p>
-          You can cancel at any time — there are no cancellation fees. Sign in to <Link href="/account">your account</Link> with
+          You can cancel at any time, and there are no cancellation fees. Sign in to <Link href="/account">your account</Link> with
           the email you paid with (we email you a link, no password needed) and use{' '}
-          <strong>&quot;Cancel subscription&quot;</strong> under the vehicle (it opens Stripe, our payment processor), or email{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the VIN and we will cancel it for you.
-          Cancelling before the {DAYS}-day trial ends means you are only ever charged the {FEE} trial fee and never the {MONTHLY} monthly amount.
+          <strong>&quot;Cancel subscription&quot;</strong> (it opens Stripe, our payment processor), or email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from that address and we will cancel it for you. After that the
+          plan doesn&apos;t renew again, and the reports you haven&apos;t used stay in your account.
         </p>
 
         <h2>Refunds</h2>
         <ul>
-          <li>The {FEE} trial fee is non-refundable, as it unlocks immediate access to your report.</li>
-          <li>Cancelling a vehicle&apos;s subscription stops its <em>future</em> monthly charges; we don&apos;t bill that subscription again once it&apos;s cancelled.</li>
-          <li>If you were charged in error, charged after cancelling, or could not access your report, contact us within <strong>30 days</strong> of the charge and we will review it in good faith and issue a refund where warranted.</li>
+          <li>
+            <strong>Unused reports:</strong> ask within {REFUND_DAYS} days of the payment and we refund them at the price you paid
+            for each. For example, with 2 unused reports from a {formatPrice(pack.cents)} pack of {pack.reports} you get{' '}
+            {formatPrice(Math.round((pack.cents / pack.reports) * 2))} back ({perReport(pack)} each).
+          </li>
+          <li>
+            <strong>A renewal you didn&apos;t want:</strong> if you forgot to cancel and haven&apos;t used that month&apos;s reports,
+            the same {REFUND_DAYS} days apply to that payment.
+          </li>
+          <li>
+            <strong>A report we couldn&apos;t deliver</strong> doesn&apos;t count. It stays in your account for another vehicle, or
+            we refund the price you paid for it if you ask.
+          </li>
+          <li>
+            <strong>Our mistake:</strong> if you were charged twice or after cancelling, we refund that charge in full.
+          </li>
+          <li>A report you have opened can&apos;t be returned, because you already have the information in it.</li>
         </ul>
+        <p>
+          To ask for a refund, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from the address you paid with. Refunds
+          go back to the card you paid with. Refunded reports are removed from your account.
+        </p>
+
+        <h2>Subscriptions from before December 2026</h2>
+        <p>
+          Until December 2026 we sold a {formatPrice(TRIAL.feeCents)} trial that continues at {formatPrice(TRIAL.recurringCents)} a
+          month for one vehicle. If you have one, nothing changes: it renews at that price until you cancel it, in your account under
+          that vehicle or by email. Cancelling stops all future charges for it. If you were charged in error or after cancelling, or
+          could not open your report, contact us within {REFUND_DAYS} days of the charge.
+        </p>
 
         <h2>Failed payments</h2>
         <p>
@@ -63,7 +96,7 @@ export default function RefundPage() {
 
         <h2>Questions</h2>
         <p>
-          For any billing or cancellation question, reach us at <a href="mailto:support@carvinlookup.us">support@carvinlookup.us</a> or
+          For any billing or cancellation question, reach us at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or
           through our <Link href="/contact">contact page</Link>. See also our <Link href="/terms">Terms of Service</Link>.
         </p>
       </article>

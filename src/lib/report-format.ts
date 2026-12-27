@@ -25,6 +25,13 @@ const MAX_VALUE = 1200;
 
 const ACRONYMS = ['vin', 'nhtsa', 'nmvtis', 'id', 'url', 'usa', 'iaai', 'msrp', 'mpg', 'abs', 'ev', 'aamva'];
 
+/** What an inspection's words say: failed, passed or nothing. */
+export const outcomeOf = (text: string): 'failed' | 'passed' | '' =>
+  /\bno (?:fail|reject)/i.test(text) ? 'passed' : /fail|reject|\bnot pass|n['’]t pass/i.test(text) ? 'failed' : /pass/i.test(text) ? 'passed' : '';
+
+/** Events of one day in one line: "Passed emission inspection, failed safety inspection". */
+export const together = (events: string[]): string => events.map((e, i) => (i && !/^[A-Z]{2}/.test(e) ? e[0].toLowerCase() + e.slice(1) : e)).join(', ');
+
 export function isHttpUrl(v: string): boolean {
   return /^https?:\/\/\S+$/i.test(v.trim());
 }

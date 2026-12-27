@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getEnv } from '@/lib/cf';
 import { requireAdmin } from '@/lib/auth';
 import { getDb } from '@/db';
-import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
+import { getBlogSchedule, readSettingOrThrow, setBlogSchedule } from '@/lib/settings';
 import { relayCalendar } from '@/lib/blog-calendar';
 import { neuronsUsedToday } from '@/lib/blog-image-queue';
 import { MAX_POSTS_PER_DAY, type BlogSchedule, type ScheduleMode } from '@/lib/blog-schedule';
@@ -15,7 +15,12 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, M
 export async function GET(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  return NextResponse.json({ live: !!env.DB, schedule: await getBlogSchedule(env), neuronsUsedToday: await neuronsUsedToday(env) });
+  try {
+    const schedule = await getBlogSchedule(env, readSettingOrThrow);
+    return NextResponse.json({ live: !!env.DB, schedule, neuronsUsedToday: await neuronsUsedToday(env) });
+  } catch {
+    return NextResponse.json({ error: "The database didn't answer. Please reload the page." }, { status: 503 });
+  }
 }
 
 export async function POST(request: Request) {
@@ -45,10 +50,19 @@ export async function POST(request: Request) {
     }
   }
 
-  const before = await getBlogSchedule(env);
-  const updated = await setBlogSchedule(env, patch);
-  // Posts already on the calendar follow the new pace.
-  const moved = (['postsPerDay', 'timeOfDay', 'timezone'] as const).some((k) => before[k] !== updated[k]);
-  const calendar = moved ? (await relayCalendar(getDb(env as { DB: D1Database }), updated)).length : null;
+  let updated: BlogSchedule;
+  let calendar: number | null = null;
+  try {
+    const before = await getBlogSchedule(env, readSettingOrThrow);
+    const next = { ...before, ...patch };
+    // Posts already on the calendar follow the new pace. First, so that a failure here saves nothing
+    // and the next "Save" moves them again.
+    if ((['postsPerDay', 'timeOfDay', 'timezone'] as const).some((k) => before[k] !== next[k])) {
+      calendar = (await relayCalendar(getDb(env as { DB: D1Database }), next)).length;
+    }
+    updated = await setBlogSchedule(env, patch);
+  } catch {
+    return NextResponse.json({ error: "The database didn't answer, so nothing was saved. Please try again." }, { status: 503 });
+  }
   return NextResponse.json({ ok: true, schedule: updated, rescheduled: calendar });
 }

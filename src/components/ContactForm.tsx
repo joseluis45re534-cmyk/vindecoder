@@ -81,7 +81,7 @@ export default function ContactForm() {
         className="inline-flex items-center justify-center gap-2 font-bold py-3 px-6 rounded-xl bg-primary text-white shadow-md shadow-primary/25 hover:brightness-110 transition-[filter] disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
       >
         {status === 'sending' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}
-        Send message
+        <span>Send message</span>
       </button>
     </form>
   );

@@ -53,8 +53,9 @@ FONTS = {
 TEXT_SPACE = 220
 
 ICONS = [
-    "activity", "badge-dollar-sign", "bell", "camera", "car", "clipboard-check", "database",
-    "file-text", "gauge", "gavel", "history", "info", "list-plus", "shield-check", "triangle-alert",
+    "activity", "award", "badge-check", "badge-dollar-sign", "bell", "book-open", "camera", "car",
+    "clipboard-check", "database", "file-text", "gauge", "gavel", "history", "info", "list-checks",
+    "list-plus", "shield-alert", "shield-check", "tag", "triangle-alert", "users", "wrench",
 ]
 
 # Our own drawing: a car seen from above, facing right, in a 200 x 92 box.
@@ -200,7 +201,8 @@ def pack_kerning(pairs, chars):
 
 
 def build_font(path, weight, ps_name, only, text):
-    font = instancer.instantiateVariableFont(TTFont(path), {"wght": weight})
+    # recalcTimestamp=False: the same fonts give the same file, whenever this runs.
+    font = instancer.instantiateVariableFont(TTFont(path, recalcTimestamp=False), {"wght": weight})
     cmap = font.getBestCmap()
     if text:
         # Digits of one width line up in the report's tables.

@@ -22,6 +22,10 @@ export interface Env {
     NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
     // Server-only secret: lets /admin/users list accounts (src/lib/supabase/admin.ts).
     SUPABASE_SERVICE_ROLE_KEY?: string;
+    // Our own order confirmations, sent through Resend (src/lib/mail.ts). Secret; a key saved in
+    // /admin/settings wins. Without either, buyers get the emails of Stripe and Supabase only.
+    RESEND_API_KEY?: string;
+    RESEND_API_BASE?: string; // default https://api.resend.com
     ANTHROPIC_API_KEY?: string;
     ANTHROPIC_MODEL?: string;
     // Blog-draft writer (src/lib/ai-writer.ts). OPENAI_* = any OpenAI-compatible

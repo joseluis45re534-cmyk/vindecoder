@@ -14,7 +14,7 @@ import { fillQueue, queueImages, type FillSummary } from '@/lib/blog-image-queue
 import { loadLibrary } from '@/lib/image-library';
 import { AUTO_LEAD_MS, resolveClashes, scheduledPosts, schedulePosts } from '@/lib/blog-calendar';
 import { isDue } from '@/lib/blog-schedule';
-import { getBlogSchedule, setBlogSchedule } from '@/lib/settings';
+import { getBlogSchedule, readSettingOrThrow, setBlogSchedule } from '@/lib/settings';
 import { isRetiredBlogSlug } from '@/lib/retired-blog-slugs';
 
 export interface RunResult {
@@ -90,7 +90,7 @@ export async function draftNext(env: Partial<Env>): Promise<RunResult | null> {
   if (!env.DB) throw new Error('D1 not bound');
 
   const db = getDb(env as { DB: D1Database });
-  const sched = await getBlogSchedule(env);
+  const sched = await getBlogSchedule(env, readSettingOrThrow); // never publish by the defaults
   const kw = await claimKeyword(db);
   if (!kw) return null;
 
@@ -142,7 +142,7 @@ export interface HeartbeatSummary {
  * write one draft of the current run, then add pictures to posts that miss some.
  * `force` starts a run right now, even when the schedule is off.
  */
-export async function heartbeat(env: Partial<Env>, opts: { force?: boolean } = {}): Promise<HeartbeatSummary> {
+export async function heartbeat(env: Partial<Env>, opts: { force?: boolean; posts?: number } = {}): Promise<HeartbeatSummary> {
   const sched = await getBlogSchedule(env);
   const wait = sched.mode === 'on_trigger' && sched.pending > 0; // finish the current run first
   const started = Boolean(opts.force) || (isDue(sched) && !wait);
@@ -163,7 +163,7 @@ export async function heartbeat(env: Partial<Env>, opts: { force?: boolean } = {
 
   let pictures: FillSummary = { drawn: 0, reused: 0, waiting: 0, notes: [] };
   try {
-    pictures = await fillQueue(env, { draws: 2 });
+    pictures = await fillQueue(env, { draws: 2, posts: opts.posts });
   } catch (err) {
     console.error('Filling the picture queue failed:', err);
     pictures.notes.push(String(err instanceof Error ? err.message : err));

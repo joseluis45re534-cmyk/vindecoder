@@ -79,7 +79,12 @@ export async function listReportsForEmail(env: Partial<Env>, email: string): Pro
     const vins = [...new Set(ords.map((o) => o.report_id).filter(Boolean))] as string[];
     if (!vins.length) return [];
 
-    const reps = await d.select().from(reports).where(inArray(reports.vin, vins));
+    // A subquery, because D1 takes 100 values per query and a buyer of packs can have more vehicles.
+    const mine = d.select({ vin: orders.report_id }).from(orders).where(eq(orders.email, norm(email)));
+    const reps = await d
+        .select({ vin: reports.vin, make: reports.make, model: reports.model, year: reports.year, is_unlocked: reports.is_unlocked })
+        .from(reports)
+        .where(inArray(reports.vin, mine));
     const byVin = new Map(reps.map((r) => [r.vin, r]));
 
     return vins.map((vin) => {

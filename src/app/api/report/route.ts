@@ -10,12 +10,17 @@ import {
   VinCheckProviderError,
   VinCheckRateLimitError,
   VinCheckTimeoutError,
+  type FullReport,
 } from '@/lib/vincheck';
 import { getCachedDecode, getCachedReport, nameReportVehicle, setCachedReport, updateCachedReportData } from '@/lib/report-cache';
 import { completeReport, clientReport } from '@/lib/report-build';
 import { PAYMENT_UNCHECKED, verifyReportEntitlement } from '@/lib/report-entitlement';
 import { clearvinReportFor, clearvinFailure } from '@/lib/clearvin-orders';
-import { logLookup, currentUserEmail } from '@/lib/activity-log';
+import { ownReport } from '@/lib/own-report';
+import { returnReport } from '@/lib/packs';
+import { clientHistory } from '@/lib/report-photo';
+import { shortError } from '@/lib/short-error';
+import { logLookup } from '@/lib/activity-log';
 
 export const runtime = 'edge';
 
@@ -26,7 +31,7 @@ export async function POST(request: Request) {
   if (!isValidVin(vin)) return NextResponse.json({ error: 'Invalid VIN.' }, { status: 400 });
 
   // ── ENTITLEMENT GATE (shared with /api/report/pdf) ──
-  const entitled = await verifyReportEntitlement(env, vin, body.sessionId);
+  const { may: entitled, email } = await verifyReportEntitlement(env, vin, body.sessionId);
   if (entitled === undefined) {
     return NextResponse.json({ error: PAYMENT_UNCHECKED, retryable: true }, { status: 503 });
   }
@@ -35,31 +40,9 @@ export async function POST(request: Request) {
   }
 
   const country = request.headers.get('cf-ipcountry') || null;
-  const email = await currentUserEmail();
-
-  // A ClearVin purchase: order the report on first view (once per purchase), then hand
-  // the page its ID. The report itself is shown unmodified by /api/report/html.
-  try {
-    const order = await clearvinReportFor(env, vin, { email, sessionId: body.sessionId });
-    if (order) {
-      const specs = await getCachedDecode(env, vin);
-      if (order.isNew && specs) await nameReportVehicle(env, vin, specs);
-      await logLookup(env, {
-        vin, type: 'report', status: order.isNew ? 'ok' : 'cached', email, country,
-        make: specs?.make, model: specs?.model, year: specs?.year, requestId: order.reportId,
-      });
-      return NextResponse.json({ success: true, vin, provider: 'clearvin', reportId: order.reportId });
-    }
-  } catch (err) {
-    const { status, ...answer } = clearvinFailure(err, vin);
-    return NextResponse.json(answer, { status });
-  }
-
-  // Idempotent: a paid user re-viewing hits our cache and never re-queries the paid
-  // report. The cached payload is re-mapped (picks up mapping fixes) and gets the
-  // free supplement (preview photos, auction lot) if it doesn't have it yet.
-  const cached = await getCachedReport(env, vin);
-  if (cached) {
+  // A stored report. It is re-mapped (picks up mapping fixes) and gets the free
+  // supplement (preview photos, auction lot) if it doesn't have it yet.
+  const show = async (cached: FullReport) => {
     const { report, changed } = await completeReport(env, vin, cached);
     if (changed) await updateCachedReportData(env, vin, report);
     await logLookup(env, {
@@ -68,7 +51,52 @@ export async function POST(request: Request) {
       recordsFound: report.dataPointCount,
     });
     return NextResponse.json({ success: true, vin, report: clientReport(report), cached: true });
+  };
+  // Nobody can make a report for this VIN: it must not use up one the buyer paid for. A stored
+  // report that is older than we usually show is better than nothing.
+  const noReport = async (error: string, keepOpen = false) => {
+    const old = await getCachedReport(env, vin, Infinity);
+    if (old) return show(old);
+    const left = await returnReport(env, vin, email, body.sessionId, keepOpen).catch((err) => {
+      console.error('[report] ACTION NEEDED: a report was not given back:', vin, shortError(err));
+      return null;
+    });
+    return NextResponse.json({ error: left === null ? error : `${error} It doesn't count as one of your reports.`, notFound: true, left }, { status: 404 });
+  };
+
+  // A ClearVin purchase: order the report on first view (once per purchase), then send the page
+  // our own version of it, or only its ID when the provider's original is to be shown
+  // (/api/report/html). The answer never names the provider.
+  let order: Awaited<ReturnType<typeof clearvinReportFor>> = null;
+  try {
+    order = await clearvinReportFor(env, vin, { email, sessionId: body.sessionId });
+    if (order) {
+      // The car's name is only for the dashboard and our list: it must never hold back the report.
+      const unnamed = (err: unknown) => void console.error('[report] naming the car failed:', vin, shortError(err));
+      const specs = await getCachedDecode(env, vin).catch(() => null);
+      if (order.isNew && specs) await nameReportVehicle(env, vin, specs).catch(unnamed);
+      await logLookup(env, {
+        vin, type: 'report', status: order.isNew ? 'ok' : 'cached', email, country,
+        make: specs?.make, model: specs?.model, year: specs?.year, requestId: order.reportId,
+      });
+      const history = await ownReport(env, vin, order);
+      if (history) {
+        if (!specs) await nameReportVehicle(env, vin, { vin, ...history.vehicle }).catch(unnamed); // the preview failed
+        return NextResponse.json({ success: true, vin, history: clientHistory(history) });
+      }
+      return NextResponse.json({ success: true, vin, original: true, reportId: order.reportId });
+    }
+  } catch (err) {
+    const { status, ...answer } = clearvinFailure(err, vin);
+    // There is a report, only the provider doesn't hand it out right now: try again later.
+    if (answer.notFound && order) return NextResponse.json({ error: "We couldn't open this report just now. Please try again later.", retryable: true }, { status: 503 });
+    if (answer.notFound) return noReport(answer.error, answer.keepOpen);
+    return NextResponse.json(answer, { status });
   }
+
+  // Idempotent: a paid user re-viewing hits our cache and never re-queries the paid report.
+  const cached = await getCachedReport(env, vin);
+  if (cached) return show(cached);
 
   if (!env.VINCHECK_API_KEY) {
     return NextResponse.json({ error: 'Report service is temporarily unavailable.', retryable: true }, { status: 503 });
@@ -89,9 +117,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ success: true, vin, report: clientReport(report) });
   } catch (err) {
-    if (err instanceof VinCheckNotFoundError) {
-      return NextResponse.json({ error: 'No records found for this VIN.', notFound: true }, { status: 404 });
-    }
+    if (err instanceof VinCheckNotFoundError) return noReport('No records found for this VIN.');
     // ── CRITICAL: our prepaid VinCheck balance is exhausted, but the CUSTOMER has
     // already paid us. Never revoke entitlement and never show "no report". The
     // report was NOT charged (402 = not generated), so a retry after top-up bills

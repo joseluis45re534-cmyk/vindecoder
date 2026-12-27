@@ -9,8 +9,9 @@ import { getSampleGuide } from '@/lib/sample-report-guides';
 import { sampleReportLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 import { emailOwnsReport } from '@/lib/account';
+import { reportsLeft } from '@/lib/packs';
 import { getEnv } from '@/lib/cf';
-import { signedInUser } from '@/lib/signed-in';
+import { whoIsSignedIn } from '@/lib/signed-in';
 
 export const runtime = 'edge';
 
@@ -81,14 +82,24 @@ export default async function ReportPage({
   let initialEmail: string | undefined;
   // This account already unlocked the vehicle: show the report, not the checkout.
   let owned = false;
+  // Reports this account has paid for and not used yet.
+  let unused = 0;
+  // Somebody is signed in, but we couldn't look up what they own: the checkout then says so.
+  let unchecked = false;
   try {
     // Sample reports have no email gate, so skip the auth round-trip for them.
     if (!sample) {
-      initialEmail = (await signedInUser())?.email;
-      if (initialEmail) owned = await emailOwnsReport(await getEnv(), initialEmail, id.toUpperCase());
+      const user = await whoIsSignedIn();
+      initialEmail = user?.email;
+      unchecked = user === undefined;
+      if (initialEmail) {
+        const env = await getEnv();
+        owned = await emailOwnsReport(env, initialEmail, id.toUpperCase());
+        if (!owned) unused = await reportsLeft(env, initialEmail);
+      }
     }
   } catch {
-    /* not signed in / config missing — gate stays up */
+    unchecked = true; // the database didn't answer
   }
 
   return (
@@ -105,7 +116,7 @@ export default async function ReportPage({
         </ReportView>
       ) : (
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
-          <ReportView id={id} sample={sample} initialEmail={initialEmail} owned={owned} />
+          <ReportView id={id} sample={sample} initialEmail={initialEmail} owned={owned} unchecked={unchecked} unused={unused} />
         </Suspense>
       )}
     </>

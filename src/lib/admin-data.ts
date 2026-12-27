@@ -20,19 +20,22 @@ export interface OrderRow {
 }
 
 const DEMO_ORDERS: OrderRow[] = [
-  { id: 'cs_demo_8821', email: 'marcus.t@example.com', plan_id: 'bundle5', provider: 'stripe', amount_cents: 4999, status: 'paid', created_at: '2026-06-10 14:22' },
-  { id: 'PAYID-DEMO77', email: 'alyssa.r@example.com', plan_id: 'single', provider: 'paypal', amount_cents: 2499, status: 'paid', created_at: '2026-06-10 09:05' },
-  { id: 'cs_demo_8820', email: 'dan.k@example.com', plan_id: 'dealer', provider: 'stripe', amount_cents: 9900, status: 'paid', created_at: '2026-06-09 18:41' },
-  { id: 'cs_demo_8814', email: 'guest@example.com', plan_id: 'single', provider: 'stripe', amount_cents: 2499, status: 'failed', created_at: '2026-06-09 12:10' },
-  { id: 'cs_demo_8801', email: 'jen.w@example.com', plan_id: 'single', provider: 'stripe', amount_cents: 2499, status: 'refunded', created_at: '2026-06-08 21:33' },
+  { id: 'cs_demo_8821', email: 'marcus.t@example.com', plan_id: 'report-5', provider: 'stripe', amount_cents: 3499, status: 'paid', created_at: '2026-06-10 14:22' },
+  { id: 'PAYID-DEMO77', email: 'alyssa.r@example.com', plan_id: 'report-1', provider: 'paypal', amount_cents: 1999, status: 'paid', created_at: '2026-06-10 09:05' },
+  { id: 'cs_demo_8820', email: 'dan.k@example.com', plan_id: 'monthly-3', provider: 'stripe', amount_cents: 1819, status: 'paid', created_at: '2026-06-09 18:41' },
+  { id: 'cs_demo_8814', email: 'guest@example.com', plan_id: 'report-1', provider: 'stripe', amount_cents: 1999, status: 'failed', created_at: '2026-06-09 12:10' },
+  { id: 'cs_demo_8801', email: 'jen.w@example.com', plan_id: 'report-1', provider: 'stripe', amount_cents: 1999, status: 'refunded', created_at: '2026-06-08 21:33' },
 ];
+
+/** Not the vehicles opened from a pack (spendReport): they cost nothing, the payment has its own row. */
+const isPayment = sql`substr(${orders.id}, 1, 7) <> 'credit_'`;
 
 export async function loadOrders(): Promise<{ rows: OrderRow[]; live: boolean }> {
   try {
     const env = await getEnv();
     if (!env.DB) throw new Error('no db');
     const db = getDb(env as { DB: D1Database });
-    const rows = await db.select().from(orders).orderBy(desc(orders.created_at)).limit(100);
+    const rows = await db.select().from(orders).where(isPayment).orderBy(desc(orders.created_at)).limit(100);
     return { rows: rows as unknown as OrderRow[], live: true };
   } catch {
     return { rows: DEMO_ORDERS, live: false };
@@ -120,7 +123,7 @@ async function loadCollectedEmails(
       db
         .select({
           email: orderEmail,
-          n: sql<number>`sum(case when ${orders.status} = 'paid' then 1 else 0 end)`,
+          n: sql<number>`sum(case when ${orders.status} = 'paid' and ${isPayment} then 1 else 0 end)`,
           first: sql<string | null>`min(${orders.created_at})`,
           last: sql<string | null>`max(${orders.created_at})`,
         })

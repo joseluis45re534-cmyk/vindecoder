@@ -5,11 +5,14 @@ import Stripe from 'stripe';
 import { FileText, Car, ArrowRight, CheckCircle2, CreditCard, Clock } from 'lucide-react';
 import { getEnv } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
+import { shortError } from '@/lib/short-error';
 import { signedInUser } from '@/lib/signed-in';
 import { listReportsForEmail } from '@/lib/account';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { catchUpCheckouts, catchUpRenewals, reportsLeft } from '@/lib/packs';
+import { countReports, formatPrice } from '@/lib/pricing';
 import { SUPPORT_EMAIL } from '@/lib/site';
-import { buyerBilling, vinOf, type BuyerBilling } from '@/lib/subscriptions';
+import { TRIAL } from '@/lib/stripe-billing';
+import { buyerBilling, planOf, vinOf, type BuyerBilling } from '@/lib/subscriptions';
 import LogoutButton from '@/components/account/LogoutButton';
 import ManageSubscriptionButton from '@/components/checkout/ManageSubscriptionButton';
 
@@ -57,9 +60,8 @@ export default async function AccountPage() {
     const name = (user.user_metadata?.name as string) || '';
 
     const env = await getEnv();
-    const reports = await listReportsForEmail(env, email);
 
-    // Every subscription of this account, one per vehicle. When Stripe can't show us all of them
+    // Every subscription of this account: a monthly plan, or trials of before, one per vehicle. When Stripe can't show us all of them
     // the page still renders, and says so instead of claiming there is nothing to cancel.
     let billing: BuyerBilling = { subscriptions: [], complete: false };
     try {
@@ -67,11 +69,14 @@ export default async function AccountPage() {
         if (cfg.stripeSecret) {
             const stripe = new Stripe(cfg.stripeSecret, { httpClient: Stripe.createFetchHttpClient() });
             billing = await buyerBilling(stripe, email);
+            await catchUpRenewals(env, stripe, billing.subscriptions);
+            await catchUpCheckouts(env, stripe, email, billing.customerId);
         }
     } catch (err) {
-        console.error('[account] subscriptions failed to load:', err);
+        console.error('[account] subscriptions failed to load:', shortError(err));
     }
     const { subscriptions: subs, complete } = billing;
+    const [reports, left] = await Promise.all([listReportsForEmail(env, email), reportsLeft(env, email)]);
 
     const memberSince = user.created_at ? new Date(user.created_at) : null;
     const vehicleName = (vin: string) => {
@@ -94,6 +99,21 @@ export default async function AccountPage() {
                 </div>
 
                 <div className="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
+                    <div className="space-y-6">
+                    {left > 0 && (
+                        <section className="bg-blue-50 rounded-3xl border border-blue-200 p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h2 className="font-display text-xl font-bold text-slate-900">{countReports(left)} left to use</h2>
+                                <p className="text-sm text-slate-600 mt-1">Look up a VIN, then open its full report. They don&apos;t expire.</p>
+                            </div>
+                            <Link
+                                href="/#vin-search"
+                                className="inline-flex items-center gap-2 bg-accent text-white font-bold px-5 py-3 rounded-full shadow-md shadow-accent/25 hover:brightness-110 transition"
+                            >
+                                Check a VIN <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                            </Link>
+                        </section>
+                    )}
                     {/* Reports */}
                     <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
                         <div className="flex items-center justify-between mb-5">
@@ -145,6 +165,7 @@ export default async function AccountPage() {
                             </ul>
                         )}
                     </section>
+                    </div>
 
                     {/* Subscription + account */}
                     <aside className="space-y-6">
@@ -159,8 +180,10 @@ export default async function AccountPage() {
                             {subs.length > 0 && (
                                 <ul className="divide-y divide-slate-100">
                                     {subs.map((s) => {
-                                        const vin = vinOf(s);
-                                        const name = vehicleName(vin);
+                                        const plan = planOf(s);
+                                        const vin = plan ? '' : vinOf(s); // a plan isn't tied to its first vehicle
+                                        const name = plan ? `${countReports(plan.reports)} a month` : vehicleName(vin);
+                                        const price = plan ? (s.items.data[0]?.price.unit_amount ?? plan.cents) : TRIAL.recurringCents;
                                         const d = describe(s);
                                         const vehicle = vin ? `${name}, VIN ${vin}` : name;
                                         return (
@@ -172,7 +195,7 @@ export default async function AccountPage() {
                                                 </span>
                                                 {!d.over && (
                                                     <p className="text-sm text-slate-500 mt-2">
-                                                        {formatPrice(TRIAL_PLAN.recurringCents ?? 2900)}/month membership.
+                                                        {formatPrice(price)} a month{plan ? '. Unused reports stay in your account, also after you cancel.' : ' for this vehicle.'}
                                                     </p>
                                                 )}
                                                 {d.date && (

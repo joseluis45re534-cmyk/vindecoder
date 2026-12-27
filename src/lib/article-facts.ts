@@ -192,8 +192,8 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     title: 'What a CarVinLookup report contains (say nothing beyond this about us)',
     when: /./,
     facts: [
-      'Title brands and title records from NMVTIS through an approved NMVTIS data provider; insurer total-loss and salvage records; salvage-auction sale records where available; open liens; a theft flag; odometer readings; open NHTSA recalls. A free preview first confirms the year, make and model.',
-      'It does NOT include: NICB data, repair or service history, owner counts, airbag data, prices or values, license-plate search, window stickers. A clean report is not a guarantee.',
+      'Title brands and title records from NMVTIS through an approved NMVTIS data provider; insurer total-loss and salvage records; salvage-auction sale records with the listed damage where available; theft, impound and lien records from the National Vehicle Service; odometer readings; NHTSA recall campaigns for the make, model and year; owners (number, dates and states, never names), inspections and Black Book market values when on record. A free preview first confirms the year, make and model.',
+      'It does NOT include: NICB data, police accident reports, repair or service history, airbag data, license-plate search, window stickers. A clean report is not a guarantee.',
     ],
   },
 ];

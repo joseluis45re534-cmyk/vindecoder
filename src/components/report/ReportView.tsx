@@ -3,23 +3,25 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   Loader2, Lock, ShieldCheck, AlertTriangle, Gauge, FileText,
-  Camera, Gavel, BadgeDollarSign, Bell, Users, Car, CheckCircle2, Clock, RotateCcw, Mail, FlaskConical,
+  Camera, Gavel, BadgeDollarSign, Bell, Users, Car, CheckCircle2, Clock, Mail, FlaskConical,
 } from 'lucide-react';
-import { TRIAL_PLAN, formatPrice, reportPriceLine, PER_VEHICLE_NOTE } from '@/lib/pricing';
+import { countReports, FIRST_CHOICE, formatPrice, getPlan, lowestPrice, PACK_NOTE, REPORT_INCLUDES, reportPriceLine, singlePrice } from '@/lib/pricing';
+import { TRIAL } from '@/lib/stripe-billing';
 import { gaEvent, orderNumber, reportItem, track } from '@/lib/track';
-import { forgetPayment, isEmail, saveEmail, savedEmail, savedPayment, savePayment, type Payment } from '@/lib/visitor';
+import { forgetPayment, isEmail, rememberPack, saveEmail, savedEmail, savedPayment, savePayment, type Payment } from '@/lib/visitor';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import type { SampleReport } from '@/lib/sample-reports';
-import PriceCountUp from '@/components/checkout/PriceCountUp';
-import TrialCheckout from '@/components/checkout/TrialCheckout';
+import type { VehicleHistory } from '@/lib/vehicle-history';
+import PackCheckout from '@/components/checkout/PackCheckout';
+import UseReport from '@/components/checkout/UseReport';
 import SuccessCheck from '@/components/checkout/SuccessCheck';
-import ManageSubscriptionButton from '@/components/checkout/ManageSubscriptionButton';
 import SaveReportForm from '@/components/checkout/SaveReportForm';
-import UnlockedReport from '@/components/report/UnlockedReport';
-import { ClearvinFrame } from '@/components/report/ClearvinReport';
+import UnlockedReport, { type WideReport } from '@/components/report/UnlockedReport';
+import { OriginalFrame } from '@/components/report/OriginalReport';
+import OwnReportBoundary from '@/components/report/OwnReportBoundary';
 
 interface Preview {
   make: string;
@@ -33,9 +35,9 @@ interface Preview {
   drivetrain?: string;
   transmission?: string;
   fuelType?: string;
-  /** Set when the preview came from ClearVin. */
-  provider?: 'clearvin';
-  /** Original sticker price (ClearVin preview). */
+  /** The damage count is the kinds of damage named in auction listings, not accident records. */
+  auctionDamage?: boolean;
+  /** Original sticker price. */
   msrp?: string;
   photoUrl?: string;
   /** Real auction gallery (VinCheck preview `images[]`). */
@@ -59,18 +61,31 @@ interface Preview {
   } | null;
 }
 
+interface PreviewAnswer {
+  success?: boolean;
+  specs?: {
+    vin?: string; year?: string; make?: string; model?: string; trim?: string;
+    bodyStyle?: string; drivetrain?: string; engine?: string; transmission?: string; country?: string;
+    fuelType?: string; auctionDamage?: boolean; msrp?: string; photoUrl?: string; images?: string[]; brandImageUrl?: string;
+    recordsFound?: {
+      titleRecords: number; accidentOrDamage: number; odometerReadings: number;
+      auctionRecords: number; recalls: number; photos: number;
+    };
+    marketValue?: { average?: number | null; low?: number | null; high?: number | null; currency?: string } | null;
+  };
+  error?: string;
+  notFound?: boolean;
+}
+
 const EASE = [0.22, 1, 0.36, 1] as const;
-const TRIAL_FEE = TRIAL_PLAN.trialFeeCents ?? 100;
-const TRIAL_MONTHLY = TRIAL_PLAN.recurringCents ?? 2900;
-const TRIAL_DAYS = TRIAL_PLAN.trialDays ?? 3;
 
 // Data-point categories revealed in the full report (locked in the preview).
 const CHECKS = [
   { icon: FileText, label: 'Title & brand history', hint: 'Clean · salvage · rebuilt · junk', color: 'text-blue-600 bg-blue-50' },
   { icon: AlertTriangle, label: 'Salvage / total loss', hint: 'Insurance write-offs', color: 'text-amber-600 bg-amber-50' },
-  { icon: Car, label: 'Accident history', hint: 'Reported damage events', color: 'text-rose-600 bg-rose-50' },
+  { icon: Car, label: 'Damage on record', hint: 'From auctions and title brands', color: 'text-rose-600 bg-rose-50' },
   { icon: Gauge, label: 'Odometer readings', hint: 'Reported readings by date', color: 'text-blue-600 bg-blue-50' },
-  { icon: ShieldCheck, label: 'Theft check', hint: 'Theft-risk flag', color: 'text-emerald-600 bg-emerald-50' },
+  { icon: ShieldCheck, label: 'Theft check', hint: 'Theft and impound records', color: 'text-emerald-600 bg-emerald-50' },
   { icon: BadgeDollarSign, label: 'Liens & loans', hint: 'Open financial claims', color: 'text-violet-600 bg-violet-50' },
   { icon: Gavel, label: 'Auction & sale history', hint: 'Past listings & sales', color: 'text-sky-600 bg-sky-50' },
   { icon: Camera, label: 'Vehicle photos', hint: 'Historical condition photos', color: 'text-fuchsia-600 bg-fuchsia-50' },
@@ -89,13 +104,22 @@ function sampleSectionRows(sample: SampleReport): { label: string; value: string
     { icon: ShieldCheck, label: 'Theft check', value: s.theft },
     { icon: BadgeDollarSign, label: 'Liens & loans', value: s.liens },
     { icon: Gavel, label: 'Auction & sale history', value: s.auction },
-    { icon: Bell, label: 'Open recalls', value: s.recalls },
+    { icon: Bell, label: 'Safety recalls', value: s.recalls },
   ];
+}
+
+/** The car as the bought report names it, for when the free preview couldn't be loaded. */
+function vehicleOf(h: VehicleHistory): Preview {
+  const v = h.vehicle;
+  return {
+    vin: h.vin, year: Number(v.year) || 0, make: v.make, model: v.model, trim: v.trim, bodyType: v.body, engine: v.engine,
+    drivetrain: v.drive, transmission: v.transmission, fuelType: v.fuel, country: v.country, photoUrl: h.auctions.flatMap((a) => a.photos)[0],
+  };
 }
 
 /** On a phone the checkout is far down the page, and this bar leads there. It goes once the checkout
  *  is on the screen, where it would lie over the real pay button, and stays away below it. */
-function PayBar() {
+function PayBar({ left }: { left: number }) {
   const [show, setShow] = useState(true);
   useEffect(() => {
     const order = document.getElementById('order');
@@ -112,10 +136,16 @@ function PayBar() {
   }, []);
   if (!show) return null;
   return (
-    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <div data-pay-bar className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
       <div>
-        <p className="text-xs text-slate-400 leading-none">{formatPrice(TRIAL_FEE)} today</p>
-        <p className="text-sm font-extrabold text-slate-900 leading-tight">then {formatPrice(TRIAL_MONTHLY)}/mo per vehicle</p>
+        {left ? (
+          <p className="text-sm font-extrabold text-slate-900 leading-tight">{countReports(left)} left</p>
+        ) : (
+          <>
+            <p className="text-sm font-extrabold text-slate-900 leading-tight">{singlePrice()} a report</p>
+            <p className="text-xs text-slate-600 leading-tight mt-0.5">or {lowestPrice()} each, monthly plan of 5</p>
+          </>
+        )}
       </div>
       <a
         href="#order"
@@ -127,11 +157,13 @@ function PayBar() {
   );
 }
 
-export default function ReportView({
+function Page({
   id,
   sample,
   initialEmail,
   owned = false,
+  unchecked = false,
+  unused = 0,
   children,
 }: {
   id: string;
@@ -139,18 +171,26 @@ export default function ReportView({
   initialEmail?: string;
   /** The signed-in account has already unlocked this vehicle (checked on the server). */
   owned?: boolean;
+  /** Somebody is signed in, but the server couldn't look up whether they own it. */
+  unchecked?: boolean;
+  /** Reports the signed-in account has paid for and not used yet. */
+  unused?: number;
   /** Server-rendered extra content for a sample page, shown under its example data. */
   children?: ReactNode;
 }) {
   const search = useSearchParams();
   const justPaid = search.get('paid') === '1'; // back from Stripe's payment page
-  const returned = justPaid ? search.get('session_id') : null;
+  // The payment in the address: Stripe sends the buyer back with it, and our order email links to it.
+  const bought = justPaid ? getPlan(search.get('plan')) : undefined; // what was bought just now
+  const [left, setLeft] = useState(unused);
+  const linked = search.get('session_id');
+  const returned = !sample && linked?.startsWith('cs_') ? linked : null;
   // The payment that opens this report in this browser: the one just made, or an earlier one
   // made without an account. Undefined until we have looked.
   const [payment, setPayment] = useState<Payment | null>();
   const [unpaid, setUnpaid] = useState(false); // our server knows of no such payment
-  const paid = owned || (!unpaid && (justPaid || Boolean(payment))); // show the report, not the checkout
-  const sessionId = search.get('session_id') || payment?.session;
+  const paid = owned || (!unpaid && (justPaid || Boolean(returned || payment))); // show the report, not the checkout
+  const sessionId = returned || payment?.session;
   // The signed-in account bought it, so its subscription is there too.
   const mine = owned || (Boolean(initialEmail) && payment?.email === initialEmail?.toLowerCase());
 
@@ -174,12 +214,12 @@ export default function ReportView({
       }
     : null;
 
-  const [data, setData] = useState<Preview | null>(initialData);
+  const [preview, setPreview] = useState<Preview | null>(initialData);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [photoFailed, setPhotoFailed] = useState(false);
   const [brandFailed, setBrandFailed] = useState(false);
-  const [isClearvin, setIsClearvin] = useState(false); // the bought report is ClearVin's own page
+  const [wide, setWide] = useState<WideReport | null>(null); // the bought report, below both columns
 
   // Email gate: capture an email before revealing the free preview. Samples, unlocked
   // reports, and signed-in users (we already have their
@@ -197,6 +237,34 @@ export default function ReportView({
     setPayment(known ?? null);
     if (known || savedEmail()) setGatePassed(true);
   }, [sample, id, returned]);
+
+  // Back from Stripe, or from our order email, but our server finds no such payment.
+  const lost = unpaid && (justPaid || Boolean(returned));
+  /** Why the checkout is there although this visitor may have paid already. */
+  const warning = !paid && (lost || unchecked) && (
+    <p className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-left text-sm font-normal leading-relaxed text-slate-700">
+      {lost ? (
+        <>
+          We couldn&apos;t find a payment for this vehicle. If you just paid, please don&apos;t pay again: reload this page in a minute, or
+          email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary underline">{SUPPORT_EMAIL}</a> with the VIN.
+        </>
+      ) : (
+        <>
+          We couldn&apos;t check your account just now. If you already unlocked this vehicle, please don&apos;t pay again: reload this page
+          in a minute.
+        </>
+      )}
+    </p>
+  );
+
+  // No report can be made for this vehicle, so it didn't use one up: how many the buyer has left.
+  const [kept, setKept] = useState<number | null>(null);
+  const notUsed = kept !== null;
+  /** Reports that are left for other vehicles. */
+  const rest = kept ?? (bought ? bought.reports - 1 : 0);
+  // Back from a payment page opened before the packs came: a trial that turns into a subscription.
+  const oldTrial = justPaid && !bought && Boolean(sessionId?.startsWith('cs_'));
+  const trialTerms = `You paid ${formatPrice(TRIAL.feeCents)} for a ${TRIAL.days}-day trial of this vehicle's report. After it, the report costs ${formatPrice(TRIAL.recurringCents)} a month until you cancel.`;
 
   const onUnpaid = useCallback(() => {
     // The address had a wrong payment, but this browser made one itself: that opens the report.
@@ -222,49 +290,46 @@ export default function ReportView({
   // The VIN whose preview is on the page. A payment we don't know must not load it again: the
   // warning would give way to a spinner, and the visitor would lose one of their hourly lookups.
   const shown = useRef('');
+  /** The one request for it. When the payment turns out unknown while it is still running, the next run
+   *  of the effect waits for the same answer. */
+  const asked = useRef<{ id: string; answer: Promise<{ status: number; result: PreviewAnswer }> } | null>(null);
   useEffect(() => {
     if (sample || !gatePassed || !looked || shown.current === id) return; // wait for the email gate (non-sample)
+    let over = false; // a later run has taken over
     setLoading(true);
-    track('vin_search', { vin: id }); // funnel: a VIN was looked up
     // A bought report has its own payment check (UnlockedReport) and doesn't need the
     // preview. So a preview that fails (hourly limit, provider outage, a VIN the current
     // provider doesn't know) must never hide it: the page just shows the VIN alone.
-    const fail = (message: string, badVin = false) => {
-      if (paid && !badVin) setData({ vin: id, year: 0, make: '', model: '' });
+    // The same for an account that has reports left, unless nobody knows the VIN.
+    const fail = (message: string, badVin = false, unknown = false) => {
+      if ((paid || (unused > 0 && !unknown)) && !badVin) setPreview((p) => p ?? { vin: id, year: 0, make: '', model: '' });
       else setError(message);
     };
+    // A bought report never waits long for the free preview.
+    const late = paid ? setTimeout(() => { setPreview((p) => p ?? { vin: id, year: 0, make: '', model: '' }); setLoading(false); }, 2000) : undefined;
     const run = async () => {
       // Prefer the signed-in account email; fall back to the gate-captured lead.
       const email = initialEmail || savedEmail() || undefined;
       try {
         // Free, pre-payment preview — VinCheck via /api/preview. Email is logged
         // as a lead (admin VIN activity) alongside the VIN.
-        const res = await fetch('/api/preview', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ vin: id, email }),
-        });
-        const result = (await res.json()) as {
-          success?: boolean;
-          specs?: {
-            vin?: string; year?: string; make?: string; model?: string; trim?: string;
-            bodyStyle?: string; drivetrain?: string; engine?: string; transmission?: string; country?: string;
-            fuelType?: string; provider?: 'clearvin'; msrp?: string; photoUrl?: string; images?: string[]; brandImageUrl?: string;
-            recordsFound?: {
-              titleRecords: number; accidentOrDamage: number; odometerReadings: number;
-              auctionRecords: number; recalls: number; photos: number;
-            };
-            marketValue?: { average?: number | null; low?: number | null; high?: number | null; currency?: string } | null;
-          };
-          error?: string;
-          notFound?: boolean;
-        };
+        if (asked.current?.id !== id) {
+          track('vin_search', { vin: id }); // funnel: a VIN was looked up
+          const answer = fetch('/api/preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ vin: id, email }),
+          }).then(async (res) => ({ status: res.status, result: (await res.json()) as PreviewAnswer }));
+          asked.current = { id, answer };
+        }
+        const { status, result } = await asked.current.answer;
+        if (over) return;
         if (result.success && result.specs) {
           const s = result.specs;
           shown.current = id;
           // Funnel: the free preview was shown (not when reopening a bought report).
-          if (!paid) gaEvent('view_item', { currency: 'USD', value: TRIAL_FEE / 100, items: reportItem(TRIAL_FEE / 100) });
-          setData({
+          if (!paid) gaEvent('view_item', { currency: 'USD', value: FIRST_CHOICE.cents / 100, items: reportItem(FIRST_CHOICE) });
+          setPreview({
             make: s.make || '',
             model: s.model || '',
             year: Number(s.year) || 0,
@@ -276,7 +341,7 @@ export default function ReportView({
             drivetrain: s.drivetrain,
             transmission: s.transmission,
             fuelType: s.fuelType,
-            provider: s.provider,
+            auctionDamage: s.auctionDamage,
             msrp: s.msrp,
             // Verified exact-VIN photo from the key-free retail CDN when one exists,
             // else undefined → GoodCar make emblem → neutral placeholder.
@@ -288,16 +353,18 @@ export default function ReportView({
           });
         } else {
           // notFound → block checkout (the error branch renders and no report/CTA shows).
-          fail(result.error || 'Failed to load report', res.status === 400);
+          fail(result.error || 'Failed to load report', status === 400, status === 404 || result.notFound);
         }
       } catch {
-        fail('Failed to load report');
+        if (!over) fail('Failed to load report');
       } finally {
-        setLoading(false);
+        clearTimeout(late);
+        if (!over) setLoading(false);
       }
     };
     if (id) run();
-  }, [id, sample, paid, gatePassed, looked, initialEmail]);
+    return () => { over = true; clearTimeout(late); };
+  }, [id, sample, paid, gatePassed, looked, initialEmail, unused]);
 
   // Funnel: one `purchase` when the buyer lands back from Stripe's payment page. Stripe
   // sends buyers here only after a completed payment, with the Checkout session id, so a
@@ -313,18 +380,23 @@ export default function ReportView({
       try {
         if (sent && localStorage.getItem(sent)) return;
       } catch { /* site data blocked: send it anyway */ }
-      const value = TRIAL_FEE / 100;
-      track('purchase', { vin: id, value, currency: 'USD', ...(transaction_id && { transaction_id }), items: reportItem(value) });
+      // Without a plan: a trial, sold on a payment page opened before the packs came.
+      const item = bought ?? { id: 'trial', cents: TRIAL.feeCents };
+      track('purchase', { vin: id, plan: item.id, value: item.cents / 100, currency: 'USD', ...(transaction_id && { transaction_id }), items: reportItem(item) });
       try {
         if (sent) localStorage.setItem(sent, '1');
       } catch { /* ignore */ }
     });
-  }, [justPaid, sample, id, sessionId]);
+  }, [justPaid, sample, id, sessionId, bought]);
+
+  useEffect(() => {
+    if (!initialEmail && (rest > 0 || bought?.monthly)) rememberPack();
+  }, [bought, rest, initialEmail]);
 
   // ── EMAIL GATE ── show the free preview only after an email is provided.
   if (!sample && !paid && !gatePassed) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-16">
+      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-16">
         <div className="w-full max-w-md">
           <div className="text-center mb-6">
             <span className="inline-flex w-14 h-14 rounded-2xl bg-primary/10 text-primary items-center justify-center mb-4">
@@ -337,6 +409,7 @@ export default function ReportView({
             </p>
           </div>
 
+          {warning && <div className="mb-6" role="alert">{warning}</div>}
           <form onSubmit={submitLead} className="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-900/5 p-6 sm:p-7 space-y-4">
             <div>
               <label htmlFor="lead-email" className="block text-xs font-semibold text-slate-600 mb-1.5">Email address</label>
@@ -375,23 +448,39 @@ export default function ReportView({
             <li className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" /> Free preview</li>
           </ul>
         </div>
-      </div>
+      </main>
     );
   }
 
+  // Without a preview (see `fail` above) the bought report itself says which car this is.
+  const data = preview && !preview.make && wide?.kind === 'own' ? vehicleOf(wide.m.h) : preview;
   if (loading || (!data && !error)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <p className="text-slate-500 text-sm font-medium">Pulling vehicle records…</p>
-      </div>
+      <main className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden="true" />
+        <p className="text-slate-600 text-sm font-medium" role="status">Pulling vehicle records…</p>
+        {warning && <div className="max-w-md px-4 mt-3" role="alert">{warning}</div>}
+      </main>
     );
   }
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-red-500 font-medium">
-        {error || 'Report not found'}
-      </div>
+      <main className="min-h-screen flex flex-col items-center justify-center gap-5 bg-slate-50 px-4 text-center">
+        <div role="alert"><h1 className="text-lg font-semibold text-red-700">{error || 'Report not found'}</h1></div>
+        {warning && <div className="max-w-md" role="alert">{warning}</div>}
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
+          >
+            Try again
+          </button>
+          <Link href="/#vin-search" className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:border-slate-300">
+            Check another VIN
+          </Link>
+        </div>
+      </main>
     );
   }
 
@@ -419,9 +508,9 @@ export default function ReportView({
   // teaser (mirrors the provider's own preview). These counts ARE safe to show
   // pre-payment; only the underlying detail lives behind the paywall.
   const rf = data.recordsFound;
-  // ClearVin counts the kinds of damage named in the auction listings, not accident
-  // records, so that count gets its own label and isn't added to the total twice.
-  const auctionDamage = data.provider === 'clearvin';
+  // The kinds of damage named in auction listings aren't accident records, so that count
+  // gets its own label and isn't added to the total twice.
+  const auctionDamage = data.auctionDamage;
   const totalRecords = rf
     ? rf.titleRecords + (auctionDamage ? 0 : rf.accidentOrDamage) + rf.odometerReadings + rf.auctionRecords + rf.recalls + rf.photos
     : 0;
@@ -455,43 +544,37 @@ export default function ReportView({
   const hasRealPhoto = Boolean(data.photoUrl) && !photoFailed;
   const showBrand = !sample && !hasRealPhoto && Boolean(data.brandImageUrl) && !brandFailed;
 
-  // Section entrance: fade + slide as each card scrolls into view (no-op under
-  // prefers-reduced-motion).
-  const fadeUp = reduce
-    ? {}
-    : {
-        initial: { opacity: 0, y: 18 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.15 },
-        transition: { duration: 0.3, ease: EASE },
-      };
-  const gridParent = reduce
-    ? {}
-    : {
-        initial: 'hidden' as const,
-        whileInView: 'show' as const,
-        viewport: { once: true, amount: 0.2 },
-        variants: { hidden: {}, show: { transition: { staggerChildren: 0.05 } } },
-      };
-  const gridChild = reduce
-    ? {}
-    : {
-        variants: {
-          hidden: { opacity: 0, y: 14 },
-          show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: EASE } },
-        },
-      };
-  const panelIn = reduce
-    ? {}
-    : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: EASE, delay: 0.08 } };
+  // Section entrance: fade + slide as each card scrolls into view (see ReportView below for visitors who asked for
+  // less motion).
+  const fadeUp = {
+    initial: { opacity: 0, y: 18 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: 0.3, ease: EASE },
+  };
+  const gridParent = {
+    initial: 'hidden' as const,
+    whileInView: 'show' as const,
+    viewport: { once: true, amount: 0.2 },
+    variants: { hidden: {}, show: { transition: { staggerChildren: 0.05 } } },
+  };
+  const gridChild = {
+    variants: {
+      hidden: { opacity: 0, y: 14 },
+      show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: EASE } },
+    },
+  };
+  const panelIn = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: EASE, delay: 0.08 } };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 lg:pb-12">
+    <main className="min-h-screen bg-slate-50 pb-28 lg:pb-12">
       {/* Header strip */}
       <div className="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4 sm:px-6 lg:px-8 pt-10 pb-24">
         <motion.div
           className="max-w-6xl mx-auto text-center"
-          {...(reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, ease: EASE } })}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE }}
         >
           {sample && !paid ? (
             <span className="inline-flex items-center gap-2 bg-blue-500/15 text-blue-300 text-sm font-semibold px-4 py-1.5 rounded-full ring-1 ring-blue-400/20">
@@ -499,7 +582,7 @@ export default function ReportView({
             </span>
           ) : name && (
             <span className="inline-flex items-center gap-2 bg-emerald-500/15 text-emerald-300 text-sm font-semibold px-4 py-1.5 rounded-full ring-1 ring-emerald-400/20">
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> We found your vehicle
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> <span>{paid && justPaid ? 'Payment successful' : 'We found your vehicle'}</span>
             </span>
           )}
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-white mt-5 tracking-tight">
@@ -509,7 +592,7 @@ export default function ReportView({
               </>
             ) : (
               <>
-                Your <span className="text-blue-300">{title}</span> report is ready
+                Your <span className="text-blue-300">{title}</span> report{!paid && ' is ready'}
               </>
             )}
           </h1>
@@ -517,16 +600,17 @@ export default function ReportView({
             {sample && !paid
               ? 'An illustrative example of what a full CarVinLookup report covers — not a record for a real vehicle.'
               : paid
-                ? 'Your full title, salvage, theft, lien, and odometer history is below — built on NMVTIS title data.'
+                ? 'Title, salvage, theft, lien and odometer history, built on NMVTIS title data.'
                 : 'Unlock the full title, salvage, theft, lien, and odometer history — built on NMVTIS title data.'}
           </p>
         </motion.div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start [reading-flow:grid-order]">
           {/* ===== LEFT: report content ===== */}
           <div className="space-y-6">
+            {warning && <div className="lg:hidden rounded-xl shadow-xl shadow-slate-900/5">{warning}</div>}
             {/* Vehicle hero */}
             <motion.div className="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-100 p-6 sm:p-7" {...fadeUp}>
               <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-6">
@@ -562,10 +646,10 @@ export default function ReportView({
                       <span className="text-[10px] text-slate-400 font-medium leading-tight">No photo on record · showing make</span>
                     </div>
                   ) : (
-                    // Neutral placeholder — no real photo of this exact VIN exists.
+                    // Neutral placeholder: no real photo of this exact VIN exists, or it didn't load.
                     <div className="w-full h-full flex flex-col items-center justify-center text-center px-3 gap-2 bg-gradient-to-br from-slate-50 to-slate-100">
                       <Car className="w-8 h-8 text-slate-300" aria-hidden="true" />
-                      <span className="text-[11px] text-slate-400 font-medium leading-tight">No photo on record for this VIN</span>
+                      <span className="text-[11px] text-slate-400 font-medium leading-tight">{photoFailed || !data.make ? 'Photo not loaded' : 'No photo on record for this VIN'}</span>
                     </div>
                   )}
                 </div>
@@ -578,11 +662,11 @@ export default function ReportView({
                       </span>
                     )}
                   </div>
-                  <p className="font-mono text-xs text-slate-400 mt-1">VIN {data.vin}</p>
+                  <p className="font-mono text-xs text-slate-600 mt-1">VIN {data.vin}</p>
                   <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4 mt-5">
                     {specs.map((f) => (
                       <div key={f.k}>
-                        <dt className="text-[11px] text-slate-400 uppercase tracking-wide">{f.k}</dt>
+                        <dt className="text-[11px] text-slate-600 uppercase tracking-wide">{f.k}</dt>
                         <dd className="font-bold text-slate-900 text-sm leading-snug mt-0.5 break-words">{f.v}</dd>
                       </div>
                     ))}
@@ -618,19 +702,31 @@ export default function ReportView({
             )}
 
             {/* On a phone the payment card comes after the whole report, too far down to be the
-                only place that offers to save it. */}
-            {paid && !initialEmail && (
+                only place that confirms the payment and offers to save the report. */}
+            {paid && justPaid && (
+              <p className="lg:hidden rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm leading-relaxed text-slate-700">
+                <strong className="flex items-center gap-2 font-bold text-slate-900">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" /> Payment successful
+                </strong>
+                {bought && `You bought ${countReports(bought.reports)}${bought.monthly ? ' a month' : ''} for ${formatPrice(bought.cents)}. `}
+                {bought?.monthly && 'Your plan renews every month until you cancel. '}
+                {oldTrial && `${trialTerms} `}
+                Your receipt comes by email.{' '}
+                <a href="#order" className="font-semibold text-primary underline">Details of your order</a>
+              </p>
+            )}
+            {paid && !initialEmail && (rest > 0 || !notUsed) && (
               <a
                 href="#order"
                 className="lg:hidden flex items-center justify-between gap-4 bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-3.5 text-sm text-slate-600"
               >
-                Save this report so you can open it on any device.
-                <span className="shrink-0 font-bold text-primary">Save it</span>
+                <span>{rest > 0 ? `You have ${countReports(rest)} left for other vehicles.` : 'Save this report so you can open it on any device.'}</span>
+                <span className="shrink-0 font-bold text-primary">{rest > 0 ? 'How to use' : 'Save it'}</span>
               </a>
             )}
 
             {/* Once paid, the real report replaces the locked teasers. */}
-            {paid && <UnlockedReport vin={id} sessionId={sessionId} onClearvin={setIsClearvin} onUnpaid={onUnpaid} />}
+            {paid && <UnlockedReport vin={id} sessionId={sessionId} owned={owned} onWide={setWide} onUnpaid={onUnpaid} onNotUsed={setKept} />}
 
             {!paid && sample && (
               /* Sample pages show illustrative example data instead of a locked
@@ -760,10 +856,10 @@ export default function ReportView({
                 <div className="space-y-3 blur-[5px] select-none pointer-events-none" aria-hidden="true">
                   {([
                     ['Title & brand history', 'Included'],
-                    ['Accident & damage', 'Included'],
+                    ['Damage on record', 'Included'],
                     ['Odometer readings', 'Included'],
                     ['Auction & sale history', 'Included'],
-                    ['Open recalls', 'Included'],
+                    ['Safety recalls', 'Included'],
                     ['Vehicle photos', 'Included'],
                   ] as [string, string][]).map(([k, v]) => (
                     <div key={k} className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3">
@@ -785,16 +881,20 @@ export default function ReportView({
             )}
           </div>
 
-          {/* ===== ClearVin's report page: full width under both columns (on a phone,
-              above the payment card) ===== */}
-          {paid && isClearvin && (
-            <div className="lg:col-span-2 lg:order-last">
-              <ClearvinFrame vin={id} sessionId={sessionId} />
+          {/* ===== The bought report: full width under both columns (on a phone, above the
+              payment card) ===== */}
+          {paid && wide && (
+            <div className="lg:col-span-2 lg:order-last min-w-0">
+              {wide.kind === 'own' ? (
+                <OwnReportBoundary onFail={wide.onFail}><wide.Report m={wide.m} /></OwnReportBoundary>
+              ) : (
+                <OriginalFrame vin={id} sessionId={sessionId} />
+              )}
             </div>
           )}
 
           {/* ===== RIGHT: sticky checkout / success card ===== */}
-          <motion.aside id="order" className={isClearvin ? undefined : 'lg:sticky lg:top-20'} {...panelIn}>
+          <motion.aside id="order" className={wide ? undefined : 'lg:sticky lg:top-20'} {...panelIn}>
             {paid ? (
               /* ---- Post-payment success, or a vehicle this account unlocked before ---- */
               <div className="bg-white rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 overflow-hidden">
@@ -804,42 +904,67 @@ export default function ReportView({
                       <SuccessCheck />
                       <h2 className="font-display text-xl font-bold text-slate-900 mt-4">Payment successful</h2>
                       <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                        Your <strong className="text-slate-700">{formatPrice(TRIAL_FEE)}</strong> trial has started. We&apos;re preparing your full report
-                        for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span>.
+                        {bought ? (
+                          <>
+                            You bought <strong className="text-slate-700">{countReports(bought.reports)}{bought.monthly && ' a month'}</strong> for{' '}
+                            {formatPrice(bought.cents)}.{' '}
+                          </>
+                        ) : oldTrial ? (
+                          `${trialTerms} `
+                        ) : null}
+                        {notUsed ? (
+                          <span key="none">No report could be made for this vehicle, so it didn’t use one up.</span>
+                        ) : (
+                          <span key="here">The report for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span> is on this page.</span>
+                        )}
+                        {rest > 0 && <span>{` You have ${countReports(rest)} left for other vehicles.`}</span>}
                       </p>
-                      <p className="flex items-center justify-center gap-1.5 text-xs text-slate-400 mt-3">
-                        <Mail className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> A receipt is on its way to your inbox.
+                      <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+                        <Mail className="inline w-3.5 h-3.5 mr-1.5 align-[-0.15em] text-primary" aria-hidden="true" />
+                        Your receipt comes by email. Not there in a few minutes? Please check your spam folder.
+                      </p>
+                    </>
+                  ) : notUsed ? (
+                    <>
+                      <h2 className="font-display text-xl font-bold text-slate-900">
+                        {rest > 0 ? `You still have your report${rest > 1 ? 's' : ''}` : 'No report for this vehicle'}
+                      </h2>
+                      <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+                        No report could be made for this vehicle, so it didn&apos;t use one up.
+                        {rest > 0 && <span>{` You have ${countReports(rest)} left for other vehicles.`}</span>}
                       </p>
                     </>
                   ) : (
                     <>
                       <CheckCircle2 className="w-10 h-10 text-emerald-500" aria-hidden="true" />
-                      <h2 className="font-display text-xl font-bold text-slate-900 mt-4">You already unlocked this vehicle</h2>
+                      <h2 className="font-display text-xl font-bold text-slate-900 mt-4">Your report is unlocked</h2>
                       <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                        Your full report for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span> is on this page, so you don&apos;t need to unlock it again.
+                        You have access to the full report for <span className="font-semibold text-slate-700">{name || 'your vehicle'}</span>.
                       </p>
                     </>
                   )}
                   <div className="w-full border-t border-slate-100 my-5" />
-                  {justPaid && (
-                    <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
-                      After {TRIAL_DAYS} days you&apos;ll be charged {formatPrice(TRIAL_MONTHLY)}/month unless you cancel.
+                  {bought?.monthly && (
+                    <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                      Your plan renews every month for {formatPrice(bought.cents)} until you cancel, and adds {countReports(bought.reports)} each time.
                     </p>
                   )}
                   {mine ? (
                     <>
-                      <ManageSubscriptionButton reportId={id} />
-                      <div className="w-full border-t border-slate-100 my-5" />
-                      <p className="text-xs text-slate-500 mb-3">This report is saved to your account.</p>
+                      <p className="text-sm text-slate-600 mb-3 leading-relaxed">
+                        {notUsed
+                          ? 'Your account shows how many reports you have left. Your subscriptions and the cancel button are there too.'
+                          : 'This report is saved to your account. Your other reports, subscriptions and the cancel button are there too.'}
+                      </p>
                       <Link
                         href="/account"
                         className="inline-flex items-center justify-center gap-1.5 w-full bg-slate-900 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-slate-800 transition-colors"
                       >
-                        Go to your dashboard
+                        Go to your account
                       </Link>
                     </>
                   ) : (
-                    <SaveReportForm vin={id} paidWith={payment?.email} />
+                    <SaveReportForm vin={id} paidWith={payment?.email} plan={bought} rest={rest} notUsed={notUsed} />
                   )}
                 </div>
               </div>
@@ -849,7 +974,7 @@ export default function ReportView({
                 <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">Sample report</p>
                 <p className="text-sm text-slate-600 mt-3 leading-relaxed">
                   This sample describes a fictional vehicle, so it can&apos;t be unlocked. Run your own VIN for a free vehicle
-                  preview; unlocking a vehicle&apos;s full report costs {reportPriceLine()}. {PER_VEHICLE_NOTE}
+                  preview. A full report costs {reportPriceLine()}. {PACK_NOTE}
                 </p>
                 <Link
                   href="/#vin-search"
@@ -866,32 +991,23 @@ export default function ReportView({
                   <p className="text-sm text-slate-300 mt-1">{title}</p>
                 </div>
                 <div className="p-6">
-                  {justPaid && (
-                    <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm leading-relaxed text-slate-700" role="alert">
-                      We couldn&apos;t find a payment for this vehicle. If you just paid, please don&apos;t pay again: reload this
-                      page in a minute, or email {SUPPORT_EMAIL} with the VIN.
-                    </p>
+                  {warning && <div className="mb-5" role="alert">{warning}</div>}
+                  {left ? (
+                    <>
+                      {!data.make && (
+                        <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm leading-relaxed text-slate-700">
+                          The free preview can&apos;t be loaded right now, so please check the VIN: <span className="font-mono">{id}</span>
+                        </p>
+                      )}
+                      <UseReport vin={id} left={left} />
+                    </>
+                  ) : (
+                    <PackCheckout reportId={id} accountEmail={initialEmail} onLeft={setLeft} />
                   )}
-                  <div className="flex items-end gap-2 mb-1">
-                    <PriceCountUp cents={TRIAL_FEE} className="font-display text-5xl font-bold text-slate-900" />
-                    <span className="text-slate-400 font-medium mb-1.5">today</span>
-                  </div>
-                  <p className="text-xs text-slate-500 font-medium mb-5">
-                    then <span className="font-bold text-slate-700">{formatPrice(TRIAL_MONTHLY)}/mo</span> after your {TRIAL_DAYS}-day trial, unless you cancel
-                  </p>
-                  <p className="text-[11px] text-slate-500 mb-5 leading-relaxed">
-                    {PER_VEHICLE_NOTE} Already unlocked this vehicle?{' '}
-                    <Link
-                      href={initialEmail ? '/account' : `/login?next=${encodeURIComponent(`/report/${id}`)}`}
-                      className="underline hover:text-slate-700"
-                    >
-                      Open it from your account
-                    </Link>{' '}
-                    — no need to buy it again.
-                  </p>
 
-                  <ul className="space-y-2.5 mb-6">
-                    {TRIAL_PLAN.features.map((b) => (
+                  <h3 className="mt-6 border-t border-slate-100 pt-5 text-sm font-semibold text-slate-700">In the full report</h3>
+                  <ul className="space-y-2.5 mt-3">
+                    {REPORT_INCLUDES.map((b) => (
                       <li key={b} className="flex items-start gap-2 text-sm text-slate-600">
                         <CheckCircle2 className="w-4 h-4 text-security mt-0.5 shrink-0" aria-hidden="true" />
                         {b}
@@ -899,13 +1015,10 @@ export default function ReportView({
                     ))}
                   </ul>
 
-                  <TrialCheckout reportId={id} accountEmail={initialEmail} />
-
-                  <div className="grid grid-cols-3 gap-2 mt-5 text-center">
+                  <div className="grid grid-cols-2 gap-2 mt-5 text-center">
                     {[
                       { icon: ShieldCheck, t: 'Secure' },
                       { icon: Clock, t: 'Online report' },
-                      { icon: RotateCcw, t: 'Cancel anytime' },
                     ].map(({ icon: Icon, t }) => (
                       <div key={t} className="flex flex-col items-center gap-1 text-[11px] text-slate-400 font-medium">
                         <Icon className="w-4 h-4 text-slate-400" aria-hidden="true" />
@@ -917,15 +1030,25 @@ export default function ReportView({
               </div>
             )}
 
-            <div className="flex items-center justify-center gap-1.5 mt-4 text-xs text-slate-400">
+            <div className="flex items-center justify-center gap-1.5 mt-4 text-xs text-slate-600">
               <Users className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
-              Built on NMVTIS title data · Cancel anytime
+              Built on NMVTIS title data
             </div>
           </motion.aside>
         </div>
       </div>
 
-      {!paid && !sample && <PayBar />}
-    </div>
+      {!paid && !sample && !warning && <PayBar left={left} />}
+    </main>
+  );
+}
+
+/** Visitors who asked for less motion get the fades without the movement. framer-motion must see to that itself: the server doesn't
+ *  know the setting, so what it sent invisible stayed invisible for them when our own code left the animation out. */
+export default function ReportView(props: Parameters<typeof Page>[0]) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <Page {...props} />
+    </MotionConfig>
   );
 }

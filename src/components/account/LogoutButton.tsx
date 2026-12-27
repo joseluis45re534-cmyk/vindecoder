@@ -30,7 +30,7 @@ export default function LogoutButton() {
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-800 disabled:opacity-60 transition-colors"
         >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <LogOut className="w-4 h-4" aria-hidden="true" />}
-            Sign out
+            <span>Sign out</span>
         </button>
     );
 }

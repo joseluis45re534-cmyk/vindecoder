@@ -57,7 +57,7 @@ export default function EmailLink() {
                         className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary text-white font-bold py-3 rounded-xl hover:brightness-110 disabled:opacity-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
                     >
                         {busy && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
-                        Sign in
+                        <span>Sign in</span>
                     </button>
                 </div>
             ) : (

@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { User } from '@supabase/supabase-js';
+import { inTime, steadyFetch } from '@/lib/supabase/steady';
 
 // Refreshes the Supabase session on each request and returns the current user.
 // Degrades gracefully (user: null) when Supabase isn't configured yet, so the
@@ -13,6 +14,7 @@ export async function updateSession(request: NextRequest): Promise<{ response: N
     if (!url || !key) return { response, user: null };
 
     const supabase = createServerClient(url, key, {
+        global: { fetch: steadyFetch },
         cookies: {
             getAll() {
                 return request.cookies.getAll();
@@ -25,9 +27,7 @@ export async function updateSession(request: NextRequest): Promise<{ response: N
         },
     });
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    const answer = await inTime(supabase.auth.getUser());
 
-    return { response, user };
+    return { response, user: answer?.data.user ?? null };
 }

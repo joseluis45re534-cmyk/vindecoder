@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { Check, X, ShieldCheck, Search } from 'lucide-react';
 import { getCompetitor, comparisonSlug, OUR_ADVANTAGES, COMPETITORS } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
-import { reportPriceLine, trialFeeLabel } from '@/lib/pricing';
+import { PACK_NOTE, reportPriceLine, singlePrice } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
@@ -18,7 +18,7 @@ export function altMetadata(slug: string): Metadata {
   if (!c) return { title: 'Alternative not found' };
   return pageMetadata({
     title: `${c.name} Alternative for VIN History Reports`,
-    description: `${c.name} alternative: U.S. vehicle history reports built on NMVTIS title data. Free vehicle preview, then a ${reportPriceLine('short')}.`,
+    description: `${c.name} alternative: U.S. vehicle history reports built on NMVTIS title data. Free vehicle preview, then ${singlePrice()} for a full report, less in a pack.`,
     path: `/${c.slug}-alternative`,
     ogAlt: `${c.name} alternative`,
   });
@@ -32,7 +32,7 @@ const COMPARE_ROWS = [
   { feature: 'Odometer history', us: true, them: true },
   { feature: 'Instant VIN decode', us: true, them: 'varies' as const },
   { feature: 'Full price shown before checkout', us: true, them: 'varies' as const },
-  { feature: 'Cancel anytime', us: true, them: 'varies' as const },
+  { feature: 'Unused reports never expire', us: true, them: 'varies' as const },
 ];
 
 function Cell({ value }: { value: boolean | 'varies' }) {
@@ -49,8 +49,8 @@ export function AlternativePage({ slug }: { slug: string }) {
   const url = `${SITE_URL}/${c.slug}-alternative`;
 
   const faq = [
-    { q: `Is CarVinLookup a good ${c.name} alternative?`, a: `Yes. CarVinLookup covers the core records that matter on a used car — title brands, theft, liens, and odometer history — built on NMVTIS title data, with a free vehicle preview before you pay and full access for ${reportPriceLine()} (per vehicle).` },
-    { q: `How much does CarVinLookup cost compared to ${c.name}?`, a: `Unlocking a vehicle's full report costs ${reportPriceLine()}, billed per vehicle. You always see a free preview first, so you confirm the vehicle before spending anything. ${c.name}'s pricing changes, so check its site for current rates.` },
+    { q: `Is CarVinLookup a good ${c.name} alternative?`, a: `Yes. CarVinLookup covers the core records that matter on a used car — title brands, theft, liens, and odometer history — built on NMVTIS title data, with a free vehicle preview before you pay. A full report costs ${reportPriceLine()}.` },
+    { q: `How much does CarVinLookup cost compared to ${c.name}?`, a: `A full report costs ${reportPriceLine()}. ${PACK_NOTE} You always see a free preview first, so you confirm the vehicle before spending anything. ${c.name}'s pricing changes, so check its site for current rates.` },
     { q: `Can I check a car by license plate?`, a: `Not yet — license-plate search is launching soon. For now, enter the 17-character VIN; it's on the windshield, the driver-side door jamb, and the title or registration.` },
   ];
 
@@ -97,7 +97,7 @@ export function AlternativePage({ slug }: { slug: string }) {
             {c.known} CarVinLookup gives you the records that actually decide a used-car purchase — with a free preview before you pay a cent.
           </p>
           <SearchForm />
-          <p className="mt-5 text-sm text-slate-400">Free preview · Full report {reportPriceLine('short')} unless you cancel · All 50 states</p>
+          <p className="mt-5 text-sm text-slate-400">Free preview · Full report {reportPriceLine('short')} · All 50 states</p>
         </div>
       </section>
 
@@ -142,7 +142,7 @@ export function AlternativePage({ slug }: { slug: string }) {
                   <Check className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <h3 className="font-bold text-slate-900 mb-1">{a.label}</h3>
-                <p className="text-sm text-slate-500">{a.detail.replace('{price}', reportPriceLine()).replace('{fee}', trialFeeLabel())}</p>
+                <p className="text-sm text-slate-500">{a.detail.replace('{price}', reportPriceLine())}</p>
               </div>
             ))}
           </div>
@@ -154,7 +154,7 @@ export function AlternativePage({ slug }: { slug: string }) {
         <h2>Switching from {c.name}</h2>
         <p>{c.switchAngle}</p>
         <h2>Where {c.name} might still fit</h2>
-        <p>{c.bestFor} We think most U.S. used-car buyers are best served by seeing a free preview first and paying a low trial price only when they are ready to unlock the full history.</p>
+        <p>{c.bestFor} We think most U.S. used-car buyers are best served by seeing a free preview first and paying only when they are ready to open the full history.</p>
       </section>
 
       {/* FAQ */}

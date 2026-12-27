@@ -107,7 +107,7 @@ export function CheckLandingPage({ slug }: { slug: string }) {
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">{c.h1}</h1>
           <p className="text-base sm:text-lg text-slate-300 mb-8 max-w-2xl mx-auto">{c.intro}</p>
           <SearchForm />
-          <p className="mt-5 text-sm text-slate-400">Free preview · Full report {reportPriceLine('short')} unless you cancel · All 50 states</p>
+          <p className="mt-5 text-sm text-slate-400">Free preview · Full report {reportPriceLine('short')} · All 50 states</p>
         </div>
       </section>
 

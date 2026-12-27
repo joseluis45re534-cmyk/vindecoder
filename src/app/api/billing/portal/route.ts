@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getEnv, returnUrl } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
+import { shortError } from '@/lib/short-error';
 import { signedInUser } from '@/lib/signed-in';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { buyerBilling, customerOf, vinOf } from '@/lib/subscriptions';
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
             } catch (err) {
                 // For example, cancelling is switched off in the portal's settings. The overview
                 // below still shows the plan and the card.
-                console.error('Stripe cancel link failed, opening the overview:', err);
+                console.error('Stripe cancel link failed, opening the overview:', shortError(err));
             }
         }
 
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
         });
         return NextResponse.json({ url: portal.url });
     } catch (err) {
-        console.error('Stripe portal error:', err);
+        console.error('Stripe portal error:', shortError(err));
         return NextResponse.json(
             { error: `Stripe's billing page didn't open. Please try again, or email ${SUPPORT_EMAIL} with the VIN and we'll cancel it for you.` },
             { status: 500 }

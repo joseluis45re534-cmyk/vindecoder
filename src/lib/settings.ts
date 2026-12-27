@@ -1,6 +1,6 @@
 // Runtime settings stored in the D1 `settings` table, editable from the admin
 // panel. Each helper merges DB-stored values over environment defaults so the
-// admin UI can override pricing and payment credentials without a redeploy.
+// admin UI can override payment credentials without a redeploy.
 //
 // SECURITY: payment secrets stored in D1 are write-only to the UI — the API
 // never returns raw secret values, only a masked hint + "set" boolean. For
@@ -10,9 +10,7 @@
 import { getDb, type Env } from '@/db';
 import { settings } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { DEFAULT_PLANS, type Plan } from '@/lib/pricing';
 import { DEFAULT_SCHEDULE, type BlogSchedule } from '@/lib/blog-schedule';
-import { getEnv } from '@/lib/cf';
 import { clearvinAccess } from '@/lib/clearvin';
 import { GOOGLE_TAG_SETTING, type GoogleTagSetting } from '@/lib/google-tag';
 
@@ -28,6 +26,14 @@ export async function readSetting<T>(env: Partial<Env>, key: string): Promise<T 
   }
 }
 
+/** The same, but throws when the database doesn't answer: for places where "nothing stored" would be
+ *  the wrong answer. */
+export async function readSettingOrThrow<T>(env: Partial<Env>, key: string): Promise<T | null> {
+  if (!env.DB) return null;
+  const [row] = await getDb(env as { DB: D1Database }).select().from(settings).where(eq(settings.key, key)).limit(1);
+  return (row?.value ?? null) as T | null;
+}
+
 export async function writeSetting(env: Partial<Env>, key: string, value: unknown): Promise<boolean> {
   try {
     if (!env.DB) return false;
@@ -41,7 +47,8 @@ export async function writeSetting(env: Partial<Env>, key: string, value: unknow
       });
     return true;
   } catch (err) {
-    console.error('writeSetting failed:', err);
+    // Never the error itself: drizzle's message holds the values, and some settings are keys.
+    console.error('writeSetting failed:', key, err instanceof Error && err.cause instanceof Error ? err.cause.message : 'database error');
     return false;
   }
 }
@@ -51,38 +58,27 @@ export async function deleteSetting(env: Partial<Env>, key: string): Promise<voi
   await getDb(env as { DB: D1Database }).delete(settings).where(eq(settings.key, key));
 }
 
-// ---------- Pricing ----------
-
-export async function getPricing(env?: Partial<Env>): Promise<Plan[]> {
-  const e = env || (await getEnv());
-  const override = await readSetting<Plan[]>(e, 'pricing');
-  if (override && Array.isArray(override) && override.length > 0) return override;
-  return DEFAULT_PLANS;
-}
-
-export async function setPricing(env: Partial<Env>, plans: Plan[]): Promise<boolean> {
-  return writeSetting(env, 'pricing', plans);
-}
-
 // ---------- Blog automation schedule ----------
 
-export async function getBlogSchedule(env: Partial<Env>): Promise<BlogSchedule> {
-  const stored = await readSetting<Partial<BlogSchedule>>(env, 'blog_schedule');
+export async function getBlogSchedule(env: Partial<Env>, read = readSetting): Promise<BlogSchedule> {
+  const stored = await read<Partial<BlogSchedule>>(env, 'blog_schedule');
   return { ...DEFAULT_SCHEDULE, ...(stored || {}) };
 }
 
+/** Throws when the stored schedule can't be read or saved: a patch on top of the defaults would switch
+ *  the automation off and reset its times. */
 export async function setBlogSchedule(env: Partial<Env>, patch: Partial<BlogSchedule>): Promise<BlogSchedule> {
-  const current = await getBlogSchedule(env);
-  const next: BlogSchedule = { ...current, ...patch };
-  await writeSetting(env, 'blog_schedule', next);
+  const stored = await readSettingOrThrow<Partial<BlogSchedule>>(env, 'blog_schedule');
+  const next: BlogSchedule = { ...DEFAULT_SCHEDULE, ...stored, ...patch };
+  if (!(await writeSetting(env, 'blog_schedule', next))) throw new Error('The blog schedule could not be saved.');
   return next;
 }
 
 // ---------- Blog automation: competitor domains ----------
 // Domains whose Google rankings feed keyword discovery (see keyword-discovery.ts).
 
-export async function getCompetitorDomains(env: Partial<Env>): Promise<string[]> {
-  const stored = await readSetting<{ domains?: unknown }>(env, 'blog_competitors');
+export async function getCompetitorDomains(env: Partial<Env>, read = readSetting): Promise<string[]> {
+  const stored = await read<{ domains?: unknown }>(env, 'blog_competitors');
   const list = Array.isArray(stored?.domains) ? stored.domains : [];
   return list.filter((d): d is string => typeof d === 'string' && d.length > 0);
 }
@@ -98,13 +94,29 @@ export type ReportProvider = 'vincheck' | 'clearvin';
 /** Who supplies previews and new reports. ClearVin only when an admin has switched it
  *  on (/admin/settings) and its credentials are there, so a missing secret can never
  *  take the checkout down. */
-export async function getReportProvider(env: Partial<Env>): Promise<ReportProvider> {
-  const stored = await readSetting<{ provider?: string }>(env, 'report_provider');
+export async function getReportProvider(env: Partial<Env>, read = readSetting): Promise<ReportProvider> {
+  const stored = await read<{ provider?: string }>(env, 'report_provider');
   return stored?.provider === 'clearvin' && clearvinAccess(env) ? 'clearvin' : 'vincheck';
 }
 
 export async function setReportProvider(env: Partial<Env>, provider: ReportProvider): Promise<boolean> {
   return writeSetting(env, 'report_provider', { provider });
+}
+
+// ---------- Design of a ClearVin report ----------
+
+export type ReportDesign = 'original' | 'own';
+
+/** How a bought ClearVin report is shown: ClearVin's own page and PDF, or ours made from the same
+ *  data (src/lib/own-report.ts). The original until an admin switches, because ClearVin's
+ *  conditions (Dec 2026) say the report must stay unmodified: ours needs their written OK. */
+export async function getReportDesign(env: Partial<Env>, read = readSetting): Promise<ReportDesign> {
+  const stored = await read<{ design?: string }>(env, 'report_design');
+  return stored?.design === 'own' ? 'own' : 'original';
+}
+
+export async function setReportDesign(env: Partial<Env>, design: ReportDesign): Promise<boolean> {
+  return writeSetting(env, 'report_design', { design });
 }
 
 // ---------- Payment credentials ----------
@@ -148,8 +160,8 @@ function mask(v?: string): string | null {
 
 // Safe-for-UI status: never leaks the full secret, only a masked hint.
 export async function getPaymentStatus(env: Partial<Env>) {
+  const stored = (await readSettingOrThrow<StoredPayments>(env, 'payments')) || {}; // a failed read must not say "not set"
   const cfg = await getPaymentConfig(env);
-  const stored = (await readSetting<StoredPayments>(env, 'payments')) || {};
   const source = (key: keyof StoredPayments, envVal?: string) =>
     stored[key] ? 'db' : envVal ? 'env' : 'unset';
   return {
@@ -168,7 +180,12 @@ export async function setPaymentConfig(
   env: Partial<Env>,
   incoming: Partial<StoredPayments>
 ): Promise<boolean> {
-  const stored = (await readSetting<StoredPayments>(env, 'payments')) || {};
+  let stored: StoredPayments | null;
+  try {
+    stored = await readSettingOrThrow<StoredPayments>(env, 'payments');
+  } catch {
+    return false; // saving now would drop the other keys
+  }
   const next: StoredPayments = { ...stored };
   for (const [k, v] of Object.entries(incoming)) {
     if (v !== undefined && v !== '') (next as Record<string, unknown>)[k] = v;

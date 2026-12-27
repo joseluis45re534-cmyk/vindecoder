@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Database, ExternalLink } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
-import { SITE_URL, CONTENT_REVISED, formatRevised, NMVTIS_DISCLAIMER_URL, NMVTIS_DISCLAIMER_SUMMARY_URL } from '@/lib/site';
+import { SITE_URL, formatRevised, NMVTIS_DISCLAIMER_URL, NMVTIS_DISCLAIMER_SUMMARY_URL } from '@/lib/site';
 
 export const runtime = 'edge';
 
@@ -15,10 +15,10 @@ export const metadata: Metadata = pageMetadata({
   path: '/data-sources',
 });
 
-// What the report provider actually supplies (verified against the provider's
-// published terms, 2026-11-24). NICB is NOT a source of our reports — it's
-// listed separately below as a free, independent tool. Update this page
-// whenever the data provider changes (e.g. the upcoming ClearVin integration).
+// What the report provider actually supplies (checked against 22 of its reports,
+// 2026-12-26). NICB is NOT a source of our reports — it's listed separately
+// below as a free, independent tool. Update this page whenever the data
+// provider changes.
 const SOURCES = [
   {
     name: 'NMVTIS',
@@ -49,10 +49,37 @@ const SOURCES = [
     full: 'National Highway Traffic Safety Administration',
     href: 'https://www.nhtsa.gov/recalls',
     provides:
-      'Open manufacturer safety recalls tied to the vehicle, and the factory specifications decoded from the VIN (year, make, model, body, and engine) via NHTSA’s public vPIC decoder.',
+      'Safety recall campaigns for the make, model and year (enter the VIN at nhtsa.gov/recalls to see which ones are still open on one vehicle).',
     overseenBy: 'U.S. Department of Transportation.',
   },
+  {
+    name: 'State motor vehicle departments',
+    full: 'Title, registration and inspection entries',
+    href: null,
+    provides:
+      'Where a state shares them: dated title and registration entries, emission and safety inspections, and the mileage written down on those days.',
+    overseenBy: 'Compiled by our data provider.',
+  },
+  {
+    name: 'NVS',
+    full: 'National Vehicle Service',
+    href: null,
+    provides:
+      'Theft, impound and lien records collected from law enforcement agencies and lienholders. A loan that no lender reported there is not shown.',
+    overseenBy: 'Supplied through our data provider.',
+  },
+  {
+    name: 'Black Book',
+    full: 'Market values',
+    href: null,
+    provides:
+      'Retail, trade-in and wholesale values by condition. They are not adjusted for the mileage or the title brand of the vehicle.',
+    overseenBy: 'Published by Black Book, supplied through our data provider.',
+  },
 ];
+
+/** The day this page was last checked against what the provider supplies. */
+const REVIEWED = '2026-12-27';
 
 export default function DataSourcesPage() {
   return (
@@ -65,7 +92,7 @@ export default function DataSourcesPage() {
             '@id': `${SITE_URL}/data-sources`,
             name: 'Data sources & methodology',
             url: `${SITE_URL}/data-sources`,
-            dateModified: CONTENT_REVISED,
+            dateModified: REVIEWED,
             isPartOf: { '@id': `${SITE_URL}/#website` },
             publisher: { '@id': `${SITE_URL}/#organization` },
           },
@@ -90,10 +117,10 @@ export default function DataSourcesPage() {
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">Data sources &amp; methodology</h1>
           <p className="text-slate-300 mt-4 max-w-xl mx-auto">
-            A CarVinLookup report combines NMVTIS title data with insurance, salvage, auction, and recall records —
+            A CarVinLookup report combines NMVTIS title data with insurance, salvage, auction, theft, lien, and recall records —
             here&apos;s exactly what each source contributes, and what a report can&apos;t tell you.
           </p>
-          <p className="text-xs text-slate-400 mt-4">Last reviewed {formatRevised()}</p>
+          <p className="text-xs text-slate-400 mt-4">Last reviewed {formatRevised(REVIEWED)}</p>
         </div>
       </section>
 
@@ -101,8 +128,7 @@ export default function DataSourcesPage() {
         <h2>What each source provides</h2>
         <p>
           Every CarVinLookup report cross-references the record types below. We don&apos;t generate any of this data
-          ourselves — we access it through a vehicle-data provider (whose NMVTIS data comes from an approved NMVTIS data
-          provider) and present it in one place.
+          ourselves — we access it through an approved NMVTIS data provider and present it in one place.
         </p>
 
         <div className="not-prose grid sm:grid-cols-2 gap-4 my-8">
@@ -131,8 +157,9 @@ export default function DataSourcesPage() {
         <h2>How a report is built</h2>
         <p>
           When you run a VIN, we look it up against each of these sources and combine what comes back into a single
-          report: title status and brand history, the most recent reported odometer reading, theft and total-loss
-          records, open liens, auction and sale history where available, and open safety recalls. The free preview
+          report: title status and brand history, the reported odometer readings, theft and total-loss records, liens
+          and impounds, auction and sale history where available, market values, and the safety recall campaigns for
+          the make, model and year. The factory specifications are decoded from the VIN by our data provider. The free preview
           confirms the vehicle&apos;s identity — year, make, model — before you pay for the full report.
         </p>
 
@@ -148,7 +175,7 @@ export default function DataSourcesPage() {
           </li>
           <li>
             <strong>Records can lag.</strong> A very recent accident, sale, or title change may not have been reported
-            to the underlying database yet, and a report may be served from a copy retrieved up to 30 days earlier.
+            to the underlying database yet. A report shows what was on record on the day it was made.
           </li>
           <li>
             <strong>A clean report isn&apos;t a guarantee.</strong> It means no problems were reported to these

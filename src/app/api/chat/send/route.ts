@@ -6,6 +6,7 @@ import { chatSessions, chatMessages } from '@/db/schema';
 import { callChatBot, MAX_BOT_MESSAGES, type ApiMessage, type ApiRole } from '@/lib/chat';
 import { allowRequestAtomic } from '@/lib/rate-limit';
 import { clientIp, ipBucket, isUuid } from '@/lib/ip';
+import { shortError } from '@/lib/short-error';
 
 export const runtime = 'edge';
 
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
       await db.insert(chatMessages).values({ id: crypto.randomUUID(), session_id: sid, role: 'user', content: text });
       await db.update(chatSessions).set({ last_message_at: new Date().toISOString() }).where(eq(chatSessions.id, sid));
     } catch (err) {
-      console.error('chat persist error:', err);
+      console.error('chat persist error:', shortError(err));
     }
   }
 

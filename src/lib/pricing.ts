@@ -1,133 +1,47 @@
-// Central pricing source of truth. Admin can override these at runtime via the
-// `settings` table (key: "pricing"); falls back to these defaults.
+// What a report costs: the one place that holds our prices. The checkout, Stripe's page, the
+// emails, the pricing page, schema, llms.txt and the chat bot all read it, so change a price here
+// and nowhere else.
+//
+// Reports are sold in packs, paid once or as a monthly plan ("Subscribe & Save"). One report
+// covers one VIN. What isn't used stays in the buyer's account and doesn't expire
+// (src/lib/packs.ts keeps the balance).
 
 export interface Plan {
+    /** Written into Stripe's metadata and into our orders: never reuse one for something else. */
     id: string;
-    name: string;
-    tagline: string;
-    priceCents: number;
-    currency: 'usd';
-    interval: 'one_time' | 'month';
-    features: string[];
-    highlighted?: boolean;
-    cta: string;
-    // Trial-subscription plans (e.g. the report unlock): charge `trialFeeCents`
-    // today, then `recurringCents` every month starting `trialDays` later. When
-    // present, the checkout route uses Stripe subscription mode (see
-    // src/lib/stripe-billing.ts), not a one-time payment.
-    trialFeeCents?: number;
-    trialDays?: number;
-    recurringCents?: number;
+    reports: number;
+    /** The whole price of one payment. */
+    cents: number;
+    /** Paid every month until the buyer cancels, instead of once. */
+    monthly: boolean;
 }
 
-export const DEFAULT_PLANS: Plan[] = [
-    {
-        id: 'single',
-        name: 'Single Report',
-        tagline: 'One full vehicle history report',
-        priceCents: 2499,
-        currency: 'usd',
-        interval: 'one_time',
-        cta: 'Get this report',
-        features: [
-            'Full NMVTIS title & brand history',
-            'Salvage, flood & junk records',
-            'Theft check',
-            'Open lien check',
-            'Odometer rollback alerts',
-            'Instant PDF download',
-        ],
-    },
-    {
-        id: 'bundle5',
-        name: '5-Report Bundle',
-        tagline: 'Best for shopping around',
-        priceCents: 4999,
-        currency: 'usd',
-        interval: 'one_time',
-        highlighted: true,
-        cta: 'Buy 5 reports',
-        features: [
-            'Everything in Single Report',
-            '5 full reports ($10 each)',
-            'Reports never expire',
-            'Compare multiple vehicles',
-            'Priority data refresh',
-        ],
-    },
-    {
-        id: 'dealer',
-        name: 'Dealer Unlimited',
-        tagline: 'For lots & independent dealers',
-        priceCents: 9900,
-        currency: 'usd',
-        interval: 'month',
-        cta: 'Start dealer plan',
-        features: [
-            'Unlimited reports / month',
-            'Bulk VIN upload',
-            'Team seats',
-            'API access',
-            'Dealer dashboard & exports',
-        ],
-    },
+export const CURRENCY = 'usd';
+
+export const PLANS: Plan[] = [
+    { id: 'report-1', reports: 1, cents: 1999, monthly: false },
+    { id: 'report-3', reports: 3, cents: 2799, monthly: false },
+    { id: 'report-5', reports: 5, cents: 3499, monthly: false },
+    { id: 'monthly-1', reports: 1, cents: 1299, monthly: true },
+    { id: 'monthly-3', reports: 3, cents: 1819, monthly: true },
+    { id: 'monthly-5', reports: 5, cents: 2274, monthly: true },
 ];
 
-// The report unlock: $1 today starts a 3-day window, then $29/month unless the
-// customer cancels. Kept OUT of DEFAULT_PLANS so it never appears in the
-// marketing pricing grid — it's resolved on its own by getPlan('trial').
-export const TRIAL_PLAN: Plan = {
-    id: 'trial',
-    name: 'Full Vehicle History',
-    tagline: 'Unlock the complete report',
-    priceCents: 100, // charged today; display fallback
-    currency: 'usd',
-    interval: 'month',
-    trialFeeCents: 100, // $1 today
-    trialDays: 3,
-    recurringCents: 2900, // $29/month after the 3-day window
-    highlighted: true,
-    cta: 'Start for $1 today',
-    // Only what the report provider actually returns (see lib/vincheck.ts).
-    features: [
-        'NMVTIS title-brand history',
-        'Salvage, junk & flood records',
-        'Odometer readings over time',
-        'Theft check (risk-assessment flag)',
-        'Lien & loan records',
-        'Accident & auction history',
-        'Vehicle photos when on file',
-        'Safety recalls (NHTSA data)',
-        'Decoded vehicle specs',
-        'Downloadable PDF report',
-    ],
-};
+/** How many reports a buyer can choose from. */
+export const PACK_SIZES = [1, 3, 5];
 
-/**
- * The ONE honest description of report billing — reuse it wherever price is
- * mentioned (pages, schema, llms.txt, chat). Billing is per vehicle: each VIN
- * unlock starts its own trial subscription (see lib/account.ts + the checkout
- * route). If the billing model changes, change it here.
- */
-export function reportPriceLine(style: 'long' | 'short' = 'long'): string {
-    const fee = formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
-    const monthly = formatPrice(TRIAL_PLAN.recurringCents ?? 2900);
-    const days = TRIAL_PLAN.trialDays ?? 3;
-    return style === 'short'
-        ? `${fee} trial, then ${monthly}/mo per vehicle`
-        : `${fee} today for a ${days}-day trial, then ${monthly}/month unless you cancel`;
-}
+/** What a monthly plan costs less than the same pack paid once. */
+export const SAVE_PERCENT = 35;
 
-/** "$1" — the trial fee as displayed. */
-export const trialFeeLabel = (): string => formatPrice(TRIAL_PLAN.trialFeeCents ?? 100);
+export const getPlan = (id?: string | null): Plan | undefined => PLANS.find((p) => p.id === id);
 
-export const PER_VEHICLE_NOTE = 'Billed per vehicle: each vehicle you unlock starts its own trial subscription.';
+export const planFor = (reports: number, monthly: boolean): Plan =>
+    PLANS.find((p) => p.reports === reports && p.monthly === monthly) ?? PLANS[0];
 
-export function isTrialPlan(plan: Plan): boolean {
-    return plan.trialFeeCents != null && plan.recurringCents != null;
-}
+/** What the checkout and the pricing page show first. */
+export const FIRST_CHOICE: Plan = planFor(3, true);
 
-export function formatPrice(cents: number, currency = 'usd'): string {
+export function formatPrice(cents: number, currency = CURRENCY): string {
     return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: currency.toUpperCase(),
@@ -135,7 +49,53 @@ export function formatPrice(cents: number, currency = 'usd'): string {
     }).format(cents / 100);
 }
 
-export function getPlan(id: string, plans: Plan[] = DEFAULT_PLANS): Plan | undefined {
-    if (id === TRIAL_PLAN.id) return TRIAL_PLAN;
-    return plans.find((p) => p.id === id);
+/** "$9.33", the price of one report in this plan. Always with cents, so a row of them lines up. */
+export const perReport = (plan: Plan): string => `$${(plan.cents / plan.reports / 100).toFixed(2)}`;
+
+/** "1 report", "3 reports". */
+export const countReports = (n: number): string => `${n} report${n === 1 ? '' : 's'}`;
+
+/** "3 vehicle history reports", "3 vehicle history reports a month". */
+export const planName = (plan: Plan): string =>
+    `${plan.reports} vehicle history report${plan.reports === 1 ? '' : 's'}${plan.monthly ? ' a month' : ''}`;
+
+/** "$19.99", one report paid once. */
+export const singlePrice = (): string => formatPrice(planFor(1, false).cents);
+
+/** "$4.55", the lowest price of a report: the largest monthly plan. Say so wherever it is shown. */
+export const lowestPrice = (): string => perReport(planFor(5, true));
+
+/**
+ * The ONE honest description of what a report costs. Use it wherever a price is mentioned (pages,
+ * schema, llms.txt, chat). Both styles fit after "A full report costs …".
+ */
+export function reportPriceLine(style: 'long' | 'short' = 'long'): string {
+    if (style === 'short') return `${singlePrice()}, or ${lowestPrice()} each with a monthly plan of 5`;
+    const [three, five] = [planFor(3, false), planFor(5, false)];
+    return (
+        `${singlePrice()} as a one-time payment, or less per report in a pack ` +
+        `(${three.reports} for ${formatPrice(three.cents)}, ${five.reports} for ${formatPrice(five.cents)}) ` +
+        `or with a monthly plan (${lowestPrice()} each with 5 a month)`
+    );
 }
+
+export const PACK_NOTE = "One report covers one vehicle. Reports you don't use stay in your account and don't expire.";
+
+/** Unused reports can be returned for this many days (/refund). */
+export const REFUND_DAYS = 30;
+
+/** What is in a full report. Only what the report provider actually returns (see
+ *  lib/clearvin-report.ts). It has no accident reports. */
+export const REPORT_INCLUDES = [
+    'NMVTIS title-brand history',
+    'Salvage, junk & flood records',
+    'Odometer readings over time',
+    'Theft and impound records',
+    'Lien & loan records',
+    'Auction history with listed damage',
+    'Vehicle photos when on file',
+    'Owners and market value when on record',
+    'Safety recalls (NHTSA data)',
+    'Decoded vehicle specs',
+    'Downloadable PDF report',
+];

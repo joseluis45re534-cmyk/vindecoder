@@ -5,12 +5,14 @@
 // row in D1 `clearvin_reports`. The first request that opens the report claims the row
 // with a single atomic UPDATE and places the order; any other request waits for its ID.
 
-import { and, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { getDb, type DB, type Env } from '@/db';
 import { clearvinReports, orders } from '@/db/schema';
 import { BUY_TIMEOUT_MS, buyReport, clearvinAccess, ClearvinError, type ClearvinProblem } from '@/lib/clearvin';
+import { easternDay } from '@/lib/eastern-time';
 import { getCachedReport } from '@/lib/report-cache';
-import { getReportProvider } from '@/lib/settings';
+import { getReportProvider, readSettingOrThrow } from '@/lib/settings';
+import { shortError } from '@/lib/short-error';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
 /** An unfinished claim may be taken over after this long (longer than any order takes). */
@@ -48,13 +50,25 @@ async function purchasesOf(d: DB, vin: string, email: string | null, sessionId?:
   return rows.map((r) => ({ ref: r.ref ?? r.id, email: r.email }));
 }
 
+const timeOf = (sqlTime: string | null): number => Date.parse(`${(sqlTime || '').replace(' ', 'T').replace(/Z?$/, 'Z')}`);
 function ageDays(sqlTime: string | null): number {
-  const t = Date.parse(`${(sqlTime || '').replace(' ', 'T').replace(/Z?$/, 'Z')}`);
+  const t = timeOf(sqlTime);
   return Number.isNaN(t) ? Infinity : (Date.now() - t) / 86_400_000;
 }
 
+/** A bought report. `madeOn` is the day it was ordered (US Eastern time, "2026-12-25"). */
+export interface ReportOrder {
+  reportId: string;
+  isNew: boolean;
+  madeOn: string;
+}
+const bought = (row: { report_id: string | null; created_at: string | null }): ReportOrder => {
+  const t = timeOf(row.created_at);
+  return { reportId: row.report_id as string, isNew: false, madeOn: Number.isNaN(t) ? '' : easternDay(t) };
+};
+
 /**
- * The Report ID for a purchase, ordering the report if nobody has opened it yet. Null
+ * The report of a purchase, ordered now if nobody has opened it yet. Null
  * means ClearVin doesn't supply this purchase and the caller should use VinCheck.
  * Call only after verifyReportEntitlement(). Throws ClearvinError.
  */
@@ -62,7 +76,7 @@ export async function clearvinReportFor(
   env: Partial<Env>,
   vin: string,
   buyer: { email: string | null; sessionId?: string },
-): Promise<{ reportId: string; isNew: boolean } | null> {
+): Promise<ReportOrder | null> {
   if (!env.DB || !clearvinAccess(env)) return null;
   const d = getDb(env as Env);
   const purchases = await purchasesOf(d, vin, buyer.email, buyer.sessionId);
@@ -77,22 +91,34 @@ export async function clearvinReportFor(
   ).filter((r) => r.report_id);
   const newest = purchases[0];
   const fits = made.find((r) => r.order_ref === newest.ref) ?? made.find((r) => ageDays(r.created_at) < REUSE_DAYS);
-  if (fits) return { reportId: fits.report_id as string, isNew: false };
+  if (fits) return bought(fits);
 
   // Switched back to VinCheck: customers keep the ClearVin report they already have.
-  if ((await getReportProvider(env)) !== 'clearvin') {
-    return made.length ? { reportId: made[0].report_id as string, isNew: false } : null;
+  if ((await getReportProvider(env, readSettingOrThrow)) !== 'clearvin') {
+    return made.length ? bought(made[0]) : null;
   }
   try {
-    return { reportId: await buyOnce(env, d, vin, newest), isNew: true };
+    return { reportId: await buyOnce(env, d, vin, newest), isNew: true, madeOn: easternDay(Date.now()) };
   } catch (err) {
     // Someone who bought before the switch has a stored VinCheck report. When ClearVin
     // can't supply the VIN, that report is better than an error.
     const waiting = err instanceof ClearvinError && err.problem === 'in_progress';
     if (waiting || !(await getCachedReport(env, vin))) throw err;
-    console.error('[clearvin] showing the stored VinCheck report instead:', vin, err instanceof Error ? err.message : err);
+    console.error('[clearvin] showing the stored VinCheck report instead:', vin, shortError(err));
     return null;
   }
+}
+
+/** The report that was bought last, by anybody: something real to try our own design on. */
+export async function lastBoughtReport(env: Partial<Env>): Promise<(ReportOrder & { vin: string }) | null> {
+  if (!env.DB) return null;
+  const [row] = await getDb(env as Env)
+    .select()
+    .from(clearvinReports)
+    .where(isNotNull(clearvinReports.report_id))
+    .orderBy(desc(clearvinReports.created_at))
+    .limit(1);
+  return row ? { vin: row.vin, ...bought(row) } : null;
 }
 
 async function buyOnce(env: Partial<Env>, d: DB, vin: string, purchase: Purchase): Promise<string> {
@@ -102,7 +128,8 @@ async function buyOnce(env: Partial<Env>, d: DB, vin: string, purchase: Purchase
   for (let i = 0; ; i++) {
     const [claim] = await d
       .update(clearvinReports)
-      .set({ claimed_at: Date.now() })
+      // Still set from before: that request ended without a word, and its order may have been billed. So it counts as unclear.
+      .set({ claimed_at: Date.now(), unclear_attempts: sql`${clearvinReports.unclear_attempts} + (${clearvinReports.claimed_at} > 0)` })
       .where(
         and(
           mine,
@@ -116,13 +143,31 @@ async function buyOnce(env: Partial<Env>, d: DB, vin: string, purchase: Purchase
 
     const [row] = await d.select().from(clearvinReports).where(mine).limit(1);
     if (row?.report_id) return row.report_id;
-    if (row && row.unclear_attempts >= MAX_UNCLEAR) {
+    // Not while the last one is still running: it may bring the report.
+    if (row && row.unclear_attempts >= MAX_UNCLEAR && row.claimed_at < Date.now() - CLAIM_MS) {
       throw new ClearvinError('gave_up', `${MAX_UNCLEAR} orders for ${vin} ended without a Report ID (order ${purchase.ref})`);
     }
     if (i >= WAIT_STEPS) throw new ClearvinError('in_progress', 'the report is still being made');
     await sleep(WAIT_STEP_MS);
   }
 
+  return keepGoing(placeOrder(env, d, vin, mine));
+}
+
+/** Cloudflare ends a request whose visitor is gone (a reload, a closed tab). The order was placed and billed by then, so its work goes
+ *  on and the ID is stored: the reloaded page finds it instead of ordering again. */
+async function keepGoing<T>(work: Promise<T>): Promise<T> {
+  const quiet = work.catch(() => {});
+  try {
+    const { getRequestContext } = await import('@cloudflare/next-on-pages');
+    getRequestContext().ctx.waitUntil(quiet);
+  } catch {
+    /* not on Cloudflare (next dev) */
+  }
+  return work;
+}
+
+async function placeOrder(env: Partial<Env>, d: DB, vin: string, mine: ReturnType<typeof eq>): Promise<string> {
   let reportId: string;
   try {
     reportId = await buyReport(env, vin);
@@ -134,25 +179,37 @@ async function buyOnce(env: Partial<Env>, d: DB, vin: string, purchase: Purchase
       .where(mine);
     throw err;
   }
-  await d.update(clearvinReports).set({ report_id: reportId, created_at: new Date().toISOString() }).where(mine);
-  return reportId;
+  // Billed now: without its ID the next opening would order it again.
+  for (let i = 0; ; i++) {
+    try {
+      await d.update(clearvinReports).set({ report_id: reportId, created_at: new Date().toISOString() }).where(mine);
+      return reportId;
+    } catch (err) {
+      if (i >= 3) throw err;
+      await sleep(500 * 2 ** i);
+    }
+  }
 }
 
-/** What a paying customer is told. They keep their access in every case. */
-export function clearvinFailure(err: unknown, vin: string): { status: number; error: string; retryable?: boolean; notFound?: boolean } {
+/** What a paying customer is told. `notFound`: there will be no report, so it must not count as one
+ *  of theirs (returnReport). `keepOpen`: never order this one again. */
+export function clearvinFailure(
+  err: unknown,
+  vin: string,
+): { status: number; error: string; retryable?: boolean; notFound?: boolean; keepOpen?: boolean } {
   const problem = err instanceof ClearvinError ? err.problem : 'bad_answer';
-  console.error('[clearvin] a paid report could not be shown:', vin, err instanceof Error ? err.message : err);
+  console.error('[clearvin] a paid report could not be shown:', vin, shortError(err));
   switch (problem) {
     case 'not_found':
     case 'invalid_vin':
       return { status: 404, notFound: true, error: `No report could be made for this VIN. Email ${SUPPORT_EMAIL} with the VIN and we'll help.` };
     case 'gave_up':
-      return { status: 503, error: `We couldn't prepare this report automatically. Email ${SUPPORT_EMAIL} with the VIN and we'll help.` };
+      return { status: 404, notFound: true, keepOpen: true, error: `We couldn't prepare this report automatically. Email ${SUPPORT_EMAIL} with the VIN and we'll help.` };
     case 'setup':
     case 'limit':
       // Ours to fix (credentials, package or monthly limit), never the customer's.
-      console.error('[clearvin] ⚠ ACTION NEEDED: ClearVin refuses new reports. Check the account, its credentials and its monthly limit.');
-      return { status: 503, retryable: true, error: 'Your report is being finalized. Please retry in a few minutes.' };
+      console.error('[clearvin] ⚠ ACTION NEEDED: ClearVin refuses new reports. Check the account, its credentials, its monthly limit and the message above.');
+      return { status: 503, retryable: true, error: `Your report isn't ready yet. Please try again later. If it isn't here in an hour, email ${SUPPORT_EMAIL} with the VIN and we'll help.` };
     default:
       return { status: 503, retryable: true, error: "We're still preparing your report. Please retry in a moment." };
   }

@@ -4,6 +4,7 @@ import { getDb } from '@/db';
 import { contactMessages } from '@/db/schema';
 import { allowRequestAtomic } from '@/lib/rate-limit';
 import { clientIp, ipBucket } from '@/lib/ip';
+import { shortError } from '@/lib/short-error';
 
 export const runtime = 'edge';
 
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
       console.warn('Contact message received but DB is not configured:', { email });
     }
   } catch (err) {
-    console.error('contact store error:', err);
+    console.error('contact store error:', shortError(err));
     return NextResponse.json(
       { error: 'Could not send your message right now. Please email support@carvinlookup.us directly.' },
       { status: 500 }

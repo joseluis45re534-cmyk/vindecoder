@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { steadyFetch } from '@/lib/supabase/steady';
 
 // Server Supabase client bound to the request cookies. Use in server components
 // and route handlers. cookies() is async in Next 15.
@@ -9,6 +10,7 @@ export async function createClient() {
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
+            global: { fetch: steadyFetch },
             cookies: {
                 getAll() {
                     return cookieStore.getAll();

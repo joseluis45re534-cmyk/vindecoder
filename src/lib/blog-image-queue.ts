@@ -84,7 +84,7 @@ interface Job {
 }
 
 /** Add pictures to scheduled and live posts that still miss some. */
-export async function fillQueue(env: Partial<Env>, opts: { draws?: number } = {}): Promise<FillSummary> {
+export async function fillQueue(env: Partial<Env>, opts: { draws?: number; posts?: number } = {}): Promise<FillSummary> {
   const out: FillSummary = { drawn: 0, reused: 0, waiting: 0, notes: [] };
   const status = imagesStatus(env);
   if (!env.DB || !status.configured) return { ...out, notes: [status.problem || 'D1 not bound'] };
@@ -138,7 +138,7 @@ export async function fillQueue(env: Partial<Env>, opts: { draws?: number } = {}
     }
     // Later posts wait: the library will offer a better match closer to their day.
     const n = nearby.findIndex((t) => t.plan === plan);
-    if (n >= 0 && (touched < MAX_POSTS || !job.saved)) {
+    if (n >= 0 && (touched < (opts.posts ?? MAX_POSTS) || !job.saved)) {
       const taken = new Set(job.placed.map((i) => i.url.slice(IMAGE_PATH.length)));
       if (job.cover?.startsWith(IMAGE_PATH)) taken.add(job.cover.slice(IMAGE_PATH.length));
       let hit = findLibraryImage(library, plan, Boolean(plan.cover), taken, similarity?.[n]);

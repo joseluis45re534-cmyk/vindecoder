@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { Check, ShieldCheck, Search, ArrowRight } from 'lucide-react';
 import { getComparisonBySlug, COMPETITORS, comparisonSlug } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
-import { reportPriceLine, trialFeeLabel } from '@/lib/pricing';
+import { PACK_NOTE, reportPriceLine } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
@@ -37,8 +37,8 @@ const ROWS = [
   { feature: 'Open lien check', us: 'Yes', them: 'Varies' },
   { feature: 'Odometer history', us: 'Yes', them: 'Typically yes' },
   { feature: 'Search by license plate', us: 'Launching soon', them: 'Varies' },
-  { feature: 'Pricing model', us: `${reportPriceLine()} (per vehicle)`, them: 'Varies by provider' },
-  { feature: 'Cancel anytime', us: 'Yes', them: 'Varies' },
+  { feature: 'Pricing model', us: 'One-time packs, or a monthly plan if you want one', them: 'Varies by provider' },
+  { feature: 'Unused reports expire', us: 'No', them: 'Varies' },
 ];
 
 export default async function ComparePage({
@@ -54,9 +54,9 @@ export default async function ComparePage({
   const others = COMPETITORS.filter((x) => x.slug !== c.slug).slice(0, 6);
 
   const faq = [
-    { q: `Is CarVinLookup better than ${c.name}?`, a: `For a typical U.S. used-car purchase, CarVinLookup gives you the core records that matter — title brands, theft, liens, and odometer — built on NMVTIS title data, with a free preview first; unlocking a vehicle's full report costs ${reportPriceLine()}, billed per vehicle. ${c.name} ${c.bestFor.charAt(0).toLowerCase() + c.bestFor.slice(1)}` },
+    { q: `Is CarVinLookup better than ${c.name}?`, a: `For a typical U.S. used-car purchase, CarVinLookup gives you the core records that matter — title brands, theft, liens, and odometer — built on NMVTIS title data, with a free preview first. A full report costs ${reportPriceLine()}. ${c.name} ${c.bestFor.charAt(0).toLowerCase() + c.bestFor.slice(1)}` },
     { q: `Do CarVinLookup and ${c.name} use the same data?`, a: `Most U.S. history reports draw on NMVTIS title data plus other record sources. CarVinLookup combines NMVTIS title and brand data (via an approved NMVTIS data provider) with insurance, salvage, lien, odometer, and recall records, and always shows a free vehicle preview before you pay. ${c.name} describes its own sources on its site.` },
-    { q: `Which is cheaper?`, a: `CarVinLookup costs ${reportPriceLine()}, billed per vehicle, and the vehicle preview is free. Competitor pricing changes — check ${c.name}'s site for current rates.` },
+    { q: `Which is cheaper?`, a: `A CarVinLookup report costs ${reportPriceLine()}. ${PACK_NOTE} The vehicle preview is free. Competitor pricing changes — check ${c.name}'s site for current rates.` },
   ];
 
   const schema = [
@@ -99,7 +99,7 @@ export default async function ComparePage({
         <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-wide text-blue-600 mb-2">The short answer</p>
           <p className="text-slate-700 leading-relaxed">
-            {c.known} <strong className="text-slate-900">CarVinLookup</strong> is built for U.S. used-car buyers who want the records that decide a purchase — title brands, theft, liens, and odometer — built on <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a> title data, with a free preview before paying. Unlocking a vehicle&apos;s full report costs {reportPriceLine()}, billed per vehicle.
+            {c.known} <strong className="text-slate-900">CarVinLookup</strong> is built for U.S. used-car buyers who want the records that decide a purchase — title brands, theft, liens, and odometer — built on <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a> title data, with a free preview before paying. A full report costs {reportPriceLine()}.
           </p>
         </div>
       </section>
@@ -120,7 +120,7 @@ export default async function ComparePage({
               {ROWS.map((row) => (
                 <tr key={row.feature} className="border-b border-slate-100 last:border-0 align-top">
                   <td className="px-4 py-3 text-slate-700 font-medium">{row.feature}</td>
-                  <td className="px-4 py-3 text-slate-700">{row.us.replace('{fee}', trialFeeLabel())}</td>
+                  <td className="px-4 py-3 text-slate-700">{row.us}</td>
                   <td className="px-4 py-3 text-slate-500">{row.them}</td>
                 </tr>
               ))}
@@ -142,7 +142,7 @@ export default async function ComparePage({
             <ul className="space-y-2 text-sm text-slate-600">
               <li>You want to confirm the car with a free preview before paying.</li>
               <li>You want NMVTIS title data plus theft, lien, and odometer records in one clear report.</li>
-              <li>You are buying a U.S. car and want a low-cost start and the ability to cancel anytime.</li>
+              <li>You are buying a U.S. car and want to pay once, without a subscription, and keep the reports you don&apos;t use.</li>
             </ul>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
@@ -193,7 +193,7 @@ export default async function ComparePage({
       <section className="bg-gradient-to-br from-blue-700 to-blue-900 py-14 px-4 text-center">
         <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Check a VIN now</h2>
-        <p className="text-blue-100 mb-6">Free preview · full report {reportPriceLine('short')} unless you cancel.</p>
+        <p className="text-blue-100 mb-6">Free preview · full report {reportPriceLine('short')}.</p>
         <Link href="/#vin-search" className="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-7 py-3.5 rounded-full hover:scale-105 active:scale-100 transition-transform">
           <Search className="w-4 h-4" aria-hidden="true" /> Run a VIN check
         </Link>

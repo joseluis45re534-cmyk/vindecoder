@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Loader2, Save, Trash2 } from 'lucide-react';
 import { adminError, adminFetch } from '@/lib/admin-fetch';
 import type { GoogleTagSetting } from '@/lib/google-tag';
-import { trialFeeLabel } from '@/lib/pricing';
 
 // What GoogleAnalytics.tsx and src/lib/track.ts send. Keep this list in step with them.
 const EVENTS: [string, string][] = [
@@ -13,7 +12,7 @@ const EVENTS: [string, string][] = [
   ['generate_lead', 'an email was entered for a free preview (the email itself is never sent)'],
   ['view_item', 'the free preview was shown'],
   ['begin_checkout', 'the checkout button was clicked'],
-  ['purchase', `back from Stripe after paying: the ${trialFeeLabel()} trial fee and an order number, so each purchase counts once`],
+  ['purchase', 'back from Stripe after paying: the plan, what was paid and an order number, so each purchase counts once'],
 ];
 
 /** Admin → Settings → Google tag: paste Google's snippet (or the ID); the site loads the tag itself. */

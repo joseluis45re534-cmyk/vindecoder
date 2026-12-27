@@ -1,75 +1,56 @@
-// Trial-subscription billing helpers — the single source of truth for the
-// "$1 today → 3-day window → $29/month" model. Shared by the checkout route,
-// the Stripe webhook, and the UI disclosure copy so the numbers never drift.
+// What we sell at Stripe, and the terms a buyer reads there: a pack of reports, paid once or every
+// month. The prices come from src/lib/pricing.ts.
 //
-// How it works: one Checkout session sells a $29/month price with a 3-day trial, plus a
-// one-time $1 line. Stripe takes the $1 today, prints "$1.00, then $29.00 per month" on
-// its page, and charges the $29 by itself when the trial ends. Cancel before day 3 → only
-// $1 ever charged.
-//
-// Until Dec 2026 we sold a "$1 every 3 days" price. Stripe printed exactly that, and the
-// webhook had to turn every subscription into a $29/month schedule; had it failed, $1
-// would have been billed every 3 days. convertToTrialSchedule() is what is left of that.
+// Until December 2026 a report cost $1 for 3 days and then $29 a month, for one vehicle. Whoever
+// bought that keeps those terms until they cancel: TRIAL and convertToTrialSchedule() are for them.
 
 import type Stripe from 'stripe';
-import { TRIAL_PLAN, formatPrice } from '@/lib/pricing';
+import { CURRENCY, countReports, formatPrice, planName, type Plan } from '@/lib/pricing';
 import { SITE_URL, SUPPORT_EMAIL } from '@/lib/site';
 
-export const TRIAL = {
-    feeCents: TRIAL_PLAN.trialFeeCents ?? 100,
-    days: TRIAL_PLAN.trialDays ?? 3,
-    recurringCents: TRIAL_PLAN.recurringCents ?? 2900,
-    currency: TRIAL_PLAN.currency,
-};
+/** The old offer. Nobody can buy it any more. */
+export const TRIAL = { feeCents: 100, days: 3, recurringCents: 2900, currency: CURRENCY };
 
 // Stable lookup key so the $29/month Price is created once and reused across
 // requests without needing D1 persistence.
 const MONTHLY_LOOKUP_KEY = 'carvin_report_monthly';
 
-/** The renewal terms as plain text: what is charged, when, for how long and how to stop it.
- *  Same terms as the consent box in TrialCheckout.tsx. Numbers come from TRIAL so copy and
- *  billing stay in lockstep. */
-export function trialDisclosure(): string {
-    return (
-        `You pay ${formatPrice(TRIAL.feeCents, TRIAL.currency)} today. After ${TRIAL.days} days this renews automatically at ` +
-        `${formatPrice(TRIAL.recurringCents, TRIAL.currency)} every month, for this vehicle only, until you cancel. ` +
-        `Cancel anytime in your account or by emailing ${SUPPORT_EMAIL}.`
-    );
+/** What is charged, when, for how long and how to stop it, as plain text. PackCheckout.tsx says the
+ *  same next to our own button. */
+export function planTerms(plan: Plan): string {
+    const price = formatPrice(plan.cents);
+    return plan.monthly
+        ? `You pay ${price} today. This renews automatically at ${price} every month until you cancel, and each payment adds ` +
+              `${countReports(plan.reports)} to your account. Cancel anytime in your account or by emailing ${SUPPORT_EMAIL}. ` +
+              `Reports you haven't used stay in your account.`
+        : `You pay ${price} once for ${countReports(plan.reports)}. Nothing renews.${plan.reports > 1 ? " Reports you don't use now stay in your account." : ''}`;
 }
 
 /** The text on Stripe's payment page, next to its final pay button (Markdown links, 1,200
- *  characters at most). The renewal terms come first: Stripe's own summary shows the prices,
- *  but not that they cover one vehicle or how to cancel. Then the same agreement line as in
- *  TrialCheckout.tsx. */
-export function payPageAgreement(): string {
+ *  characters at most). Stripe's own summary shows the price, but not what it adds or how to
+ *  cancel. Then the same agreement line as in PackCheckout.tsx. */
+export function payPageAgreement(plan: Plan): string {
     return (
-        `${trialDisclosure()} ` +
+        `${planTerms(plan)} ` +
         `By paying you agree to our [Terms of Service](${SITE_URL}/terms) and the ` +
         `[NMVTIS disclaimer](${SITE_URL}/terms#nmvtis-disclaimer). ` +
         `After the payment you will be redirected to your vehicle report.`
     );
 }
 
-/** What one trial checkout sells. The session's `trial_period_days` (TRIAL.days) delays the
- *  monthly price; Stripe puts the one-time line on the first invoice, which is paid today. */
-export function trialLineItems(): Stripe.Checkout.SessionCreateParams.LineItem[] {
+/** The one line a checkout sells. */
+export function planLineItems(plan: Plan): Stripe.Checkout.SessionCreateParams.LineItem[] {
     return [
         {
             quantity: 1,
             price_data: {
-                currency: TRIAL.currency,
-                unit_amount: TRIAL.recurringCents,
-                recurring: { interval: 'month' },
-                product_data: { name: 'CarVinLookup vehicle report', description: 'Full history report for one vehicle' },
-            },
-        },
-        {
-            quantity: 1,
-            price_data: {
-                currency: TRIAL.currency,
-                unit_amount: TRIAL.feeCents,
-                // Not "First 3 days": Stripe labels the line above "3 days free".
-                product_data: { name: 'One-time unlock fee' },
+                currency: CURRENCY,
+                unit_amount: plan.cents,
+                ...(plan.monthly && { recurring: { interval: 'month' as const } }),
+                product_data: {
+                    name: `CarVinLookup: ${planName(plan)}`,
+                    description: 'One report covers one vehicle. Unused reports stay in your account.',
+                },
             },
         },
     ];

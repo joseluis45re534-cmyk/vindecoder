@@ -53,7 +53,7 @@ export default function ManageSubscriptionButton({
                 className="inline-flex items-center gap-1.5 py-1.5 text-sm font-semibold text-primary hover:underline disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
             >
                 <Icon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-                {label}
+                <span>{label}</span>
             </button>
             {error && (
                 <p className="text-xs text-red-600 mt-1" role="alert">
