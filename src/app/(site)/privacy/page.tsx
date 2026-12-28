@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-27';
+const UPDATED = '2026-12-28';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -78,7 +78,6 @@ export default function PrivacyPage() {
             styles inside a report can load from third-party hosts (such as our data provider&apos;s servers,
             retail.photos.vin, goodcar.com, and auction sites); those hosts see your IP address and the address of the file,
             which can include the VIN.
-            The sample-report photos on our home page load from images.unsplash.com.
           </li>
           <li>
             <strong>Google</strong> provides the &ldquo;Add as a preferred source&rdquo; button in our footer. Its script

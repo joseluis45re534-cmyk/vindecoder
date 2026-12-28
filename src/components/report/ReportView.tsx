@@ -621,7 +621,7 @@ function Page({
                     <>
                       <motion.img
                         src={data.photoUrl as string}
-                        alt={`${title} — vehicle photo`}
+                        alt={sample ? sample.alt : `${title} — vehicle photo`}
                         className="w-full h-full object-cover scale-105"
                         style={{ y: reduce ? 0 : photoY }}
                         onError={() => setPhotoFailed(true)}

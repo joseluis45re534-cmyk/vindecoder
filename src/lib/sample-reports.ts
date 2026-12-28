@@ -5,6 +5,13 @@
 // rather than fetched. Every field here is illustrative example data, clearly
 // labeled "Sample report" wherever it's rendered — never presented as a real
 // individual vehicle's history.
+//
+// The photos are files of our own (public/images/samples/, 800x450, also the social
+// preview). Each shows the sample's model and generation, and none needs a credit line:
+// - Camry: unsplash.com photo-1621007947382-bb3c3994e3fb (Unsplash License), plate blurred
+// - WRX: commons.wikimedia.org/wiki/File:20_Subaru_WRX_Base.jpg (CC0), a 2020 car; dealer's name on the car behind it blurred
+// - Malibu: commons.wikimedia.org/wiki/File:2015_Chevrolet_Malibu_LS_in_Silver_Ice_Metallic,_front_left,_12-13-2026.jpg (CC0)
+// - F-150: commons.wikimedia.org/wiki/File:22_Ford_F-150_Hybrid_Lariat.jpg (CC0), a 2022 truck
 
 export interface SampleReport {
   vin: string;
@@ -17,7 +24,7 @@ export interface SampleReport {
   drivetrain: string;
   transmission: string;
   country: string;
-  img: string;
+  img: string; // path on our own site
   alt: string;
   statusLabel: string; // homepage badge text, e.g. "Clean history"
   badgeClass: string; // Tailwind bg color for the badge
@@ -45,8 +52,8 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     drivetrain: 'FWD',
     transmission: 'Automatic',
     country: 'USA',
-    img: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=60',
-    alt: 'White Toyota sedan parked outdoors',
+    img: '/images/samples/toyota-camry.jpg',
+    alt: 'Dark gray Toyota Camry parked by a row of loading docks',
     statusLabel: 'Clean history',
     badgeClass: 'bg-emerald-600',
     finding: 'No brands, liens, or theft records found. Odometer readings consistent.',
@@ -71,8 +78,8 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     drivetrain: 'AWD',
     transmission: 'Manual',
     country: 'USA',
-    img: 'https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=800&q=60',
-    alt: 'Blue Subaru sports sedan on a road',
+    img: '/images/samples/subaru-wrx.jpg',
+    alt: 'Blue Subaru WRX sedan in a parking lot',
     statusLabel: 'Theft record',
     badgeClass: 'bg-red-600',
     finding: 'A theft record is still active for this VIN. Confirm with the free NICB VINCheck and police before you buy.',
@@ -97,8 +104,8 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     drivetrain: 'FWD',
     transmission: 'Automatic',
     country: 'USA',
-    img: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=60',
-    alt: 'Red Chevrolet coupe in a studio',
+    img: '/images/samples/chevrolet-malibu.jpg',
+    alt: 'Silver Chevrolet Malibu sedan parked beside a grassy bank',
     statusLabel: 'Salvage title',
     badgeClass: 'bg-amber-600',
     finding: 'Branded salvage after an insurance total loss. Expect heavy repairs.',
@@ -123,8 +130,8 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     drivetrain: '4WD',
     transmission: 'Automatic',
     country: 'USA',
-    img: 'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=800&q=60',
-    alt: 'Black Ford pickup truck on a desert road',
+    img: '/images/samples/ford-f-150.jpg',
+    alt: 'Silver Ford F-150 crew cab pickup in a studio',
     statusLabel: 'Lien on record',
     badgeClass: 'bg-violet-600',
     finding: 'A lien is on record for this truck. Get written proof that the loan is paid off before you pay.',
