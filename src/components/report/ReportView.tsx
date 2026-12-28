@@ -19,6 +19,7 @@ import PackCheckout from '@/components/checkout/PackCheckout';
 import UseReport from '@/components/checkout/UseReport';
 import SuccessCheck from '@/components/checkout/SuccessCheck';
 import SaveReportForm from '@/components/checkout/SaveReportForm';
+import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 import UnlockedReport, { type WideReport } from '@/components/report/UnlockedReport';
 import { OriginalFrame } from '@/components/report/OriginalReport';
 import OwnReportBoundary from '@/components/report/OwnReportBoundary';
@@ -1037,6 +1038,19 @@ function Page({
             </div>
           </motion.aside>
         </div>
+
+        {/* The full text behind the agreement line under the pay button (CheckoutAgreement). The data provider wants
+            it where a report is ordered, so it stays on this page: here, to keep the card short. */}
+        {!paid && !sample && (
+          <details className="mt-6 rounded-2xl border border-slate-200 bg-white text-slate-600">
+            <summary className="cursor-pointer select-none px-5 py-4 text-sm font-semibold text-slate-700 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+              Read the NMVTIS disclaimer
+            </summary>
+            <div className="border-t border-slate-200 px-5 py-4 text-xs leading-relaxed space-y-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-1">
+              <NmvtisDisclaimer />
+            </div>
+          </details>
+        )}
       </div>
 
       {!paid && !sample && !warning && <PayBar left={left} />}

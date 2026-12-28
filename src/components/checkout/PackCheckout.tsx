@@ -8,7 +8,6 @@ import { SUPPORT_EMAIL } from '@/lib/site';
 import { reportItem, track } from '@/lib/track';
 import { hasPack, isEmail, saveCheckout, saveEmail, savedEmail, savedPlan, savePlan } from '@/lib/visitor';
 import EmailLinkForm from '@/components/auth/EmailLinkForm';
-import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 import PlanPicker from '@/components/checkout/PlanPicker';
 
 // The checkout on a vehicle's page: choose a pack, then hosted Stripe Checkout. No account needed:
@@ -258,25 +257,15 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
     );
 }
 
-/** ClearVin requires the agreement line and the NMVTIS disclaimer wherever a report is ordered. The
- *  full text opens here too, so nobody has to leave the page to read it. */
+/** ClearVin requires this line, with both links, under the button wherever a report is ordered. The full
+ *  text of the disclaimer opens at the bottom of the same page (ReportView.tsx). */
 export function CheckoutAgreement({ button, paying = true }: { button: string; paying?: boolean }) {
     return (
-        <>
-            <p className="text-xs leading-relaxed text-slate-600 mt-3 text-center">
-                By clicking <strong className="font-semibold">{button}</strong> you agree to our{' '}
-                <Link href="/terms" target="_blank" className="font-semibold text-primary underline">Terms of Service</Link> and the{' '}
-                <Link href="/terms#nmvtis-disclaimer" target="_blank" className="font-semibold text-primary underline">NMVTIS disclaimer</Link>.
-                {paying && ' After the payment you will be redirected to your vehicle report.'}
-            </p>
-            <details className="mt-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
-                <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-slate-700 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-                    Read the NMVTIS disclaimer
-                </summary>
-                <div className="max-h-64 overflow-y-auto border-t border-slate-200 px-3 py-3 text-[11px] leading-relaxed space-y-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-1">
-                    <NmvtisDisclaimer />
-                </div>
-            </details>
-        </>
+        <p className="text-xs leading-relaxed text-slate-600 mt-3 text-center">
+            By clicking <strong className="font-semibold">{button}</strong> you agree to our{' '}
+            <Link href="/terms" target="_blank" className="font-semibold text-primary underline">Terms of Service</Link> and the{' '}
+            <Link href="/terms#nmvtis-disclaimer" target="_blank" className="font-semibold text-primary underline">NMVTIS disclaimer</Link>.
+            {paying && ' After the payment you will be redirected to your vehicle report.'}
+        </p>
     );
 }
