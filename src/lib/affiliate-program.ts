@@ -8,7 +8,7 @@
 import { desc, eq, sql } from 'drizzle-orm';
 import { getDb, type Env } from '@/db';
 import { affiliateCommissions, affiliateCorrections, affiliateDays, affiliatePayouts, affiliates } from '@/db/schema';
-import { AFFILIATE } from '@/lib/affiliate-terms';
+import { AFFILIATE, isPayoutMethod, payoutMethodName } from '@/lib/affiliate-terms';
 import { cleanRef } from '@/lib/affiliates';
 import { siteUrl } from '@/lib/cf';
 import { getSender, sendMail } from '@/lib/mail';
@@ -45,10 +45,11 @@ export async function apply(env: Partial<Env>, email: string, form: Record<strin
     if (!name || !website || !promotes || !country) return 'Please fill in every field that is not marked optional.';
     if (!code) return 'Your link name needs 3 to 30 letters, digits or hyphens.';
     if (payoutEmail && !isEmail(payoutEmail)) return 'Please check the payout email.';
+    const payout_method = isPayoutMethod(form.payout_method) ? form.payout_method : null;
     if (form.agree !== true) return 'Please read the affiliate terms and tick the box.';
     const [saved] = await db(env)
         .insert(affiliates)
-        .values({ id: crypto.randomUUID(), email: norm(email), code, name, website, promotes, country, payout_email: payoutEmail || null, terms_version: AFFILIATE.terms })
+        .values({ id: crypto.randomUUID(), email: norm(email), code, name, website, promotes, country, payout_email: payoutEmail || null, payout_method, terms_version: AFFILIATE.terms })
         .onConflictDoNothing()
         .returning({ id: affiliates.id });
     if (saved || (await affiliateOf(env, email))) return null; // sent twice
@@ -56,17 +57,19 @@ export async function apply(env: Partial<Env>, email: string, form: Record<strin
 }
 
 /** Changes where an affiliate's money goes. Answers what is wrong, or null. */
-export async function changePayoutEmail(env: Partial<Env>, email: string, typed: unknown): Promise<string | null> {
+export async function changePayout(env: Partial<Env>, email: string, typed: unknown, payout_method: unknown): Promise<string | null> {
     const payout_email = text(typed, 200).toLowerCase();
+    if (!isPayoutMethod(payout_method)) return 'Please choose how we pay you.';
     if (!isEmail(payout_email)) return 'Please check the payout email.';
+    const before = (await affiliateOf(env, email))?.payout_email;
     // Nothing waits when there was no address before, or the same one.
     const [changed] = await db(env)
         .update(affiliates)
-        .set({ payout_email, payout_changed_at: sql`CASE WHEN paypal IS NULL THEN NULL WHEN paypal = ${payout_email} THEN paypal_changed_at ELSE ${now} END` })
+        .set({ payout_email, payout_method, payout_changed_at: sql`CASE WHEN paypal IS NULL THEN NULL WHEN paypal = ${payout_email} THEN paypal_changed_at ELSE ${now} END` })
         .where(eq(affiliates.email, norm(email)))
-        .returning({ at: affiliates.payout_changed_at });
+        .returning({ id: affiliates.id });
     if (!changed) return 'You have not applied yet.';
-    if (changed.at) {
+    if (before && before !== payout_email) {
         await tell(env, email, 'Your payout email was changed', [
             `The payout email for your ${SITE_NAME} commissions was changed. We pay nothing for ${AFFILIATE.payoutHoldDays} days after such a change.`,
             `Wasn't it you? Write to ${SUPPORT_EMAIL} now, from this address.`,
@@ -113,6 +116,7 @@ export function notDue(a: Affiliate, ready: number): string | null {
     if (ready <= 0) return 'nothing ready';
     if (ready < AFFILIATE.minPayoutCents && a.status !== 'paused') return `less than ${formatPrice(AFFILIATE.minPayoutCents)}`;
     if (!a.payout_email) return 'no payout email';
+    if (!isPayoutMethod(a.payout_method)) return 'no way to pay chosen';
     const until = a.payout_changed_at ? Date.parse(`${a.payout_changed_at.replace(' ', 'T')}Z`) + AFFILIATE.payoutHoldDays * 86_400_000 : 0;
     return until > Date.now() ? `payout email changed, wait until ${new Date(until).toISOString().slice(0, 10)}` : null;
 }
@@ -262,13 +266,13 @@ export async function adminAction(env: Partial<Env>, id: string, action: string,
         if (cents > ready && body.sure !== true) return { error: `Only ${formatPrice(Math.max(0, ready))} is ready to be paid. If you did send ${formatPrice(cents)}, tick the box and save again.` };
         const [saved] = await d
             .insert(affiliatePayouts)
-            .values({ reference, affiliate_id: id, cents, paid_to: a.payout_email })
+            .values({ reference, affiliate_id: id, cents, paid_to: `${a.payout_email}, ${payoutMethodName(a.payout_method)}` })
             .onConflictDoNothing()
             .returning({ reference: affiliatePayouts.reference });
         if (!saved) return { error: 'A payout with this transfer number is written down already.' };
         const ok = await tell(env, a.email, `We paid you ${formatPrice(cents)}`, [
-            `We sent you ${formatPrice(cents)} by bank transfer. The transfer number is ${reference}. It can take a few days to arrive.`,
-            `If Wise emails you and asks for your bank details, please enter them within 7 days: otherwise the money comes back to us. Never send bank details to anybody by email.`,
+            `We sent you ${formatPrice(cents)}. Way of payment: ${payoutMethodName(a.payout_method)}. The transfer number is ${reference}. It can take a few days to arrive.`,
+            'If the service we paid with emails you and asks for details, please answer soon (Wise waits 7 days): otherwise the money comes back to us. Never send bank details to anybody by email.',
             `All your commissions and payouts: ${dashboard}`,
         ]);
         return { message: `Written down.${mailed(ok)}` };
@@ -307,8 +311,8 @@ export async function dueCsv(env: Partial<Env>): Promise<string> {
     // must not run in a spreadsheet.
     const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replaceAll('"', '""')}"`;
     const due = rows.filter((a) => !notDue(a, a.ready));
-    return ['Name,Payout email,Amount,Currency,Country,Reference']
-        .concat(due.map((a) => [cell(a.name ?? ''), cell(a.payout_email ?? ''), (a.ready / 100).toFixed(2), 'USD', cell(a.country ?? ''), cell(`${SITE_NAME} commission ${a.code}`)].join(',')))
+    return ['Name,Pay by,Payout email,Amount,Currency,Country,Reference']
+        .concat(due.map((a) => [cell(a.name ?? ''), cell(payoutMethodName(a.payout_method)), cell(a.payout_email ?? ''), (a.ready / 100).toFixed(2), 'USD', cell(a.country ?? ''), cell(`${SITE_NAME} commission ${a.code}`)].join(',')))
         .join('\r\n');
 }
 

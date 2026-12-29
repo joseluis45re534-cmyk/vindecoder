@@ -4,9 +4,20 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { PAYOUT_METHODS, PAYOUT_NOTE } from '@/lib/affiliate-terms';
 
 export const FIELD =
     'w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary';
+
+/** How an affiliate wants to be paid. */
+export function MethodSelect(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+    return (
+        <select className={FIELD} {...props}>
+            <option value="">Choose one</option>
+            {Object.entries(PAYOUT_METHODS).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
+    );
+}
 
 /** Sends one request about the signed-in affiliate. Answers what went wrong, or ''. */
 export async function send(body: Record<string, unknown>): Promise<string> {
@@ -57,7 +68,11 @@ export default function ApplyForm({ site }: { site: string }) {
             {field('code', 'Name for your link', `3 to 30 letters, digits or hyphens. It can't be changed later. Your link: ${site}/?ref=${code.trim().toLowerCase() || 'your-name'}`, {
                 value: code, onChange: (e) => setCode(e.target.value), pattern: '[A-Za-z0-9\\-]{3,30}', maxLength: 30, autoCapitalize: 'none', spellCheck: false,
             })}
-            {field('payout_email', 'Payout email (optional, you can add it later)', 'We pay by bank transfer. Wise or Mercury emails you at this address and asks for your bank details on its own secure page. Our site never stores them.', { type: 'email', required: false })}
+            <div>
+                <label htmlFor="payout_method" className="block text-sm font-semibold text-slate-700 mb-1.5">How should we pay you? (optional, you can choose later)</label>
+                <MethodSelect id="payout_method" name="payout_method" />
+            </div>
+            {field('payout_email', 'Payout email (optional, you can add it later)', `For Payoneer or Wise, the email of your account there. ${PAYOUT_NOTE}`, { type: 'email', required: false })}
             <label className="flex items-start gap-3 text-sm text-slate-700">
                 <input type="checkbox" name="agree" required className="mt-0.5 h-5 w-5 shrink-0" />
                 <span>

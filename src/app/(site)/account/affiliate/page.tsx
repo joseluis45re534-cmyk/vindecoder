@@ -113,7 +113,7 @@ function Dashboard({ me, data, range }: { me: Affiliate; data: Awaited<ReturnTyp
                 ? 'More was taken back than has come in since, for example a refund after we paid you. Your next commissions make up for it.'
                 : all.ready === 0 || (all.ready < AFFILIATE.minPayoutCents && me.status !== 'paused')
                     ? `We pay from ${formatPrice(AFFILIATE.minPayoutCents)}.`
-                    : !me.payout_email ? 'Add your payout email below so that we can pay you.' : notDue(me, all.ready) ? `You changed your payout email: we wait ${AFFILIATE.payoutHoldDays} days.` : 'Part of our next monthly payment run.',
+                    : !me.payout_email || !me.payout_method ? 'Choose below how we pay you.' : notDue(me, all.ready) ? `You changed your payout email: we wait ${AFFILIATE.payoutHoldDays} days.` : 'Part of our next monthly payment run.',
         },
         { label: 'Paid so far', value: formatPrice(all.paid), note: payouts[0] ? `Last on ${date(payouts[0].at)}.` : 'No payouts yet.' },
     ];
@@ -226,7 +226,7 @@ function Dashboard({ me, data, range }: { me: Affiliate; data: Awaited<ReturnTyp
                         </table>
                     </div>
                 )}
-                <PayoutForm email={me.payout_email ?? ''} holdDays={AFFILIATE.payoutHoldDays} />
+                <PayoutForm email={me.payout_email ?? ''} method={me.payout_method ?? ''} holdDays={AFFILIATE.payoutHoldDays} />
                 <p className="text-xs text-slate-500 mt-4">Before the first payout we may ask you for a tax form. Never send us tax numbers or bank details by email.</p>
             </Card>
 

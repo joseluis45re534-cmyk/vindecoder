@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AFFILIATE } from '@/lib/affiliate-terms';
+import { AFFILIATE, PAYOUT_WAYS } from '@/lib/affiliate-terms';
 import { formatPrice, REFUND_DAYS } from '@/lib/pricing';
 import { NOINDEX_FOLLOW, pageMetadata } from '@/lib/seo';
 import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
@@ -64,10 +64,14 @@ export default function AffiliateTermsPage() {
         <h2>Payouts</h2>
         <ul>
           <li>A commission can be paid {holdDays} days after the payment it belongs to, because buyers can return unused reports for {REFUND_DAYS} days.</li>
-          <li>We pay once a month by bank transfer, when at least {least} is ready. Less stays yours and waits for the next month.</li>
+          <li>We pay once a month, when at least {least} is ready. Less stays yours and waits for the next month.</li>
           <li>
-            Wise or Mercury, the services we send money with, email you at the payout email in your dashboard and ask for your bank details on their own
-            secure page. Our site never stores them. After you change that email we wait {payoutHoldDays} days.
+            We pay by {PAYOUT_WAYS}. You choose one in your dashboard. Not every way works in every country: if yours doesn&apos;t, we agree on another one
+            with you.
+          </li>
+          <li>
+            We or the service we pay with (Wise, Mercury or Payoneer) write to the payout email in your dashboard and ask for what is needed. Enter bank
+            details only on their secure page, never in an email. Our site never stores them. After you change that email we wait {payoutHoldDays} days.
           </li>
           <li>When a transfer comes back, for example because the bank details weren&apos;t entered in time, the amount returns to your balance and we pay it again.</li>
           <li>We pay the fee for sending. Your bank, or a bank in between, may charge you for receiving or converting money.</li>
@@ -131,7 +135,7 @@ export default function AffiliateTermsPage() {
 
         <h2>Your data</h2>
         <p>
-          We keep what you tell us when you apply, your payout email, your clicks as daily totals, your commissions and your payouts, to run the program
+          We keep what you tell us when you apply, your payout email and how you want to be paid, your clicks as daily totals, your commissions and your payouts, to run the program
           and to pay you. Our <Link href="/privacy">Privacy Policy</Link> says more.
         </p>
 

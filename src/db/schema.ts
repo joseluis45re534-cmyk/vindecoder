@@ -93,6 +93,7 @@ export const affiliates = sqliteTable('affiliates', {
     // still called paypal, from the first day.
     payout_email: text('paypal'),
     payout_changed_at: text('paypal_changed_at'),
+    payout_method: text('payout_method'), // a key of PAYOUT_METHODS (affiliate-terms.ts)
     // Ours: we have their tax form (never the form or its numbers), when somebody last looked at what
     // they publish about us, and notes. Only the admin panel shows these three.
     tax_form_at: text('tax_form_at'),
