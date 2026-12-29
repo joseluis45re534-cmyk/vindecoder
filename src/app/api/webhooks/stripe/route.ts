@@ -4,7 +4,7 @@ import { getEnv } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
 import { convertToTrialSchedule } from '@/lib/stripe-billing';
 import { markVinUnlocked } from '@/lib/report-cache';
-import { recordCheckout, recordRenewal, takeBackDisputed, takeBackRefunded } from '@/lib/packs';
+import { recordCheckout, recordRenewal, takeBack } from '@/lib/packs';
 import { emailsAfterPurchase } from '@/lib/order-email';
 import { shortError } from '@/lib/short-error';
 
@@ -123,8 +123,7 @@ export async function POST(request: Request) {
         case 'charge.dispute.funds_withdrawn':
         case 'charge.dispute.funds_reinstated':
             try {
-                if (event.type === 'charge.refunded') await takeBackRefunded(env, stripe, event.data.object);
-                else await takeBackDisputed(env, stripe, event.data.object, event.type === 'charge.dispute.funds_reinstated');
+                await takeBack(env, stripe, event);
             } catch (err) {
                 console.error('Failed to take back refunded reports (will retry):', shortError(err));
                 return NextResponse.json({ error: 'refund_not_saved' }, { status: 500 });

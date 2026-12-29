@@ -15,7 +15,7 @@ import { affiliateCommissions, orders, reportPacks } from '@/db/schema';
 import { emailOwnsReport, recordPaidOrder } from '@/lib/account';
 import { anyAffiliate, commissionFor } from '@/lib/affiliates';
 import { getPlan, PLANS, type Plan } from '@/lib/pricing';
-import { getPaymentConfig } from '@/lib/settings';
+import { getPaymentConfig, readSettingOrThrow, writeSetting } from '@/lib/settings';
 import { shortError } from '@/lib/short-error';
 
 const db = (env: Partial<Env>) => (env.DB ? getDb(env as Env) : null);
@@ -212,6 +212,47 @@ export async function catchUpAffiliateSales(env: Partial<Env>): Promise<{ added:
     } catch (err) {
         console.error('Missed affiliate sales could not be checked:', shortError(err));
         return { added, error: shortError(err) };
+    }
+}
+
+/** Refunds and disputes, by the names of their events at Stripe. */
+const TAKEN_BACK = ['charge.refunded', 'charge.dispute.funds_withdrawn', 'charge.dispute.funds_reinstated'];
+
+/** What a refund or a dispute event changes. Repeats are harmless. */
+export async function takeBack(env: Partial<Env>, stripe: Stripe, event: Stripe.Event): Promise<void> {
+    if (event.type === 'charge.refunded') await takeBackRefunded(env, stripe, event.data.object);
+    else if (event.type === 'charge.dispute.funds_withdrawn') await takeBackDisputed(env, stripe, event.data.object);
+    else if (event.type === 'charge.dispute.funds_reinstated') await takeBackDisputed(env, stripe, event.data.object, true);
+}
+
+/** Refunds and disputes from Stripe's own log, which keeps 30 days whatever the webhook is set to:
+ *  without them we would pay commission for a sale that was paid back. Runs every hour with the
+ *  sales above. Each event is handled in order, whether the webhook brought it or not; the setting
+ *  `stripe_taken_back` holds the time of the last one (Unix seconds). Never throws. */
+export async function catchUpRefunds(env: Partial<Env>): Promise<{ seen: number; error?: string }> {
+    let seen = 0;
+    try {
+        const { stripeSecret } = await getPaymentConfig(env);
+        if (!env.DB || !stripeSecret) return { seen };
+        const stripe = new Stripe(stripeSecret, { httpClient: Stripe.createFetchHttpClient(), timeout: 8_000, maxNetworkRetries: 0 });
+        const now = Math.floor(Date.now() / 1000);
+        const from = (await readSettingOrThrow<{ at: number }>(env, 'stripe_taken_back'))?.at ?? now - 30 * 86_400;
+        const until = now - 60; // an event may show up in the log a moment late
+        const events = (
+            await stripe.events.list({ types: TAKEN_BACK, created: { gt: from, lte: until }, limit: 100 }).autoPagingToArray({ limit: 1_000 })
+        ).reverse(); // Stripe lists the newest first
+        // The rest waits for the next run, but never part of one second: the setting couldn't say so.
+        const last = events[MISSED_PER_RUN - 1]?.created ?? until;
+        for (const event of events.filter((e) => e.created <= last)) {
+            await takeBack(env, stripe, event);
+            seen++;
+        }
+        const at = events.length > MISSED_PER_RUN ? last : until;
+        if (!(await writeSetting(env, 'stripe_taken_back', { at }))) throw new Error('The time of the last event could not be saved.');
+        return { seen };
+    } catch (err) {
+        console.error('ACTION NEEDED: refunds and disputes could not be checked at Stripe:', shortError(err));
+        return { seen, error: shortError(err) };
     }
 }
 
