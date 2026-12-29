@@ -57,7 +57,9 @@ export function SiteFooter() {
   const brandName = (slug: string) => BRANDS.find((b) => b.slug === slug)?.name ?? slug;
 
   return (
-    <footer className="bg-slate-900 text-slate-400">
+    // Browsers keep something on the screen in place while the content above it changes. That must never be the
+    // footer: the vehicle page swaps all of its content, and visitors were carried along to its very bottom.
+    <footer className="bg-slate-900 text-slate-400 [overflow-anchor:none]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
           {/* Brand blurb */}

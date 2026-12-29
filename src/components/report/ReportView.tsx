@@ -284,6 +284,7 @@ function Page({
     setEmailErr('');
     saveEmail(v);
     gaEvent('generate_lead'); // funnel: an email for a free preview (the email itself stays here)
+    window.scrollTo({ top: 0, behavior: 'instant' }); // the car's page starts at its top, wherever the visitor was here
     setGatePassed(true); // triggers the preview fetch below
   };
 
