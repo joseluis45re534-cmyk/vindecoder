@@ -23,7 +23,7 @@ export default async function AffiliatesPage() {
         <h2 className="text-2xl font-extrabold text-slate-900">Affiliates</h2>
         <p className="text-sm text-slate-500 mt-0.5">
           Usual rates: {AFFILIATE.oncePercent}% of packs paid once, {AFFILIATE.monthlyPercent}% of monthly plans for {AFFILIATE.monthlyPayments} payments.
-          You promised a payout once a month from {formatPrice(AFFILIATE.minPayoutCents)}. You send the money yourself, at PayPal.
+          You promised a payout once a month from {formatPrice(AFFILIATE.minPayoutCents)}. You send the money yourself, by bank transfer (Wise or Mercury).
         </p>
       </div>
       {!data ? (
@@ -38,7 +38,7 @@ export default async function AffiliatesPage() {
             {data.payouts.length === 0 ? <p className="px-5 pb-5 text-sm text-slate-500">None yet.</p> : (
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-slate-50 text-slate-500 text-left">
-                  <tr>{['Day (UTC)', 'Affiliate', 'Amount', 'To', 'PayPal transaction', 'Sent back, or a mistake?'].map((h) => <th key={h} className="px-5 py-3 font-semibold">{h}</th>)}</tr>
+                  <tr>{['Day (UTC)', 'Affiliate', 'Amount', 'To', 'Transfer number', 'Sent back, or a mistake?'].map((h) => <th key={h} className="px-5 py-3 font-semibold">{h}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {data.payouts.map((p) => (

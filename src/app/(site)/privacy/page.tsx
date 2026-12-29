@@ -53,8 +53,9 @@ export default function PrivacyPage() {
             purchase to pay the partner a commission. We don&apos;t tell partners who you are or which vehicle you checked.
           </li>
           <li>
-            <strong>If you are an affiliate partner</strong>: what you write in your application, your PayPal address, your
-            commissions and your payouts. We use it to run the program, to pay you and to keep our books.
+            <strong>If you are an affiliate partner</strong>: what you write in your application, your payout email, your
+            commissions and your payouts. We use it to run the program, to pay you and to keep our books. We pay
+            through Wise or Mercury, which get your name and payout email from us and your bank details from you.
           </li>
         </ul>
         <h2>How we use it</h2>

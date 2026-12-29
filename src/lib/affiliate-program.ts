@@ -41,14 +41,14 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s
 export async function apply(env: Partial<Env>, email: string, form: Record<string, unknown>): Promise<string | null> {
     const code = cleanRef(form.code, '')?.code;
     const [name, website, promotes, country] = [text(form.name, 80), text(form.website, 200), text(form.promotes, 1000), text(form.country, 60)];
-    const paypal = text(form.paypal, 200).toLowerCase();
+    const payoutEmail = text(form.payout_email, 200).toLowerCase();
     if (!name || !website || !promotes || !country) return 'Please fill in every field that is not marked optional.';
     if (!code) return 'Your link name needs 3 to 30 letters, digits or hyphens.';
-    if (paypal && !isEmail(paypal)) return 'Please check the PayPal address.';
+    if (payoutEmail && !isEmail(payoutEmail)) return 'Please check the payout email.';
     if (form.agree !== true) return 'Please read the affiliate terms and tick the box.';
     const [saved] = await db(env)
         .insert(affiliates)
-        .values({ id: crypto.randomUUID(), email: norm(email), code, name, website, promotes, country, paypal: paypal || null, terms_version: AFFILIATE.terms })
+        .values({ id: crypto.randomUUID(), email: norm(email), code, name, website, promotes, country, payout_email: payoutEmail || null, terms_version: AFFILIATE.terms })
         .onConflictDoNothing()
         .returning({ id: affiliates.id });
     if (saved || (await affiliateOf(env, email))) return null; // sent twice
@@ -56,19 +56,19 @@ export async function apply(env: Partial<Env>, email: string, form: Record<strin
 }
 
 /** Changes where an affiliate's money goes. Answers what is wrong, or null. */
-export async function changePaypal(env: Partial<Env>, email: string, typed: unknown): Promise<string | null> {
-    const paypal = text(typed, 200).toLowerCase();
-    if (!isEmail(paypal)) return 'Please check the PayPal address.';
+export async function changePayoutEmail(env: Partial<Env>, email: string, typed: unknown): Promise<string | null> {
+    const payout_email = text(typed, 200).toLowerCase();
+    if (!isEmail(payout_email)) return 'Please check the payout email.';
     // Nothing waits when there was no address before, or the same one.
     const [changed] = await db(env)
         .update(affiliates)
-        .set({ paypal, paypal_changed_at: sql`CASE WHEN paypal IS NULL THEN NULL WHEN paypal = ${paypal} THEN paypal_changed_at ELSE ${now} END` })
+        .set({ payout_email, payout_changed_at: sql`CASE WHEN paypal IS NULL THEN NULL WHEN paypal = ${payout_email} THEN paypal_changed_at ELSE ${now} END` })
         .where(eq(affiliates.email, norm(email)))
-        .returning({ at: affiliates.paypal_changed_at });
+        .returning({ at: affiliates.payout_changed_at });
     if (!changed) return 'You have not applied yet.';
     if (changed.at) {
-        await tell(env, email, 'Your payout address was changed', [
-            `The PayPal address for your ${SITE_NAME} commissions was changed. We pay nothing for ${AFFILIATE.paypalHoldDays} days after such a change.`,
+        await tell(env, email, 'Your payout email was changed', [
+            `The payout email for your ${SITE_NAME} commissions was changed. We pay nothing for ${AFFILIATE.payoutHoldDays} days after such a change.`,
             `Wasn't it you? Write to ${SUPPORT_EMAIL} now, from this address.`,
         ]);
     }
@@ -112,9 +112,9 @@ export async function totalsOf(env: Partial<Env>, id: string): Promise<Totals> {
 export function notDue(a: Affiliate, ready: number): string | null {
     if (ready <= 0) return 'nothing ready';
     if (ready < AFFILIATE.minPayoutCents && a.status !== 'paused') return `less than ${formatPrice(AFFILIATE.minPayoutCents)}`;
-    if (!a.paypal) return 'no PayPal address';
-    const until = a.paypal_changed_at ? Date.parse(`${a.paypal_changed_at.replace(' ', 'T')}Z`) + AFFILIATE.paypalHoldDays * 86_400_000 : 0;
-    return until > Date.now() ? `PayPal address changed, wait until ${new Date(until).toISOString().slice(0, 10)}` : null;
+    if (!a.payout_email) return 'no payout email';
+    const until = a.payout_changed_at ? Date.parse(`${a.payout_changed_at.replace(' ', 'T')}Z`) + AFFILIATE.payoutHoldDays * 86_400_000 : 0;
+    return until > Date.now() ? `payout email changed, wait until ${new Date(until).toISOString().slice(0, 10)}` : null;
 }
 
 // ---------- The dashboard ----------
@@ -254,20 +254,21 @@ export async function adminAction(env: Partial<Env>, id: string, action: string,
     }
     if (action === 'paid') {
         const cents = Number(body.cents);
-        const reference = text(body.reference, 60).toUpperCase();
+        const reference = text(body.reference, 60).toUpperCase().replace(/^#/, ''); // Wise shows its numbers as #123…
         if (!Number.isInteger(cents) || cents < 1 || cents > 1_000_000) return { error: 'Please check the amount.' };
-        if (!/^[A-Z0-9-]{8,60}$/.test(reference)) return { error: "Please enter PayPal's transaction ID." };
-        if (!a.paypal) return { error: 'They have no PayPal address.' };
+        if (!/^[A-Z0-9-]{6,60}$/.test(reference)) return { error: "Please enter the transfer's number: 6 or more letters, digits or hyphens." };
+        if (!a.payout_email) return { error: 'They have no payout email.' };
         const { ready } = await totalsOf(env, id);
         if (cents > ready && body.sure !== true) return { error: `Only ${formatPrice(Math.max(0, ready))} is ready to be paid. If you did send ${formatPrice(cents)}, tick the box and save again.` };
         const [saved] = await d
             .insert(affiliatePayouts)
-            .values({ reference, affiliate_id: id, cents, paid_to: a.paypal })
+            .values({ reference, affiliate_id: id, cents, paid_to: a.payout_email })
             .onConflictDoNothing()
             .returning({ reference: affiliatePayouts.reference });
-        if (!saved) return { error: 'A payout with this transaction ID is written down already.' };
+        if (!saved) return { error: 'A payout with this transfer number is written down already.' };
         const ok = await tell(env, a.email, `We paid you ${formatPrice(cents)}`, [
-            `We sent ${formatPrice(cents)} to your PayPal address. The transaction ID is ${reference}.`,
+            `We sent you ${formatPrice(cents)} by bank transfer. The transfer number is ${reference}. It can take a few days to arrive.`,
+            `If Wise emails you and asks for your bank details, please enter them within 7 days: otherwise the money comes back to us. Never send bank details to anybody by email.`,
             `All your commissions and payouts: ${dashboard}`,
         ]);
         return { message: `Written down.${mailed(ok)}` };
@@ -279,7 +280,7 @@ export async function adminAction(env: Partial<Env>, id: string, action: string,
             .returning({ cents: affiliatePayouts.cents, reference: affiliatePayouts.reference });
         if (!gone) return { error: 'This payout is no longer in the list.' };
         const ok = await tell(env, a.email, 'A payout was taken off your list', [
-            `The payout of ${formatPrice(gone.cents)} with the transaction ID ${gone.reference} did not reach you, or was written down by mistake. The amount is back in your balance.`,
+            `The payout of ${formatPrice(gone.cents)} with the transfer number ${gone.reference} did not reach you, or was written down by mistake. The amount is back in your balance.`,
             `All your commissions and payouts: ${dashboard}`,
         ]);
         return { message: `Taken off: ${formatPrice(gone.cents)} is back in the balance of ${a.code}.${mailed(ok)}` };
@@ -299,15 +300,15 @@ export async function adminAction(env: Partial<Env>, id: string, action: string,
     return { error: 'Unknown request' };
 }
 
-/** What is due now, for the admin's payment run: PayPal address, amount, currency, our code. */
+/** What is due now, as a list for the admin's payment run. */
 export async function dueCsv(env: Partial<Env>): Promise<string> {
     const { rows } = await allAffiliates(env);
     // Addresses and codes are checked when they are saved. A cell that begins like a formula still
     // must not run in a spreadsheet.
     const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replaceAll('"', '""')}"`;
-    return rows
-        .filter((a) => !notDue(a, a.ready))
-        .map((a) => [cell(a.paypal ?? ''), (a.ready / 100).toFixed(2), 'USD', cell(a.code), cell(`${SITE_NAME} affiliate commission`)].join(','))
+    const due = rows.filter((a) => !notDue(a, a.ready));
+    return ['Name,Payout email,Amount,Currency,Country,Reference']
+        .concat(due.map((a) => [cell(a.name ?? ''), cell(a.payout_email ?? ''), (a.ready / 100).toFixed(2), 'USD', cell(a.country ?? ''), cell(`${SITE_NAME} commission ${a.code}`)].join(',')))
         .join('\r\n');
 }
 

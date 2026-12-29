@@ -57,7 +57,7 @@ export default function ApplyForm({ site }: { site: string }) {
             {field('code', 'Name for your link', `3 to 30 letters, digits or hyphens. It can't be changed later. Your link: ${site}/?ref=${code.trim().toLowerCase() || 'your-name'}`, {
                 value: code, onChange: (e) => setCode(e.target.value), pattern: '[A-Za-z0-9\\-]{3,30}', maxLength: 30, autoCapitalize: 'none', spellCheck: false,
             })}
-            {field('paypal', 'PayPal address (optional, you can add it later)', 'We pay commissions by PayPal only.', { type: 'email', required: false })}
+            {field('payout_email', 'Payout email (optional, you can add it later)', 'We pay by bank transfer. Wise or Mercury emails you at this address and asks for your bank details on its own secure page. Our site never stores them.', { type: 'email', required: false })}
             <label className="flex items-start gap-3 text-sm text-slate-700">
                 <input type="checkbox" name="agree" required className="mt-0.5 h-5 w-5 shrink-0" />
                 <span>

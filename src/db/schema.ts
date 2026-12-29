@@ -89,8 +89,10 @@ export const affiliates = sqliteTable('affiliates', {
     country: text('country'),
     terms_version: text('terms_version'),
     // Where their money goes. After a change nothing is due for some days, in case it wasn't them.
-    paypal: text('paypal'),
-    paypal_changed_at: text('paypal_changed_at'),
+    // Where Wise or Mercury asks them for their bank details, which we never store. The columns are
+    // still called paypal, from the first day.
+    payout_email: text('paypal'),
+    payout_changed_at: text('paypal_changed_at'),
     // Ours: we have their tax form (never the form or its numbers), when somebody last looked at what
     // they publish about us, and notes. Only the admin panel shows these three.
     tax_form_at: text('tax_form_at'),
@@ -101,7 +103,7 @@ export const affiliates = sqliteTable('affiliates', {
 
 /** What we paid an affiliate: written down by an admin after sending the money. */
 export const affiliatePayouts = sqliteTable('affiliate_payouts', {
-    reference: text('reference').primaryKey(), // PayPal's transaction ID, so no payment is written down twice
+    reference: text('reference').primaryKey(), // the transfer's number, so no payment is written down twice
     affiliate_id: text('affiliate_id').notNull(),
     cents: integer('cents').notNull(),
     paid_to: text('paid_to').notNull(),

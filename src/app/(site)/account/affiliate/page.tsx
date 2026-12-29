@@ -13,7 +13,7 @@ import ApplyForm from '@/components/affiliate/ApplyForm';
 import CopyText from '@/components/affiliate/CopyText';
 import DayBars from '@/components/affiliate/DayBars';
 import LinkBuilder from '@/components/affiliate/LinkBuilder';
-import PaypalForm from '@/components/affiliate/PaypalForm';
+import PayoutForm from '@/components/affiliate/PayoutForm';
 
 export const runtime = 'edge';
 
@@ -113,7 +113,7 @@ function Dashboard({ me, data, range }: { me: Affiliate; data: Awaited<ReturnTyp
                 ? 'More was taken back than has come in since, for example a refund after we paid you. Your next commissions make up for it.'
                 : all.ready === 0 || (all.ready < AFFILIATE.minPayoutCents && me.status !== 'paused')
                     ? `We pay from ${formatPrice(AFFILIATE.minPayoutCents)}.`
-                    : !me.paypal ? 'Add your PayPal address below so that we can pay you.' : notDue(me, all.ready) ? `You changed your PayPal address: we wait ${AFFILIATE.paypalHoldDays} days.` : 'Part of our next monthly payment run.',
+                    : !me.payout_email ? 'Add your payout email below so that we can pay you.' : notDue(me, all.ready) ? `You changed your payout email: we wait ${AFFILIATE.payoutHoldDays} days.` : 'Part of our next monthly payment run.',
         },
         { label: 'Paid so far', value: formatPrice(all.paid), note: payouts[0] ? `Last on ${date(payouts[0].at)}.` : 'No payouts yet.' },
     ];
@@ -219,15 +219,15 @@ function Dashboard({ me, data, range }: { me: Affiliate; data: Awaited<ReturnTyp
                 {payouts.length > 0 && (
                     <div className="overflow-x-auto mb-6">
                         <table className="w-full text-sm text-left">
-                            <thead className="text-slate-500"><tr>{['Day (UTC)', 'Amount', 'To', 'PayPal transaction'].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
+                            <thead className="text-slate-500"><tr>{['Day (UTC)', 'Amount', 'To', 'Transfer number'].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
                             <tbody className="divide-y divide-slate-100 text-slate-700">
                                 {payouts.map((p) => <tr key={p.reference}><td className={TD}>{date(p.at)}</td><td className={`${TD} font-semibold`}>{formatPrice(p.cents)}</td><td className={TD}>{p.to}</td><td className={`${TD} font-mono text-xs`}>{p.reference}</td></tr>)}
                             </tbody>
                         </table>
                     </div>
                 )}
-                <PaypalForm paypal={me.paypal ?? ''} holdDays={AFFILIATE.paypalHoldDays} />
-                <p className="text-xs text-slate-500 mt-4">Before the first payout we may ask you for a tax form. Never send us tax numbers by email.</p>
+                <PayoutForm email={me.payout_email ?? ''} holdDays={AFFILIATE.payoutHoldDays} />
+                <p className="text-xs text-slate-500 mt-4">Before the first payout we may ask you for a tax form. Never send us tax numbers or bank details by email.</p>
             </Card>
 
             <Card title="Texts and banners">

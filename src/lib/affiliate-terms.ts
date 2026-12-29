@@ -16,8 +16,8 @@ export const AFFILIATE = {
     holdDays: 45,
     /** We pay once a month, from this amount. Less waits for the next month. */
     minPayoutCents: 5000,
-    /** Nothing is paid for this long after a PayPal address was changed. */
-    paypalHoldDays: 7,
+    /** Nothing is paid for this long after a payout email was changed. */
+    payoutHoldDays: 7,
     /** The date of the terms on /affiliates/terms. Set by hand when they change. */
     terms: '2026-12-29',
 };

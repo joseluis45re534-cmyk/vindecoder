@@ -49,9 +49,9 @@ export default function AffiliateList({ rows }: { rows: Row[] }) {
         {due.length === 0 ? <p className="text-sm text-slate-500 mt-1">Nobody can be paid right now.</p> : (
           <>
             <p className="text-sm text-slate-600 mt-1">
-              {due.length} {due.length === 1 ? 'affiliate' : 'affiliates'}, {formatPrice(due.reduce((n, a) => n + a.ready, 0))} in all. Send the money at PayPal, then write each payment down below.
+              {due.length} {due.length === 1 ? 'affiliate' : 'affiliates'}, {formatPrice(due.reduce((n, a) => n + a.ready, 0))} in all. Send the money with Wise (&ldquo;Pay by email&rdquo;) or Mercury (invite them to fill in their details), then write each payment down below.
             </p>
-            <ul className="text-sm mt-3 space-y-1">{due.map((a) => <li key={a.id}><strong>{formatPrice(a.ready)}</strong> to {a.paypal} ({a.code}{a.status === 'paused' ? ', paused: look before you pay' : ''})</li>)}</ul>
+            <ul className="text-sm mt-3 space-y-1">{due.map((a) => <li key={a.id}><strong>{formatPrice(a.ready)}</strong> to {a.name}, {a.payout_email} ({a.code}{a.status === 'paused' ? ', paused: look before you pay' : ''})</li>)}</ul>
             <a href="/api/admin/affiliates" download className={`${BUTTON} inline-block mt-4`}>Download the list (CSV)</a>
           </>
         )}
@@ -112,7 +112,7 @@ function Item({ a, open = false, onAnswer }: { a: Row; open?: boolean; onAnswer:
           <div><dt className="text-slate-500">Website or channel</dt><dd className="break-all"><a href={site} target="_blank" rel="noreferrer nofollow" className="text-blue-600 underline">{a.website}</a></dd></div>
           <div className="sm:col-span-2"><dt className="text-slate-500">How they promote</dt><dd>{a.promotes}</dd></div>
           <div><dt className="text-slate-500">Country</dt><dd>{a.country}</dd></div>
-          <div><dt className="text-slate-500">PayPal</dt><dd>{a.paypal ?? 'not given yet'}</dd></div>
+          <div><dt className="text-slate-500">Payout email</dt><dd>{a.payout_email ?? 'not given yet'}</dd></div>
           <div><dt className="text-slate-500">Applied, terms of</dt><dd>{a.created_at.slice(0, 10)}, {a.terms_version}</dd></div>
           <div><dt className="text-slate-500">Pages last looked at</dt><dd>{a.checked_at?.slice(0, 10) ?? 'never'}</dd></div>
           {a.why && a.status !== 'applied' && <div><dt className="text-slate-500">Not on the payment list</dt><dd>{a.why}</dd></div>}
@@ -133,10 +133,10 @@ function Item({ a, open = false, onAnswer }: { a: Row; open?: boolean; onAnswer:
             <button type="submit" disabled={busy} className={BUTTON}>Save</button>
           </form>
         )}
-        {a.status !== 'applied' && a.paypal && (
+        {a.status !== 'applied' && a.payout_email && (
           <form className="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4" onSubmit={(e) => { e.preventDefault(); void act('paid', { cents: Math.round(Number(pay.amount) * 100), reference: pay.reference, sure: pay.sure }); }}>
             <label className="space-y-1"><span className="block text-slate-500">You sent, $</span><input required className={`${INPUT} w-28`} inputMode="decimal" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></label>
-            <label className="space-y-1 flex-1 min-w-52"><span className="block text-slate-500">PayPal transaction ID</span><input required className={`${INPUT} w-full font-mono`} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} /></label>
+            <label className="space-y-1 flex-1 min-w-52"><span className="block text-slate-500">Transfer number (Wise or bank)</span><input required className={`${INPUT} w-full font-mono`} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} /></label>
             <label className="flex items-center gap-2 py-2"><input type="checkbox" checked={pay.sure} onChange={(e) => setPay({ ...pay, sure: e.target.checked })} /> also if it is more than is ready</label>
             <button type="submit" disabled={busy} className={BUTTON}>Write down the payout</button>
           </form>
@@ -154,7 +154,7 @@ function Item({ a, open = false, onAnswer }: { a: Row; open?: boolean; onAnswer:
   );
 }
 
-/** Takes a payout off the list: PayPal sent the money back, or it was written down by mistake. */
+/** Takes a payout off the list: the transfer came back, or it was written down by mistake. */
 export function UndoPayout({ id, reference }: { id: string; reference: string }) {
   const [step, setStep] = useState<'' | 'sure' | 'busy'>('');
   const [answer, setAnswer] = useState('');

@@ -10,12 +10,12 @@ import JsonLd from '@/components/JsonLd';
 
 export const runtime = 'edge';
 
-const { oncePercent, monthlyPercent, monthlyPayments, cookieDays, holdDays, paypalHoldDays } = AFFILIATE;
+const { oncePercent, monthlyPercent, monthlyPayments, cookieDays, holdDays, payoutHoldDays } = AFFILIATE;
 const least = formatPrice(AFFILIATE.minPayoutCents);
 
 export const metadata: Metadata = pageMetadata({
   title: 'VIN Check Affiliate Program',
-  description: `Earn ${oncePercent}% of report packs and ${monthlyPercent}% of monthly plans you refer to CarVinLookup. ${cookieDays}-day tracking, paid monthly by PayPal from ${least}.`,
+  description: `Earn ${oncePercent}% of report packs and ${monthlyPercent}% of monthly plans you refer to CarVinLookup. ${cookieDays}-day tracking, paid monthly by bank transfer from ${least}.`,
   path: '/affiliates',
 });
 
@@ -23,7 +23,7 @@ const STEPS = [
   { title: 'Apply', text: 'Sign in with a link we email you, and tell us where you would mention us. We read every application ourselves.' },
   { title: 'Share your link', text: 'Add your link name to any page of ours. Your dashboard has a link builder, texts and banners.' },
   { title: 'See what you earn', text: `Clicks, payments and commissions show up in your dashboard. Each commission waits ${holdDays} days, then it can be paid.` },
-  { title: 'Get paid', text: `Once a month, by PayPal, when at least ${least} is ready. Less stays yours and waits for the next month.` },
+  { title: 'Get paid', text: `Once a month, by bank transfer, when at least ${least} is ready. Less stays yours and waits for the next month.` },
 ];
 
 const NOT_COUNTED = [
@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'When and how do you pay?',
-    a: `Once a month by PayPal, when at least ${least} is ready. After you change your PayPal address we wait ${paypalHoldDays} days, to protect you. Before your first payout we may ask you for a tax form.`,
+    a: `Once a month by bank transfer, when at least ${least} is ready. Wise or Mercury emails you and asks for your bank details on its own secure page. Our site never stores them. After you change your payout email we wait ${payoutHoldDays} days, to protect you. Before your first payout we may ask you for a tax form.`,
   },
   {
     q: 'Does it cost anything to join?',

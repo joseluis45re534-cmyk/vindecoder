@@ -8,7 +8,7 @@ import { SRC } from '@/lib/sources';
 
 export const runtime = 'edge';
 
-const { oncePercent, monthlyPercent, monthlyPayments, cookieDays, holdDays, paypalHoldDays, terms } = AFFILIATE;
+const { oncePercent, monthlyPercent, monthlyPayments, cookieDays, holdDays, payoutHoldDays, terms } = AFFILIATE;
 const least = formatPrice(AFFILIATE.minPayoutCents);
 
 export const metadata: Metadata = pageMetadata({
@@ -64,9 +64,13 @@ export default function AffiliateTermsPage() {
         <h2>Payouts</h2>
         <ul>
           <li>A commission can be paid {holdDays} days after the payment it belongs to, because buyers can return unused reports for {REFUND_DAYS} days.</li>
-          <li>We pay once a month by PayPal, when at least {least} is ready. Less stays yours and waits for the next month.</li>
-          <li>We pay to the PayPal address in your dashboard. After a change of that address we wait {paypalHoldDays} days.</li>
-          <li>We pay PayPal&apos;s fee for sending. PayPal may charge you for receiving or converting money.</li>
+          <li>We pay once a month by bank transfer, when at least {least} is ready. Less stays yours and waits for the next month.</li>
+          <li>
+            Wise or Mercury, the services we send money with, email you at the payout email in your dashboard and ask for your bank details on their own
+            secure page. Our site never stores them. After you change that email we wait {payoutHoldDays} days.
+          </li>
+          <li>When a transfer comes back, for example because the bank details weren&apos;t entered in time, the amount returns to your balance and we pay it again.</li>
+          <li>We pay the fee for sending. Your bank, or a bank in between, may charge you for receiving or converting money.</li>
           <li>
             Taxes on your commissions are yours to pay. We may ask you for a tax form before a payout, and we may have to report payments to a tax
             authority.
@@ -127,7 +131,7 @@ export default function AffiliateTermsPage() {
 
         <h2>Your data</h2>
         <p>
-          We keep what you tell us when you apply, your PayPal address, your clicks as daily totals, your commissions and your payouts, to run the program
+          We keep what you tell us when you apply, your payout email, your clicks as daily totals, your commissions and your payouts, to run the program
           and to pay you. Our <Link href="/privacy">Privacy Policy</Link> says more.
         </p>
 
