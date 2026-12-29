@@ -8,7 +8,7 @@
 import { desc, eq, sql } from 'drizzle-orm';
 import { getDb, type Env } from '@/db';
 import { affiliateCommissions, affiliateCorrections, affiliateDays, affiliatePayouts, affiliates } from '@/db/schema';
-import { AFFILIATE, isPayoutMethod, payoutMethodName } from '@/lib/affiliate-terms';
+import { AFFILIATE, isPayoutMethod, leastFor, payoutMethodName } from '@/lib/affiliate-terms';
 import { cleanRef } from '@/lib/affiliates';
 import { siteUrl } from '@/lib/cf';
 import { getSender, sendMail } from '@/lib/mail';
@@ -114,7 +114,8 @@ export async function totalsOf(env: Partial<Env>, id: string): Promise<Totals> {
  *  the terms promise it for the end of a partnership. */
 export function notDue(a: Affiliate, ready: number): string | null {
     if (ready <= 0) return 'nothing ready';
-    if (ready < AFFILIATE.minPayoutCents && a.status !== 'paused') return `less than ${formatPrice(AFFILIATE.minPayoutCents)}`;
+    const least = leastFor(a.payout_method);
+    if (ready < least && a.status !== 'paused') return `less than ${formatPrice(least)}`;
     if (!a.payout_email) return 'no payout email';
     if (!isPayoutMethod(a.payout_method)) return 'no way to pay chosen';
     const until = a.payout_changed_at ? Date.parse(`${a.payout_changed_at.replace(' ', 'T')}Z`) + AFFILIATE.payoutHoldDays * 86_400_000 : 0;

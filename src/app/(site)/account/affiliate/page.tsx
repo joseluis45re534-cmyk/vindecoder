@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { affiliateOf, dashboardOf, notDue, type Affiliate } from '@/lib/affiliate-program';
 import { BANNERS, DISCLOSURES, DONT_SAY, DO_SAY, TEXTS } from '@/lib/affiliate-kit';
-import { AFFILIATE } from '@/lib/affiliate-terms';
+import { AFFILIATE, leastFor } from '@/lib/affiliate-terms';
 import { getEnv } from '@/lib/cf';
 import { formatPrice, getPlan, planName } from '@/lib/pricing';
 import { shortError } from '@/lib/short-error';
@@ -111,8 +111,8 @@ function Dashboard({ me, data, range }: { me: Affiliate; data: Awaited<ReturnTyp
             value: formatPrice(all.ready),
             note: all.ready < 0
                 ? 'More was taken back than has come in since, for example a refund after we paid you. Your next commissions make up for it.'
-                : all.ready === 0 || (all.ready < AFFILIATE.minPayoutCents && me.status !== 'paused')
-                    ? `We pay from ${formatPrice(AFFILIATE.minPayoutCents)}.`
+                : all.ready === 0 || (all.ready < leastFor(me.payout_method) && me.status !== 'paused')
+                    ? `We pay from ${formatPrice(leastFor(me.payout_method))}${me.payout_method === 'swift' ? ' by SWIFT' : ''}.`
                     : !me.payout_email || !me.payout_method ? 'Choose below how we pay you.' : notDue(me, all.ready) ? `You changed your payout email: we wait ${AFFILIATE.payoutHoldDays} days.` : 'Part of our next monthly payment run.',
         },
         { label: 'Paid so far', value: formatPrice(all.paid), note: payouts[0] ? `Last on ${date(payouts[0].at)}.` : 'No payouts yet.' },

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AFFILIATE, commissionOn, PAYOUT_WAYS } from '@/lib/affiliate-terms';
+import { AFFILIATE, commissionOn, PAYOUT_FROM, PAYOUT_WAYS } from '@/lib/affiliate-terms';
 import { formatPrice, PLANS, planName, REFUND_DAYS } from '@/lib/pricing';
 import { pageMetadata } from '@/lib/seo';
 import { SITE_URL, SUPPORT_EMAIL } from '@/lib/site';
@@ -23,7 +23,7 @@ const STEPS = [
   { title: 'Apply', text: 'Sign in with a link we email you, and tell us where you would mention us. We read every application ourselves.' },
   { title: 'Share your link', text: 'Add your link name to any page of ours. Your dashboard has a link builder, texts and banners.' },
   { title: 'See what you earn', text: `Clicks, payments and commissions show up in your dashboard. Each commission waits ${holdDays} days, then it can be paid.` },
-  { title: 'Get paid', text: `Once a month, by ${PAYOUT_WAYS}, when at least ${least} is ready. Less stays yours and waits for the next month.` },
+  { title: 'Get paid', text: `Once a month, by ${PAYOUT_WAYS}, when at least ${PAYOUT_FROM} is ready. Less stays yours and waits for the next month.` },
 ];
 
 const NOT_COUNTED = [
@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'When and how do you pay?',
-    a: `Once a month, when at least ${least} is ready, by ${PAYOUT_WAYS}. You choose one in your dashboard and give us an email address for payouts, never your bank details: you enter those on the secure page of the service we pay with. After you change your payout email we wait ${payoutHoldDays} days, to protect you. Before your first payout we may ask you for a tax form.`,
+    a: `Once a month, when at least ${PAYOUT_FROM} is ready, by ${PAYOUT_WAYS}. You choose one in your dashboard and give us an email address for payouts, never your bank details: you enter those on the secure page of the service we pay with. After you change your payout email we wait ${payoutHoldDays} days, to protect you. Before your first payout we may ask you for a tax form.`,
   },
   {
     q: 'Does it cost anything to join?',

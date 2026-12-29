@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { PAYOUT_METHODS, PAYOUT_NOTE } from '@/lib/affiliate-terms';
+import { leastFor, PAYOUT_METHODS, PAYOUT_NOTE } from '@/lib/affiliate-terms';
+import { formatPrice } from '@/lib/pricing';
 
 export const FIELD =
     'w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary';
@@ -14,7 +15,7 @@ export function MethodSelect(props: React.SelectHTMLAttributes<HTMLSelectElement
     return (
         <select className={FIELD} {...props}>
             <option value="">Choose one</option>
-            {Object.entries(PAYOUT_METHODS).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+            {Object.entries(PAYOUT_METHODS).map(([key, name]) => <option key={key} value={key}>{name}{key === 'swift' && `, from ${formatPrice(leastFor(key))}`}</option>)}
         </select>
     );
 }

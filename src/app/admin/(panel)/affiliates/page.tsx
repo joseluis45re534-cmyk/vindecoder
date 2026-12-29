@@ -1,6 +1,6 @@
 import { requireAdminPage } from '@/lib/admin-page';
 import { allAffiliates, notDue } from '@/lib/affiliate-program';
-import { AFFILIATE } from '@/lib/affiliate-terms';
+import { AFFILIATE, PAYOUT_FROM } from '@/lib/affiliate-terms';
 import { getEnv } from '@/lib/cf';
 import { formatPrice } from '@/lib/pricing';
 import { shortError } from '@/lib/short-error';
@@ -23,7 +23,7 @@ export default async function AffiliatesPage() {
         <h2 className="text-2xl font-extrabold text-slate-900">Affiliates</h2>
         <p className="text-sm text-slate-500 mt-0.5">
           Usual rates: {AFFILIATE.oncePercent}% of packs paid once, {AFFILIATE.monthlyPercent}% of monthly plans for {AFFILIATE.monthlyPayments} payments.
-          You promised a payout once a month from {formatPrice(AFFILIATE.minPayoutCents)}. You send the money yourself, the way each of them chose.
+          You promised a payout once a month from {PAYOUT_FROM}. You send the money yourself, the way each of them chose.
         </p>
       </div>
       {!data ? (

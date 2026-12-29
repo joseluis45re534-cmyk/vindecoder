@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AFFILIATE, PAYOUT_WAYS } from '@/lib/affiliate-terms';
-import { formatPrice, REFUND_DAYS } from '@/lib/pricing';
+import { AFFILIATE, PAYOUT_FROM, PAYOUT_WAYS } from '@/lib/affiliate-terms';
+import { REFUND_DAYS } from '@/lib/pricing';
 import { NOINDEX_FOLLOW, pageMetadata } from '@/lib/seo';
 import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 import { SRC } from '@/lib/sources';
@@ -9,7 +9,6 @@ import { SRC } from '@/lib/sources';
 export const runtime = 'edge';
 
 const { oncePercent, monthlyPercent, monthlyPayments, cookieDays, holdDays, payoutHoldDays, terms } = AFFILIATE;
-const least = formatPrice(AFFILIATE.minPayoutCents);
 
 export const metadata: Metadata = pageMetadata({
   title: 'Affiliate Terms',
@@ -64,7 +63,7 @@ export default function AffiliateTermsPage() {
         <h2>Payouts</h2>
         <ul>
           <li>A commission can be paid {holdDays} days after the payment it belongs to, because buyers can return unused reports for {REFUND_DAYS} days.</li>
-          <li>We pay once a month, when at least {least} is ready. Less stays yours and waits for the next month.</li>
+          <li>We pay once a month, when at least {PAYOUT_FROM} is ready. Less stays yours and waits for the next month.</li>
           <li>
             We pay by {PAYOUT_WAYS}. You choose one in your dashboard. Not every way works in every country: if yours doesn&apos;t, we agree on another one
             with you.
@@ -121,7 +120,7 @@ export default function AffiliateTermsPage() {
           <li>We can pause your links at once when we see something these terms don&apos;t allow, or signs of fraud. We tell you why if you ask.</li>
           <li>While your links are paused, and after the end, new payments don&apos;t earn a commission, also not later on. That includes later payments of monthly plans you brought.</li>
           <li>
-            What you earned before stays yours. During a pause and after the end we pay it once it is ready, also when it is less than {least}. The
+            What you earned before stays yours. During a pause and after the end we pay it once it is ready, also when it is less than the usual minimum. The
             exception is a sale that came about in a way these terms forbid: it earns nothing. We can hold a payout while we check that, and tell you when
             we do. A correction of your balance is in your dashboard with its reason.
           </li>
