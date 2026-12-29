@@ -1,6 +1,6 @@
 
 import { sql } from 'drizzle-orm';
-import { sqliteTable, text, integer, real, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, index, primaryKey } from 'drizzle-orm/sqlite-core';
 
 /** Generated vehicle history reports. */
 export const reports = sqliteTable('reports', {
@@ -70,6 +70,87 @@ export const reportPacks = sqliteTable('report_packs', {
     created_at: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (t) => ({
     reportPacksEmailIdx: index('report_packs_email_idx').on(t.email),
+}));
+
+/** People who send us buyers and earn a commission. See src/lib/affiliates.ts. */
+export const affiliates = sqliteTable('affiliates', {
+    id: text('id').primaryKey(),
+    email: text('email').notNull().unique(), // the account they sign in with
+    code: text('code').notNull().unique(), //   ?ref=<code>, lower case
+    name: text('name'),
+    // Only an approved one gets clicks counted and commissions, for renewals too.
+    status: text('status', { enum: ['applied', 'approved', 'paused', 'declined'] }).notNull().default('applied'),
+    // Rates of their own; null means the usual ones (src/lib/affiliate-terms.ts).
+    once_percent: integer('once_percent'),
+    monthly_percent: integer('monthly_percent'),
+    // What they told us when they applied, and the terms they agreed to (their date) then.
+    website: text('website'),
+    promotes: text('promotes'),
+    country: text('country'),
+    terms_version: text('terms_version'),
+    // Where their money goes. After a change nothing is due for some days, in case it wasn't them.
+    paypal: text('paypal'),
+    paypal_changed_at: text('paypal_changed_at'),
+    // Ours: we have their tax form (never the form or its numbers), when somebody last looked at what
+    // they publish about us, and notes. Only the admin panel shows these three.
+    tax_form_at: text('tax_form_at'),
+    checked_at: text('checked_at'),
+    note: text('note'),
+    created_at: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+/** What we paid an affiliate: written down by an admin after sending the money. */
+export const affiliatePayouts = sqliteTable('affiliate_payouts', {
+    reference: text('reference').primaryKey(), // PayPal's transaction ID, so no payment is written down twice
+    affiliate_id: text('affiliate_id').notNull(),
+    cents: integer('cents').notNull(),
+    paid_to: text('paid_to').notNull(),
+    created_at: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (t) => ({
+    affiliatePayoutsIdx: index('affiliate_payouts_affiliate_idx').on(t.affiliate_id),
+}));
+
+/** A change of an affiliate's balance by hand, with the reason they see: a sale we missed, or one that
+ *  broke the terms. */
+export const affiliateCorrections = sqliteTable('affiliate_corrections', {
+    id: text('id').primaryKey(),
+    affiliate_id: text('affiliate_id').notNull(),
+    cents: integer('cents').notNull(), // below zero takes away
+    reason: text('reason').notNull(),
+    created_at: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (t) => ({
+    affiliateCorrectionsIdx: index('affiliate_corrections_affiliate_idx').on(t.affiliate_id),
+}));
+
+/** Clicks and checkouts of an affiliate, added up per day and campaign: nothing about visitors. */
+export const affiliateDays = sqliteTable('affiliate_days', {
+    affiliate_id: text('affiliate_id').notNull(),
+    day: text('day').notNull(), // YYYY-MM-DD, UTC
+    sub: text('sub').notNull().default(''), // the campaign in the link, '' for none
+    clicks: integer('clicks').notNull().default(0),
+    checkouts: integer('checkouts').notNull().default(0),
+}, (t) => ({
+    pk: primaryKey({ columns: [t.affiliate_id, t.day, t.sub] }),
+}));
+
+/** What an affiliate earned: one row per payment of a buyer they sent. They are owed cents -
+ *  back_cents. commissionFor() fills the columns in this order: add new ones there too. */
+export const affiliateCommissions = sqliteTable('affiliate_commissions', {
+    // Like report_packs.id. A Checkout session id opens the buyer's report: never show it to an affiliate.
+    id: text('id').primaryKey(),
+    affiliate_id: text('affiliate_id').notNull(),
+    plan_id: text('plan_id').notNull(),
+    amount_cents: integer('amount_cents').notNull(), // what the buyer paid
+    percent: integer('percent').notNull(),
+    cents: integer('cents').notNull(),
+    back_cents: integer('back_cents').notNull().default(0), // taken back by a refund or a dispute
+    sub: text('sub').notNull().default(''),
+    subscription: text('subscription'), // Stripe's, for a monthly plan
+    payable_at: text('payable_at').notNull(),
+    created_at: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (t) => ({
+    affiliateIdx: index('affiliate_commissions_affiliate_idx').on(t.affiliate_id),
+    subscriptionIdx: index('affiliate_commissions_subscription_idx').on(t.subscription),
 }));
 
 /** ClearVin reports bought for customers: one row per purchase, so each purchase is

@@ -1,3 +1,4 @@
+import { AFFILIATE } from '@/lib/affiliate-terms';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
@@ -6,7 +7,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-26';
+const UPDATED = '2026-12-29';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Cookie Policy',
@@ -38,6 +39,11 @@ export default function CookiePage() {
           <li>
             <strong>Your cookie choice.</strong> Our cookie banner (shown while Google measurement is on) remembers whether
             you accepted or declined optional cookies in a <code>cvl_consent</code> cookie, for one year.
+          </li>
+          <li>
+            <strong>Partner links.</strong> If you come to us through the link of an affiliate partner, a{' '}
+            <code>cvl_ref</code> cookie remembers which partner sent you, for {AFFILIATE.cookieDays} days, so that we can pay
+            them a commission if you buy. It says nothing about you. If you decline cookies in our banner, it is deleted.
           </li>
           <li>
             <strong>Local storage.</strong> Our support chat widget stores anonymous visitor and conversation IDs so your

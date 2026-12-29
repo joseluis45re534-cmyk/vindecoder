@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import Stripe from 'stripe';
 import { FileText, Car, ArrowRight, CheckCircle2, CreditCard, Clock } from 'lucide-react';
+import { affiliateOf } from '@/lib/affiliate-program';
 import { getEnv } from '@/lib/cf';
 import { getPaymentConfig } from '@/lib/settings';
 import { shortError } from '@/lib/short-error';
@@ -76,7 +77,11 @@ export default async function AccountPage() {
         console.error('[account] subscriptions failed to load:', shortError(err));
     }
     const { subscriptions: subs, complete } = billing;
-    const [reports, left] = await Promise.all([listReportsForEmail(env, email), reportsLeft(env, email)]);
+    const [reports, left, affiliate] = await Promise.all([
+        listReportsForEmail(env, email),
+        reportsLeft(env, email),
+        affiliateOf(env, email).catch(() => null), // only shows a link
+    ]);
 
     const memberSince = user.created_at ? new Date(user.created_at) : null;
     const vehicleName = (vin: string) => {
@@ -255,6 +260,11 @@ export default async function AccountPage() {
                                     </div>
                                 )}
                             </dl>
+                            {affiliate && (
+                                <Link href="/account/affiliate" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline mt-4">
+                                    Affiliate dashboard <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                                </Link>
+                            )}
                         </section>
                     </aside>
                 </div>

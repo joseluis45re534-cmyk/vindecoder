@@ -8,12 +8,15 @@
 // Every step is one SQL statement or one batch, so two requests at the same moment can't spend a
 // report twice, and Stripe repeating an event changes nothing.
 
-import type Stripe from 'stripe';
-import { eq, inArray, sql, type SQL } from 'drizzle-orm';
+import Stripe from 'stripe';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { getDb, type Env } from '@/db';
-import { orders, reportPacks } from '@/db/schema';
+import { affiliateCommissions, orders, reportPacks } from '@/db/schema';
 import { emailOwnsReport, recordPaidOrder } from '@/lib/account';
+import { anyAffiliate, commissionFor } from '@/lib/affiliates';
 import { getPlan, PLANS, type Plan } from '@/lib/pricing';
+import { getPaymentConfig } from '@/lib/settings';
+import { shortError } from '@/lib/short-error';
 
 const db = (env: Partial<Env>) => (env.DB ? getDb(env as Env) : null);
 const norm = (email: string) => email.trim().toLowerCase();
@@ -94,7 +97,6 @@ export async function recordCheckout(env: Partial<Env>, session: Stripe.Checkout
     }
     const me = norm(email);
     await d.batch([
-        addPack(d, session.id, me, plan, amount),
         d
             .insert(orders)
             .values({
@@ -104,10 +106,13 @@ export async function recordCheckout(env: Partial<Env>, session: Stripe.Checkout
                 pack_id: sql`CASE WHEN EXISTS (SELECT 1 FROM orders o WHERE o.email = ${me} AND o.report_id = ${vin} AND o.status = 'paid') THEN NULL ELSE ${session.id} END`,
             })
             .onConflictDoNothing(),
+        ...commissionFor(d, { id: session.id, metadata: session.metadata, plan, amountCents: amount, currency: session.currency, subscription: idOf(session.subscription) }),
+        addPack(d, session.id, me, plan, amount),
     ]);
 }
 
 type Db = ReturnType<typeof getDb>;
+const idOf = (x?: string | { id: string } | null) => (typeof x === 'string' ? x : x?.id);
 const addPack = (d: Db, id: string, email: string, plan: Plan, amount: number) =>
     d.insert(reportPacks).values({ id, email, plan_id: plan.id, reports: plan.reports, amount_cents: amount }).onConflictDoNothing();
 
@@ -120,12 +125,16 @@ export async function recordRenewal(env: Partial<Env>, invoice: Stripe.Invoice):
     if (invoice.billing_reason !== 'subscription_cycle' || invoice.status !== 'paid' || !invoice.id || !plan?.monthly || !about?.email || !d) return false;
     const me = norm(about.email);
     await d.batch([
-        addPack(d, invoice.id, me, plan, invoice.amount_paid),
         // The payment, for the list of payments in the admin panel. It opens no vehicle.
         d
             .insert(orders)
             .values({ id: invoice.id, provider_ref: invoice.id, email: me, plan_id: plan.id, provider: 'stripe', amount_cents: invoice.amount_paid, status: 'paid' })
             .onConflictDoNothing(),
+        ...commissionFor(d, {
+            id: invoice.id, metadata: about, plan, amountCents: invoice.amount_paid, currency: invoice.currency,
+            subscription: idOf(invoice.parent?.subscription_details?.subscription),
+        }),
+        addPack(d, invoice.id, me, plan, invoice.amount_paid),
     ]);
     return true;
 }
@@ -170,28 +179,72 @@ export async function catchUpCheckouts(env: Partial<Env>, stripe: Stripe, email:
     for (const session of paid) if (missing.has(session.id)) await recordCheckout(env, session);
 }
 
-/** A refund takes back as many reports of its pack as it pays for, used ones last. Vehicles that
- *  were opened stay open. `charge.amount_refunded` is the total so far, so repeats are harmless. */
+/** How many missed payments one run adds: D1's Free plan allows 50 queries per request. */
+const MISSED_PER_RUN = 5;
+
+/** Adds the payments of buyers whom an affiliate sent, when Stripe's message about them never got
+ *  here. A buyer gets a missed payment as soon as they come back; an affiliate would simply not be
+ *  paid. Runs every hour (/api/cron/blog). Answers how many it added, and never throws. */
+export async function catchUpAffiliateSales(env: Partial<Env>): Promise<{ added: number; error?: string }> {
+    let added = 0;
+    try {
+        const d = db(env);
+        if (!d || !(await anyAffiliate(d))) return { added };
+        const { stripeSecret } = await getPaymentConfig(env);
+        if (!stripeSecret) return { added };
+        const stripe = new Stripe(stripeSecret, { httpClient: Stripe.createFetchHttpClient(), timeout: 8_000, maxNetworkRetries: 0 });
+        const since = (days: number) => ({ gte: Math.floor(Date.now() / 1000) - days * 86_400 });
+        const [sessions, invoices] = await Promise.all([
+            stripe.checkout.sessions.list({ status: 'complete', created: since(3), limit: 100 }),
+            // Stripe tries a card again for weeks before a renewal is paid.
+            stripe.invoices.list({ status: 'paid', created: since(35), limit: 100 }),
+        ]);
+        const bought = sessions.data.filter((s) => s.metadata?.affiliate && getPlan(s.metadata.planId) && s.payment_status !== 'unpaid');
+        const renewed = invoices.data.filter((i) => i.billing_reason === 'subscription_cycle' && i.parent?.subscription_details?.metadata?.affiliate);
+        const missing = await withoutPack(d, [...bought, ...renewed].slice(0, 90).map((x) => x.id ?? ''));
+        for (const s of bought.filter((x) => missing.has(x.id)).slice(0, MISSED_PER_RUN)) {
+            await recordCheckout(env, s);
+            added++;
+        }
+        for (const i of renewed.filter((x) => missing.has(x.id ?? '')).slice(0, MISSED_PER_RUN - added)) if (await recordRenewal(env, i)) added++;
+        if (added) console.warn(`Added ${added} payment(s) that Stripe's webhook never brought here. Check the webhook's events in Stripe.`);
+        return { added };
+    } catch (err) {
+        console.error('Missed affiliate sales could not be checked:', shortError(err));
+        return { added, error: shortError(err) };
+    }
+}
+
+/** A refund takes back as many reports of its pack as it pays for, used ones last, and the same
+ *  share of an affiliate's commission. Vehicles that were opened stay open. `charge.amount_refunded`
+ *  is the total so far, so repeats are harmless. */
 export async function takeBackRefunded(env: Partial<Env>, stripe: Stripe, charge: Stripe.Charge): Promise<void> {
     if (!charge.amount_refunded) return;
-    const back = reportsFor(charge);
-    // An older event that arrives late must not give reports back.
-    await setRefunded(env, stripe, charge.payment_intent, sql`max(refunded, ${back})`);
+    // An older event that arrives late must not give anything back.
+    await setRefunded(env, stripe, charge.payment_intent, refundedShare(charge), true);
 }
 
 /** The bank took a disputed payment back (or, `returned`, gave it to us again): the pack's unused
- *  reports go with the money. */
+ *  reports go, and the part of the commission that was disputed. */
 export async function takeBackDisputed(env: Partial<Env>, stripe: Stripe, dispute: Stripe.Dispute, returned = false): Promise<void> {
-    if (!returned) return setRefunded(env, stripe, dispute.payment_intent, sql`reports`);
     const charge = typeof dispute.charge === 'string' ? await stripe.charges.retrieve(dispute.charge) : dispute.charge;
-    await setRefunded(env, stripe, dispute.payment_intent, reportsFor(charge));
+    if (!returned) {
+        // When the buyer paid in another currency, Stripe converts a dispute at the rate of that day:
+        // a whole payment came as 96% of it (test mode, 29 Dec 2026).
+        const disputed = dispute.currency === charge.currency ? dispute.amount / charge.amount : 1;
+        const ofCommission = disputed > 0.9 ? 1 : Math.min(1, refundedShare(charge) + disputed);
+        return setRefunded(env, stripe, dispute.payment_intent, 1, false, ofCommission);
+    }
+    await setRefunded(env, stripe, dispute.payment_intent, refundedShare(charge));
 }
 
-const reportsFor = (charge: Stripe.Charge) => sql`min(reports, CAST(round(reports * ${charge.amount_refunded / charge.amount}) AS INTEGER))`;
+const refundedShare = (charge: Stripe.Charge) => Math.min(1, charge.amount_refunded / charge.amount);
 
-async function setRefunded(env: Partial<Env>, stripe: Stripe, intent: string | Stripe.PaymentIntent | null, refunded: SQL): Promise<void> {
+/** `share` of the payment went back, 0 to 1. `onlyMore` leaves a larger share from before as it is.
+ *  `ofCommission` is the share an affiliate loses, when that is another one. */
+async function setRefunded(env: Partial<Env>, stripe: Stripe, intent: string | Stripe.PaymentIntent | null, share: number, onlyMore = false, ofCommission = share): Promise<void> {
     const d = db(env);
-    const paidBy = typeof intent === 'string' ? intent : intent?.id;
+    const paidBy = idOf(intent);
     if (!d || !paidBy) return;
     const { session, invoice } = await paymentOf(stripe, paidBy);
     // First the pack itself, in case its own event hasn't got here: added later, it would come
@@ -199,7 +252,15 @@ async function setRefunded(env: Partial<Env>, stripe: Stripe, intent: string | S
     if (session && getPlan(session.metadata?.planId) && session.payment_status !== 'unpaid') await recordCheckout(env, session);
     if (invoice) await recordRenewal(env, invoice);
     const id = session?.id ?? invoice?.id;
-    if (id) await d.update(reportPacks).set({ refunded }).where(eq(reportPacks.id, id));
+    if (!id) return;
+    const back = (of: string, before: string, part: number) => {
+        const now = sql`CAST(round(${sql.raw(of)} * ${part}) AS INTEGER)`;
+        return onlyMore ? sql`max(${sql.raw(before)}, ${now})` : now;
+    };
+    await d.batch([
+        d.update(reportPacks).set({ refunded: back('reports', 'refunded', share) }).where(eq(reportPacks.id, id)),
+        d.update(affiliateCommissions).set({ back_cents: back('cents', 'back_cents', ofCommission) }).where(eq(affiliateCommissions.id, id)),
+    ]);
 }
 
 /** What a payment was for: its checkout, or its invoice when it was a renewal. */

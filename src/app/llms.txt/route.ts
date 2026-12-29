@@ -1,5 +1,6 @@
 import { SITE_URL } from '@/lib/site';
 import { PACK_NOTE, PLANS, REFUND_DAYS, formatPrice, perReport, planName, reportPriceLine } from '@/lib/pricing';
+import { AFFILIATE } from '@/lib/affiliate-terms';
 import { BRANDS } from '@/lib/brands';
 import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
@@ -83,6 +84,7 @@ ${posts.length ? `- Blog (buying guides): ${SITE_URL}/blog\n` : ''}- How-to guid
 - Window sticker guide (VIN-based sticker lookup launching soon): ${SITE_URL}/window-sticker
 - Salvage auction guide: ${SITE_URL}/auctions
 - Compare providers: ${SITE_URL}/compare
+- Affiliate program (${AFFILIATE.oncePercent}% of packs paid once, ${AFFILIATE.monthlyPercent}% of monthly plans for up to ${AFFILIATE.monthlyPayments} payments): ${SITE_URL}/affiliates
 
 ## Popular brand VIN checks
 

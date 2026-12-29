@@ -95,4 +95,7 @@ export const SRC = {
   orBuySell: { label: 'Oregon DMV — buying or selling a vehicle', href: 'https://www.oregon.gov/odot/dmv/pages/vehicle/buysell.aspx' },
   uccLien: { label: 'UCC § 9-315 — a lender\'s claim after the car is sold (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/9/9-315' },
   uccRepairLien: { label: 'UCC § 9-333 — liens for repairs and other services (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/9/9-333' },
+
+  // For /affiliates. Confirmed through the search index 2026-12-29 (ftc.gov blocks bots).
+  ftcEndorsements: { label: "FTC's Endorsement Guides: What People Are Asking", href: 'https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking' },
 } as const;

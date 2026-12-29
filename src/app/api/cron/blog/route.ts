@@ -3,6 +3,7 @@ import { getEnv } from '@/lib/cf';
 import { heartbeat } from '@/lib/blog-runner';
 import { longJson } from '@/lib/long-response';
 import { catchUpOrderEmails } from '@/lib/order-email';
+import { catchUpAffiliateSales } from '@/lib/packs';
 
 export const runtime = 'edge';
 
@@ -13,7 +14,7 @@ export const runtime = 'edge';
 // start a run right now.
 //
 // It is the site's only hourly run, so it first sends the emails of new orders that
-// didn't go out (20 seconds at most).
+// didn't go out (20 seconds at most) and adds affiliates' sales that Stripe's webhook missed.
 export async function POST(request: Request) {
   const env = await getEnv();
 
@@ -25,8 +26,9 @@ export async function POST(request: Request) {
 
   const force = new URL(request.url).searchParams.get('force') === '1';
   return longJson(async () => {
-    const orderEmails = await catchUpOrderEmails(env); // never throws
+    const affiliateSales = await catchUpAffiliateSales(env); // neither of the two throws
+    const orderEmails = await catchUpOrderEmails(env);
     // D1's Free plan allows 50 queries per request: with order emails due, fewer posts get their pictures.
-    return { orderEmails, ...(await heartbeat(env, { force, posts: orderEmails.due ? 2 : undefined })) };
+    return { affiliateSales, orderEmails, ...(await heartbeat(env, { force, posts: orderEmails.due || affiliateSales.added ? 2 : undefined })) };
   });
 }

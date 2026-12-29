@@ -163,6 +163,7 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/about" className="hover:text-white transition-colors">About us</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
+              <li><Link href="/affiliates" className="hover:text-white transition-colors">Affiliate program</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy policy</Link></li>
               <li><Link href="/terms" className="hover:text-white transition-colors">Terms of service</Link></li>
             </ul>

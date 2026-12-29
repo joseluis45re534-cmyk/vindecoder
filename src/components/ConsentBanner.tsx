@@ -23,6 +23,8 @@ function readConsent(): Choice | null {
 function persist(v: Choice) {
   const oneYear = 60 * 60 * 24 * 365;
   document.cookie = `${COOKIE}=${v}; path=/; max-age=${oneYear}; SameSite=Lax`;
+  // An affiliate's link may have set one on arrival (src/lib/affiliates.ts).
+  if (v === 'denied') document.cookie = 'cvl_ref=; path=/; max-age=0; SameSite=Lax';
 }
 
 export default function ConsentBanner() {

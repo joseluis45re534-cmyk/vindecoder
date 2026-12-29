@@ -5,6 +5,7 @@ import { countReports, getPlan, planName } from '@/lib/pricing';
 import { getPaymentConfig } from '@/lib/settings';
 import { whoIsSignedIn } from '@/lib/signed-in';
 import { emailOwnsReport } from '@/lib/account';
+import { countDay, soldBy } from '@/lib/affiliates';
 import { clientIp, ipBucket } from '@/lib/ip';
 import { allowRequestAtomic } from '@/lib/rate-limit';
 import { catchUpCheckouts, catchUpRenewals, reportsLeft } from '@/lib/packs';
@@ -71,8 +72,6 @@ export async function POST(request: Request) {
     const opens = `${base}/report/${vin}?paid=1&plan=${plan.id}&session_id=`;
     const back = `${base}/report/${vin}`; // Stripe's own back link
 
-    const metadata = { planId: plan.id, reportId: vin, email, ...(guest && { guest: '1' }) };
-
     try {
         // Every payment page costs Stripe calls. A counter that fails must not stop a sale.
         if (guest && !(await allowRequestAtomic(env, 'checkout', ipBucket(clientIp(request)), GUEST_CHECKOUTS_PER_HOUR).catch(() => true))) {
@@ -134,6 +133,9 @@ export async function POST(request: Request) {
             }
         }
 
+        // Who sent this buyer, if an affiliate did. Renewals read it from the subscription.
+        const from = await soldBy(env, request, email);
+        const metadata = { planId: plan.id, reportId: vin, email, ...(guest && { guest: '1' }), ...from };
         const session = await stripe.checkout.sessions.create({
             line_items: planLineItems(plan),
             ...buyer,
@@ -148,6 +150,9 @@ export async function POST(request: Request) {
                 : { mode: 'payment', payment_intent_data: { description: `CarVinLookup: ${planName(plan)}`, metadata } }),
         });
 
+        if (from.affiliate) {
+            await countDay(env, from.affiliate, from.campaign ?? '', 'checkouts').catch((err) => console.error('A checkout could not be counted:', shortError(err)));
+        }
         return NextResponse.json({ url: session.url, id: session.id });
     } catch (err) {
         if ((err as { code?: string }).code === 'email_invalid') return badEmail();

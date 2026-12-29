@@ -6,7 +6,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-28';
+const UPDATED = '2026-12-29';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -48,6 +48,14 @@ export default function PrivacyPage() {
             recorded by our own first-party analytics without cookies; Cloudflare Web Analytics also counts page views
             without cookies, and Google Analytics measures visits as described below.
           </li>
+          <li>
+            <strong>Which partner sent you</strong>, if you came through an affiliate partner&apos;s link. We keep it with your
+            purchase to pay the partner a commission. We don&apos;t tell partners who you are or which vehicle you checked.
+          </li>
+          <li>
+            <strong>If you are an affiliate partner</strong>: what you write in your application, your PayPal address, your
+            commissions and your payouts. We use it to run the program, to pay you and to keep our books.
+          </li>
         </ul>
         <h2>How we use it</h2>
         <p>To generate your reports, process payments, provide support, prevent fraud, and improve the service. We do not sell your personal information.</p>
@@ -65,7 +73,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Resend</strong> delivers the order confirmations we send ourselves, so it handles your email address and
             what the email says: the vehicle, its VIN, the link that opens your report, and your payment (amount, date, card
-            type and last four digits, order number and next payment).
+            type and last four digits, order number and next payment). It also delivers our mails to affiliate partners about
+            their application and payouts.
           </li>
           <li><strong>Cloudflare</strong> hosts the site, protects it from abuse, and provides cookieless web analytics.</li>
           <li>
