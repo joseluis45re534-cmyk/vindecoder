@@ -9,6 +9,7 @@ const CHECKOUT_KEY = 'cvl_checkout_'; // + VIN
 const PAYMENT_KEY = 'cvl_payment_'; // + VIN
 const PACK_KEY = 'cvl_pack';
 const PLAN_KEY = 'cvl_plan';
+const EMAILS_KEY = 'cvl_followups';
 
 /** Looks like an email address. Stripe checks it more closely at checkout. */
 export const isEmail = (v: string): boolean => v.length <= 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -38,6 +39,16 @@ export function saveEmail(email: string): void {
     typed = email;
     write(EMAIL_KEY, email);
 }
+
+/** Which text about our emails stood on the preview form when this address was entered there
+ *  (CONSENT_VERSION), '' for none. Another address, typed at the checkout, hasn't agreed to them. */
+export function emailTermsOf(email: string): string {
+    const [version, of] = read(EMAILS_KEY).split(' ');
+    return of && of === email.toLowerCase() ? version : '';
+}
+/** The address that agreed to our emails in this browser. */
+export const agreedEmail = (): string | undefined => read(EMAILS_KEY).split(' ')[1] || undefined;
+export const saveEmailTerms = (version: string, email: string): void => write(EMAILS_KEY, `${version} ${email.toLowerCase()}`);
 
 /** A Stripe Checkout session, and the email it was opened with ('' when another browser opened it). */
 export interface Payment {
@@ -96,7 +107,7 @@ export function forgetVisitor(): void {
     typed = '';
     try {
         for (const key of Object.keys(localStorage)) {
-            if ([EMAIL_KEY, PACK_KEY, PLAN_KEY].includes(key) || key.startsWith(CHECKOUT_KEY) || key.startsWith(PAYMENT_KEY)) localStorage.removeItem(key);
+            if ([EMAIL_KEY, PACK_KEY, PLAN_KEY, EMAILS_KEY].includes(key) || key.startsWith(CHECKOUT_KEY) || key.startsWith(PAYMENT_KEY)) localStorage.removeItem(key);
         }
     } catch {
         /* storage blocked */

@@ -7,7 +7,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-29';
+const UPDATED = '2026-12-30';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Cookie Policy',
@@ -48,11 +48,12 @@ export default function CookiePage() {
           <li>
             <strong>Local storage.</strong> Our support chat widget stores anonymous visitor and conversation IDs so your
             chat continues if you reload the page. When you enter your email for a free vehicle preview, it is saved in
-            local storage so you don&apos;t have to retype it. After a purchase, a short note there records that it was
+            local storage so you don&apos;t have to retype it, together with a note of the text about our emails that stood
+            there. After a purchase, a short note there records that it was
             counted, so reloading the page doesn&apos;t count it again. When you go to checkout, your browser also keeps
             the payment reference and the email you used, so a report you bought opens there again without signing in.
             It also remembers which pack you chose, and that you bought several reports, to remind you of the unused ones.
-            Signing out removes the payment reference, your email and these notes about packs, and clearing your browser&apos;s site data removes all of it.
+            Signing out removes the payment reference, your email and these notes, and clearing your browser&apos;s site data removes all of it.
           </li>
           <li>
             <strong>Analytics.</strong> Our own first-party analytics records individual events — the page, the referring

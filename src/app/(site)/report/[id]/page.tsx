@@ -11,6 +11,7 @@ import { SITE_URL, SITE_NAME } from '@/lib/site';
 import { emailOwnsReport } from '@/lib/account';
 import { reportsLeft } from '@/lib/packs';
 import { getEnv } from '@/lib/cf';
+import { followupSwitches } from '@/lib/followups';
 import { whoIsSignedIn } from '@/lib/signed-in';
 
 export const runtime = 'edge';
@@ -86,16 +87,22 @@ export default async function ReportPage({
   let unused = 0;
   // Somebody is signed in, but we couldn't look up what they own: the checkout then says so.
   let unchecked = false;
+  // Our emails after a preview are on: the email question then says what people agree to.
+  let followups = false;
   try {
     // Sample reports have no email gate, so skip the auth round-trip for them.
     if (!sample) {
+      const env = await getEnv();
       const user = await whoIsSignedIn();
       initialEmail = user?.email;
       unchecked = user === undefined;
       if (initialEmail) {
-        const env = await getEnv();
         owned = await emailOwnsReport(env, initialEmail, id.toUpperCase());
         if (!owned) unused = await reportsLeft(env, initialEmail);
+      } else {
+        // Never worth a long wait: without an answer the form leaves the emails out, and nobody gets any.
+        const off = new Promise<false>((r) => setTimeout(() => r(false), 1500));
+        followups = await Promise.race([followupSwitches(env).then((s) => s.on), off]);
       }
     }
   } catch {
@@ -116,7 +123,7 @@ export default async function ReportPage({
         </ReportView>
       ) : (
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
-          <ReportView id={id} sample={sample} initialEmail={initialEmail} owned={owned} unchecked={unchecked} unused={unused} />
+          <ReportView id={id} sample={sample} initialEmail={initialEmail} owned={owned} unchecked={unchecked} unused={unused} followups={followups} />
         </Suspense>
       )}
     </>

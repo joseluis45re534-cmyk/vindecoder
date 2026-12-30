@@ -1,14 +1,11 @@
 // The text and the look of our order confirmation, as HTML and as plain text. It is also the
 // buyer's written copy of the renewal terms: what was paid, what comes next and how to cancel are
-// always in it.
-//
-// The HTML is what Outlook, Gmail and Apple Mail all understand: tables, 600 px, every style on
-// its element. The <style> blocks only add phones and dark mode, and a mail program may drop them.
-// There are no pictures, because many programs hide them until the reader allows it.
+// always in it. What it looks like comes from mail-layout.ts.
 
 import { easternTime } from '@/lib/eastern-time';
 import { countReports, planName, type Plan } from '@/lib/pricing';
-import { SITE_ADDRESS, SITE_NAME, SUPPORT_EMAIL } from '@/lib/site';
+import { SITE_NAME, SUPPORT_EMAIL } from '@/lib/site';
+import { button, carBox, COMPANY, esc, facts, INK, line, link, mailPage, row, section, text, type } from '@/lib/mail-layout';
 
 /** Times are in ms, amounts in cents. */
 export interface OrderMail {
@@ -43,88 +40,6 @@ function money(cents: number, currency: string): string {
   const amount = NO_CENTS.test(currency) ? String(cents) : /^(bhd|jod|kwd|omr|tnd)$/i.test(currency) ? (cents / 1000).toFixed(3) : (cents / 100).toFixed(2);
   return currency.toLowerCase() === 'usd' ? `$${amount}` : `${amount} ${currency.toUpperCase()}`;
 }
-
-/** One line without invisible characters, for names that come from elsewhere. */
-const line = (s = ''): string => s.replace(/[\p{C}\p{Z}]+/gu, ' ').trim().slice(0, 80);
-
-/** Every value goes through this before it becomes HTML. */
-const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-// ---------- Styles ----------
-
-const SANS = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
-const MONO = 'font-family:Consolas,Menlo,Monaco,monospace;';
-const INK = '#0f172a';
-const GRAY = '#475569';
-const PALE = '#526077';
-const BLUE = '#2563eb';
-
-const type = (size: number, height: number, color: string, weight = 400): string =>
-  `${SANS}font-size:${size}px;line-height:${height}px;font-weight:${weight};color:${color};`;
-
-// Dark mode, by class: once for programs that follow the reader's setting, once for Outlook on the web.
-const DARK = [
-  ['.page', 'background-color:#0b1220'],
-  ['.card', 'background-color:#162032'],
-  ['.box', 'background-color:#0f1829'],
-  ['.edge', 'border-color:#2c3a52'],
-  ['.ink', 'color:#f1f5f9'],
-  ['.gray', 'color:#a9b6ca'],
-  ['.blue', 'color:#93c0ff'],
-];
-const dark = (before = ''): string => DARK.map(([what, style]) => `${before}${what}{${style}!important}`).join('\n');
-
-const STYLES = [
-  `:root{color-scheme:light dark;supported-color-schemes:light dark}
-a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}`,
-  `@media (max-width:600px){
-.around{padding:16px 0 24px!important}
-.card{border-width:0!important;border-radius:0!important}
-.side{padding-left:20px!important;padding-right:20px!important}
-.button{width:100%!important}
-.button a{display:block!important}
-.label,.value{display:block!important;width:auto!important}
-.label{padding-bottom:0!important;border-bottom-width:0!important}
-.value{padding-top:2px!important}
-}`,
-  `@media (prefers-color-scheme:dark){\n${dark()}\n}`,
-  `${dark('[data-ogsc] ')}\n${dark('[data-ogsb] ')}`,
-]
-  .map((css) => `<style>\n${css}\n</style>`)
-  .join('\n');
-
-// ---------- Building blocks ----------
-
-const table = (rows: string, attributes = 'width="100%"'): string =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" border="0" ${attributes}>${rows}</table>`;
-
-/** One row of the page's single column. */
-const row = (padding: string, content: string, style = ''): string =>
-  `<tr><td class="side" style="padding:${padding};${style}">${content}</td></tr>`;
-
-/** A paragraph. The space above it is a margin: Outlook ignores a paragraph's padding. */
-const text = (html: string, { size = 15, top = 0, color = GRAY } = {}): string =>
-  `<p class="gray" style="margin:${top}px 0 0;${type(size, Math.round(size * 1.5), color)}">${html}</p>`;
-
-const link = (href: string, label: string): string =>
-  `<a class="blue" href="${esc(href)}" style="color:${BLUE};text-decoration:underline;">${esc(label)}</a>`;
-
-const section = (title: string, content: string): string =>
-  row('24px 32px 0', `<h2 class="ink" style="margin:0 0 10px;${type(17, 24, INK, 700)}">${title}</h2>${content}`);
-
-/** Label and value next to each other, on a phone below each other. */
-const facts = (list: [string, string][]): string =>
-  table(
-    list
-      .map(([label, value], i) => {
-        const line = `border-bottom:${i < list.length - 1 ? 1 : 0}px solid #e2e8f0;`;
-        return (
-          `<tr><td class="label gray edge" width="140" valign="top" style="padding:9px 12px 9px 0;${line}${type(15, 22, PALE)}">${label}</td>` +
-          `<td class="value ink edge" valign="top" style="padding:9px 0;${line}${type(15, 22, INK, 600)}">${esc(value)}</td></tr>`
-        );
-      })
-      .join(''),
-  );
 
 // ---------- The mail ----------
 
@@ -183,8 +98,6 @@ export function orderMail(o: OrderMail): { subject: string; html: string; text: 
   const help = 'Questions? Reply to this email or write to {support}.';
   const why = `You received this email because this address was used to buy a report on ${line(o.soldOn) || host}.`;
   const test = 'This is a test from the admin panel. Nobody ordered anything.';
-  const a = SITE_ADDRESS;
-  const company = [SITE_NAME, a.line1, a.line2, a.city, `${a.region} ${a.postalCode}`, a.country].filter(Boolean).join(', ');
   const pages = [
     ['Terms', `${site}/terms`],
     ['Privacy', `${site}/privacy`],
@@ -204,7 +117,7 @@ export function orderMail(o: OrderMail): { subject: string; html: string; text: 
     renews && `HOW TO CANCEL\n${cancel.join('\n')}`,
     help,
     pages.map((p) => p.join(': ')).join('\n'),
-    `${why}\n${company}`,
+    `${why}\n${COMPANY}`,
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -224,67 +137,20 @@ export function orderMail(o: OrderMail): { subject: string; html: string; text: 
       `<h1 class="ink" style="margin:0 0 10px;${type(26, 32, INK, 800)}">Your vehicle history report</h1>` +
         text('Thank you for your order. Your report opens with this button, now or later, on any device.'),
     ),
-    row(
-      '20px 32px 0',
-      table(
-        '<tr><td class="box" bgcolor="#f1f5f9" style="padding:18px 20px;background-color:#f1f5f9;border-radius:12px;">' +
-          (vehicle && `<p class="ink" style="margin:0 0 4px;${type(19, 26, INK, 700)}">${esc(vehicle)}</p>`) +
-          text(`VIN <span class="ink" style="${MONO}font-size:15px;color:${INK};">${esc(vin)}</span>`, { size: 14 }) +
-          '</td></tr>',
-      ),
-    ),
-    row(
-      '20px 32px 0',
-      // Outlook ignores the padding of a link, so there the cell brings it (mso-padding-alt).
-      table(
-        `<tr><td align="center" bgcolor="${BLUE}" style="background-color:${BLUE};border-radius:12px;mso-padding-alt:15px 34px;">` +
-          `<a href="${esc(o.reportUrl)}" style="display:inline-block;padding:15px 34px;border-radius:12px;text-align:center;text-decoration:none;${type(17, 22, '#ffffff', 700)}">Open your report</a>` +
-          '</td></tr>',
-        'class="button"',
-      ) + text(share, { size: 14, top: 14 }),
-    ),
+    row('20px 32px 0', carBox(vehicle, vin)),
+    row('20px 32px 0', button(o.reportUrl, 'Open your report') + text(share, { size: 14, top: 14 })),
     section('Your payment', facts(payment) + text(receipt, { size: 14, top: 10 })),
     use && section('Your other reports', `<p class="ink" style="margin:0 0 6px;${type(16, 24, INK, 700)}">${esc(use[0])}</p>${text(linked(use[1]))}`),
     next && section('What happens next', `<p class="ink" style="margin:0 0 6px;${type(16, 24, INK, 700)}">${esc(next.first)}</p>${text(esc(next.then))}`),
     renews && section('How to cancel', text(linked(cancel[0])) + text(linked(cancel[1], cancelMail), { top: 8 })),
     row('24px 32px 32px', text(linked(help))),
   ].filter(Boolean);
-  const footer = [pages.map(([label, url]) => link(url, label)).join(' &nbsp;&#183;&nbsp; '), esc(why), esc(company)];
+  const footer = [pages.map(([label, url]) => link(url, label)).join(' &nbsp;&#183;&nbsp; '), esc(why), esc(COMPANY)];
 
-  const page = [
-    `<tr><td class="side" style="padding:4px 32px 18px;"><a class="ink" href="${esc(site)}" style="text-decoration:none;${type(22, 28, '#1e293b', 800)}">Car<span class="blue" style="color:${BLUE};">Vin</span>Lookup</a></td></tr>`,
-    `<tr><td>${table(card.join('\n'), 'class="card edge" width="100%" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px;border-collapse:separate;overflow:hidden;"')}</td></tr>`,
-    row('22px 32px 0', footer.map((s, i) => text(s, { size: 13, top: i && 10, color: PALE })).join('')),
-  ];
-  // What the inbox shows next to the subject. The blanks after it keep the first lines of the mail out of there.
+  // What the inbox shows next to the subject.
   const preview = [`Paid: ${paid}.`, next && (renews ? `${next.first}, until you cancel.` : next.first), 'Open your report with the link inside.'];
 
-  const html = `<!doctype html>
-<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="supported-color-schemes" content="light dark">
-<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
-<title>${esc(subject)}</title>
-<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>td,p,a,h1,h2{font-family:Arial,sans-serif!important}</style><![endif]-->
-${STYLES}
-</head>
-<body class="page" style="margin:0;padding:0;background-color:#eef2f7;-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#eef2f7;">${esc(preview.filter(Boolean).join(' '))}${'&#8199;&#847; '.repeat(60)}</div>
-<div role="article" aria-roledescription="email" aria-label="${esc(subject)}" lang="en">
-${table(
-  `<tr><td class="around" align="center" style="padding:28px 12px 36px;">
-<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-${table(page.join('\n'), 'width="100%" align="center" style="max-width:600px;margin:0 auto;"')}
-<!--[if mso]></td></tr></table><![endif]-->
-</td></tr>`,
-  'class="page" width="100%" bgcolor="#eef2f7" style="background-color:#eef2f7;"',
-)}
-</div>
-</body>
-</html>`;
+  const html = mailPage({ subject, inbox: preview.filter(Boolean).join(' '), card: card as string[], footer, site });
 
   return { subject, html, text: plain };
 }

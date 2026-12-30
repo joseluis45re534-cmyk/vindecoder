@@ -49,6 +49,14 @@ export function formatPrice(cents: number, currency = CURRENCY): string {
     }).format(cents / 100);
 }
 
+/** The discount in our follow-up emails (src/lib/followups.ts). Only on packs paid once: a monthly plan
+ *  is cheaper anyway, and its price would come back every month. */
+export const OFFER_PERCENT = 10;
+
+/** The plan at the price of that offer. Everything that shows or charges the price takes it from here. */
+export const withOffer = (plan: Plan): Plan =>
+    plan.monthly ? plan : { ...plan, cents: plan.cents - Math.round((plan.cents * OFFER_PERCENT) / 100) };
+
 /** "$9.33", the price of one report in this plan. Always with cents, so a row of them lines up. */
 export const perReport = (plan: Plan): string => `$${(plan.cents / plan.reports / 100).toFixed(2)}`;
 

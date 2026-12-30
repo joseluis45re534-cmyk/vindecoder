@@ -71,6 +71,13 @@
       "when": 1798562204247,
       "tag": "0009_payout_method",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798633187762,
+      "tag": "0010_followups",
+      "breakpoints": true
     }
   ]
 }

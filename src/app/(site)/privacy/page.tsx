@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
+import { FOLLOWUP } from '@/lib/followup-terms';
 import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-29';
+const UPDATED = '2026-12-30';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -60,6 +61,19 @@ export default function PrivacyPage() {
         </ul>
         <h2>How we use it</h2>
         <p>To generate your reports, process payments, provide support, prevent fraud, and improve the service. We do not sell your personal information.</p>
+        <h2 id="emails" className="scroll-mt-24">Emails about a vehicle you looked up</h2>
+        <p>
+          If the free preview form told you about these emails, we use the address you entered there to send you up to{' '}
+          {FOLLOWUP.emails} emails in {FOLLOWUP.roundDays} days about the vehicle you looked up, with offers. We do this only for visitors in
+          the United States. For this we keep the address, the VIN, what the free preview showed, whether you opened the
+          payment page and which reports you chose there, when you agreed and to which text, your country, and which emails we
+          sent. We also note when you open our page from a link in one of them. The emails contain no tracking pixel.
+        </p>
+        <p>
+          They stop when you buy a report. The unsubscribe link in every one of them stops them for good, and so does a message to{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. We then keep your address on a list of people we no longer
+          write to. Emails that belong to an order of yours still reach you.
+        </p>
         <h2>Service providers</h2>
         <ul>
           <li>
@@ -75,7 +89,8 @@ export default function PrivacyPage() {
             <strong>Resend</strong> delivers the order confirmations we send ourselves, so it handles your email address and
             what the email says: the vehicle, its VIN, the link that opens your report, and your payment (amount, date, card
             type and last four digits, order number and next payment). It also delivers our mails to affiliate partners about
-            their application and payouts.
+            their application and payouts, and the emails about a vehicle you looked up, if you agreed to them. It tells us when
+            an email could not be delivered or was marked as spam.
           </li>
           <li><strong>Cloudflare</strong> hosts the site, protects it from abuse, and provides cookieless web analytics.</li>
           <li>

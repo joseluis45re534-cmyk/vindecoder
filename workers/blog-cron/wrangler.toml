@@ -10,6 +10,6 @@ SITE_URL = "https://carvinlookup.us"
 
 [triggers]
 # Hourly heartbeat for /api/cron/blog (the site decides whether a run is due),
-# and Monday 06:15 UTC for /api/cron/keywords. If you change the second one,
-# update KEYWORDS_CRON in worker.js to match.
-crons = ["7 * * * *", "15 6 * * 1"]
+# Monday 06:15 UTC for /api/cron/keywords, and hourly for /api/cron/followups. If
+# you change the last two, update PATHS in worker.js to match.
+crons = ["7 * * * *", "15 6 * * 1", "37 * * * *"]

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getEnv } from '@/lib/cf';
+import { getEnv, returnUrl } from '@/lib/cf';
 import {
   decodeVin, // VinCheck FREE preview (records_found counts + vehicle + market value)
   normalizeVin,
@@ -20,6 +20,8 @@ import { clientIp, ipBucket } from '@/lib/ip';
 import { exactVinPhoto } from '@/lib/vehicle-api';
 import { photoPath } from '@/lib/report-photo';
 import { logLookup } from '@/lib/activity-log';
+import { CONSENT_VERSION } from '@/lib/followup-terms';
+import { enroll } from '@/lib/followups';
 import { shortError } from '@/lib/short-error';
 
 // Total records surfaced in a preview (drives the admin activity log's count).
@@ -43,12 +45,16 @@ export const runtime = 'edge';
 // ─────────────────────────────────────────────────────────────────────────────
 export async function POST(request: Request) {
   const env = await getEnv();
-  const body = (await request.json().catch(() => ({}))) as { vin?: string; email?: string };
+  const body = (await request.json().catch(() => ({}))) as { vin?: string; email?: string; emails?: unknown };
   const vin = normalizeVin(body.vin || '');
   // Lead email captured by the preview gate (basic validation; logged with the VIN).
   const email = typeof body.email === 'string' && body.email.length <= 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())
     ? body.email.trim().toLowerCase()
     : null;
+  // Follow-up emails only for people whose browser showed them the line about these emails.
+  const followUp = async (preview: Partial<PreviewResult>) => {
+    if (email && body.emails === CONSENT_VERSION) await enroll(env, { email, vin, country, preview, site: returnUrl(request, env) });
+  };
 
   if (!isValidVin(vin)) {
     return NextResponse.json({ error: 'Enter a valid 17-character VIN.' }, { status: 400 });
@@ -75,6 +81,7 @@ export async function POST(request: Request) {
       make: cached.make, model: cached.model, year: cached.year,
       recordsFound: previewRecordTotal(c.recordsFound), testMode: c.testMode,
     });
+    await followUp(cached);
     return NextResponse.json({ success: true, vin, specs: clientPreview(cached), cached: true });
   }
 
@@ -100,6 +107,7 @@ export async function POST(request: Request) {
       make: preview.make, model: preview.model, year: preview.year,
       recordsFound: previewRecordTotal(preview.recordsFound),
     });
+    await followUp(preview);
     return NextResponse.json({ success: true, vin, specs: clientPreview(preview) });
   } catch (err) {
     const problem = err instanceof ClearvinError ? err.problem : null;

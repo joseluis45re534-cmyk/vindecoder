@@ -1,14 +1,16 @@
 'use client';
 
 import { useId } from 'react';
-import { PACK_SIZES, SAVE_PERCENT, countReports, formatPrice, perReport, planFor, type Plan } from '@/lib/pricing';
+import { PACK_SIZES, SAVE_PERCENT, countReports, formatPrice, perReport, planFor, withOffer, type Plan } from '@/lib/pricing';
 
 // How many reports, and paid once or every month. The checkout and /pricing share it.
-export default function PlanPicker({ plan, onChange, monthlyOff }: {
+export default function PlanPicker({ plan, onChange, monthlyOff, offer = false }: {
     plan: Plan;
     onChange: (plan: Plan) => void;
     /** Why this buyer can't take a monthly plan, for example because they have one. */
     monthlyOff?: string;
+    /** This buyer has the discount of our emails, on packs paid once. */
+    offer?: boolean;
 }) {
     const id = useId();
     return (
@@ -26,7 +28,7 @@ export default function PlanPicker({ plan, onChange, monthlyOff }: {
                             >
                                 <input type="radio" name={`${id}-reports`} checked={chosen} onChange={() => onChange(p)} className="sr-only" />
                                 <span className="text-xs font-semibold text-slate-600">{countReports(n)}</span>
-                                <span className="text-lg font-extrabold text-slate-900 leading-tight mt-0.5">{perReport(p)}</span>
+                                <span className="text-lg font-extrabold text-slate-900 leading-tight mt-0.5">{perReport(offer ? withOffer(p) : p)}</span>
                                 <span className="text-[11px] text-slate-600">{n === 1 ? 'for one' : 'each'}</span>
                             </label>
                         );

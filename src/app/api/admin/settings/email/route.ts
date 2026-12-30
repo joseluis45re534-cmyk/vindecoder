@@ -12,8 +12,8 @@ export const runtime = 'edge';
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-// POST { action: 'save', key?, from? } | { action: 'remove-key' } | { action: 'test', to }.
-// The key goes in and never comes out again; the answer holds its first and last characters.
+// POST { action: 'save', key?, from, followupFrom, webhookSecret? } | { action: 'remove-key' } | { action: 'test', to }.
+// The key and the webhook secret go in and never come out again; the answer holds the key's first and last characters.
 export async function POST(request: Request) {
   const env = await getEnv();
   if (!(await requireAdmin(request, env))) return fail('Unauthorized', 401);
@@ -24,9 +24,13 @@ export async function POST(request: Request) {
   if (body?.action === 'save') {
     const key = field('key');
     const from = cleanFrom(field('from'));
+    const followupFrom = cleanFrom(field('followupFrom'));
+    const webhookSecret = field('webhookSecret');
     if (key && !/^re_[\w-]{10,200}$/.test(key)) return fail('That is not a Resend key. It starts with re_ and has no spaces.');
     if (!from) return fail('Please write the sender like this: CarVinLookup <reports@carvinlookup.us>');
-    if (!(await saveSender(env, { from, ...(key && { key }) }))) return fail('Could not save the setting.', 503);
+    if (!followupFrom) return fail('Please write the sender of the follow-ups like this: CarVinLookup <updates@mail.carvinlookup.us>');
+    if (webhookSecret && !/^whsec_[A-Za-z0-9+/]{20,200}={0,2}$/.test(webhookSecret)) return fail('That is not a webhook secret. It starts with whsec_ and has no spaces.');
+    if (!(await saveSender(env, { from, followupFrom, ...(key && { key }), ...(webhookSecret && { webhookSecret }) }))) return fail('Could not save the setting.', 503);
     message = key ? 'Saved. Send yourself a test email now, to see that it arrives.' : 'Saved.';
   } else if (body?.action === 'remove-key') {
     if (!(await saveSender(env, { key: '' }))) return fail('Could not save the setting.', 503);

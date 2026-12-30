@@ -18,6 +18,8 @@ export default function EmailEditor({ initial }: { initial: EmailStatus | null }
   const [status, setStatus] = useState(initial);
   const [key, setKey] = useState('');
   const [from, setFrom] = useState(initial?.sender.from ?? '');
+  const [followupFrom, setFollowupFrom] = useState(initial?.sender.followupFrom ?? '');
+  const [secret, setSecret] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState<Action | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string; about: Action } | null>(null);
@@ -31,7 +33,7 @@ export default function EmailEditor({ initial }: { initial: EmailStatus | null }
   }
   const { sender, week } = status;
   const on = Boolean(sender.keyHint);
-  const unsaved = Boolean(key.trim()) || from.trim() !== sender.from;
+  const unsaved = Boolean(key.trim() || secret.trim()) || from.trim() !== sender.from || followupFrom.trim() !== sender.followupFrom;
 
   const send = async (action: Action, fields: Record<string, string> = {}) => {
     setBusy(action);
@@ -47,9 +49,15 @@ export default function EmailEditor({ initial }: { initial: EmailStatus | null }
       if (!res.ok) return tell(false, adminError(res, d, 'That did not work. Please try again.'));
       if (d.status) {
         setStatus(d.status);
-        if (action === 'save') setFrom(d.status.sender.from);
+        if (action === 'save') {
+          setFrom(d.status.sender.from);
+          setFollowupFrom(d.status.sender.followupFrom);
+        }
       }
-      if (action === 'save') setKey('');
+      if (action === 'save') {
+        setKey('');
+        setSecret('');
+      }
       tell(true, d.message || 'Done.');
     } catch {
       tell(false, 'Network error. Please try again.');
@@ -112,7 +120,7 @@ export default function EmailEditor({ initial }: { initial: EmailStatus | null }
         className="mt-6"
         onSubmit={(e) => {
           e.preventDefault();
-          send('save', { key, from });
+          send('save', { key, from, followupFrom, webhookSecret: secret });
         }}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -133,13 +141,34 @@ export default function EmailEditor({ initial }: { initial: EmailStatus | null }
           </div>
           <div>
             <label htmlFor="mail-from" className={LABEL}>
-              Sender
+              Sender of the order emails
             </label>
             <input id="mail-from" type="text" spellCheck={false} value={from} onChange={(e) => setFrom(e.target.value)} className={INPUT} />
           </div>
+          <div>
+            <label htmlFor="mail-webhook" className={LABEL}>
+              Webhook secret
+            </label>
+            <input
+              id="mail-webhook"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={secret}
+              onChange={(e) => setSecret(e.target.value)}
+              placeholder={sender.webhook ? 'Saved (paste to replace)' : 'whsec_…'}
+              className={`${INPUT} font-mono`}
+            />
+          </div>
+          <div>
+            <label htmlFor="mail-followup-from" className={LABEL}>
+              Sender of the follow-ups
+            </label>
+            <input id="mail-followup-from" type="text" spellCheck={false} value={followupFrom} onChange={(e) => setFollowupFrom(e.target.value)} className={INPUT} />
+          </div>
         </div>
         <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          The key is kept on the server and never shown again. Replies go to our support address.
+          The key and the webhook secret are kept on the server and never shown again. Replies go to our support address.
           {sender.keySource === 'env' && ' The key in use is the Cloudflare secret RESEND_API_KEY. One saved here takes its place; to switch emails off, delete the secret in Cloudflare, then redeploy.'}
         </p>
         <div className="flex flex-wrap gap-3 mt-4">
@@ -205,6 +234,24 @@ export default function EmailEditor({ initial }: { initial: EmailStatus | null }
           <li>Resend shows a few DNS records. Add them in Cloudflare (carvinlookup.us → DNS) and wait until Resend says the domain is verified.</li>
           <li>In Resend, create an API key with “Sending access”.</li>
           <li>Paste the key above, save, and send yourself a test email.</li>
+        </ol>
+      </details>
+      <details className="mt-4">
+        <summary className="text-sm font-semibold text-slate-900 cursor-pointer">For the follow-up emails (Admin → Follow-ups)</summary>
+        <ol className="mt-3 space-y-1.5 text-sm text-slate-600 list-decimal pl-5 leading-relaxed">
+          <li>
+            In Resend, add mail.carvinlookup.us as a second domain, and its DNS records in Cloudflare. Offers then come from an address of
+            their own, so a spam complaint about one hurts your order emails less. Leave click tracking and open tracking off here too.
+          </li>
+          <li>
+            In Cloudflare → DNS, add a TXT record with the name <code className="font-mono text-xs">_dmarc</code> and the content{' '}
+            <code className="font-mono text-xs break-all">v=DMARC1; p=none;</code>. Gmail and Yahoo ask for one from everybody who sends many emails.
+          </li>
+          <li>
+            In Resend → Webhooks, add <code className="font-mono text-xs break-all">https://carvinlookup.us/api/webhooks/resend</code> with the
+            events email.bounced, email.complained and email.suppressed. Paste its signing secret above.
+          </li>
+          <li>Ask Resend’s support whether the line under the preview button is enough permission for these emails.</li>
         </ol>
       </details>
       <details className="mt-4">

@@ -26,6 +26,7 @@ export interface Env {
     // /admin/settings wins. Without either, buyers get the emails of Stripe and Supabase only.
     RESEND_API_KEY?: string;
     RESEND_API_BASE?: string; // default https://api.resend.com
+    RESEND_WEBHOOK_SECRET?: string; // whsec_…, for /api/webhooks/resend; one saved in /admin/settings wins
     ANTHROPIC_API_KEY?: string;
     ANTHROPIC_MODEL?: string;
     // Blog-draft writer (src/lib/ai-writer.ts). OPENAI_* = any OpenAI-compatible

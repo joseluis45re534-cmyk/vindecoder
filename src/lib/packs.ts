@@ -14,6 +14,7 @@ import { getDb, type Env } from '@/db';
 import { affiliateCommissions, orders, reportPacks } from '@/db/schema';
 import { emailOwnsReport, recordPaidOrder } from '@/lib/account';
 import { anyAffiliate, commissionFor } from '@/lib/affiliates';
+import { boughtBy } from '@/lib/followups';
 import { getPlan, PLANS, type Plan } from '@/lib/pricing';
 import { getPaymentConfig, readSettingOrThrow, writeSetting } from '@/lib/settings';
 import { shortError } from '@/lib/short-error';
@@ -96,7 +97,7 @@ export async function recordCheckout(env: Partial<Env>, session: Stripe.Checkout
         return recordPaidOrder(env, { email, reportVin: vin, planId, provider: 'stripe', providerRef: session.id, amountCents: amount });
     }
     const me = norm(email);
-    await d.batch([
+    const [added] = await d.batch([
         d
             .insert(orders)
             .values({
@@ -105,10 +106,13 @@ export async function recordCheckout(env: Partial<Env>, session: Stripe.Checkout
                 // Bought twice, say in two tabs: the second payment keeps all of its reports.
                 pack_id: sql`CASE WHEN EXISTS (SELECT 1 FROM orders o WHERE o.email = ${me} AND o.report_id = ${vin} AND o.status = 'paid') THEN NULL ELSE ${session.id} END`,
             })
-            .onConflictDoNothing(),
+            .onConflictDoNothing()
+            .returning({ id: orders.id }),
         ...commissionFor(d, { id: session.id, metadata: session.metadata, plan, amountCents: amount, currency: session.currency, subscription: idOf(session.subscription) }),
         addPack(d, session.id, me, plan, amount),
     ]);
+    // Our emails about the car they looked at stop here, once per sale. It never throws: the sale is saved.
+    if (added.length) await boughtBy(env, me, { id: session.id, at: session.created * 1000 }, { mailId: session.metadata?.followup, person: session.metadata?.follower });
 }
 
 type Db = ReturnType<typeof getDb>;

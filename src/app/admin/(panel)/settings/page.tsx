@@ -53,7 +53,7 @@ export default async function SettingsPage() {
       </section>
 
       <section>
-        <h3 className="font-bold text-slate-900 mb-3">Emails after a purchase</h3>
+        <h3 className="font-bold text-slate-900 mb-3">Emails</h3>
         <EmailEditor initial={await emailStatus(env)} />
       </section>
 

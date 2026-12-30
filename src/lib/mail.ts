@@ -11,6 +11,9 @@ import { SITE_NAME, SUPPORT_EMAIL } from '@/lib/site';
 
 const SETTING = 'mail_sender';
 const DEFAULT_FROM = `${SITE_NAME} <reports@carvinlookup.us>`;
+/** The follow-ups (src/lib/followups.ts) come from a domain of their own: people who mark an offer as
+ *  spam must not send somebody else's order confirmation there. */
+const DEFAULT_FOLLOWUP_FROM = `${SITE_NAME} <updates@mail.carvinlookup.us>`;
 const ANSWER_MS = 10_000;
 
 // ---------- Who sends ----------
@@ -18,6 +21,9 @@ const ANSWER_MS = 10_000;
 interface StoredSender {
   key?: string;
   from?: string;
+  followupFrom?: string;
+  /** Signs what Resend tells /api/webhooks/resend about bounces and complaints. */
+  webhookSecret?: string;
 }
 
 /** Throws when the database doesn't answer, unlike readSetting(): "no key" would be the wrong
@@ -31,6 +37,7 @@ async function stored(env: Partial<Env>): Promise<StoredSender> {
 export interface Sender {
   key: string;
   from: string;
+  followupFrom: string;
   base: string;
 }
 
@@ -39,7 +46,7 @@ export async function getSender(env: Partial<Env>): Promise<Sender | null> {
   const s = await stored(env);
   const key = s.key || env.RESEND_API_KEY;
   if (!key) return null;
-  return { key, from: s.from || DEFAULT_FROM, base: (env.RESEND_API_BASE || 'https://api.resend.com').replace(/\/$/, '') };
+  return { key, from: s.from || DEFAULT_FROM, followupFrom: s.followupFrom || DEFAULT_FOLLOWUP_FROM, base: (env.RESEND_API_BASE || 'https://api.resend.com').replace(/\/$/, '') };
 }
 
 /** For the admin box: never the key itself, only its first and last characters. */
@@ -50,8 +57,13 @@ export async function senderStatus(env: Partial<Env>) {
     keyHint: key ? `${key.slice(0, 4)}••••${key.slice(-4)}` : null,
     keySource: s.key ? ('db' as const) : key ? ('env' as const) : null,
     from: s.from || DEFAULT_FROM,
+    followupFrom: s.followupFrom || DEFAULT_FOLLOWUP_FROM,
+    webhook: Boolean(s.webhookSecret || env.RESEND_WEBHOOK_SECRET),
   };
 }
+
+/** Throws when the database doesn't answer. */
+export const webhookSecret = async (env: Partial<Env>): Promise<string | undefined> => (await stored(env)).webhookSecret || env.RESEND_WEBHOOK_SECRET;
 
 /** Changes the key, the sender or both. `key: ''` removes the key. False when the database refused. */
 export async function saveSender(env: Partial<Env>, change: StoredSender): Promise<boolean> {
@@ -87,12 +99,12 @@ export class MailError extends Error {
 }
 
 /** Sends one mail. Two calls with the same `once` within 24 hours send it only once. */
-export async function sendMail(sender: Sender, mail: { to: string; subject: string; html: string; text: string }, once: string): Promise<void> {
-  const { to, subject, html, text } = mail;
+export async function sendMail(sender: Sender, mail: { to: string; subject: string; html: string; text: string; headers?: Record<string, string> }, once: string): Promise<void> {
+  const { to, subject, html, text, headers } = mail;
   const res = await fetch(`${sender.base}/emails`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${sender.key}`, 'Content-Type': 'application/json', 'User-Agent': 'CarVinLookup/1.0', 'Idempotency-Key': once },
-    body: JSON.stringify({ from: sender.from, to: [to], reply_to: SUPPORT_EMAIL, subject, html, text }),
+    body: JSON.stringify({ from: sender.from, to: [to], reply_to: SUPPORT_EMAIL, subject, html, text, headers }),
     signal: AbortSignal.timeout(ANSWER_MS),
   }).catch((err) => {
     throw new MailError(noAnswer('Resend', err));

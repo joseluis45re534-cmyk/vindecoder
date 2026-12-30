@@ -7,14 +7,15 @@ import {
   NMVTIS_DISCLAIMER_URL,
   NMVTIS_DISCLAIMER_SUMMARY_URL,
 } from '@/lib/site';
-import { formatPrice, PACK_NOTE, REFUND_DAYS, reportPriceLine } from '@/lib/pricing';
+import { formatPrice, OFFER_PERCENT, PACK_NOTE, REFUND_DAYS, reportPriceLine } from '@/lib/pricing';
+import { FOLLOWUP } from '@/lib/followup-terms';
 import { TRIAL } from '@/lib/stripe-billing';
 import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
 
 export const runtime = 'edge';
 
 // Set by hand when these terms change — never computed at render time.
-const UPDATED = '2026-12-26';
+const UPDATED = '2026-12-30';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service',
@@ -110,6 +111,19 @@ export default function TermsPage() {
         <p>
           Subscriptions that began with a {formatPrice(TRIAL.feeCents)} trial, which we sold until December 2026, keep their terms:{' '}
           {formatPrice(TRIAL.recurringCents)} a month for the one vehicle they were bought for, until you cancel.
+        </p>
+
+        <h2 id="emails" className="scroll-mt-24">Emails about a vehicle you looked up</h2>
+        <p>
+          If the free preview form says that you also agree to our emails, we may send up to {FOLLOWUP.emails} emails in{' '}
+          {FOLLOWUP.roundDays} days to the address you enter there: about the vehicle you looked up, what to check before you buy it,
+          and offers for our reports. Every one of these emails has an unsubscribe link, which stops them for
+          good. You can still see previews and buy reports afterwards. You can also ask us to stop at{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Please enter only your own address.
+        </p>
+        <p>
+          A discount of {OFFER_PERCENT}% in such an email is for reports paid once, not for monthly plans. It works only for the
+          address we sent it to, until the date in the email or until you buy, and can&apos;t be exchanged for money.
         </p>
 
         <h2 id="liability" className="scroll-mt-24">Liability waiver and limitation of liability</h2>

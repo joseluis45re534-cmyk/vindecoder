@@ -3,12 +3,22 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Lock, ShieldCheck } from 'lucide-react';
-import { countReports, formatPrice, planFor, FIRST_CHOICE, type Plan } from '@/lib/pricing';
+import { countReports, formatPrice, getPlan, OFFER_PERCENT, planFor, FIRST_CHOICE, withOffer, type Plan } from '@/lib/pricing';
+import { easternTime } from '@/lib/eastern-time';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { reportItem, track } from '@/lib/track';
-import { hasPack, isEmail, saveCheckout, saveEmail, savedEmail, savedPlan, savePlan } from '@/lib/visitor';
+import { agreedEmail, hasPack, isEmail, saveCheckout, saveEmail, savedEmail, savedPlan, savePlan } from '@/lib/visitor';
 import EmailLinkForm from '@/components/auth/EmailLinkForm';
 import PlanPicker from '@/components/checkout/PlanPicker';
+
+/** The visitor came from one of our emails (/api/followups/open). */
+export interface FromMail {
+    id: string;
+    /** The plan whose price the email named. Null when they are back from Stripe's page, where they may have gone with another one. */
+    plan: string | null;
+    /** The discount: when it ends (ms), and the only address it works for, partly hidden. */
+    offer: { until: number; to: string } | null;
+}
 
 // The checkout on a vehicle's page: choose a pack, then hosted Stripe Checkout. No account needed:
 // the button goes straight to payment, and SaveReportForm.tsx offers an account afterwards. The
@@ -18,11 +28,14 @@ import PlanPicker from '@/components/checkout/PlanPicker';
 // A monthly plan is chosen at first, so its renewal terms stand in a box the buyer has to tick
 // themselves, at normal text size and above the button. Never tick it for them, and never drop it
 // while the plan is chosen for them. Stripe's page repeats the terms (payPageAgreement()).
-export default function PackCheckout({ reportId, accountEmail, onLeft }: {
+export default function PackCheckout({ reportId, accountEmail, onLeft, fromMail, onOffer }: {
     reportId: string;
     accountEmail?: string;
     /** The account turned out to have reports left: show those instead of the checkout. */
     onLeft: (left: number) => void;
+    fromMail?: FromMail;
+    /** Whether the prices here have the discount: the pay bar on a phone names one too. */
+    onOffer?: (on: boolean) => void;
 }) {
     const [plan, setPlan] = useState<Plan>(FIRST_CHOICE);
     const [email, setEmail] = useState(accountEmail ?? '');
@@ -34,6 +47,7 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
     const [unlocked, setUnlocked] = useState(false); // this email already bought this vehicle
     const [monthlyOff, setMonthlyOff] = useState<string>(); // this account has a plan already
     const [boughtPack, setBoughtPack] = useState(false); // this browser bought several reports before
+    const [offerOff, setOfferOff] = useState<'ended' | 'address'>(); // our server refused the discount
     const emailInput = useRef<HTMLInputElement>(null);
     const consentBox = useRef<HTMLInputElement>(null);
 
@@ -45,6 +59,16 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
         setPlan((now) => savedPlan() ?? now); // chosen on /pricing
     }, [accountEmail]);
 
+    // From an email: the plan it was about, unless they were faster and chose one here themselves.
+    const chose = useRef(false);
+    const wanted = fromMail?.plan;
+    useEffect(() => {
+        const plan = getPlan(wanted);
+        if (!plan || chose.current) return;
+        setPlan(plan);
+        setConsent(false);
+    }, [wanted]);
+
     // The browser's Back button can bring this page back exactly as it was left, spinner included.
     useEffect(() => {
         const onShow = (e: PageTransitionEvent) => {
@@ -55,6 +79,7 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
     }, []);
 
     const choose = (next: Plan) => {
+        chose.current = true;
         setPlan(next);
         savePlan(next);
         setConsent(false); // the box names a price: a new one needs a new tick
@@ -67,7 +92,13 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
         emailInput.current?.focus();
     };
 
-    const price = formatPrice(plan.cents);
+    const offer = offerOff ? null : fromMail?.offer;
+    const cheaper = Boolean(offer);
+    useEffect(() => onOffer?.(cheaper), [cheaper, onOffer]);
+    /** The plan at the price we ask now. */
+    const sold = offer ? withOffer(plan) : plan;
+    const less = sold.cents < plan.cents;
+    const price = formatPrice(sold.cents);
 
     const start = async () => {
         if (loading) return;
@@ -83,31 +114,41 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
         }
         if (!accountEmail) saveEmail(buyer);
         setLoading(true);
-        const value = plan.cents / 100;
-        track('checkout_started', { reportId, plan: plan.id, value, currency: 'USD', items: reportItem(plan) }); // funnel: reached hosted checkout
+        const value = sold.cents / 100;
+        track('checkout_started', { reportId, plan: plan.id, value, currency: 'USD', items: reportItem(sold) }); // funnel: reached hosted checkout
         try {
             const res = await fetch('/api/checkout/stripe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 // A signed-in buyer is billed under their account's email whatever this says. It
                 // counts only if they were signed out in the meantime.
-                body: JSON.stringify({ planId: plan.id, reportId, email: buyer }),
+                body: JSON.stringify({ planId: plan.id, reportId, email: buyer, m: fromMail?.id, offer: less, agreed: agreedEmail() }),
             });
             const data = (await res.json()) as {
-                url?: string; id?: string; error?: string; field?: string; signIn?: boolean; left?: number; hasPlan?: boolean;
+                url?: string; id?: string; error?: string; field?: string; signIn?: boolean; left?: number; hasPlan?: boolean; offerOff?: 'ended' | 'address';
             };
             if (res.ok && data.url) {
+                if (fromMail) {
+                    // Whichever way they come back, this plan is chosen then, not the one of the email.
+                    savePlan(plan);
+                    const here = new URL(window.location.href);
+                    here.searchParams.set('back', '1');
+                    window.history.replaceState(window.history.state, '', here);
+                }
                 if (data.id) saveCheckout(reportId, { session: data.id, email: buyer });
                 window.location.href = data.url;
                 return; // keep the spinner until Stripe's page shows
             }
             if (data.left) return onLeft(data.left);
-            if (data.hasPlan) {
+            if (data.offerOff) {
+                setOfferOff(data.offerOff);
+                setError(`${data.error} The button now shows the normal price, ${formatPrice(plan.cents)}.`);
+            } else if (data.hasPlan) {
                 const once = planFor(plan.reports, false);
                 setPlan(once);
                 setMonthlyOff(data.error);
                 // The price on the button has changed: say so where the buyer is looking.
-                setError(`${data.error} We switched this to a one-time payment of ${formatPrice(once.cents)}.`);
+                setError(`${data.error} We switched this to a one-time payment of ${formatPrice((offer ? withOffer(once) : once).cents)}.`);
             } else if (data.signIn) setUnlocked(true);
             else if (data.field === 'email' && !accountEmail) askForEmail();
             else setError(data.error || 'Checkout failed');
@@ -131,7 +172,14 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
                 </p>
             )}
 
-            <PlanPicker plan={plan} onChange={choose} monthlyOff={monthlyOff} />
+            {offer && (
+                <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm leading-relaxed text-slate-700">
+                    <strong className="font-bold text-slate-900">{`Your ${OFFER_PERCENT}% off`}</strong>{' '}
+                    <span>{`on reports paid once, until ${easternTime(offer.until)}. It works for ${offer.to}, the address we wrote to.`}</span>
+                </p>
+            )}
+
+            <PlanPicker plan={plan} onChange={choose} monthlyOff={monthlyOff} offer={cheaper} />
 
             <div className="mt-4 mb-4 flex items-end justify-between gap-3 border-t border-slate-100 pt-4">
                 <div>
@@ -141,9 +189,9 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
                     </p>
                 </div>
                 <p className="text-right whitespace-nowrap">
-                    {plan.monthly && (
+                    {(plan.monthly || less) && (
                         <s className="mr-2 text-sm text-slate-500">
-                            <span className="sr-only">Paid once: </span>
+                            <span className="sr-only">{less ? 'Before: ' : 'Paid once: '}</span>
                             <span>{formatPrice(planFor(plan.reports, false).cents)}</span>
                         </s>
                     )}
@@ -165,6 +213,10 @@ export default function PackCheckout({ reportId, accountEmail, onLeft }: {
                             setEmail(e.target.value);
                             setBadEmail(false);
                             setUnlocked(false);
+                            if (offerOff === 'address') {
+                                setOfferOff(undefined); // perhaps it is the right one now
+                                setError('');
+                            }
                         }}
                         placeholder="you@example.com"
                         aria-describedby="checkout-email-note"

@@ -5,7 +5,7 @@
 // bought that keeps those terms until they cancel: TRIAL and convertToTrialSchedule() are for them.
 
 import type Stripe from 'stripe';
-import { CURRENCY, countReports, formatPrice, planName, type Plan } from '@/lib/pricing';
+import { CURRENCY, countReports, formatPrice, OFFER_PERCENT, planName, type Plan } from '@/lib/pricing';
 import { SITE_URL, SUPPORT_EMAIL } from '@/lib/site';
 
 /** The old offer. Nobody can buy it any more. */
@@ -38,8 +38,8 @@ export function payPageAgreement(plan: Plan): string {
     );
 }
 
-/** The one line a checkout sells. */
-export function planLineItems(plan: Plan): Stripe.Checkout.SessionCreateParams.LineItem[] {
+/** The one line a checkout sells. `offer`: the plan has the price of our follow-up emails. */
+export function planLineItems(plan: Plan, offer = false): Stripe.Checkout.SessionCreateParams.LineItem[] {
     return [
         {
             quantity: 1,
@@ -49,7 +49,7 @@ export function planLineItems(plan: Plan): Stripe.Checkout.SessionCreateParams.L
                 ...(plan.monthly && { recurring: { interval: 'month' as const } }),
                 product_data: {
                     name: `CarVinLookup: ${planName(plan)}`,
-                    description: 'One report covers one vehicle. Unused reports stay in your account.',
+                    description: `${offer ? `With your ${OFFER_PERCENT}% off. ` : ''}One report covers one vehicle. Unused reports stay in your account.`,
                 },
             },
         },

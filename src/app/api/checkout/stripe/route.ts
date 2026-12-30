@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getEnv, returnUrl } from '@/lib/cf';
-import { countReports, getPlan, planName } from '@/lib/pricing';
+import { checkoutOpened, followedAs, offerOf, type Offer } from '@/lib/followups';
+import { countReports, getPlan, planName, withOffer } from '@/lib/pricing';
 import { getPaymentConfig } from '@/lib/settings';
 import { whoIsSignedIn } from '@/lib/signed-in';
 import { emailOwnsReport } from '@/lib/account';
 import { countDay, soldBy } from '@/lib/affiliates';
-import { clientIp, ipBucket } from '@/lib/ip';
+import { clientIp, ipBucket, isUuid } from '@/lib/ip';
 import { allowRequestAtomic } from '@/lib/rate-limit';
 import { catchUpCheckouts, catchUpRenewals, reportsLeft } from '@/lib/packs';
 import { verifyReportEntitlement } from '@/lib/report-entitlement';
@@ -23,7 +24,7 @@ const GUEST_CHECKOUTS_PER_HOUR = 20;
 
 export async function POST(request: Request) {
     const env = await getEnv();
-    const body = (await request.json().catch(() => ({}))) as { planId?: string; reportId?: string; email?: string };
+    const body = (await request.json().catch(() => ({}))) as { planId?: string; reportId?: string; email?: string; m?: string; offer?: boolean; agreed?: unknown };
 
     // ── WHO IS BUYING ──
     // Signed in: the account's email, whatever the browser sends. Otherwise the buyer pays first,
@@ -68,9 +69,13 @@ export async function POST(request: Request) {
         httpClient: Stripe.createFetchHttpClient(),
     });
 
+    // The email of ours that brought them here, and whether the page showed its discount.
+    const mailId = isUuid(body.m) ? body.m : null;
+    const discounted = body.offer === true && !plan.monthly;
+
     const base = returnUrl(request, env);
-    const opens = `${base}/report/${vin}?paid=1&plan=${plan.id}&session_id=`;
-    const back = `${base}/report/${vin}`; // Stripe's own back link
+    const opens = `${base}/report/${vin}?paid=1&plan=${plan.id}${discounted ? '&offer=1' : ''}&session_id=`;
+    const back = `${base}/report/${vin}${mailId ? `?m=${mailId}&back=1` : ''}`; // Stripe's own back link
 
     try {
         // Every payment page costs Stripe calls. A counter that fails must not stop a sale.
@@ -133,15 +138,35 @@ export async function POST(request: Request) {
             }
         }
 
+        // The discount of our email: only for the address it went to, and only until it ends. When
+        // it doesn't count, the page first shows the full price and nothing is sold yet.
+        let offer: Offer | null = null;
+        if (discounted) {
+            offer = mailId ? await offerOf(env, mailId) : null;
+            if (offer?.email !== email) {
+                return NextResponse.json(
+                    offer
+                        ? { error: 'This discount works only for the address we sent it to.', offerOff: 'address' }
+                        : { error: 'This discount has ended.', offerOff: 'ended' },
+                    { status: 409 },
+                );
+            }
+        }
+        // Another address agreed to our emails in this browser: they stop with this purchase too.
+        const agreed = typeof body.agreed === 'string' ? body.agreed.trim().toLowerCase() : '';
+        const follower = isEmail(agreed) && agreed !== email ? await followedAs(env, agreed) : undefined;
+        const sold = offer ? withOffer(plan) : plan;
+
         // Who sent this buyer, if an affiliate did. Renewals read it from the subscription.
         const from = await soldBy(env, request, email);
-        const metadata = { planId: plan.id, reportId: vin, email, ...(guest && { guest: '1' }), ...from };
+        const metadata = { planId: plan.id, reportId: vin, email, ...(guest && { guest: '1' }), ...(mailId && { followup: mailId }), ...(follower && { follower }), ...from };
         const session = await stripe.checkout.sessions.create({
-            line_items: planLineItems(plan),
+            line_items: planLineItems(sold, Boolean(offer)),
+            ...(offer && { expires_at: closesAt(offer.until) }),
             ...buyer,
             success_url: `${opens}{CHECKOUT_SESSION_ID}`,
             cancel_url: back,
-            custom_text: { submit: { message: payPageAgreement(plan) } },
+            custom_text: { submit: { message: payPageAgreement(sold) } },
             metadata,
             // The same metadata on what stays at Stripe after the checkout: the account page and the
             // renewals read it there. Stripe's billing page and receipt print the description.
@@ -153,12 +178,21 @@ export async function POST(request: Request) {
         if (from.affiliate) {
             await countDay(env, from.affiliate, from.campaign ?? '', 'checkouts').catch((err) => console.error('A checkout could not be counted:', shortError(err)));
         }
+        await checkoutOpened(env, email, vin, plan.id); // it never throws
         return NextResponse.json({ url: session.url, id: session.id });
     } catch (err) {
         if ((err as { code?: string }).code === 'email_invalid') return badEmail();
         console.error('Stripe checkout error:', shortError(err));
         return NextResponse.json({ error: 'Failed to create checkout session' }, { status: 500 });
     }
+}
+
+/** When a payment page with a discount closes (Unix seconds): with the discount. Stripe takes 30 minutes
+ *  to 24 hours, so a page opened right at the end stays open a little longer. */
+function closesAt(until: number): number {
+    const now = Date.now();
+    const minute = 60_000;
+    return Math.floor(Math.max(now + 31 * minute, Math.min(until, now + 23.9 * 60 * minute)) / 1000);
 }
 
 const badEmail = () =>

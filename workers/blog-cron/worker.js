@@ -7,15 +7,20 @@
 //                    configured time and quantity)
 //   - Mondays     -> POST /api/cron/keywords  (DataForSEO keyword discovery;
 //                    new terms wait for approval in /admin/blog)
+//   - every hour  -> POST /api/cron/followups (emails after a free preview; sends
+//                    nothing while they are switched off in /admin/followups)
 //
 // Deploy once (see README.md in this folder). It needs one secret, CRON_SECRET,
 // equal to the CRON_SECRET set on the Pages project.
 
-const KEYWORDS_CRON = '15 6 * * 1';
+const PATHS = {
+  '15 6 * * 1': '/api/cron/keywords',
+  '37 * * * *': '/api/cron/followups',
+};
 
 export default {
   async scheduled(event, env, ctx) {
-    const path = event.cron === KEYWORDS_CRON ? '/api/cron/keywords' : '/api/cron/blog';
+    const path = PATHS[event.cron] ?? '/api/cron/blog';
     ctx.waitUntil(call(env, path));
   },
 };

@@ -8,14 +8,15 @@ import {
   Loader2, Lock, ShieldCheck, AlertTriangle, Gauge, FileText,
   Camera, Gavel, BadgeDollarSign, Bell, Users, Car, CheckCircle2, Clock, Mail, FlaskConical,
 } from 'lucide-react';
-import { countReports, FIRST_CHOICE, formatPrice, getPlan, lowestPrice, PACK_NOTE, REPORT_INCLUDES, reportPriceLine, singlePrice } from '@/lib/pricing';
+import { countReports, FIRST_CHOICE, formatPrice, getPlan, lowestPrice, planFor, PACK_NOTE, REPORT_INCLUDES, reportPriceLine, singlePrice, withOffer } from '@/lib/pricing';
+import { CONSENT_VERSION, FOLLOWUP } from '@/lib/followup-terms';
 import { TRIAL } from '@/lib/stripe-billing';
 import { gaEvent, orderNumber, reportItem, track } from '@/lib/track';
-import { forgetPayment, isEmail, rememberPack, saveEmail, savedEmail, savedPayment, savePayment, type Payment } from '@/lib/visitor';
+import { emailTermsOf, forgetPayment, isEmail, rememberPack, saveEmail, saveEmailTerms, savedEmail, savedPayment, savePayment, type Payment } from '@/lib/visitor';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import type { SampleReport } from '@/lib/sample-reports';
 import type { VehicleHistory } from '@/lib/vehicle-history';
-import PackCheckout from '@/components/checkout/PackCheckout';
+import PackCheckout, { type FromMail } from '@/components/checkout/PackCheckout';
 import UseReport from '@/components/checkout/UseReport';
 import SuccessCheck from '@/components/checkout/SuccessCheck';
 import SaveReportForm from '@/components/checkout/SaveReportForm';
@@ -120,7 +121,7 @@ function vehicleOf(h: VehicleHistory): Preview {
 
 /** On a phone the checkout is far down the page, and this bar leads there. It goes once the checkout
  *  is on the screen, where it would lie over the real pay button, and stays away below it. */
-function PayBar({ left }: { left: number }) {
+function PayBar({ left, offer }: { left: number; offer: boolean }) {
   const [show, setShow] = useState(true);
   useEffect(() => {
     const order = document.getElementById('order');
@@ -143,7 +144,7 @@ function PayBar({ left }: { left: number }) {
           <p className="text-sm font-extrabold text-slate-900 leading-tight">{countReports(left)} left</p>
         ) : (
           <>
-            <p className="text-sm font-extrabold text-slate-900 leading-tight">{singlePrice()} a report</p>
+            <p className="text-sm font-extrabold text-slate-900 leading-tight">{offer ? formatPrice(withOffer(planFor(1, false)).cents) : singlePrice()} a report</p>
             <p className="text-xs text-slate-600 leading-tight mt-0.5">or {lowestPrice()} each, monthly plan of 5</p>
           </>
         )}
@@ -165,6 +166,7 @@ function Page({
   owned = false,
   unchecked = false,
   unused = 0,
+  followups = false,
   children,
 }: {
   id: string;
@@ -176,13 +178,16 @@ function Page({
   unchecked?: boolean;
   /** Reports the signed-in account has paid for and not used yet. */
   unused?: number;
+  /** Our emails after a preview are switched on, so the form must say so (followup-terms.ts). */
+  followups?: boolean;
   /** Server-rendered extra content for a sample page, shown under its example data. */
   children?: ReactNode;
 }) {
   const search = useSearchParams();
   const justPaid = search.get('paid') === '1'; // back from Stripe's payment page
   // The payment in the address: Stripe sends the buyer back with it, and our order email links to it.
-  const bought = justPaid ? getPlan(search.get('plan')) : undefined; // what was bought just now
+  const chosen = justPaid ? getPlan(search.get('plan')) : undefined;
+  const bought = chosen && (search.get('offer') === '1' ? withOffer(chosen) : chosen); // what was bought just now, at the price paid
   const [left, setLeft] = useState(unused);
   const linked = search.get('session_id');
   const returned = !sample && linked?.startsWith('cs_') ? linked : null;
@@ -229,6 +234,47 @@ function Page({
   const [gatePassed, setGatePassed] = useState<boolean>(Boolean(sample) || paid || Boolean(initialEmail));
   const [leadEmail, setLeadEmail] = useState('');
   const [emailErr, setEmailErr] = useState('');
+
+  // A link in one of our emails: the visitor gave us their address already, and may have a discount.
+  // Asked only once the page is on the screen, so that a program checking the links in somebody's mail
+  // doesn't count as a click.
+  const mailId = sample || paid ? null : search.get('m');
+  const [fromMail, setFromMail] = useState<FromMail>();
+  const [opening, setOpening] = useState(Boolean(mailId));
+  const [offer, setOffer] = useState(false); // the checkout asks the price of that discount
+  useEffect(() => {
+    if (!mailId) return setOpening(false);
+    let over = false;
+    const open = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', open);
+      const wait = new AbortController(); // AbortSignal.timeout() is missing in Safari before 16
+      const late = setTimeout(() => wait.abort(), 8000);
+      fetch('/api/followups/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ m: mailId, vin: id }),
+        signal: wait.signal,
+      })
+        .then(async (res) => {
+          if (!res.ok || over) return;
+          setFromMail({ id: mailId, ...((await res.json()) as Omit<FromMail, 'id'>) });
+          setGatePassed(true);
+        })
+        .catch(() => {}) // the email question then, and the normal price
+        .finally(() => {
+          clearTimeout(late);
+          if (!over) setOpening(false);
+        });
+    };
+    if (navigator.webdriver) return setOpening(false);
+    document.addEventListener('visibilitychange', open);
+    open();
+    return () => {
+      over = true;
+      document.removeEventListener('visibilitychange', open);
+    };
+  }, [mailId, id]);
 
   // Keep a payment the moment the buyer is back: the report itself can take a minute, and a tab
   // closed in the meantime must not lead to paying twice.
@@ -283,6 +329,7 @@ function Page({
     }
     setEmailErr('');
     saveEmail(v);
+    if (followups) saveEmailTerms(CONSENT_VERSION, v);
     gaEvent('generate_lead'); // funnel: an email for a free preview (the email itself stays here)
     window.scrollTo({ top: 0, behavior: 'instant' }); // the car's page starts at its top, wherever the visitor was here
     setGatePassed(true); // triggers the preview fetch below
@@ -320,7 +367,8 @@ function Page({
           const answer = fetch('/api/preview', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ vin: id, email }),
+            // `emails`: the text about our emails that stood on the form when they entered this address.
+            body: JSON.stringify({ vin: id, email, emails: (!initialEmail && email && emailTermsOf(email)) || undefined }),
           }).then(async (res) => ({ status: res.status, result: (await res.json()) as PreviewAnswer }));
           asked.current = { id, answer };
         }
@@ -395,12 +443,21 @@ function Page({
     if (!initialEmail && (rest > 0 || bought?.monthly)) rememberPack();
   }, [bought, rest, initialEmail]);
 
+  if (opening && !gatePassed) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden="true" />
+        <p className="text-slate-600 text-sm font-medium" role="status">Opening your vehicle…</p>
+      </main>
+    );
+  }
+
   // ── EMAIL GATE ── show the free preview only after an email is provided.
   if (!sample && !paid && !gatePassed) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-16">
+      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-8 sm:py-16">
         <div className="w-full max-w-md">
-          <div className="text-center mb-6">
+          <div className="text-center mb-4 sm:mb-6">
             <span className="inline-flex w-14 h-14 rounded-2xl bg-primary/10 text-primary items-center justify-center mb-4">
               <ShieldCheck className="w-7 h-7" aria-hidden="true" />
             </span>
@@ -439,9 +496,14 @@ function Page({
               See my free preview
             </button>
 
-            <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-              We won&apos;t sell your email address. See our{' '}
-              <Link href="/privacy" className="underline hover:text-slate-600">privacy policy</Link>.
+            {/* What they agree to, right under the button and easy to read. Change it together with
+                CONSENT_VERSION, /terms and /privacy (followup-terms.ts). */}
+            <p className="text-xs text-slate-600 text-center leading-relaxed">
+              By clicking &ldquo;See my free preview&rdquo; you agree to our{' '}
+              <Link href="/terms" className="underline hover:text-slate-900">Terms of Service</Link> and{' '}
+              <Link href="/privacy" className="underline hover:text-slate-900">Privacy Policy</Link>
+              {followups && `, and to get up to ${FOLLOWUP.emails} emails a month about cars you look up, with offers. Unsubscribe anytime`}.
+              {' '}We won&apos;t sell your email address.
             </p>
           </form>
 
@@ -1005,7 +1067,7 @@ function Page({
                       <UseReport vin={id} left={left} />
                     </>
                   ) : (
-                    <PackCheckout reportId={id} accountEmail={initialEmail} onLeft={setLeft} />
+                    <PackCheckout reportId={id} accountEmail={initialEmail} onLeft={setLeft} onOffer={setOffer} fromMail={fromMail && (search.get('back') ? { ...fromMail, plan: null } : fromMail)} />
                   )}
 
                   <h3 className="mt-6 border-t border-slate-100 pt-5 text-sm font-semibold text-slate-700">In the full report</h3>
@@ -1054,7 +1116,7 @@ function Page({
         )}
       </div>
 
-      {!paid && !sample && !warning && <PayBar left={left} />}
+      {!paid && !sample && !warning && <PayBar left={left} offer={offer} />}
     </main>
   );
 }

@@ -1,6 +1,6 @@
 
 import { sql } from 'drizzle-orm';
-import { sqliteTable, text, integer, real, index, primaryKey } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, index, uniqueIndex, primaryKey } from 'drizzle-orm/sqlite-core';
 
 /** Generated vehicle history reports. */
 export const reports = sqliteTable('reports', {
@@ -170,6 +170,52 @@ export const clearvinReports = sqliteTable('clearvin_reports', {
     created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (t) => ({
     clearvinReportsVinIdx: index('clearvin_reports_vin_idx').on(t.vin),
+}));
+
+/** Who gets our emails about a car they looked up, one row per address. The rules are in
+ *  src/lib/followups.ts. Times are in ms. */
+export const followups = sqliteTable('followups', {
+    id: text('id').primaryKey(),
+    email: text('email').notNull().unique(), // trimmed, lower case
+    vin: text('vin').notNull(), // the one car this round is about
+    car: text('car', { mode: 'json' }).notNull(), // what its free preview showed (FollowupCar)
+    // A round is at most four emails about one car.
+    round_at: integer('round_at').notNull(),
+    state: text('state', { enum: ['waiting', 'ended'] }).notNull().default('waiting'),
+    ended_why: text('ended_why', { enum: ['done', 'bought', 'unsubscribed', 'bounced', 'complained', 'stopped', 'refused', 'late'] }),
+    step: text('step', { enum: ['findings', 'risks', 'last'] }).notNull().default('findings'), // the next one
+    checkout: text('checkout', { enum: ['due', 'sent'] }), // the email about an unfinished checkout, which goes first
+    plan_id: text('plan_id'), // what they chose there
+    next_at: integer('next_at'), // null: nothing more to send
+    lease_until: integer('lease_until').notNull().default(0), // a run is sending to them until then
+    offer_until: integer('offer_until'), // the discount we promised them
+    bought_order: text('bought_order'), // orders.id of the purchase that ended the round
+    blocked_at: integer('blocked_at'), // unsubscribed, bounced or complained: never write again
+    // What they agreed to, and where.
+    consent_at: integer('consent_at').notNull(),
+    consent_version: text('consent_version').notNull(),
+    consent_mode: text('consent_mode', { enum: ['notice', 'box'] }).notNull(),
+    country: text('country').notNull(),
+    site: text('site').notNull(), // which of our addresses they were on: the emails lead back there
+}, (t) => ({
+    followupsNextIdx: index('followups_next_idx').on(t.next_at),
+}));
+
+/** Every follow-up email. Its id is in the links of that email. */
+export const followupMails = sqliteTable('followup_mails', {
+    id: text('id').primaryKey(),
+    followup_id: text('followup_id').notNull(),
+    round_at: integer('round_at').notNull(),
+    kind: text('kind', { enum: ['findings', 'checkout', 'risks', 'last'] }).notNull(),
+    vin: text('vin').notNull(),
+    asked_at: integer('asked_at').notNull(), // when we first asked the mail service with the present key
+    refused: integer('refused').notNull().default(0), // how often it said no; each time the key changes
+    sent_at: integer('sent_at'),
+    clicked_at: integer('clicked_at'),
+}, (t) => ({
+    // Each kind goes out once per round, whatever happens.
+    followupMailsOnce: uniqueIndex('followup_mails_once').on(t.followup_id, t.round_at, t.kind),
+    followupMailsSentIdx: index('followup_mails_sent_idx').on(t.sent_at),
 }));
 
 /** Blog posts (keyword-driven content pipeline). */
