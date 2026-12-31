@@ -93,8 +93,8 @@ export default function PricingPage() {
               Sample reports:{' '}
               {SAMPLE_REPORTS.map((r, i) => (
                 <span key={r.vin}>
-                  {i > 0 && ' · '}
                   <Link href={`/report/${r.vin}`} className="font-semibold text-blue-600 hover:underline">{r.statusLabel.toLowerCase()}</Link>
+                  {i < SAMPLE_REPORTS.length - 1 && '\u00a0· '}
                 </span>
               ))}
             </p>
