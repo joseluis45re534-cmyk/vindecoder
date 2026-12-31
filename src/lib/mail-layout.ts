@@ -3,7 +3,8 @@
 //
 // The HTML is what Outlook, Gmail and Apple Mail all understand: tables, 600 px, every style on
 // its element. The <style> blocks only add phones and dark mode, and a mail program may drop them.
-// There are no pictures, because many programs hide them until the reader allows it.
+// Many programs hide pictures until the reader allows them, so nothing may depend on one: the order
+// email has none, and what the follow-ups' pictures show (followup-layout.ts) is also said in words.
 
 import { SITE_ADDRESS, SITE_NAME } from '@/lib/site';
 
@@ -114,9 +115,9 @@ const a = SITE_ADDRESS;
 export const COMPANY = [SITE_NAME, a.line1, a.line2, a.city, `${a.region} ${a.postalCode}`, a.country].filter(Boolean).join(', ');
 
 /** The whole email around the rows of its white card. `inbox` is what a mailbox shows next to the subject. */
-export function mailPage({ subject, inbox, card, footer, site }: { subject: string; inbox: string; card: string[]; footer: string[]; site: string }): string {
+export function mailPage({ subject, inbox, card, footer, site, logo = '', styles = '' }: { subject: string; inbox: string; card: string[]; footer: string[]; site: string; logo?: string; styles?: string }): string {
   const page = [
-    `<tr><td class="side" style="padding:4px 32px 18px;"><a class="ink" href="${esc(site)}" style="text-decoration:none;${type(22, 28, '#1e293b', 800)}">Car<span class="blue" style="color:${BLUE};">Vin</span>Lookup</a></td></tr>`,
+    `<tr><td class="side" style="padding:4px 32px 18px;"><a class="ink" href="${esc(site)}" style="text-decoration:none;${type(22, 28, '#1e293b', 800)}">${logo}Car<span class="blue" style="color:${BLUE};">Vin</span>Lookup</a></td></tr>`,
     `<tr><td>${table(card.join('\n'), 'class="card edge" width="100%" bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px;border-collapse:separate;overflow:hidden;"')}</td></tr>`,
     row('22px 32px 0', footer.map((s, i) => text(s, { size: 13, top: i && 10, color: PALE })).join('')),
   ];
@@ -131,7 +132,7 @@ export function mailPage({ subject, inbox, card, footer, site }: { subject: stri
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>${esc(subject)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>td,p,a,h1,h2{font-family:Arial,sans-serif!important}</style><![endif]-->
-${STYLES}
+${STYLES}${styles}
 </head>
 <body class="page" style="margin:0;padding:0;background-color:#eef2f7;-webkit-text-size-adjust:100%;">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#eef2f7;">${esc(inbox)}${'&#8199;&#847; '.repeat(60)}</div>

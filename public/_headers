@@ -9,3 +9,7 @@
 # Long-cache immutable build assets
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The pictures of the follow-up emails
+/mail/*
+  Cache-Control: public, max-age=604800

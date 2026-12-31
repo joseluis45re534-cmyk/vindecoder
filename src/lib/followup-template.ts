@@ -1,5 +1,5 @@
 // The texts of the follow-up emails: what somebody gets after a free preview, or after a payment
-// page they left. What they look like comes from mail-layout.ts, when they go out from followups.ts.
+// page they left. What they look like comes from followup-layout.ts, when they go out from followups.ts.
 //
 // They may say only what the preview of that car really showed. A car without a finding gets no
 // "problem": the mail then says what the preview can't show. Counts of 0 are never "none found".
@@ -9,7 +9,8 @@
 
 import { easternDay, easternTime } from '@/lib/eastern-time';
 import { getBrand } from '@/lib/brands';
-import { button, carBox, COMPANY, esc, facts, INK, line, link, mailPage, row, section, text, type } from '@/lib/mail-layout';
+import { FOLLOWUP_STYLES, carHead, logo, numbered, offerBox, picture, signed, tiles, type Picture, type Sign } from '@/lib/followup-layout';
+import { COMPANY, esc, INK, line, link, mailPage, row, section, text, type } from '@/lib/mail-layout';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_STATS, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { countReports, formatPrice, getPlan, OFFER_PERCENT, planFor, planName, REFUND_DAYS, withOffer, type Plan } from '@/lib/pricing';
 import { formatRevised, SITE_NAME, SUPPORT_EMAIL } from '@/lib/site';
@@ -52,7 +53,8 @@ export interface FollowupMail {
   test?: boolean;
 }
 
-const many = (n: number, one: string, more = `${one}s`): string => `${String(n).replace(/\B(?=(\d{3})+$)/g, ',')} ${n === 1 ? one : more}`;
+const grouped = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+const many = (n: number, one: string, more = `${one}s`): string => `${grouped(n)} ${n === 1 ? one : more}`;
 
 /** "2019 Ford Mustang". */
 export const carName = (c: Pick<FollowupCar, 'year' | 'make' | 'model'>): string => line([c.year, c.make, c.model].filter(Boolean).join(' '));
@@ -110,11 +112,11 @@ export function sellerQuestions(c: FollowupCar): string[] {
   ];
 }
 
-const REPORT_SHOWS = [
-  'Title brands on record, such as salvage, rebuilt or flood',
-  'Odometer readings by date, to compare with the dashboard',
-  'Theft records and lien records',
-  'Auction listings with the damage they named, and photos when on file',
+const REPORT_SHOWS: [Sign, string, string][] = [
+  ['title', 'Title brands', 'Such as salvage, rebuilt or flood, when on record'],
+  ['odometer', 'Odometer readings', 'By date, to compare with the dashboard'],
+  ['theft', 'Theft and lien records', 'Whether one is on record for this VIN'],
+  ['auction', 'Auction listings', 'With the damage they named, and photos when on file'],
 ];
 
 /** What it says about this car: a heading, and one or two sentences that are true for these counts. */
@@ -205,21 +207,25 @@ export function followupMail(o: FollowupMail): { subject: string; html: string; 
   const chosen = kind === 'checkout' ? getPlan(o.planId) : undefined;
   const risk = modelRisk(car);
   const questions = sellerQuestions(car);
-  const shows = { title: 'What the full report shows', items: REPORT_SHOWS };
-  const found = list.length > 0 && { title: 'What the free preview counted', facts: list };
-  type Part = { title: string; facts?: [string, string][]; items?: string[]; paragraphs?: string[]; more?: [string, string] };
-  const mails: Record<FollowupKind, { subject: string; title: string; lead: string[]; parts: (Part | false | null)[] }> = {
-    findings: { subject: a.subject, title: a.title, lead: [a.lead, a.why], parts: [found, shows] },
+  const shows = { title: 'What the full report shows', shows: REPORT_SHOWS };
+  const seenHere = list.length > 0 && { title: 'What the free preview counted', facts: list };
+  type Part = { title: string; facts?: [string, string][]; shows?: [Sign, string, string][]; items?: string[]; paragraphs?: string[]; more?: [string, string] };
+  const finding = findingOf(car);
+  const drawn: Picture = finding === 'damage' ? 'damage' : finding === 'auction' ? 'records' : finding === 'recalls' ? 'recalls' : 'locked';
+  const mails: Record<FollowupKind, { picture: Picture; subject: string; title: string; lead: string[]; parts: (Part | false | null)[] }> = {
+    findings: { picture: drawn, subject: a.subject, title: a.title, lead: [a.lead, a.why], parts: [seenHere, shows] },
     checkout: {
+      picture: 'checkout',
       subject: `Your report for the ${name}: not finished yet`,
       title: `You didn’t finish your order for this ${name}`,
       lead: [
         `You opened the payment page for this car, but we got no payment, so you have no report yet.${chosen ? ` You had chosen ${planName(chosen)}${chosen.monthly ? '' : ', paid once'}.` : ''}`,
         a.lead,
       ],
-      parts: [found, shows],
+      parts: [seenHere, shows],
     },
     risks: {
+      picture: 'questions',
       subject: `Before you buy the ${name}: ${questions.length} questions for the seller`,
       title: `Before you buy this ${name}`,
       lead: ['Take these questions with you, and compare the answers with the car’s records.'],
@@ -227,6 +233,10 @@ export function followupMail(o: FollowupMail): { subject: string; html: string; 
         { title: 'Ask the seller', items: questions },
         risk && {
           title: `What owners and NHTSA say about the ${risk.name}`,
+          facts: [
+            ['Recall campaigns', risk.campaigns],
+            ['Owner complaints', risk.complaints],
+          ].flatMap(([label, n]): [string, string][] => (n ? [[String(label), grouped(Number(n))]] : [])),
           paragraphs: [
             `For model years ${MODEL_NHTSA_YEARS.first} to ${MODEL_NHTSA_YEARS.last}, NHTSA lists ${[risk.campaigns && many(risk.campaigns, 'recall campaign'), risk.complaints && many(risk.complaints, 'owner complaint')].filter(Boolean).join(' and ')} (looked up on ${formatRevised(MODEL_NHTSA_RETRIEVED)}).`,
             ...(risk.complaints ? ['Complaints are reports by owners that nobody has checked, and the number says nothing about how often a problem happens.'] : []),
@@ -236,6 +246,7 @@ export function followupMail(o: FollowupMail): { subject: string; html: string; 
       ],
     },
     last: {
+      picture: until ? 'clock' : drawn,
       subject: until ? `${name}: your ${OFFER_PERCENT}% off ends ${lastDay}` : `Last email about the ${name}`,
       title: until ? `Your ${OFFER_PERCENT}% off ends ${lastDay}` : `Still thinking about this ${name}?`,
       lead: [a.lead, 'This is our last email about this car. If you’ve decided against it, there is nothing to do.'],
@@ -262,7 +273,7 @@ export function followupMail(o: FollowupMail): { subject: string; html: string; 
     `${name}\nVIN: ${vin}`,
     ...mail.lead,
     ...parts.map((p) =>
-      [p.title.toUpperCase(), ...(p.facts ?? []).map((f) => f.join(': ')), ...(p.items ?? []).map((i) => `- ${i}`), ...(p.paragraphs ?? []), p.more && `${p.more[1]}: ${p.more[0]}`]
+      [p.title.toUpperCase(), ...(p.facts ?? []).map((f) => f.join(': ')), ...(p.shows ?? []).map(([, what, more]) => `- ${what}: ${more}`), ...(p.items ?? []).map((i) => `- ${i}`), ...(p.paragraphs ?? []), p.more && `${p.more[1]}: ${p.more[0]}`]
         .filter(Boolean)
         .join('\n'),
     ),
@@ -276,28 +287,45 @@ export function followupMail(o: FollowupMail): { subject: string; html: string; 
     .filter(Boolean)
     .join('\n\n');
 
-  const bullets = (items: string[]) =>
-    `<ul class="gray" style="margin:0;padding:0 0 0 20px;${type(15, 23, '#475569')}">${items.map((i) => `<li style="margin:0 0 7px;">${esc(i)}</li>`).join('')}</ul>`;
+  const block = (p: Part) =>
+    section(
+      esc(p.title),
+      (p.facts?.length ? tiles(p.facts, p === seenHere && finding === 'damage') : '') +
+        (p.shows ? signed(site, p.shows) : '') +
+        (p.items ? numbered(p.items) : '') +
+        (p.paragraphs ?? []).map((s) => text(esc(s), { size: 14, top: 10 })).join('') +
+        (p.more ? text(link(...p.more), { size: 14, top: 8 }) : ''),
+    );
+  const offer = row(
+    '28px 32px 0',
+    offerBox({
+      tag: until ? `${OFFER_PERCENT}% off for you` : undefined,
+      what: alone ? 'One full vehicle history report' : `${countReports(plan.reports)}${plan.monthly ? ' every month' : ''}`,
+      old: until ? formatPrice(plan.cents) : undefined,
+      price: formatPrice(sold.cents),
+      per: plan.monthly ? 'a month' : undefined,
+      note: plan.monthly ? 'Renews every month until you cancel.' : until ? `Paid once. Offer ends ${lastDay}.` : 'Paid once. Nothing renews.',
+      href: o.reportUrl,
+      action,
+      small: until ? `${packs} The discount works for the address this email was sent to, on reports paid once.` : price[1],
+    }),
+  );
+  // What we know about the car, or the questions, comes before the price. What the report adds comes after it.
+  const first = parts.filter((p) => p === seenHere || p.items);
   const card = [
-    o.test && row('14px 32px', test, `background-color:#fef3c7;${type(14, 20, '#78350f')}`),
-    row('32px 32px 0', `<h1 class="ink" style="margin:0 0 10px;${type(25, 32, INK, 800)}">${esc(mail.title)}</h1>` + mail.lead.map((p, i) => text(esc(p), { top: i && 10 })).join('')),
-    row('20px 32px 0', carBox(name, vin)),
-    ...parts.map((p) =>
-      section(
-        esc(p.title),
-        (p.facts ? facts(p.facts) : '') +
-          (p.items ? bullets(p.items) : '') +
-          (p.paragraphs ?? []).map((s, i) => text(esc(s), { top: i && 8 })).join('') +
-          (p.more ? text(link(...p.more), { top: 8 }) : ''),
-      ),
-    ),
+    o.test && row('12px 32px', test, `background-color:#fef3c7;${type(14, 20, '#78350f')}`),
+    picture(site, mail.picture),
     row(
-      '26px 32px 0',
-      `<p class="ink" style="margin:0 0 14px;${type(16, 24, INK, 700)}">${esc(price[0])}</p>` + button(o.reportUrl, action) + text(esc(price[1]), { size: 14, top: 14 }),
+      '30px 32px 0',
+      `<h1 class="ink title" style="margin:0 0 12px;${type(28, 35, INK, 800)}">${esc(mail.title)}</h1>` + mail.lead.map((p, i) => text(esc(p), { size: 16, top: i && 12 })).join(''),
     ),
-    row('20px 32px 32px', text(`${esc(nhtsa)} ${link(SRC.nhtsaRecalls.href, 'Open NHTSA’s recall search')}`, { size: 14 }) + text(esc(help), { size: 14, top: 10 })),
+    row('24px 32px 0', carHead(name, vin)),
+    ...first.map(block),
+    offer,
+    ...parts.filter((p) => !first.includes(p)).map(block),
+    row('26px 32px 32px', text(`${esc(nhtsa)} ${link(SRC.nhtsaRecalls.href, 'Open NHTSA’s recall search')}`, { size: 14 }) + text(esc(help), { size: 14, top: 10 })),
   ].filter(Boolean) as string[];
   const footer = [`${link(o.unsubscribeUrl, 'Unsubscribe')} &nbsp;&#183;&nbsp; ${pages.map(([label, url]) => link(url, label)).join(' &nbsp;&#183;&nbsp; ')}`, esc(why), esc(COMPANY)];
 
-  return { subject, html: mailPage({ subject, inbox: mail.lead[0], card, footer, site }), text: plain };
+  return { subject, html: mailPage({ subject, inbox: mail.lead[0], card, footer, site, logo: logo(site), styles: FOLLOWUP_STYLES }), text: plain };
 }

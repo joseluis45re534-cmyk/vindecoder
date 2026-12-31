@@ -7,7 +7,7 @@ import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
 export const runtime = 'edge';
 
 // Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-30';
+const UPDATED = '2026-12-31';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -67,7 +67,8 @@ export default function PrivacyPage() {
           {FOLLOWUP.emails} emails in {FOLLOWUP.roundDays} days about the vehicle you looked up, with offers. We do this only for visitors in
           the United States. For this we keep the address, the VIN, what the free preview showed, whether you opened the
           payment page and which reports you chose there, when you agreed and to which text, your country, and which emails we
-          sent. We also note when you open our page from a link in one of them. The emails contain no tracking pixel.
+          sent. We also note when you open our page from a link in one of them. The emails contain no tracking pixel: their pictures are the same
+          files for everybody and don’t tell us who opened an email.
         </p>
         <p>
           They stop when you buy a report. The unsubscribe link in every one of them stops them for good, and so does a message to{' '}

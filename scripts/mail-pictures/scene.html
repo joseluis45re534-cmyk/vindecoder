@@ -1,0 +1,126 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The animated pictures at the top of the follow-up emails. scripts/build-mail-pictures.mjs calls
+     draw(name, t) for every frame, t in seconds. Each picture is complete at 0 and at the end:
+     Outlook on Windows shows only the first frame, and the others stop on the last one. -->
+<style>
+  @font-face { font-family: Jakarta; src: url(../../src/app/fonts/plus-jakarta-sans-latin.woff2); font-weight: 200 800; }
+  body { margin: 0; background: transparent }
+  svg { display: block }
+  text { font-family: Jakarta; font-weight: 700 }
+</style>
+<div id="stage"></div>
+<script>
+const W = 600, H = 264;
+const NAVY = '#0b1437', RING = '#101c49', RING2 = '#15245a', EDGE = '#2b3f86', WHITE = '#ffffff', BLUE = '#3b82f6', SKY = '#93c5fd', AMBER = '#f59e0b', GREEN = '#22c55e', SLATE = '#64748b';
+// The car of our reports, seen from above (src/components/report/history/CarMap.tsx), 200 x 92.
+const BODY = 'M17 15C8 18 4 28 4 46C4 64 8 74 17 77C32 82 62 83 97 83C131 83 160 82 175 78.5C190 74 196 62 196 46C196 30 190 18 175 13.5C160 10 131 9 97 9C62 9 32 10 17 15Z';
+const GLASS = 'M117 25.5C122 38 122 54 117 66.5L139 74.5C148 57 148 35 139 17.5L117 25.5ZM57 27C53.5 39 53.5 53 57 65L40 71.5C33 55 33 37 40 20.5L57 27ZM47 16.5L61 22.5L113 21.5L133 15.2C110 12.6 72 12.6 47 16.5ZM47 75.5L61 69.5L113 70.5L133 76.8C110 79.4 72 79.4 47 75.5Z';
+const LINES = 'M146 21C164 22 178 26 187 33M146 71C164 70 178 66 187 59M87 12.8L87 22M87 79.2L87 70M30 22C25 36 25 56 30 70';
+const LIGHTS = 'M178.5 17.5C187 20.5 191.5 27 193 33.5L187.5 31C185 26.5 182 23 177 20.5L178.5 17.5ZM178.5 74.5C187 71.5 191.5 65 193 58.5L187.5 61C185 65.5 182 69 177 71.5L178.5 74.5Z';
+const TAILS = 'M13 19.5C9.5 22.5 7.6 27 6.8 32L10.6 32C11.6 27.5 13.4 24.4 16.4 22L13 19.5ZM13 72.5C9.5 69.5 7.6 65 6.8 60L10.6 60C11.6 64.5 13.4 67.6 16.4 70L13 72.5Z';
+const MIRRORS = 'M127 10C126 5 130 2.6 134.5 3.4C136 6 135.4 8.8 133.6 10.4L127 10ZM127 82C126 87 130 89.4 134.5 88.6C136 86 135.4 83.2 133.6 81.6L127 82Z';
+
+const measure = document.createElement('canvas').getContext('2d');
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const part = (t, from, to) => clamp((t - from) / (to - from));
+const ease = (x) => 1 - (1 - x) ** 3;
+const smooth = (x) => x * x * (3 - 2 * x);
+const pop = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2); // a little too far, then back
+const at = (x, y, scale, inner) => (scale <= 0 ? '' : `<g transform="translate(${x} ${y}) scale(${scale})">${inner}</g>`);
+const icon = (name, size, color, width = 2) =>
+  `<g transform="scale(${size / 24}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name].map(([tag, a]) => `<${tag} ${Object.entries(a).filter(([k]) => k !== 'key').map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')}</g>`;
+
+const back = (cx = 300, cy = 118) =>
+  `<rect width="${W}" height="${H}" fill="${NAVY}"/><circle cx="${cx}" cy="${cy}" r="225" fill="${RING}"/><circle cx="${cx}" cy="${cy}" r="140" fill="${RING2}"/>`;
+
+/** The car: a blueprint, and painted from the left up to `done` (0 to 1). */
+function car(x, y, s, done) {
+  const outline = `<g fill="${NAVY}" stroke="${BLUE}" stroke-width="1.3"><path d="${MIRRORS}"/><path d="${BODY}"/><path d="${GLASS}" fill="none"/><path d="${LINES}" fill="none"/><path d="${LIGHTS}"/><path d="${TAILS}"/></g>`;
+  const paint = `<path d="${MIRRORS}" fill="#cbd5e1"/><path d="${BODY}" fill="${WHITE}"/><path d="${GLASS}" fill="#1e3a8a"/><path d="${LINES}" fill="none" stroke="#cbd5e1" stroke-width="1.6"/><path d="${LIGHTS}" fill="#fde68a"/><path d="${TAILS}" fill="#f87171"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s}) translate(-100 -46)">${done < 1 ? outline : ''}<clipPath id="done"><rect x="-4" y="-4" width="${208 * done}" height="100"/></clipPath><g clip-path="url(#done)">${paint}</g></g>`;
+}
+
+function corners(x, y, w, h, color) {
+  const c = 20, r = 9;
+  const one = (px, py, sx, sy) => `<path transform="translate(${px} ${py}) scale(${sx} ${sy})" d="M0 ${c}V${r}Q0 0 ${r} 0H${c}"/>`;
+  return `<g fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round">${one(x, y, 1, 1)}${one(x + w, y, -1, 1)}${one(x, y + h, 1, -1)}${one(x + w, y + h, -1, -1)}</g>`;
+}
+
+/** A small card with an icon, as on our report page. `mark` sits on its corner. */
+const card = (name, color, mark) =>
+  `<rect x="-35" y="-29" width="70" height="58" rx="13" fill="${WHITE}"/><g transform="translate(0 -8)">${icon(name, 25, color, 2.2)}</g><rect x="-19" y="12" width="38" height="5" rx="2.5" fill="#cbd5e1"/>${mark ? `<g transform="translate(31 -25)"><circle r="12.5" fill="${SLATE}" stroke="${NAVY}" stroke-width="3"/>${icon(mark, 12, WHITE, 2.6)}</g>` : ''}`;
+
+function pill(x, y, label, color, ink, sign) {
+  measure.font = '700 15px Jakarta';
+  const w = measure.measureText(label).width + 58;
+  return `<rect x="${x - w / 2}" y="${y - 17}" width="${w}" height="34" rx="17" fill="${color}"/><g transform="translate(${x - w / 2 + 25} ${y})">${icon(sign, 17, ink, 2.4)}</g><text x="${x - w / 2 + 40}" y="${y + 5.2}" font-size="15" fill="${ink}">${label}</text>`;
+}
+
+/** The car is scanned, then what is known about it appears around it. */
+function scan(t, { cards, label, color, ink, sign, mark, alarm }) {
+  const running = t > 0.9 && t < 2.8;
+  const x = smooth(part(t, 1.1, 2.7)), done = running ? x : 1;
+  const gone = part(t, 0.7, 0.95); // everything leaves before the scan and comes back after it
+  const seen = (i) => (t < 1 ? 1 - ease(gone) : pop(part(t, 2.6 + i * 0.14, 3.05 + i * 0.14)));
+  const [cx, cy, s] = [300, 113, 1.32], left = cx - 104 * s, beam = left + 208 * s * x;
+  const spots = [[76, 72], [524, 72], [76, 158], [524, 158]];
+  const ping = alarm && t > 3.2 && t < 4.75 ? part((t - 3.2) % 0.8, 0, 0.8) : 0;
+  return back() + corners(cx - 158, cy - 82, 316, 164, running ? SKY : EDGE) + car(cx, cy, s, done) +
+    (running ? `<rect x="${beam - 34}" y="${cy - 74}" width="34" height="148" fill="${BLUE}" opacity="0.18"/><rect x="${beam - 16}" y="${cy - 74}" width="16" height="148" fill="${BLUE}" opacity="0.3"/><rect x="${beam - 2}" y="${cy - 80}" width="4" height="160" rx="2" fill="${SKY}"/>` : '') +
+    cards.map((c, i) => at(...spots[i], seen(i), card(c, '#2563eb', mark?.[i]))).join('') +
+    (alarm ? (ping ? `<circle cx="${cx}" cy="${cy}" r="${27 + 20 * ping}" fill="none" stroke="${AMBER}" stroke-width="${4 * (1 - ping)}"/>` : '') + at(cx, cy, seen(1), `<circle r="27" fill="${AMBER}" stroke="${WHITE}" stroke-width="4"/><g transform="translate(0 -2)">${icon('alert', 28, '#451a03', 2.4)}</g>`) : '') +
+    (running ? pill(cx, 231, 'Checking records', RING2, SKY, 'search') : at(cx, 231, t < 1 ? 1 : pop(part(t, 2.8, 3.2)), pill(0, 0, label, color, ink, sign)));
+}
+
+const PICTURES = {
+  damage: (t) => scan(t, { cards: ['camera', 'gauge', 'file', 'gavel'], label: 'Damage on record', color: AMBER, ink: '#451a03', sign: 'alert', alarm: true }),
+  records: (t) => scan(t, { cards: ['camera', 'gauge', 'file', 'gavel'], label: 'Records on file', color: BLUE, ink: WHITE, sign: 'file' }),
+  recalls: (t) => scan(t, { cards: ['wrench', 'gauge', 'file', 'gavel'], label: 'Recalls for this model year', color: BLUE, ink: WHITE, sign: 'wrench', mark: [null, 'lock', 'lock', 'lock'] }),
+  locked: (t) => scan(t, { cards: ['camera', 'gauge', 'file', 'key'], label: 'Not in the free preview', color: WHITE, ink: '#0f172a', sign: 'lock', mark: ['lock', 'lock', 'lock', 'lock'] }),
+
+  // Preview done, payment open, report waiting.
+  checkout(t) {
+    const y = 112, xs = [120, 300, 480], first = t < 0.9 ? 1 : pop(part(t, 1.1, 1.5)), way = t < 0.9 ? 1 : smooth(part(t, 1.5, 2.2)), second = t < 0.9 ? 1 : pop(part(t, 2.1, 2.6));
+    const ping = t > 2.6 && t < 4.75 ? part((t - 2.6) % 1.1, 0, 1.1) : 0;
+    const name = (x, label, color) => `<text x="${x}" y="${y + 68}" font-size="17" text-anchor="middle" fill="${color}">${label}</text>`;
+    const empty = (x) => `<circle cx="${x}" cy="${y}" r="38" fill="${RING}" stroke="${EDGE}" stroke-width="3.5"/>`;
+    return back(300, y) + `<path d="M120 ${y}H480" stroke="${EDGE}" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/><path d="M120 ${y}H${120 + 180 * way}" stroke="${GREEN}" stroke-width="6"/>` + xs.map(empty).join('') +
+      (ping ? `<circle cx="300" cy="${y}" r="${40 + 24 * ping}" fill="none" stroke="${AMBER}" stroke-width="${4.5 * (1 - ping)}"/>` : '') +
+      at(xs[0], y, first, `<circle r="38" fill="${GREEN}"/>${icon('check', 38, WHITE, 3)}`) + at(xs[1], y, second, `<circle r="40" fill="${AMBER}"/>${icon('card', 36, '#451a03', 2.1)}`) + at(xs[2], y, 1, icon('lock', 32, SKY)) +
+      name(xs[0], 'Preview', WHITE) + name(xs[1], 'Payment', second > 0.5 ? '#fcd34d' : SKY) + name(xs[2], 'Report', SKY);
+  },
+
+  // A list is ticked off next to the car.
+  questions(t) {
+    const rows = [118, 92, 128, 84, 106];
+    const row = (w, i) => { const n = t < 0.9 ? 1 : pop(part(t, 1.2 + i * 0.42, 1.55 + i * 0.42)), y = 71 + i * 32; return `<circle cx="96" cy="${y}" r="10" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>${at(96, y, n, `<circle r="11.5" fill="${GREEN}"/>${icon('check', 14, WHITE, 3.6)}`)}<rect x="118" y="${y - 4}" width="${w}" height="8" rx="4" fill="${n > 0.5 ? '#94a3b8' : '#dbe3ee'}"/>`; };
+    const ask = t < 0.9 ? 1 : pop(part(t, 3.2, 3.6)), bob = t > 3.6 ? Math.sin((t - 3.6) * 5) * 2.5 * (1 - part(t, 4.4, 4.8)) : 0;
+    return back(420, 128) + `<rect x="66" y="26" width="206" height="212" rx="18" fill="${WHITE}"/><rect x="133" y="14" width="72" height="26" rx="13" fill="${BLUE}"/>` + rows.map(row).join('') + car(432, 146, 1.18, 1) +
+      at(432, 52 + bob, ask, `<path d="M-50 -27H50a13 13 0 0 1 13 13V8a13 13 0 0 1-13 13H9L0 33L-9 21H-50a13 13 0 0 1-13-13V-14a13 13 0 0 1 13-13Z" fill="${AMBER}"/><g fill="#451a03"><circle cx="-24" cy="-3" r="5.5"/><circle cy="-3" r="5.5"/><circle cx="24" cy="-3" r="5.5"/></g>`);
+  },
+
+  // The offer's time runs.
+  clock(t) {
+    const turn = smooth(part(t, 0.7, 4)), left = 1 - 0.86 * (t < 0.7 ? 1 : turn), r = 78, c = 2 * Math.PI * r;
+    const swing = t > 0.7 ? Math.sin((t - 0.7) * 4.5) * 9 * (1 - part(t, 3, 4.6)) : 0;
+    const hand = (deg, len, w) => `<path d="M0 0V${-len}" stroke="${NAVY}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${deg})"/>`;
+    return back(238, 132) + `<g transform="translate(238 132)"><circle r="${r}" fill="none" stroke="${EDGE}" stroke-width="13"/><circle r="${r}" fill="none" stroke="${AMBER}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c * left} ${c}" transform="rotate(-90)"/><circle r="60" fill="${WHITE}"/>${[...Array(12)].map((_, i) => `<path d="M0 -51V${i % 3 ? -48 : -43}" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" transform="rotate(${i * 30})"/>`).join('')}${hand(330 + 30 * turn, 27, 7)}${hand(360 * turn, 40, 5)}<circle r="6" fill="${AMBER}"/></g>` +
+      `<g transform="translate(412 60) rotate(${swing + 8})"><path d="M0 -30V8" stroke="${SKY}" stroke-width="3"/><path d="M-13 0H13L44 32V126a11 11 0 0 1-11 11H-33a11 11 0 0 1-11-11V32Z" fill="${BLUE}"/><circle cy="18" r="7.5" fill="${NAVY}"/><g transform="translate(0 82)">${icon('percent', 54, WHITE, 2.6)}</g></g>`;
+  },
+};
+
+/** Round signs in front of the lines of an email. */
+const SIGNS = { title: 'file', odometer: 'gauge', theft: 'shield', auction: 'camera' };
+
+window.draw = (name, t) => {
+  const small = name in SIGNS, logo = name === 'logo';
+  const inside = logo
+    ? '<g transform="translate(-10 -9.5) scale(1.0)"><path d="M16 10H48Q52 10 52 14V32Q52 46 32 57Q12 46 12 32V14Q12 10 16 10Z" fill="#2563EB"/><path d="M22 32L30 39L43 24" fill="none" stroke="#FFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 32L30 39L43 24" fill="none" stroke="#EA580C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    : small ? `<circle cx="22" cy="22" r="22" fill="#dbeafe"/><g transform="translate(22 22)">${icon(SIGNS[name], 22, '#2563eb', 2.2)}</g>` : PICTURES[name](t);
+  const [w, h] = small || logo ? [44, logo ? 48 : 44] : [W, H];
+  document.getElementById('stage').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inside}</svg>`;
+  return [w, h];
+};
+window.names = { moving: Object.keys(PICTURES), still: ['logo', ...Object.keys(SIGNS)] };
+</script>
