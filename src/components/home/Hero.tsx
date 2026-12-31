@@ -35,13 +35,14 @@ export default function Hero() {
             NMVTIS title data · All 50 states
           </p>
 
-          <h1 className="animate-rise font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white mb-5 leading-[1.07]">
+          {/* The max-[…] classes keep this screen the same height with the fallback font, so on a phone nothing jumps when the web fonts arrive. */}
+          <h1 className="animate-rise font-display text-4xl max-[23.4rem]:text-[2rem] sm:text-5xl xl:text-6xl font-bold tracking-tight text-white mb-5 leading-[1.07]">
             {/* the space keeps the words apart for search engines and screen readers */}
             A VIN check that can{' '}
             <span className="block bg-gradient-to-r from-blue-400 to-sky-300 bg-clip-text text-transparent mt-1">save you thousands</span>
           </h1>
 
-          <p className="animate-rise-delay-1 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-300 mb-8">
+          <p className="animate-rise-delay-1 max-[24rem]:min-h-30 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-300 mb-8">
             Run any 17-character VIN for a vehicle history report — title brands, salvage &amp; flood records, a theft check, lien records, and odometer readings. See the vehicle free before you pay.
           </p>
 
@@ -49,7 +50,7 @@ export default function Hero() {
             <SearchForm />
           </div>
 
-          <div className="animate-rise-delay-2 mt-6 flex flex-wrap justify-center lg:justify-start items-center gap-x-5 gap-y-2 text-sm text-slate-400">
+          <div className="animate-rise-delay-2 mt-6 max-[25.8rem]:min-h-10 flex flex-wrap justify-center lg:justify-start items-center gap-x-5 gap-y-2 text-sm text-slate-400">
             <span className="flex items-center gap-1.5 text-slate-300">
               <Lock className="w-4 h-4 text-emerald-400" aria-hidden="true" /> {singlePrice()} a report, or {lowestPrice()} each with a monthly plan of 5
             </span>
