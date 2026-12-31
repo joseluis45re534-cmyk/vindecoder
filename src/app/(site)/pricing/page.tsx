@@ -6,6 +6,7 @@ import {
   formatPrice, lowestPrice, PACK_NOTE, PACK_SIZES, perReport, planFor, REFUND_DAYS, REPORT_INCLUDES, SAVE_PERCENT, singlePrice,
 } from '@/lib/pricing';
 import { SUPPORT_EMAIL } from '@/lib/site';
+import { SAMPLE_REPORTS } from '@/lib/sample-reports';
 import { SRC } from '@/lib/sources';
 import { faqPageLd, topLevelBreadcrumbLd } from '@/lib/structured-data';
 import JsonLd from '@/components/JsonLd';
@@ -88,7 +89,16 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 border-t border-slate-100 pt-5 text-sm text-slate-600 leading-relaxed">{PACK_NOTE}</p>
+            <p className="mt-5 border-t border-slate-100 pt-5 text-sm text-slate-600 leading-relaxed">
+              Sample reports:{' '}
+              {SAMPLE_REPORTS.map((r, i) => (
+                <span key={r.vin}>
+                  {i > 0 && ' · '}
+                  <Link href={`/report/${r.vin}`} className="font-semibold text-blue-600 hover:underline">{r.statusLabel.toLowerCase()}</Link>
+                </span>
+              ))}
+            </p>
+            <p className="mt-3 text-sm text-slate-600 leading-relaxed">{PACK_NOTE}</p>
           </div>
         </div>
 

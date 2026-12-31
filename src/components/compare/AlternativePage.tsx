@@ -142,6 +142,9 @@ export function AlternativePage({ slug }: { slug: string }) {
         <p>{c.switchAngle}</p>
         <h2>When {c.name} is the better choice</h2>
         <p>{c.bestFor}</p>
+        {c.readGuide && (
+          <p>Already have one of their reports? See <Link href={c.readGuide}>how to read a {c.name} report</Link>.</p>
+        )}
       </section>
 
       {/* FAQ */}

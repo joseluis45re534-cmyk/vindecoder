@@ -155,6 +155,12 @@ export default async function ComparePage({
             <ul className="space-y-2 text-sm text-slate-600 list-disc pl-4">
               {c.chooseThem.map((t) => <li key={t}>{t}</li>)}
             </ul>
+            {c.readGuide && (
+              <p className="mt-4 text-sm text-slate-600">
+                Already have one of their reports? See{' '}
+                <Link href={c.readGuide} className="text-blue-600 font-semibold hover:underline">how to read a {c.name} report</Link>.
+              </p>
+            )}
           </div>
         </div>
       </section>

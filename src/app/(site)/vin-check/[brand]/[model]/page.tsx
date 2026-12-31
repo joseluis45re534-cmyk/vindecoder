@@ -15,6 +15,7 @@ import {
 } from '@/lib/model-pages';
 import { RECALL_RANKING_PATH, modelsWithMoreRecalls } from '@/lib/recall-facts';
 import { RECALL_SUMMARY } from '@/lib/recall-ranking';
+import { sampleForVehicle } from '@/lib/sample-reports';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
@@ -231,6 +232,7 @@ export default async function ModelVinCheckPage({
   const label = `${b.name} ${found.model.name}`;
   const url = `${SITE_URL}/vin-check/${brand}/${model}`;
   const siblings = make.models.filter((m) => m.slug !== found.model.slug);
+  const sample = sampleForVehicle(b.name, found.model.name);
   const raw = modelNhtsa(brand, model);
   const d = hasNhtsaContent(raw) ? raw : null;
   const { first, last } = MODEL_NHTSA_YEARS;
@@ -354,6 +356,9 @@ export default async function ModelVinCheckPage({
           <li><strong>Odometer readings</strong> — reported mileage by date, so you can see whether a reading goes backwards.</li>
           <li><strong>Recalls &amp; specs</strong> — NHTSA recall campaigns for the make, model, and year, where available, plus the decoded {label} specs.</li>
         </ul>
+        {sample && (
+          <p>To see one first, open our <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data).</p>
+        )}
 
         <h2>How to check {an(label)} {label} VIN</h2>
         <ol>

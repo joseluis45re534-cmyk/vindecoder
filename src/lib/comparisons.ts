@@ -63,6 +63,8 @@ export interface Competitor extends Provider {
   /** For the table. */
   plate: string;
   accidents: string;
+  /** Our guide to reading their report, if there is one. */
+  readGuide?: string;
 }
 
 const ONE = singlePrice();
@@ -125,6 +127,7 @@ export const COMPETITORS: Competitor[] = [
     unless: 'you need reported accidents or service visits',
     plate: "We couldn't confirm it for consumers",
     accidents: 'Yes, both, when they were reported to Carfax',
+    readGuide: '/how-to/read-carfax-report',
   },
   {
     slug: 'autocheck',

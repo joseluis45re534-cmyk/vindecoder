@@ -101,7 +101,8 @@ export default function AutoLoanCalculatorPage() {
         <p>
           The result covers the car and the interest. Taxes, title, registration, dealer fees, insurance, and add-ons such as service
           contracts come on top. If you finance them, you pay interest on them too. Ask the dealer for the
-          &ldquo;out-the-door&rdquo; price in writing: the total with taxes and fees, before financing.
+          &ldquo;out-the-door&rdquo; price in writing: the total with taxes and fees, before financing. Our guide shows{' '}
+          <Link href="/how-to/negotiate-used-car-price">how to negotiate a used car&apos;s price</Link>.
         </p>
 
         <h2>Four steps before you sign</h2>

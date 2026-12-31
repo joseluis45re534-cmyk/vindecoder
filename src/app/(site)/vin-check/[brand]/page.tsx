@@ -11,6 +11,7 @@ import { BRAND_RECALLS, BRAND_RECALLS_RETRIEVED, BRAND_RECALLS_YEARS } from '@/l
 import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
+import { sampleForVehicle } from '@/lib/sample-reports';
 import { listText, plural, shortDate } from '@/lib/wording';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
@@ -80,6 +81,7 @@ export default async function BrandPage({
   const { brand: slug } = await params;
   const brand = getBrand(slug);
   if (!brand) notFound();
+  const sample = sampleForVehicle(brand.name);
 
   // 10 brands either side (wrapping) so every brand page is linked from 20
   // others — previously the first 20 brands got every link and the rest none.
@@ -376,6 +378,11 @@ export default async function BrandPage({
           <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a> title brands, salvage and flood records, liens, odometer readings, a
           theft check, and recalls — see <Link href="/how-to/check-vin-number">how to check a VIN</Link> and our{' '}
           <Link href="/data-sources">data sources</Link>.
+          {sample && (
+            <>
+              {' '}To see one first, open our <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data).
+            </>
+          )}
         </p>
       </article>
 

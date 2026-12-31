@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
+import { getBrand } from '@/lib/brands';
+import { getStickerModel } from '@/lib/window-stickers';
 import { pageMetadata } from '@/lib/seo';
 import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { count, plural, shortDate, yearsText } from '@/lib/wording';
+import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import {
   DO_NOT_DRIVE, MOST_RECALLED, MOST_RECALLED_YEARS, PARK_OUTSIDE, RECALL_COMPANIES, RECALL_COMPANIES_SINCE,
@@ -41,6 +44,15 @@ export const metadata: Metadata = pageMetadata({
   path: RECALL_RANKING_PATH,
   type: 'article',
 });
+
+/** Every model we track, brands from A to Z, within a brand the most recalls first. */
+const ALL_MODELS = Object.entries(RECALLS_BY_BRAND)
+  .map(([brand, models]) => ({
+    brand,
+    name: getBrand(brand)?.name ?? brand,
+    models: models.map((m) => ({ ...m, name: getStickerModel(brand, m.model)?.model.name ?? m.model })),
+  }))
+  .sort((a, b) => (a.name < b.name ? -1 : 1));
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recallFree];
@@ -231,6 +243,27 @@ export default function MostRecalledCarsPage() {
             </tr>
           ))}
         </Table>
+        <details className="my-6 bg-white border border-slate-200 rounded-xl">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
+            Your model isn&apos;t here? Show all {RECALL_SUMMARY.models} models by brand
+          </summary>
+          <dl className="px-4 pb-2 text-sm text-slate-600 [&_a]:font-semibold [&_a]:text-blue-700 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-blue-900">
+            {ALL_MODELS.map((b) => (
+              <div key={b.brand} className="border-t border-slate-100 py-3 sm:grid sm:grid-cols-[8.5rem_1fr] sm:gap-x-4">
+                <dt className="py-1"><Link href={`/vin-check/${b.brand}`} prefetch={false}>{b.name}</Link></dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-x-5">
+                    {b.models.map((m) => (
+                      <li key={m.model} className="py-1">
+                        <Link href={`/vin-check/${b.brand}/${m.model}`} prefetch={false}>{m.name}</Link> {m.recalls}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
 
         <div className="prose-content">
           <h2>Which model years have the most recalls?</h2>
@@ -396,6 +429,7 @@ export default function MostRecalledCarsPage() {
             don&apos;t. We track {RECALL_SUMMARY.models} popular models, not every car on sale, so a model that is missing here can
             have more recalls. Figures are from {formatRevised(MODEL_NHTSA_RETRIEVED)}, and NHTSA can add a recall at any time.
           </p>
+          <p>You are welcome to quote these figures. Please link to this page, so that readers can see how they were counted.</p>
 
           <h2>Sources</h2>
           <ul>

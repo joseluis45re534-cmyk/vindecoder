@@ -156,3 +156,21 @@ export function getSampleReport(vin: string): SampleReport | undefined {
 export function isSampleVin(vin: string): boolean {
   return BY_VIN.has(vin.toUpperCase());
 }
+
+/** The sample that shows what a check page is about. The others point to the clean one. */
+const SAMPLE_FOR_CHECK: Record<string, string> = {
+  'salvage-check': '1G1ZE5ST5FF21984W',
+  'accident-check': '1G1ZE5ST5FF21984W',
+  'flood-damage-check': '1G1ZE5ST5FF21984W',
+  'stolen-vehicle-check': 'JF1VA2M62K980015S',
+  'lien-check': '1FTFW1ED5PFA1234F',
+};
+
+export function sampleForCheck(slug: string): SampleReport {
+  return getSampleReport(SAMPLE_FOR_CHECK[slug] ?? '') ?? SAMPLE_REPORTS[0];
+}
+
+/** The sample of a brand, or of one model, if there is one. */
+export function sampleForVehicle(make: string, model?: string): SampleReport | undefined {
+  return SAMPLE_REPORTS.find((r) => r.make === make && (!model || r.model === model));
+}
