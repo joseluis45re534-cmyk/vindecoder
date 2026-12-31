@@ -9,12 +9,14 @@ import { BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmis';
 import { vinStarts } from '@/lib/vin-starts';
 import { BRAND_RECALLS, BRAND_RECALLS_RETRIEVED, BRAND_RECALLS_YEARS } from '@/lib/brand-recalls';
 import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
+import { BRAND_COMPLAINTS } from '@/lib/brand-complaints';
 import { BRAND_RECALL_LISTS_JSON, type BrandRecall, type BrandRecallLists } from '@/lib/brand-recall-lists';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import { reportPriceLine } from '@/lib/pricing';
-import { listText, partsText, plural, shortDate, yearsText } from '@/lib/wording';
+import { testDriveTips } from '@/lib/test-drive';
+import { count, listText, partsText, plural, shortDate, thePart, yearsText } from '@/lib/wording';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
@@ -164,6 +166,10 @@ export default async function BrandPage({
   const newest = lists?.newest[0];
   const stop = lists?.warned.filter((c) => c.doNotDrive) ?? [];
   const warning = [stop.length > 0 && 'do-not-drive', lists?.warned.some((c) => c.parkOutside) && 'park-outside'].filter(Boolean).join(' or ');
+  // What owners told NHTSA about the same models; a part named only once or twice says nothing.
+  const complaints = BRAND_COMPLAINTS[brand.slug];
+  const complaintParts = complaints?.parts.filter((p) => p.count > 2) ?? [];
+  const tips = testDriveTips(complaintParts);
   const recallQuestion = lead.length
     ? {
         q: `Which ${brand.name} has the most recalls?`,
@@ -195,6 +201,12 @@ export default async function BrandPage({
       ? [{
           q: `Which ${brand.name} models have a do-not-drive warning?`,
           a: `Some cars of these models: ${stop.map((c) => `${carsText(c.cars)} (recall ${c.id})`).join('; ')}. Enter the VIN at nhtsa.gov/recalls: if such a recall is still open on the car, don't drive it before it is repaired.`,
+        }]
+      : []),
+    ...(complaintParts.length && complaints.complaints >= 50
+      ? [{
+          q: `What do ${brand.name} owners complain about most?`,
+          a: `${thePart(complaintParts[0].part).replace(/^t/, 'T')}, named in ${count(complaintParts[0].count)} of the ${plural(complaints.complaints, 'complaint')} that owners filed with NHTSA about ${modelsTracked} (${recallYears})${complaintParts.length > 1 ? `, followed by ${listText(complaintParts.slice(1, 4).map((p) => `${thePart(p.part)} (${count(p.count)})`))}` : ''}. These are owners' reports, not confirmed defects.`,
         }]
       : []),
     {
@@ -331,7 +343,7 @@ export default async function BrandPage({
                 <>
                   NHTSA lists <strong>{plural(lists.recalls, 'recall')}</strong> that {lists.recalls === 1 ? 'covers' : 'cover'} at
                   least one of these {recalls.length} {brand.name} models ({recallYears} model years).{' '}
-                  {partsText(lists.parts, lists.recalls)}{' '}
+                  {lists.parts.length > 0 && `${partsText(lists.parts, lists.recalls)} `}
                 </>
               ) : (
                 <>The table counts the recalls NHTSA lists for each model&apos;s {recallYears} model years.{' '}</>
@@ -408,13 +420,30 @@ export default async function BrandPage({
         )}
 
         <h2>What to check on a used {brand.name}</h2>
+        {tips.length > 0 && (
+          <>
+            <p>
+              On a test drive, start with the parts named most in the {plural(complaints.complaints, 'complaint')} that owners filed
+              with NHTSA about the {recalls.length} {brand.name} models above ({recallYears}). These are owners&apos; reports, not
+              confirmed defects, and a brand with more cars on the road collects more of them.
+            </p>
+            <ul>
+              {tips.map((t) => (
+                <li key={t.part}>
+                  <strong>{t.part}</strong> ({plural(t.count, 'complaint')}). {t.tip}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <p>
-          {brand.watchFor} Then check what a test drive doesn&apos;t show: a <Link href="/salvage-check">salvage</Link> or{' '}
+          {tips.length > 0 ? 'Then check' : 'Check'} what a test drive doesn&apos;t show: a <Link href="/salvage-check">salvage</Link> or{' '}
           <Link href="/flood-damage-check">flood</Link> title from another state (from{' '}
           <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>), an open{' '}
           <Link href="/lien-check">lien</Link>, the <Link href="/odometer-check">odometer readings</Link>, and{' '}
-          <Link href="/stolen-vehicle-check">theft records</Link>. See <Link href="/how-to/check-vin-number">how to check a
-          VIN</Link>, where the <Link href="/data-sources">data comes from</Link>
+          <Link href="/stolen-vehicle-check">theft records</Link>. See{' '}
+          <Link href="/how-to/check-vin-number">how to check a VIN</Link>{sample ? ', ' : ' and '}where the{' '}
+          <Link href="/data-sources">data comes from</Link>
           {sample ? (
             <>, and a <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data).</>
           ) : (

@@ -11,8 +11,9 @@ import type { ModelNhtsa, NhtsaCampaign, StarRange } from '@/lib/model-nhtsa';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import {
   modelNhtsa, hasNhtsaContent, isRatedYear, overallSummary, shownYears, starsText, yearsText, plural,
-  modelTitle, modelDescription, partsByYear, partsSentence, starsOver, testDrive, thePart, topYears,
+  modelTitle, modelDescription, partsByYear, partsSentence, starsOver, thePart, topYears,
 } from '@/lib/model-pages';
+import { testDriveTips } from '@/lib/test-drive';
 import { reportPriceLine } from '@/lib/pricing';
 import { listText } from '@/lib/wording';
 import { RECALL_RANKING_PATH, modelsWithMoreRecalls } from '@/lib/recall-facts';
@@ -413,7 +414,7 @@ export default async function ModelVinCheckPage({
             NHTSA&apos;s <a href={SRC.nhtsaRecalls.href} {...ext}>free VIN search</a> shows the ones still open on the car in front
             of you. Ask the seller to have them repaired before you buy.
           </li>
-          {d && testDrive(d).map((a) => (
+          {d && testDriveTips(d.complaintAreas).map((a) => (
             <li key={a.part}>
               <strong>{a.part}.</strong> {a.tip}
             </li>
