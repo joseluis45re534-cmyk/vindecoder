@@ -1,8 +1,11 @@
+import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, ShieldCheck, Search, Calculator } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
+import VinBox from '@/components/VinBox';
 import { getPublishedPost, listPublishedPosts, relatedPosts, type BlogPost } from '@/lib/blog-posts';
 import { blogRedirect } from '@/lib/retired-blog-slugs';
 import { faqItems, linkLivePosts, renderMarkdown } from '@/lib/markdown';
@@ -31,6 +34,30 @@ const CHECK_TOPICS: [RegExp, string][] = [
   [/accident|crash|damage/i, 'accident-check'],
   [/decod|wmi|vin-number/i, 'vin-decoder'],
 ];
+
+// Readers of these have no 17-character VIN to type in: cars from before 1981, and subjects without a car.
+const NO_VIN_BOX = /driver.?s.licen|driving.permit|\bidp\b|classic.car|before.1981|matching.numbers/i;
+
+/**
+ * The quick answer, the text up to the end of the first section, and everything after it. `later` gives the browser
+ * the likely height of that last part (measured on ten articles: close to 1 px per character of text on a phone and
+ * 0.58 px on a computer), because it is laid out only when a reader comes near it (render-later in globals.css).
+ */
+function inParts(parts: string[]) {
+  const answer = parts[0]?.startsWith('<aside class="callout callout-answer">') ? parts[0] : '';
+  const text = parts.slice(answer ? 1 : 0);
+  const isSection = (p: string) => p.startsWith('<h2 ');
+  const second = text.findIndex((p, i) => isSection(p) && text.slice(0, i).some(isSection));
+  const cut = second < 0 ? text.length : second;
+  const rest = text.slice(cut).join('\n');
+  const chars = rest.replace(/<[^>]+>/g, '').length;
+  return {
+    answer,
+    start: text.slice(0, cut).join('\n'),
+    rest,
+    later: { '--phone': `${Math.round(chars * 0.96) + 1500}px`, '--computer': `${Math.round(chars * 0.58) + 1000}px` } as CSSProperties,
+  };
+}
 
 function checksFor(text: string) {
   const picked = CHECK_TOPICS.filter(([re]) => re.test(text)).map(([, slug]) => slug);
@@ -125,7 +152,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   const { posts: live } = await listPublishedPosts();
   const liveSlugs = new Set(live.map((p) => p.slug));
-  const { html, headings } = renderMarkdown(linkLivePosts(a.body, (s) => liveSlugs.has(s) || Boolean(blogRedirect(s))));
+  const { parts, headings } = renderMarkdown(linkLivePosts(a.body, (s) => liveSlugs.has(s) || Boolean(blogRedirect(s))));
+  const { answer, start, rest, later } = inParts(parts);
+  const vinBox = !NO_VIN_BOX.test(`${a.slug} ${a.title}`);
   // A long article lists its main sections only: every ### would bury them.
   const sections = headings.filter((h) => h.level === 2);
   const contents = sections.length >= 5 ? sections : headings;
@@ -203,6 +232,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           />
         )}
 
+        {/* The answer comes first, then the VIN field, then the list of contents: on a phone that list alone is higher
+            than the screen. Safe HTML from our Markdown renderer (everything escaped; see src/lib/markdown.ts). */}
+        {answer && <div className="prose-content" dangerouslySetInnerHTML={{ __html: answer }} />}
+        {vinBox && <VinBox className="mb-10" />}
+
         {contents.length > 1 && (
           <nav aria-label="On this page" className="mb-10 rounded-2xl border border-slate-100 bg-slate-50 p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-3">On this page</p>
@@ -216,60 +250,68 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </nav>
         )}
 
-        {/* Safe HTML from our Markdown renderer (everything escaped; see src/lib/markdown.ts). */}
-        <div className="prose-content" dangerouslySetInnerHTML={{ __html: html }} />
+        <div className="prose-content [&>:last-child]:mb-0!" dangerouslySetInnerHTML={{ __html: start }} />
 
-        {/* Conversion CTA */}
-        <div className="mt-12 bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl p-8 text-center">
-          <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-white mb-2">Run the VIN before you buy</h2>
-          <p className="text-blue-100 mb-6">Title brands, theft, liens, and odometer history — with a free vehicle preview first.</p>
-          <Link href="/#vin-search" className="inline-flex bg-white text-blue-700 font-bold px-7 py-3 rounded-full hover:scale-105 transition-transform">
-            Check a VIN now
-          </Link>
-        </div>
+        {/* -mx/px: what is laid out later is cut off at its own edge, shadows of the cards included. */}
+        <div className="render-later [--later:var(--phone)] md:[--later:var(--computer)] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" style={later}>
+          <div className="prose-content" dangerouslySetInnerHTML={{ __html: rest }} />
 
-        {/* Related VIN checks + buying tools — internal links into the money pages. */}
-        <section className="mt-12" aria-label="Related VIN checks">
-          <h2 className="text-xl font-extrabold text-slate-900 mb-4">Check a VIN for…</h2>
-          <div className="flex flex-wrap gap-2.5">
-            {checksFor(`${a.slug} ${a.title}`).map((c) => (
-              <Link key={c.slug} href={`/${c.slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
-                <Search className="w-3.5 h-3.5" aria-hidden="true" /> {c.name}
+          {/* Conversion CTA */}
+          <div className="mt-12 bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl px-4 py-8 sm:p-8 text-center">
+            <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
+            <h2 className="text-2xl font-extrabold text-white mb-2">Run the VIN before you buy</h2>
+            <p className="text-blue-100 mb-6 text-balance">Title brands, theft, liens, and odometer history — with a free vehicle preview first.</p>
+            {vinBox ? (
+              <SearchForm />
+            ) : (
+              <Link href="/#vin-search" className="inline-flex bg-white text-blue-700 font-bold px-7 py-3 rounded-full hover:scale-105 transition-transform">
+                Check a VIN now
               </Link>
-            ))}
+            )}
           </div>
-          <h2 className="text-xl font-extrabold text-slate-900 mt-8 mb-4">Car-buying tools</h2>
-          <div className="flex flex-wrap gap-2.5">
-            {TOOLS.map((t) => (
-              <Link key={t.href} href={t.href} className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
-                <Calculator className="w-3.5 h-3.5" aria-hidden="true" /> {t.label}
-              </Link>
-            ))}
-            <Link href="/how-to" className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
-              Step-by-step how-to guides
-            </Link>
-          </div>
-        </section>
 
-        {/* Read next — our other published posts. */}
-        {related.length > 0 && (
-          <section className="mt-12" aria-label="Read next">
-            <h2 className="text-xl font-extrabold text-slate-900 mb-5">Read next</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {related.map((r) => (
-                <Link
-                  key={r.slug}
-                  href={`/blog/${r.slug}`}
-                  className="block rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white p-4"
-                >
-                  <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-3">{r.title}</p>
-                  <p className="mt-2 text-xs text-slate-500 line-clamp-2">{r.description}</p>
+          {/* Related VIN checks + buying tools — internal links into the money pages. */}
+          <section className="mt-12" aria-label="Related VIN checks">
+            <h2 className="text-xl font-extrabold text-slate-900 mb-4">Check a VIN for…</h2>
+            <div className="flex flex-wrap gap-2.5">
+              {checksFor(`${a.slug} ${a.title}`).map((c) => (
+                <Link key={c.slug} href={`/${c.slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
+                  <Search className="w-3.5 h-3.5" aria-hidden="true" /> {c.name}
                 </Link>
               ))}
             </div>
+            <h2 className="text-xl font-extrabold text-slate-900 mt-8 mb-4">Car-buying tools</h2>
+            <div className="flex flex-wrap gap-2.5">
+              {TOOLS.map((t) => (
+                <Link key={t.href} href={t.href} className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
+                  <Calculator className="w-3.5 h-3.5" aria-hidden="true" /> {t.label}
+                </Link>
+              ))}
+              <Link href="/how-to" className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
+                Step-by-step how-to guides
+              </Link>
+            </div>
           </section>
-        )}
+
+          {/* Read next — our other published posts. */}
+          {related.length > 0 && (
+            <section className="mt-12" aria-label="Read next">
+              <h2 className="text-xl font-extrabold text-slate-900 mb-5">Read next</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {related.map((r) => (
+                  <Link
+                    key={r.slug}
+                    href={`/blog/${r.slug}`}
+                    className="block rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white p-4"
+                  >
+                    <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-3">{r.title}</p>
+                    <p className="mt-2 text-xs text-slate-500 line-clamp-2">{r.description}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </article>
     </main>
   );

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
-import { ShieldAlert, Search } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { MOST_STOLEN_REVIEWED } from '@/lib/problem-pages';
 import { STICKER_MAKES } from '@/lib/window-stickers';
 import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
+import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
@@ -110,110 +112,117 @@ export default function MostStolenCarsPage() {
         </div>
       </section>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        <p>
-          Each year the National Insurance Crime Bureau (NICB) publishes national vehicle-theft data that includes the most
-          stolen models in the United States. The following models have consistently appeared among the ten most stolen in recent
-          reporting. Rankings and theft counts shift year to year, so treat this as the pattern of high-risk models rather than
-          a fixed order — the{' '}
-          <a href={NICB_RELEASE} rel="noopener" target="_blank">
-            NICB&apos;s 2025 most-stolen list (released March 2026)
-          </a>{' '}
-          has the current figures.
-        </p>
-        <p className="text-xs text-slate-400">
-          Last reviewed <time dateTime={MOST_STOLEN_REVIEWED}>{formatRevised(MOST_STOLEN_REVIEWED)}</time> by the{' '}
-          <Link href="/about" className="underline hover:text-slate-600">CarVinLookup team</Link>
-        </p>
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="prose-content">
+          <p>
+            Each year the National Insurance Crime Bureau (NICB) publishes national vehicle-theft data that includes the most
+            stolen models in the United States. The following models have consistently appeared among the ten most stolen in recent
+            reporting. Rankings and theft counts shift year to year, so treat this as the pattern of high-risk models rather than
+            a fixed order — the{' '}
+            <a href={NICB_RELEASE} rel="noopener" target="_blank">
+              NICB&apos;s 2025 most-stolen list (released March 2026)
+            </a>{' '}
+            has the current figures.
+          </p>
+          <p className="text-xs text-slate-400">
+            Last reviewed <time dateTime={MOST_STOLEN_REVIEWED}>{formatRevised(MOST_STOLEN_REVIEWED)}</time> by the{' '}
+            <Link href="/about" className="underline hover:text-slate-600">CarVinLookup team</Link>
+          </p>
 
-        <h2>Frequently among the most stolen (per NICB)</h2>
-        <ul>
-          {MOST_STOLEN.map(([make, model]) => {
-            const href = modelHref(make, model);
-            const name = `${make} ${model}`;
-            return <li key={name}>{href ? <Link href={href}>{name}</Link> : name}</li>;
-          })}
-        </ul>
-        <p>
-          Each model links to its page with NHTSA recall and owner-complaint data and how to check one by VIN (the Kia Optima
-          links to the Kia brand page).
-        </p>
+          <h2>Frequently among the most stolen (per NICB)</h2>
+          <ul>
+            {MOST_STOLEN.map(([make, model]) => {
+              const href = modelHref(make, model);
+              const name = `${make} ${model}`;
+              return <li key={name}>{href ? <Link href={href}>{name}</Link> : name}</li>;
+            })}
+          </ul>
+          <p>
+            Each model links to its page with NHTSA recall and owner-complaint data and how to check one by VIN (the Kia Optima
+            links to the Kia brand page).
+          </p>
+        </div>
 
-        <h2>Why these vehicles?</h2>
-        <p>
-          Two patterns dominate the list. First, high-volume, long-running models like the Honda Accord and Civic are simply
-          everywhere, and their parts are in constant demand. Second, certain Hyundai and Kia models were affected by a widely
-          reported security vulnerability that made them easier to steal; the manufacturers have since issued software updates,
-          and NICB has reported thefts of those models declining. Full-size pickups such as the Chevrolet Silverado 1500 and
-          Ford F-150 remain perennial targets for their value and resale demand.
-        </p>
-        <p>
-          Overall, thefts are falling: NICB reports that U.S. vehicle thefts fell 23.2% from 2024 to 2025 — still about one
-          every 48 seconds.
-        </p>
+        <VinBox className="my-8" title="Check a VIN for theft records" />
 
-        <h2>How to read a most-stolen list</h2>
-        <ul>
-          <li>
-            <strong>It counts thefts, not risk.</strong> The ranking is the number of each model reported stolen, so a model with
-            millions of cars on the road can top it even if a smaller share of those cars is stolen. It can&apos;t tell you how
-            likely one particular car is to be taken.
-          </li>
-          <li>
-            <strong>It is national.</strong> Theft patterns differ from place to place, and we only publish rankings we can cite,
-            so we don&apos;t list state or city rankings. Where a model ranks matters less than the checks below, wherever you buy.
-          </li>
-          <li>
-            <strong>It says nothing about a specific car.</strong> A car on the list isn&apos;t stolen, and a car off the list isn&apos;t
-            safe. Only that car&apos;s VIN can show a theft record.
-          </li>
-        </ul>
+        <div className="prose-content">
 
-        <h2>How to protect yourself when buying used</h2>
-        <p>
-          If you are buying a used car — especially one of these models — confirm it was never reported stolen and that its VIN
-          has not been cloned:
-        </p>
-        <ol>
-          <li>
-            Run a <Link href="/stolen-vehicle-check">stolen vehicle check</Link> on the VIN.
-          </li>
-          <li>
-            Run the free{' '}
-            <a href={SRC.nicb.href} rel="nofollow noopener" target="_blank">NICB VINCheck</a>. It covers vehicles participating
-            insurers reported stolen in the past five years and not recovered, plus vehicles they reported as salvage. NICB says it
-            is not complete and that it doesn&apos;t verify the data, so a clean result isn&apos;t proof. Our report doesn&apos;t
-            include NICB data, so use both.
-          </li>
-          <li>
-            Match the VIN on the dashboard, the driver-side door jamb, and the title. Federal rules bar two vehicles from sharing a
-            VIN for 60 years starting with model year 1980, so two cars showing the same VIN means an error or a clone.
-          </li>
-          <li>
-            Check that the seller&apos;s photo ID matches the name on the title. NICB warns that a cloned car, once discovered, is
-            confiscated and returned to its owner or the insurer that paid the claim, so the buyer loses it.
-          </li>
-        </ol>
-        <p>
-          If anything doesn&apos;t line up, walk away and report a suspected stolen vehicle to local police.
-        </p>
+          <h2>Why these vehicles?</h2>
+          <p>
+            Two patterns dominate the list. First, high-volume, long-running models like the Honda Accord and Civic are simply
+            everywhere, and their parts are in constant demand. Second, certain Hyundai and Kia models were affected by a widely
+            reported security vulnerability that made them easier to steal; the manufacturers have since issued software updates,
+            and NICB has reported thefts of those models declining. Full-size pickups such as the Chevrolet Silverado 1500 and
+            Ford F-150 remain perennial targets for their value and resale demand.
+          </p>
+          <p>
+            Overall, thefts are falling: NICB reports that U.S. vehicle thefts fell 23.2% from 2024 to 2025 — still about one
+            every 48 seconds.
+          </p>
 
-        <h2>If you own one of these models</h2>
-        <p>
-          NICB&apos;s basic advice: lock the doors, take the keys, never leave the car running unattended, close the windows, park in
-          well-lit places, and consider a steering-wheel lock, an alarm, or a GPS tracker. If the car is stolen, file a police report
-          at once — have the make, model, color, plate, and VIN ready — and then tell your insurer. If you own an affected Hyundai or
-          Kia, ask a dealer about the manufacturer&apos;s anti-theft software update.
-        </p>
-
-        <h2>Sources</h2>
-        <ul>
-          {SOURCES.map((s) => (
-            <li key={s.href}>
-              <a href={s.href} rel="noopener" target="_blank">{s.label}</a>
+          <h2>How to read a most-stolen list</h2>
+          <ul>
+            <li>
+              <strong>It counts thefts, not risk.</strong> The ranking is the number of each model reported stolen, so a model with
+              millions of cars on the road can top it even if a smaller share of those cars is stolen. It can&apos;t tell you how
+              likely one particular car is to be taken.
             </li>
-          ))}
-        </ul>
+            <li>
+              <strong>It is national.</strong> Theft patterns differ from place to place, and we only publish rankings we can cite,
+              so we don&apos;t list state or city rankings. Where a model ranks matters less than the checks below, wherever you buy.
+            </li>
+            <li>
+              <strong>It says nothing about a specific car.</strong> A car on the list isn&apos;t stolen, and a car off the list isn&apos;t
+              safe. Only that car&apos;s VIN can show a theft record.
+            </li>
+          </ul>
+
+          <h2>How to protect yourself when buying used</h2>
+          <p>
+            If you are buying a used car — especially one of these models — confirm it was never reported stolen and that its VIN
+            has not been cloned:
+          </p>
+          <ol>
+            <li>
+              Run a <Link href="/stolen-vehicle-check">stolen vehicle check</Link> on the VIN.
+            </li>
+            <li>
+              Run the free{' '}
+              <a href={SRC.nicb.href} rel="nofollow noopener" target="_blank">NICB VINCheck</a>. It covers vehicles participating
+              insurers reported stolen in the past five years and not recovered, plus vehicles they reported as salvage. NICB says it
+              is not complete and that it doesn&apos;t verify the data, so a clean result isn&apos;t proof. Our report doesn&apos;t
+              include NICB data, so use both.
+            </li>
+            <li>
+              Match the VIN on the dashboard, the driver-side door jamb, and the title. Federal rules bar two vehicles from sharing a
+              VIN for 60 years starting with model year 1980, so two cars showing the same VIN means an error or a clone.
+            </li>
+            <li>
+              Check that the seller&apos;s photo ID matches the name on the title. NICB warns that a cloned car, once discovered, is
+              confiscated and returned to its owner or the insurer that paid the claim, so the buyer loses it.
+            </li>
+          </ol>
+          <p>
+            If anything doesn&apos;t line up, walk away and report a suspected stolen vehicle to local police.
+          </p>
+
+          <h2>If you own one of these models</h2>
+          <p>
+            NICB&apos;s basic advice: lock the doors, take the keys, never leave the car running unattended, close the windows, park in
+            well-lit places, and consider a steering-wheel lock, an alarm, or a GPS tracker. If the car is stolen, file a police report
+            at once — have the make, model, color, plate, and VIN ready — and then tell your insurer. If you own an affected Hyundai or
+            Kia, ask a dealer about the manufacturer&apos;s anti-theft software update.
+          </p>
+
+          <h2>Sources</h2>
+          <ul>
+            {SOURCES.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} rel="noopener" target="_blank">{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </article>
 
       <RelatedPosts path="/most-stolen-cars" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
@@ -239,9 +248,7 @@ export default function MostStolenCarsPage() {
         <ShieldAlert className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Check a VIN for theft records</h2>
         <p className="text-blue-100 mb-6">Free preview · theft, title, lien &amp; odometer history.</p>
-        <Link href="/#vin-search" className="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-7 py-3.5 rounded-full hover:scale-105 active:scale-100 transition-transform">
-          <Search className="w-4 h-4" aria-hidden="true" /> Run a VIN check
-        </Link>
+        <SearchForm />
       </section>
     </main>
   );

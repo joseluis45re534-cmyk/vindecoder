@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { Search, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -24,6 +24,7 @@ export default function SearchForm() {
     const [loading, setLoading] = useState(false);
     const [notice, setNotice] = useState<Notice>(null);
     const router = useRouter();
+    const noticeId = useId(); // a page can hold the form twice
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -69,13 +70,13 @@ export default function SearchForm() {
                     onChange={(e) => setInput(e.target.value.toUpperCase())}
                     placeholder="Enter a 17-character VIN"
                     aria-label="17-character VIN"
-                    className="flex-1 min-w-0 bg-transparent pl-11 sm:pl-12 pr-2 py-3 sm:py-3.5 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none font-medium tracking-wide"
+                    className="flex-1 min-w-0 bg-transparent pl-11 sm:pl-12 pr-2 py-3 sm:py-3.5 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 max-sm:placeholder:text-sm max-sm:placeholder:tracking-normal focus:outline-none font-medium tracking-wide"
                     disabled={loading}
                     autoComplete="off"
                     spellCheck={false}
                     maxLength={24}
                     aria-invalid={notice?.kind === 'error' || undefined}
-                    aria-describedby={notice ? 'vin-notice' : undefined}
+                    aria-describedby={notice ? noticeId : undefined}
                 />
                 <button
                     type="submit"
@@ -91,7 +92,7 @@ export default function SearchForm() {
                 </button>
             </form>
             {/* Always-mounted live region so screen readers announce changes. */}
-            <div id="vin-notice" role={notice?.kind === 'error' ? 'alert' : 'status'} aria-live={notice?.kind === 'error' ? 'assertive' : 'polite'}>
+            <div id={noticeId} role={notice?.kind === 'error' ? 'alert' : 'status'} aria-live={notice?.kind === 'error' ? 'assertive' : 'polite'}>
             {notice && (
                 <p
                     className={

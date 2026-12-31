@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Check, ShieldCheck, Search, ArrowRight } from 'lucide-react';
+import { Check, ShieldCheck, ArrowRight } from 'lucide-react';
 import { getComparisonBySlug, COMPETITORS, comparisonSlug, onePrice, OUR_FACTS, pricesAsOf, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
 import { formatPrice, planFor, reportPriceLine, singlePrice } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
+import VinBox from '@/components/VinBox';
 import { CheckedOn, FactTable, Questions } from '@/components/compare/parts';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
@@ -122,6 +124,7 @@ export default async function ComparePage({
             {c.verdict}
           </p>
         </div>
+        <VinBox className="mt-8" title="Try CarVinLookup with your VIN" />
       </section>
 
       {/* Table */}
@@ -188,9 +191,7 @@ export default async function ComparePage({
         <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Check a VIN now</h2>
         <p className="text-blue-100 mb-6">Free preview · full report {reportPriceLine('short')}.</p>
-        <Link href="/#vin-search" className="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-7 py-3.5 rounded-full hover:scale-105 active:scale-100 transition-transform">
-          <Search className="w-4 h-4" aria-hidden="true" /> Run a VIN check
-        </Link>
+        <SearchForm />
       </section>
     </main>
   );

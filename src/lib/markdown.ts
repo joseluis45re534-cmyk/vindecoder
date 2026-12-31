@@ -259,9 +259,11 @@ export function linkLivePosts(md: string, isLive: (slug: string) => boolean): st
   return md.replace(/(?<!!)\[([^\]]*)\]\(\/blog\/([^)\s#?/]+)[^)\s]*\)/g, (link, text: string, slug: string) => (isLive(slug) ? link : text));
 }
 
-export function renderMarkdown(md: string): { html: string; headings: Heading[] } {
+/** `parts` holds one string per block, for pages that put something of their own between two of them. */
+export function renderMarkdown(md: string): { html: string; parts: string[]; headings: Heading[] } {
   const ctx: Context = { headings: [], used: new Map() };
-  return { html: blocks(md.replace(/\r\n?/g, '\n').split('\n'), ctx).join('\n'), headings: ctx.headings };
+  const parts = blocks(md.replace(/\r\n?/g, '\n').split('\n'), ctx);
+  return { html: parts.join('\n'), parts, headings: ctx.headings };
 }
 
 /** The questions and plain-text answers (### under the given ## heading) of an article, for FAQPage data. */

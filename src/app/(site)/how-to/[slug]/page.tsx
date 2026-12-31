@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, CheckCircle2, ShieldCheck, Search, ExternalLink } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, ShieldCheck, ExternalLink } from 'lucide-react';
 import { getGuide, HOW_TO_GUIDES } from '@/lib/how-to';
 import { SITE_URL, CONTENT_REVISED, formatRevised, isIsoDate } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
+import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { howToLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
@@ -104,6 +106,8 @@ export default async function HowToGuidePage({
           </div>
         )}
 
+        <VinBox className="mb-10" />
+
         {/* Key takeaways */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-10">
           <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 mb-4">Key takeaways</h2>
@@ -167,13 +171,11 @@ export default async function HowToGuidePage({
         <RelatedPosts path={`/how-to/${guide.slug}`} className="mb-12" />
 
         {/* CTA */}
-        <div className="bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl p-8 text-center mb-12">
+        <div className="bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl px-4 py-8 sm:p-8 text-center mb-12">
           <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold text-white mb-2">Check the VIN before you buy</h2>
-          <p className="text-blue-100 mb-6">Title brands, a theft check, liens, and odometer history — with a free vehicle preview first.</p>
-          <Link href="/#vin-search" className="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-7 py-3 rounded-full hover:scale-105 transition-transform">
-            <Search className="w-4 h-4" aria-hidden="true" /> Check a VIN now
-          </Link>
+          <p className="text-blue-100 mb-6 text-balance">Title brands, a theft check, liens, and odometer history — with a free vehicle preview first.</p>
+          <SearchForm />
         </div>
 
         {sources.length > 0 && (

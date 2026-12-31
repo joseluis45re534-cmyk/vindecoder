@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
 import LeaseCalculator from '@/components/calculators/LeaseCalculator';
 import { SITE_URL } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -87,9 +87,7 @@ export default function LeaseCalculatorPage() {
       <section className="bg-gradient-to-br from-blue-700 to-blue-900 py-14 px-4 text-center">
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Know the car before you lease</h2>
         <p className="text-blue-100 mb-6">Free preview · full history by VIN.</p>
-        <Link href="/#vin-search" className="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-7 py-3.5 rounded-full hover:scale-105 active:scale-100 transition-transform">
-          <Search className="w-4 h-4" aria-hidden="true" /> Run a VIN check
-        </Link>
+        <SearchForm />
       </section>
     </main>
   );

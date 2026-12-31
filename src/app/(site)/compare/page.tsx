@@ -9,6 +9,7 @@ import { SITE_URL, formatRevised } from '@/lib/site';
 import { reportPriceLine, singlePrice } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
@@ -136,6 +137,9 @@ export default function CompareHub() {
             </li>
           </ul>
         </details>
+        <div className="max-w-3xl mx-auto mt-10">
+          <VinBox title="Try CarVinLookup with your VIN" />
+        </div>
       </section>
 
       <section className="render-later [--later:138rem] md:[--later:81rem] max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">

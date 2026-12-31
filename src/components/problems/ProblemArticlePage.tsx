@@ -1,11 +1,14 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShieldCheck, Search } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { getProblemPage } from '@/lib/problem-pages';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
+import VinBox from '@/components/VinBox';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { RelatedPosts } from '@/components/RelatedPosts';
 
@@ -59,23 +62,26 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        {p.sections.map((s) => (
-          <section key={s.h2}>
-            <h2>{s.h2}</h2>
-            {s.paragraphs.map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-            {s.bullets && (
-              <ul>
-                {s.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            )}
-          </section>
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        {p.sections.map((s, n) => (
+          <Fragment key={s.h2}>
+            <section className="prose-content">
+              <h2>{s.h2}</h2>
+              {s.paragraphs.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+              {s.bullets && (
+                <ul>
+                  {s.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            {n === 0 && <VinBox className="my-8" title={p.cta.label} />}
+          </Fragment>
         ))}
-        <p>
+        <p className="prose-content">
           <Link href={p.cta.href} className="text-blue-600 font-semibold">{p.cta.label}</Link>, or read our{' '}
           <Link href="/glossary">glossary</Link> and <Link href="/data-sources">data sources</Link> for the full picture.
         </p>
@@ -109,9 +115,7 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
         <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Check the VIN before you buy</h2>
         <p className="text-blue-100 mb-6">Free preview · title, theft, lien &amp; odometer history.</p>
-        <Link href={p.cta.href} className="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-7 py-3.5 rounded-full hover:scale-105 active:scale-100 transition-transform">
-          <Search className="w-4 h-4" aria-hidden="true" /> {p.cta.label}
-        </Link>
+        <SearchForm />
       </section>
     </main>
   );
