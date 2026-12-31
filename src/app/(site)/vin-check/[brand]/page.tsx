@@ -220,7 +220,7 @@ export default async function BrandPage({
             </ol>
           </nav>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">
-            {brand.name} VIN Check
+            {brand.name} VIN Check{' '}
             <span className="block bg-gradient-to-r from-blue-400 to-sky-300 bg-clip-text text-transparent mt-1">& Decoder</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
