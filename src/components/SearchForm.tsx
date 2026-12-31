@@ -85,10 +85,8 @@ export default function SearchForm() {
                     {loading ? (
                         <Loader2 className="w-5 h-5 animate-spin" aria-label="Searching" />
                     ) : (
-                        <>
-                            <span className="sm:hidden">Check</span>
-                            <span className="hidden sm:inline">Check VIN</span>
-                        </>
+                        // One label, shortened on phones. Two of them read as "CheckCheck VIN" to search engines.
+                        <span>Check<span className="max-sm:sr-only"> VIN</span></span>
                     )}
                 </button>
             </form>

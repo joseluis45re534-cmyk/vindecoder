@@ -36,7 +36,8 @@ export default function Hero() {
           </p>
 
           <h1 className="animate-rise font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white mb-5 leading-[1.07]">
-            A VIN check that can
+            {/* the space keeps the words apart for search engines and screen readers */}
+            A VIN check that can{' '}
             <span className="block bg-gradient-to-r from-blue-400 to-sky-300 bg-clip-text text-transparent mt-1">save you thousands</span>
           </h1>
 
@@ -72,8 +73,9 @@ export default function Hero() {
               <span className="text-[11px] text-slate-400 font-mono">4T1…6321</span>
             </div>
             <div className="relative rounded-2xl h-36 bg-slate-100 mb-4 overflow-hidden">
+              {/* Phones never show this card: "lazy" keeps them from loading its photo, and React from asking for it first. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/HERO-IMAGES.avif" alt="2021 Toyota Camry SE" className="w-full h-full object-cover" />
+              <img src="/images/HERO-IMAGES.avif" alt="2021 Toyota Camry SE" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             </div>
             <h3 className="font-display text-lg font-bold text-slate-900">2021 Toyota Camry SE</h3>
             <div className="flex flex-wrap gap-1.5 mt-2 mb-4">

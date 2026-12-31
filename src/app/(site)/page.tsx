@@ -13,7 +13,7 @@ import { PACK_NOTE, reportPriceLine, singlePrice } from '@/lib/pricing';
 import { faqPageLd, vinCheckHowToLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
-import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from '@/lib/site';
+import { SITE_DESCRIPTION } from '@/lib/site';
 import {
   ShieldCheck, FileText, Lock, Gauge, AlertTriangle, BadgeDollarSign, Database, Zap, Car, DollarSign, Clock, MapPin,
 } from 'lucide-react';
@@ -21,8 +21,8 @@ import {
 export const runtime = 'edge';
 
 export const metadata = pageMetadata({
-  title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-  absoluteTitle: true,
+  // What people search for; the root layout adds the brand after it.
+  title: 'VIN Check & Vehicle History Report',
   description: SITE_DESCRIPTION,
   path: '/',
 });
