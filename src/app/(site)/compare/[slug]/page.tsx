@@ -25,7 +25,7 @@ export async function generateMetadata({
   return pageMetadata({
     title: `CarVinLookup vs. ${c.name}: Which Vehicle History Report?`,
     absoluteTitle: true, // already names the brand
-    description: `CarVinLookup vs. ${c.name}: one report costs ${singlePrice()} or ${onePrice(c.facts)}. See who has federal title data, what is free, and whether unused reports expire.`,
+    description: `One report costs ${singlePrice()} at CarVinLookup and ${onePrice(c.facts)} at ${c.name}. See who has federal title data, what is free, and whether unused reports expire.`,
     path: `/compare/${comparisonSlug(c.slug)}`,
     ogAlt: `CarVinLookup vs ${c.name}`,
   });
