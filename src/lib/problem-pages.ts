@@ -1,11 +1,12 @@
-// Educational "problem" pages (/most-totaled-cars, /most-flooded-cars,
-// /worst-cars-to-buy). These mirror the market's /problems tree, but because
-// there is no authoritative public per-model ranking for these categories, they
-// are written as EDUCATIONAL explainers — no fabricated model lists — funneling
-// to the relevant check. Two lists have real figures and a page of their own:
-// /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
+// The texts around the articles on /most-totaled-cars, /most-flooded-cars and /worst-cars-to-buy: title, quick
+// answer, FAQ and sources. The articles themselves are in the three page.tsx files, their figures in
+// ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model, so these pages say so and
+// give what is on record instead (age, state, storm, warnings): never add a made-up list of models. The other two
+// lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
 
+import { AIR_BAG_DEATHS, FLOOD_STATES, TOTAL_LOSS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
+import { count } from '@/lib/wording';
 
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
 export const MOST_STOLEN_REVIEWED = '2026-12-13';
@@ -14,149 +15,185 @@ export const MOST_STOLEN_REVIEWED = '2026-12-13';
 export const PROBLEM_LISTS: { href: string; title: string; desc: string }[] = [
   { href: '/most-stolen-cars', title: 'Most stolen cars', desc: 'The models that top the NICB most-stolen rankings — and how to check for theft.' },
   { href: '/most-recalled-cars', title: 'Most recalled cars', desc: 'The models with the most NHTSA recalls, and the cars it says not to drive until they are repaired.' },
-  { href: '/most-totaled-cars', title: 'Most totaled cars', desc: 'What makes a car a total loss, and how to spot one before you buy.' },
-  { href: '/most-flooded-cars', title: 'Most flooded cars', desc: 'How flood cars spread nationwide, and how to avoid buying one.' },
-  { href: '/worst-cars-to-buy', title: 'Worst cars to buy', desc: 'The red flags that make any used car a bad buy.' },
+  { href: '/most-totaled-cars', title: 'Most totaled cars', desc: 'How often insurers write cars off, where states draw the line, and how to find a total loss.' },
+  { href: '/most-flooded-cars', title: 'Most flooded cars', desc: 'The states and storms with the most flooded cars, and how to spot one.' },
+  { href: '/worst-cars-to-buy', title: 'Worst cars to buy', desc: 'Nine red flags that make any used car a bad buy, and how to check each one.' },
 ];
 
-export interface ProblemSection {
-  h2: string;
-  paragraphs: string[];
-  bullets?: string[];
-}
+type Source = { readonly label: string; readonly href: string };
 
 export interface ProblemPage {
   slug: string;
   name: string;
+  h1: string;
   metaTitle: string;
   metaDescription: string;
   intro: string;
-  sections: ProblemSection[];
+  /** 40–70 words, shown first: the passage search engines and AI answers quote. */
+  answer: string;
+  /** Where the answer's figures come from, for the small line under it. */
+  from: string;
   /** `sources`: public pages the answer names, linked under it (not part of the FAQ JSON-LD text). */
-  faq: { q: string; a: string; sources?: { label: string; href: string }[] }[];
+  faq: { q: string; a: string; sources?: readonly Source[] }[];
+  /** Every page the article cites, for the list at its end. */
+  sources: readonly Source[];
   cta: { href: string; label: string };
 }
+
+const [flood1, flood2, flood3] = FLOOD_STATES;
 
 export const PROBLEM_PAGES: ProblemPage[] = [
   {
     slug: 'most-totaled-cars',
     name: 'Most totaled cars',
-    metaTitle: 'What Makes a Car a Total Loss?',
+    h1: 'Which cars get totaled the most?',
+    metaTitle: 'Most Totaled Cars: What 2026 Insurance Data Shows',
     metaDescription:
-      'What it means when a car is "totaled," which vehicles are written off most easily, and how to check if a used car was ever declared a total loss by VIN.',
-    intro:
-      'A "totaled" car is one an insurer declared a total loss. Here is what pushes a car over that line, which vehicles reach it most easily, and how to check a used car before you buy.',
-    sections: [
+      `In early 2026, ${TOTAL_LOSS.claims} of auto claims ended in a total loss, and ${TOTAL_LOSS.sevenPlus} of totaled cars were 7 years or older. See when a car is totaled and how to check.`,
+    intro: 'How often insurers write cars off, which cars it happens to, and how to find out if a used car was totaled before.',
+    answer:
+      `Most totaled cars are older cars. In the first half of 2026, ${TOTAL_LOSS.sevenPlus} of totaled cars were seven years or older, and ` +
+      `${TOTAL_LOSS.claims} of auto claims ended in a total loss, according to claims-data company CCC. A car is totaled when the repairs cost too much ` +
+      'for what it is worth, so a cheap car gets there sooner. No public source counts total losses by model.',
+    from: 'insurance claims data and state rules',
+    faq: [
       {
-        h2: 'What "totaled" actually means',
-        paragraphs: [
-          'A vehicle is totaled when the cost to repair it exceeds a threshold set by the insurer or the state — often a large percentage of the car\'s actual cash value (ACV). At that point the insurer pays out the value instead of repairing the car, and a salvage title is issued.',
-          'That threshold is why the same damage can total one car and not another: a dented door is a cheap fix on a new SUV but can exceed the value of an older economy car.',
-        ],
+        q: 'What car gets totaled the most?',
+        a: `No public source counts total losses by model. By age the answer is clear: ${TOTAL_LOSS.sevenPlus} of the cars insurers valued as total losses in the first half of 2026 were seven years or older, according to CCC.`,
+        sources: [SRC.cccShare],
       },
       {
-        h2: 'Which cars get totaled most easily',
-        paragraphs: ['Rather than a fixed list of models, a few factors make a total loss more likely:'],
-        bullets: [
-          'Older, lower-value cars — a modest repair bill quickly exceeds the car\'s worth.',
-          'Expensive-to-repair vehicles — luxury models and some EVs with costly parts or battery packs.',
-          'High-theft models — theft and recovery damage can push a car to a total loss.',
-          'Flood- and storm-exposed cars — water damage is frequently uneconomical to repair.',
-        ],
+        q: 'How much damage does it take to total a car?',
+        a: "It depends on what the car was worth and on the state. In Nevada a repair bill above 65% of the car's value is enough, in Iowa above 70%. In Texas the repairs must cost more than the car was worth.",
+        sources: [SRC.nvSalvage, SRC.iaSalvage, SRC.txSalvage],
       },
       {
-        h2: 'How to check before you buy',
-        paragraphs: [
-          "A total loss usually leaves a record. Run the VIN and look for a salvage brand from any state, since cars are often retitled across state lines to hide one. Look for an insurer's total-loss report or a salvage-yard record, too.",
-        ],
+        q: 'Can a car be totaled if it still drives?',
+        a: `Yes. In the first half of 2026 insurers totaled ${TOTAL_LOSS.drivable} of the damaged cars that could still be driven, according to CCC. What counts is the repair bill compared with the car's value, not whether the car runs.`,
+        sources: [SRC.cccShare],
+      },
+      {
+        q: 'Are electric cars totaled more often?',
+        a: 'Not by the latest figures. In the first quarter of 2026 about 12% of collision claims for battery-electric cars ended in a total loss, against 13% for gas and diesel cars less than six years old, according to Mitchell.',
+        sources: [SRC.mitchellEv],
+      },
+      {
+        q: 'Does a totaled car always have a salvage title?',
+        a: "No. Each state has its own rules, and some cover only newer cars or only damage above a line. Damage that the owner paid for without a claim often leaves no record at all. So check the car's history as well as the title.",
+      },
+      {
+        q: 'Can you buy a totaled car?',
+        a: 'Yes. Once it is repaired and has passed the checks its state asks for, it can get a rebuilt title and be sold. Before you pay, find out what was damaged and who repaired it, and ask your insurer whether it will cover the car.',
       },
     ],
-    faq: [
-      { q: 'Can you buy a totaled car?', a: 'Yes — once repaired and re-inspected it may receive a rebuilt title. But you should know it was totaled, why, and pay accordingly. Financing and insurance are often harder.' },
-      { q: 'Does a totaled car always have a salvage title?', a: 'A total loss typically results in a salvage brand. If a "clean" title contradicts a total-loss record in the report, that is a red flag for title washing.' },
+    sources: [
+      SRC.cccShare, SRC.cccValues, SRC.mitchellEv, SRC.iihsLosses, SRC.nvSalvage, SRC.iaSalvage, SRC.wiBrands, SRC.moSalvage, SRC.txSalvage,
+      SRC.salvageDef, SRC.nmvtisInsurers, SRC.nmvtisYards, SRC.nicbTerms,
     ],
     cta: { href: '/accident-check', label: 'Check a VIN for a total loss' },
   },
   {
     slug: 'most-flooded-cars',
     name: 'Most flooded cars',
-    metaTitle: 'Flood-Damaged Cars: How to Spot and Avoid One',
+    h1: 'Where are the most flood-damaged cars?',
+    metaTitle: 'Flood-Damaged Cars by State and Storm: 2026 Figures',
     metaDescription:
-      'After major storms, flood-damaged cars are cleaned up and resold nationwide. Learn how they spread, the warning signs, and how to check a VIN for flood damage.',
-    intro:
-      'After major storms, flood-damaged cars are often dried out and resold — sometimes far from where they flooded. Here is how they spread and how to avoid buying one.',
-    sections: [
+      `${flood1.state} has about ${count(flood1.cars)} flood-damaged cars on the road, ${flood2.state} ${count(flood2.cars)}. See the top 10 states, the storms that damaged the most cars, and how to spot one.`,
+    intro: 'The states and storms with the most flooded cars, where those cars go, and how to tell if you are looking at one.',
+    answer:
+      `${flood1.state} has the most flood-damaged cars on the road, about ${count(flood1.cars)}, followed by ${flood2.state} (${count(flood2.cars)}) and ` +
+      `${flood3.state} (${count(flood3.cars)}). Nationwide there are more than half a million. These are CARFAX estimates from October 2026. No public ` +
+      'source counts them by model, because a flood hits every car in its way. They can be sold far from the storm, so check a used car in any state.',
+    from: 'published estimates and insurance counts',
+    faq: [
       {
-        h2: 'Why flood cars end up everywhere',
-        paragraphs: [
-          'Flooding is regional, but flood cars are national. After a hurricane or major flood, damaged vehicles are bought cheap, cosmetically cleaned, and shipped to states far from the disaster where buyers are not expecting them.',
-          'Some are retitled along the way to wash a flood brand off the paperwork — which is exactly why a multi-state VIN check matters.',
-        ],
+        q: 'Which state has the most flood-damaged cars?',
+        a: `${flood1.state}, with about ${count(flood1.cars)}, according to CARFAX's estimate of October 2026. ${flood2.state} follows with ${count(flood2.cars)}, then ${flood3.state} with ${count(flood3.cars)}. The figures show where the cars are on the road now, not where they were flooded.`,
+        sources: [SRC.floodStates],
       },
       {
-        h2: 'Which cars are most at risk',
-        paragraphs: ['Any vehicle in a flood zone can be affected, but risk concentrates around:'],
-        bullets: [
-          'Cars sold shortly after a major hurricane or flooding event.',
-          'Vehicles transported from flood-affected states to dry ones.',
-          'Deals that look too cheap for the model and condition.',
-          'Cars with a musty smell masked by heavy air freshener.',
-        ],
+        q: 'How many flood-damaged cars are on the road?',
+        a: 'More than half a million in the United States, according to CARFAX in October 2026. Its estimate for 2025 was 482,000.',
+        sources: [SRC.floodStates, SRC.floodCities],
       },
       {
-        h2: 'How to check for flood damage',
-        paragraphs: [
-          'Combine a physical inspection (hidden moisture, corrosion, silt, electrical faults) with a VIN history check. Look for a flood or water-damage title brand recorded in any state, and for a salvage-auction listing that names flood as the damage.',
-        ],
+        q: 'Which car models are flooded the most?',
+        a: "Nobody publishes a count by model. A flood damages every car that stands in the water, so the model says little. What matters is where the car was when a big storm hit. The states and dates in its title history give you a hint.",
+      },
+      {
+        q: 'Do flood-damaged cars always have a flood title?',
+        a: "No. Some states have no flood brand, and a car whose damage was never reported keeps a clean title. NMVTIS, the national title database, keeps the brands of earlier states, so look at the car's whole title history and not only at the paper title.",
+        sources: [SRC.nmvtis],
+      },
+      {
+        q: 'Why is flood damage so dangerous?',
+        a: "Water causes electrical faults, mold and rust that can show up long after the car was cleaned. The FTC warns that it can slowly destroy a car's mechanical and electrical systems.",
+        sources: [SRC.ftcFlood],
+      },
+      {
+        q: 'Will a report always show flood damage?',
+        a: 'Not always. It shows flood and water-damage title brands recorded in NMVTIS, and flood named as the damage in a salvage-auction listing. A flooded car that was repaired privately may have neither, so pair the report with a hands-on inspection.',
+        sources: [SRC.nmvtis],
       },
     ],
-    faq: [
-      { q: 'Why is flood damage so dangerous?', a: 'Water causes electrical faults, mold, and corrosion that keep surfacing months or years after a cosmetic clean-up. It is the one problem that tends to get worse after you buy.' },
-      { q: 'Will a report always show flood damage?', a: 'Not always. It shows flood and water-damage title brands recorded in NMVTIS, and flood named as the damage in a salvage-auction listing. A flooded car that was repaired privately may have neither, so pair the report with a hands-on inspection.', sources: [SRC.nmvtis] },
+    sources: [
+      SRC.floodStates, SRC.floodStates2024, SRC.floodCities, SRC.floodHelene, SRC.floodMilton, SRC.nicbStorms, SRC.nmvtis, SRC.wiBrands, SRC.mnFlood,
+      SRC.nicbBuying, SRC.nicb, SRC.ftcFlood, SRC.nhtsaEv, SRC.nhtsaEvDamaged,
     ],
     cta: { href: '/flood-damage-check', label: 'Run a flood damage check' },
   },
   {
     slug: 'worst-cars-to-buy',
     name: 'Worst cars to buy',
-    metaTitle: 'Red Flags That Make Any Used Car a Bad Buy',
+    h1: 'What are the worst used cars to buy?',
+    metaTitle: 'Worst Used Cars to Buy: 9 Red Flags to Check First',
     metaDescription:
-      'The worst used-car buy is any car hiding a branded title, flood damage, a theft record, or odometer fraud. Learn the red flags and how to check a VIN.',
-    intro:
-      'The worst used car to buy is not a particular model — it is any car hiding a serious problem the seller did not disclose. Here are the red flags that make any car a bad buy, and how to catch them.',
-    sections: [
+      'Nine red flags make any used car a bad buy, from a salvage title to a banned replacement air bag. What each one can cost you, and how to check before you pay.',
+    intro: 'Nine things that turn any used car into a bad buy, the models with a do-not-drive recall, and six checks before you pay.',
+    answer:
+      'The worst used cars to buy are the ones with a hidden past, whatever the model: a salvage or flood title, a rolled-back odometer, an open ' +
+      'do-not-drive recall, or a banned replacement air bag. You can find most of them before you pay, with the VIN, the title and an inspection. ' +
+      "We don't rank models by reliability, because public records count complaints and recalls, not breakdowns.",
+    from: 'NHTSA, NICB and FTC advice',
+    faq: [
       {
-        h2: 'It is about the history, not the badge',
-        paragraphs: [
-          'A well-maintained example of almost any model can be a good buy, and a neglected or damaged example of a great model can be a money pit. The deciding factor is the individual car\'s history — which is exactly what a VIN check reveals.',
-        ],
+        q: 'What used cars should you avoid?',
+        a: "Avoid any car with a title brand, a total loss, flood damage, an unpaid loan or a mileage gap that the seller can't explain, and any car you aren't allowed to have inspected. The model matters less than the past of the one car you are looking at.",
       },
       {
-        h2: 'Red flags that make any car a bad buy',
-        paragraphs: ['Walk away, or dig much deeper, when you see:'],
-        bullets: [
-          'A branded title — salvage, rebuilt, junk, or flood.',
-          'A total-loss or serious accident record you cannot fully verify.',
-          'An odometer reading that does not match the reported history.',
-          'A theft record, or VIN plates that do not match across the car.',
-          'Open safety recalls the seller cannot prove were fixed.',
-          'A seller whose name does not match the title, or who rushes a cash sale.',
-        ],
+        q: 'What is the biggest red flag when buying a used car?',
+        a: "A serious problem the seller knew about and didn't mention, above all a salvage, flood or junk brand. It affects safety, insurance, financing and resale at once, and it makes everything else the seller says doubtful.",
       },
       {
-        h2: 'How to avoid the worst buys',
-        paragraphs: [
-          'Run the VIN, compare it against the paperwork, and get a pre-purchase inspection. A few dollars and a few minutes up front is the cheapest protection against an expensive mistake.',
-        ],
+        q: 'Can a car with a clean title still be a bad buy?',
+        a: 'Yes. A crash or a flood that nobody reported leaves no brand, and some of the rules that put a total loss on record cover only newer cars. An inspection matters as much as the title.',
+      },
+      {
+        q: 'Should you buy a used car with an open recall?',
+        a: "Only once it is repaired, and don't drive it before that if NHTSA has a do-not-drive warning for it. A dealer of the brand repairs a recall free of charge for most cars, whoever owns them, so ask the seller to have it done before you pay.",
+        sources: [SRC.nhtsaRecalls, SRC.recallFree],
+      },
+      {
+        q: 'How can you tell if an air bag was replaced?',
+        a: "You can't see it from the driver's seat, and a VIN search doesn't show it. Ask for the repair bills, and look for a crash, a total loss or a salvage title in the car's records. Then have a dealer or a mechanic check the part. NHTSA advises owners against doing that themselves.",
+        sources: [SRC.nhtsaAirBags],
       },
     ],
-    faq: [
-      { q: 'What is the single worst used-car red flag?', a: 'A branded title that the seller did not disclose. A salvage, flood, or junk brand affects safety, insurance, financing, and resale all at once.' },
-      { q: 'How do I avoid buying a bad used car?', a: 'Check the VIN history, verify the title matches the car and seller, and get an independent pre-purchase inspection before you pay.' },
+    sources: [
+      SRC.nhtsaAirBagAlert, SRC.nhtsaAirBags, SRC.nhtsaAirBagBan, SRC.nhtsaRecalls, SRC.nhtsaOdometer, SRC.nicbBuying, SRC.nicb, SRC.ftcDealer, SRC.ftcFlood,
+      SRC.uccLien,
     ],
     cta: { href: '/salvage-check', label: 'Run a title & salvage check' },
   },
 ];
+
+/** One figure for each card on /problems, with its source. The recall figure comes from the generated ranking (see the page). */
+export const PROBLEM_FACTS: Record<string, string> = {
+  '/most-stolen-cars': 'Stolen most in 2025: the Hyundai Elantra (NICB)',
+  '/most-totaled-cars': `${TOTAL_LOSS.sevenPlus} of totaled cars are seven years or older (CCC, first half of 2026)`,
+  '/most-flooded-cars': `${flood1.state}: about ${count(flood1.cars)} flooded cars on the road (CARFAX, October 2026)`,
+  '/worst-cars-to-buy': `${AIR_BAG_DEATHS} deaths linked to one banned replacement air bag part (NHTSA, September 2026)`,
+};
 
 export function getProblemPage(slug: string): ProblemPage | undefined {
   return PROBLEM_PAGES.find((p) => p.slug === slug);

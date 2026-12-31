@@ -11,6 +11,7 @@
 // VINCheck tool.
 // No feature is promised that the product does not deliver.
 
+import { AIR_BAG_DEATHS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
 
 export type CheckIconKey =
@@ -100,10 +101,18 @@ export const CHECK_PAGES: CheckPage[] = [
           "Price it accordingly: branded-title cars sell for substantially less than comparable clean-title cars, can be harder to finance, and some insurers limit coverage on them. If the seller told you the title was clean, treat the brand as a serious red flag.",
         ],
       },
+      {
+        h2: "Why the air bags of a repaired car need a check",
+        body: [
+          `A car with a salvage or rebuilt title may have had its air bags replaced after the crash. One replacement part has killed people: by September 2026, NHTSA had linked ${AIR_BAG_DEATHS} deaths to an air bag inflator marked DTN60DB, which can burst and throw metal into the cabin. Its sale and import have been banned since April 2026.`,
+          "NHTSA calls an inspection especially urgent for cars with a salvage or rebuilt title. No VIN search shows this part, and neither does our report. Have a dealer or a mechanic look at it, and if it is marked DTN60DB, don't drive the car until it has a genuine part.",
+        ],
+      },
     ],
-    sources: [SRC.nmvtis, SRC.nmvtisTips, SRC.ftcDealer],
+    sources: [SRC.nmvtis, SRC.nmvtisTips, SRC.ftcDealer, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
     guides: ['check-title-status', 'read-vin-report'],
-    resources: [{ href: "/most-totaled-cars", label: "What makes a car a total loss" }, { href: "/glossary", label: "Salvage, rebuilt & junk titles defined" }, { href: "/auctions", label: "Salvage auction guide" }],
+    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/glossary", label: "Salvage, rebuilt & junk titles defined" }, { href: "/auctions", label: "Salvage auction guide" }],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'flood-damage-check',
@@ -152,7 +161,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.nicb, SRC.nmvtisTips, SRC.ftcUsed],
     guides: ['check-title-status', 'read-vin-report'],
-    resources: [{ href: "/most-flooded-cars", label: "How flood cars spread nationwide" }, { href: "/glossary", label: "Flood titles defined" }],
+    resources: [{ href: "/most-flooded-cars", label: "Flooded cars by state and storm" }, { href: "/glossary", label: "Flood titles defined" }],
     reviewed: '2026-12-27',
   },
   {
@@ -288,11 +297,18 @@ export const CHECK_PAGES: CheckPage[] = [
           "Look for paint that doesn't quite match between panels, overspray on rubber trim, uneven gaps around the hood, doors, and trunk, and fresh tool marks on fender or hood bolts. Check that the airbag warning light comes on at startup and then turns off. A body shop can measure paint thickness and inspect the frame.",
         ],
       },
+      {
+        h2: "What if the air bags went off in the crash?",
+        body: [
+          `Then find out who replaced them and with which parts. A banned replacement inflator, marked DTN60DB, had killed ${AIR_BAG_DEATHS} people in the United States by September 2026. NHTSA wants every used car inspected that was in a crash with an air bag deployment since 2020, by a technician and not by the owner.`,
+          "Neither NHTSA's recall search nor our report can show the part. Your hints are a salvage or rebuilt title, a total loss, or an auction photo with open air bags.",
+        ],
+      },
     ],
-    sources: [SRC.ftcDealer, SRC.nmvtis],
+    sources: [SRC.ftcDealer, SRC.nmvtis, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
     guides: ['read-vin-report', 'value-used-car'],
-    resources: [{ href: "/most-totaled-cars", label: "What makes a car a total loss" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
-    reviewed: '2026-12-27',
+    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'stolen-vehicle-check',

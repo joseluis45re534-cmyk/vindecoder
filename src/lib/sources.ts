@@ -105,4 +105,30 @@ export const SRC = {
 
   // For /affiliates. Confirmed through the search index 2026-12-29 (ftc.gov blocks bots).
   ftcEndorsements: { label: "FTC's Endorsement Guides: What People Are Asking", href: 'https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking' },
+
+  // Totaled and flooded cars, state title rules and air bag parts (src/lib/problem-figures.ts and its pages). Every page
+  // was read 2026-12-31; nhtsa.gov and ftc.gov were confirmed through the search index. CCC's and CARFAX's own pages
+  // refuse scripts, so their figures are cited from the trade press that printed them.
+  cccShare: { label: 'Repairer Driven News — CCC mid-year figures on total losses (October 2026)', href: 'https://www.repairerdrivennews.com/2026/10/19/ccc-mid-year-collision-repair-trends-update-show-more-expensive-claims-total-losses/' },
+  cccValues: { label: 'Claims Journal — CCC figures on the age and value of totaled cars (October 2026)', href: 'https://www.claimsjournal.com/news/national/2026/10/15/340722.htm' },
+  mitchellEv: { label: 'Mitchell — total losses among electric and combustion cars (first quarter of 2026)', href: 'https://www.mitchell.com/insights/news-release/auto-physical-damage/hybrid-vehicle-collision-claims-hit-record-high-first' },
+  iihsLosses: { label: 'IIHS-HLDI — insurance losses by make and model', href: 'https://www.iihs.org/research-areas/auto-insurance/insurance-losses-by-make-and-model' },
+  nvSalvage: { label: 'Nevada DMV — salvage vehicles', href: 'https://dmv.nv.gov/salvage.htm' },
+  iaSalvage: { label: 'Iowa Code § 321.52 — wrecked and salvage vehicles', href: 'https://www.legis.iowa.gov/docs/code/321.52.pdf' },
+  wiBrands: { label: 'Wisconsin DMV — flood-damaged vehicles and other title brands', href: 'https://wisconsindot.gov/pages/dmv/vehicles/title-plates/brands.aspx' },
+  moSalvage: { label: 'Missouri Revised Statutes § 301.010 — what a salvage vehicle is', href: 'https://revisor.mo.gov/main/OneSection.aspx?section=301.010' },
+  txSalvage: { label: 'Texas DMV — salvage brands', href: 'https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle/title-check-look-before-you-buy/salvage-brands' },
+  mnFlood: { label: 'Minnesota Statutes § 325F.6642 — "flood damaged" on a title', href: 'https://www.revisor.mn.gov/statutes/cite/325F.6642' },
+  floodStates: { label: 'Carrier Management — CARFAX estimates of water-damaged cars by state (October 2026)', href: 'https://www.carriermanagement.com/news/2026/10/13/292656.htm' },
+  floodStates2024: { label: 'Auto Remarketing — the same estimates for September 2024', href: 'https://www.autoremarketing.com/ar/retail/top-10-states-currently-containing-most-water-damaged-cars' },
+  floodCities: { label: 'Carrier Management — CARFAX estimates by city (August 2025)', href: 'https://www.carriermanagement.com/news/2025/08/28/278879.htm' },
+  floodHelene: { label: 'Autobody News — cars flooded by Hurricane Helene (October 2024)', href: 'https://www.autobodynews.com/news/hurricane-helene-floods-138-000-vehicles-across-6-states' },
+  floodMilton: { label: 'Auto Remarketing — cars flooded by Hurricanes Milton and Ian (October 2024)', href: 'https://www.autoremarketing.com/ar/analysis/carfax-updates-flood-damage-estimates-following-hurricane-milton/' },
+  nicbStorms: { label: 'Claims Journal — NICB counts for Hurricanes Harvey, Irma, Sandy and Katrina (October 2017)', href: 'https://www.claimsjournal.com/news/southcentral/2017/10/20/281217.htm' },
+  ftcFlood: { label: 'FTC — how to steer clear of a flood-damaged car', href: 'https://consumer.ftc.gov/consumer-alerts/2022/11/how-steer-clear-flood-damaged-car' },
+  nhtsaEv: { label: 'NHTSA — electric and hybrid vehicles, battery safety', href: 'https://www.nhtsa.gov/vehicle-safety/electric-and-hybrid-vehicles' },
+  nhtsaEvDamaged: { label: 'NHTSA — guidance for owners of damaged electric and hybrid vehicles (PDF)', href: 'https://www.nhtsa.gov/sites/nhtsa.gov/files/811577-interimguidehev-hv-batt_owner-v2.pdf' },
+  nhtsaAirBags: { label: 'NHTSA — deadly air bag inflator replacements: what to know', href: 'https://www.nhtsa.gov/air-bags/deadly-air-bag-replacements' },
+  nhtsaAirBagAlert: { label: 'NHTSA — consumer alert of September 3, 2026: an 11th death', href: 'https://www.nhtsa.gov/press-releases/banned-chinese-air-bag-inflator-kills-11th-person-us' },
+  nhtsaAirBagBan: { label: 'NHTSA — ban on the sale and import of these inflators (April 2026)', href: 'https://www.nhtsa.gov/press-releases/banning-sale-import-deadly-air-bag-inflators' },
 } as const;

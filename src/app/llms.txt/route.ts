@@ -101,6 +101,9 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 
 - Most recalled cars (${RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
 - Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
+- Most totaled cars (share of insurance claims, age of totaled cars, salvage rules of five states): ${SITE_URL}/most-totaled-cars
+- Flood-damaged cars by state and hurricane: ${SITE_URL}/most-flooded-cars
+- Red flags in used cars (banned replacement air bag part, models with a do-not-drive recall): ${SITE_URL}/worst-cars-to-buy
 ${CALCULATORS.map((c) => `- ${c.name} (${c.gives}): ${SITE_URL}${c.path}`).join('\n')}
 - VIN & title glossary: ${SITE_URL}/glossary
 - Data sources & methodology: ${SITE_URL}/data-sources

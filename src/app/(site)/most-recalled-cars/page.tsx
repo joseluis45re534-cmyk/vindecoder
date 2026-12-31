@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
@@ -24,6 +23,7 @@ import QuickAnswer from '@/components/QuickAnswer';
 import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { MoreLists } from '@/components/problems/MoreLists';
+import { Bar, Table, cell, ext, head } from '@/components/problems/Table';
 import { breadcrumbLd, faqPageLd, itemListLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -54,7 +54,6 @@ const ALL_MODELS = Object.entries(RECALLS_BY_BRAND)
   }))
   .sort((a, b) => (a.name < b.name ? -1 : 1));
 
-const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recallFree];
 
 const faq = [
@@ -77,34 +76,6 @@ const faq = [
     a: 'Generally, yes. Federal law stops dealers from delivering a new car with an open recall, and large rental companies from renting or selling one. No federal law generally stops a dealer or private seller from selling a used car with an open recall, though a state can have its own rules.',
   },
 ];
-
-const cell = 'px-3 py-2.5 align-top text-slate-700';
-const head = 'px-3 py-2.5 font-semibold';
-
-/** The site's plain table; the page's numbers must stay readable without a chart. */
-function Table({ caption, columns, children }: { caption: string; columns: ReactNode; children: ReactNode }) {
-  return (
-    <div className="overflow-x-auto my-6">
-      <table className="w-full text-sm bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="bg-slate-100 text-slate-600 text-left">
-          <tr>{columns}</tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  );
-}
-
-/** The figure with a bar under it, as long as its share of the highest one. */
-function Bar({ value, max }: { value: number; max: number }) {
-  return (
-    <>
-      <span className="font-semibold text-slate-900 tabular-nums">{count(value)}</span>
-      <span aria-hidden="true" className="mt-1 block h-1.5 min-w-1 rounded-r bg-blue-600" style={{ width: `${(100 * value) / max}%` }} />
-    </>
-  );
-}
 
 const ModelLink = ({ m }: { m: RecallModel }) => (
   <Link href={recallModelPath(m)} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">

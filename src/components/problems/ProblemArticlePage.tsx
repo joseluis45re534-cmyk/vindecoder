@@ -1,17 +1,19 @@
-import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { getProblemPage } from '@/lib/problem-pages';
-import { SITE_URL, SITE_NAME, formatRevised, pageRevised } from '@/lib/site';
+import { SITE_URL, SITE_NAME, pageRevised } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
+import QuickAnswer from '@/components/QuickAnswer';
 import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { MoreLists } from '@/components/problems/MoreLists';
+import { ext } from '@/components/problems/Table';
 
 export function problemMetadata(slug: string): Metadata {
   const p = getProblemPage(slug);
@@ -19,7 +21,8 @@ export function problemMetadata(slug: string): Metadata {
   return pageMetadata({ title: p.metaTitle, description: p.metaDescription, path: `/${p.slug}`, ogAlt: p.name, type: 'article' });
 }
 
-export function ProblemArticlePage({ slug }: { slug: string }) {
+/** The frame of the three problem pages: head, quick answer and VIN field above the article (`children`), sources, FAQ and links below it. */
+export function ProblemArticlePage({ slug, children }: { slug: string; children: ReactNode }) {
   const p = getProblemPage(slug);
   if (!p) notFound();
 
@@ -29,12 +32,13 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: p.metaTitle,
+      headline: p.h1,
       description: p.metaDescription,
       dateModified: revised,
       author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
       publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      citation: p.sources.map((s) => s.href),
     },
     breadcrumbLd([
       { name: 'Home', url: SITE_URL },
@@ -60,37 +64,29 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
               <li className="text-blue-100 font-medium">{p.name}</li>
             </ol>
           </nav>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-5 leading-tight">{p.metaTitle}</h1>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight text-balance">{p.h1}</h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">{p.intro}</p>
-          <p className="mt-4 text-sm text-slate-400">
-            Last updated <time dateTime={revised}>{formatRevised(revised)}</time>
-          </p>
         </div>
       </section>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        {p.sections.map((s, n) => (
-          <Fragment key={s.h2}>
-            <section className="prose-content">
-              <h2>{s.h2}</h2>
-              {s.paragraphs.map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-              {s.bullets && (
-                <ul>
-                  {s.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-            {n === 0 && <VinBox className="my-8" title={p.cta.label} />}
-          </Fragment>
-        ))}
-        <p className="prose-content">
-          <Link href={p.cta.href} className="text-blue-600 font-semibold">{p.cta.label}</Link>, or read our{' '}
-          <Link href="/glossary">glossary</Link> and <Link href="/data-sources">data sources</Link> for the full picture.
-        </p>
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <QuickAnswer updated={revised} from={p.from}>{p.answer}</QuickAnswer>
+        <VinBox className="my-8" title={p.cta.label} />
+        {children}
+        <div className="prose-content">
+          <p>
+            <Link href={p.cta.href}>{p.cta.label}</Link>, or read our <Link href="/glossary">glossary</Link> and{' '}
+            <Link href="/data-sources">data sources</Link> for the full picture.
+          </p>
+          <h2>Sources</h2>
+          <ul>
+            {p.sources.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} {...ext}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </article>
 
       <RelatedPosts path={`/${p.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
@@ -98,7 +94,7 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
 
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">FAQ</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">{p.name} — FAQ</h2>
           <div className="space-y-3">
             {p.faq.map(({ q, a, sources }) => (
               <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">
@@ -106,12 +102,16 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
                   {q}
                   <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
                 </summary>
-                <p className="px-6 pb-5 text-slate-500 leading-relaxed">{a}</p>
-                {sources?.map((s) => (
-                  <p key={s.href} className="px-6 pb-5 -mt-2 text-sm">
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{s.label}</a>
-                  </p>
-                ))}
+                <p className="px-6 pb-5 text-slate-600 leading-relaxed">{a}</p>
+                {sources && (
+                  <ul className="px-6 pb-4 -mt-2 text-sm">
+                    {sources.map((s) => (
+                      <li key={s.href} className="py-1">
+                        <a href={s.href} {...ext} className="text-blue-600 hover:underline">{s.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </details>
             ))}
           </div>

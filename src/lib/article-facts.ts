@@ -16,7 +16,7 @@ import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { GLOSSARY } from '@/lib/glossary';
 import { BRANDS } from '@/lib/brands';
 
-export const FACTS_CHECKED = '2026-12-16';
+export const FACTS_CHECKED = '2026-12-31';
 
 export type SourceKey = keyof typeof SRC;
 
@@ -71,6 +71,16 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'A report can still miss something ("false negative"): not every event is reported, and reports arrive with a delay. (src:nmvtis)',
       'Insurers report monthly on salvage, junk and total-loss automobiles of the current model year and the four before it. (src:nmvtisInsurers) Junk and salvage yards report monthly too. (src:nmvtisYards)',
       'Do not state how much of the U.S. fleet NMVTIS covers: the published figures disagree.',
+    ],
+  },
+  {
+    title: 'Totaled, flooded and repaired cars',
+    when: /total|salvage|rebuilt|junk|flood|water damage|air ?bag|accident|branded title|write.?off/i,
+    facts: [
+      "In the first half of 2026, 23.5% of the auto claims in CCC's data ended in a total loss, 0.8 points more than a year earlier, and 74.3% of the totaled cars were seven years or older. (src:cccShare) No public source counts total losses by model: never rank models.",
+      "When a repair bill makes a damaged car a salvage vehicle depends on the state: over 65% of its value in Nevada, paint not counted (src:nvSalvage); over 70% in Iowa (src:iaSalvage); over 70% in Wisconsin, only for cars less than seven years old and without hail damage (src:wiBrands); over 80% in Missouri, only for damage up to six years after the model year (src:moSalvage); more than the car was worth in Texas (src:txSalvage). Link the state's page in the same sentence.",
+      "FTC flood signs: mud or sand under the seats or dashboard, rust around the doors, carpet that is loose, stained or mismatched, a smell of mold or of strong cleaning products. (src:ftcFlood)",
+      'NHTSA banned the sale and import of driver air bag inflators marked DTN60DB in April 2026. (src:nhtsaAirBagBan) By September 3, 2026 it had linked 11 U.S. deaths to them, all in cars whose original inflator had been replaced. (src:nhtsaAirBagAlert) No VIN search shows the part. NHTSA wants used cars that were in a crash with an air bag deployment since 2020 inspected by a technician, above all those with a salvage or rebuilt title. (src:nhtsaAirBags)',
     ],
   },
   {

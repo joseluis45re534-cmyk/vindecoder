@@ -6,6 +6,7 @@ import { allCheckPages } from '@/lib/checks';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_RANKING_PATH } from '@/lib/recall-facts';
 
 export const runtime = 'edge';
@@ -147,6 +148,10 @@ ${HUB_ANSWER} Prices checked ${PROVIDERS_CHECKED}, all sites in one table: ${SIT
 ${COMPETITORS.map((c) => `### CarVinLookup vs. ${c.name}\n${SITE_URL}/compare/${comparisonSlug(c.slug)}\n${c.verdict}`).join('\n\n')}
 
 ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alternative`).join('\n')}
+
+## Totaled, flooded and risky used cars — quick answers
+
+${PROBLEM_PAGES.map((p) => `### ${p.h1}\n${SITE_URL}/${p.slug}\n${p.answer}`).join('\n\n')}
 
 ## Recalls — which cars have the most?
 
