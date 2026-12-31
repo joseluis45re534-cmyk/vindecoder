@@ -40,8 +40,8 @@ const NO_VIN_BOX = /driver.?s.licen|driving.permit|\bidp\b|classic.car|before.19
 
 /**
  * The quick answer, the text up to the end of the first section, and everything after it. `later` gives the browser
- * the likely height of that last part (measured on ten articles: close to 1 px per character of text on a phone and
- * 0.58 px on a computer), because it is laid out only when a reader comes near it (render-later in globals.css).
+ * the likely height of that last part (measured on sixteen articles: about 1 px per character of text on a phone and
+ * 0.6 px on a computer), because it is laid out only when a reader comes near it (render-later in globals.css).
  */
 function inParts(parts: string[]) {
   const answer = parts[0]?.startsWith('<aside class="callout callout-answer">') ? parts[0] : '';
@@ -55,7 +55,7 @@ function inParts(parts: string[]) {
     answer,
     start: text.slice(0, cut).join('\n'),
     rest,
-    later: { '--phone': `${Math.round(chars * 0.96) + 1500}px`, '--computer': `${Math.round(chars * 0.58) + 1000}px` } as CSSProperties,
+    later: { '--phone': `${Math.round(chars * 0.97) + 1400}px`, '--computer': `${Math.round(chars * 0.6) + 900}px` } as CSSProperties,
   };
 }
 
@@ -257,7 +257,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           <div className="prose-content" dangerouslySetInnerHTML={{ __html: rest }} />
 
           {/* Conversion CTA */}
-          <div className="mt-12 bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl px-4 py-8 sm:p-8 text-center">
+          <div className="mt-12 -mx-4 sm:mx-0 sm:rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-4 py-8 sm:p-8 text-center">
             <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
             <h2 className="text-2xl font-extrabold text-white mb-2">Run the VIN before you buy</h2>
             <p className="text-blue-100 mb-6 text-balance">Title brands, theft, liens, and odometer history — with a free vehicle preview first.</p>

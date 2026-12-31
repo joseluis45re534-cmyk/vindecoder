@@ -171,7 +171,7 @@ export default async function HowToGuidePage({
         <RelatedPosts path={`/how-to/${guide.slug}`} className="mb-12" />
 
         {/* CTA */}
-        <div className="bg-gradient-to-br from-blue-700 to-blue-900 rounded-2xl px-4 py-8 sm:p-8 text-center mb-12">
+        <div className="-mx-4 sm:mx-0 sm:rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-4 py-8 sm:p-8 text-center mb-12">
           <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold text-white mb-2">Check the VIN before you buy</h2>
           <p className="text-blue-100 mb-6 text-balance">Title brands, a theft check, liens, and odometer history — with a free vehicle preview first.</p>
