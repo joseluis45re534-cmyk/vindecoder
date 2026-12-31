@@ -610,7 +610,9 @@ function Page({
   const showBrand = !sample && !hasRealPhoto && Boolean(data.brandImageUrl) && !brandFailed;
 
   // Section entrance: fade + slide as each card scrolls into view (see ReportView below for visitors who asked for
-  // less motion).
+  // less motion). Only for cards that come with a real car's data. A sample page is in the HTML already, and what
+  // starts invisible there stays so until the scripts have run (about four seconds on a slow phone): the parts it
+  // shows use the CSS classes animate-rise… instead.
   const fadeUp = {
     initial: { opacity: 0, y: 18 },
     whileInView: { opacity: 1, y: 0 },
@@ -629,18 +631,12 @@ function Page({
       show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: EASE } },
     },
   };
-  const panelIn = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: EASE, delay: 0.08 } };
 
   return (
     <main className="min-h-screen bg-slate-50 pb-28 lg:pb-12">
       {/* Header strip */}
       <div className="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4 sm:px-6 lg:px-8 pt-10 pb-24">
-        <motion.div
-          className="max-w-6xl mx-auto text-center"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE }}
-        >
+        <div className="animate-rise max-w-6xl mx-auto text-center">
           {sample && !paid ? (
             <span className="inline-flex items-center gap-2 bg-blue-500/15 text-blue-300 text-sm font-semibold px-4 py-1.5 rounded-full ring-1 ring-blue-400/20">
               <FlaskConical className="w-4 h-4" aria-hidden="true" /> Sample report
@@ -668,7 +664,7 @@ function Page({
                 ? 'Title, salvage, theft, lien and odometer history, built on NMVTIS title data.'
                 : 'Unlock the full title, salvage, theft, lien, and odometer history — built on NMVTIS title data.'}
           </p>
-        </motion.div>
+        </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16">
@@ -677,7 +673,7 @@ function Page({
           <div className="space-y-6">
             {warning && <div className="lg:hidden rounded-xl shadow-xl shadow-slate-900/5">{warning}</div>}
             {/* Vehicle hero */}
-            <motion.div className="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-100 p-6 sm:p-7" {...fadeUp}>
+            <div className="animate-rise-delay-1 bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-100 p-6 sm:p-7">
               <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-6">
                 {/* Vehicle photo — real auto.dev retail photo when available, else neutral placeholder */}
                 <div className="relative w-full h-36 sm:h-full min-h-[140px] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
@@ -738,7 +734,7 @@ function Page({
                   </dl>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Real auction gallery (VinCheck preview images[]) — Copart/IAAI photos
                 of this exact VIN. Only shown when the VIN has auction history. Once
@@ -797,14 +793,14 @@ function Page({
               /* Sample pages show illustrative example data instead of a locked
                  teaser — this is the point of a sample: real, useful, citable
                  content, clearly not a real vehicle's record. */
-              <motion.div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 sm:p-7" {...fadeUp}>
+              <div className="animate-rise-delay-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 sm:p-7">
                 <div className="flex items-center justify-between mb-5">
                   <h3 className="font-display font-bold text-slate-900">Example report data</h3>
                   <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">Illustrative</span>
                 </div>
-                <motion.div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" {...gridParent}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {sampleSectionRows(sample).map(({ icon: Icon, label, value }) => (
-                    <motion.div key={label} className="flex items-start gap-3 bg-slate-50 rounded-2xl border border-slate-100 p-4" {...gridChild}>
+                    <div key={label} className="flex items-start gap-3 bg-slate-50 rounded-2xl border border-slate-100 p-4">
                       <span className="inline-flex w-9 h-9 rounded-lg items-center justify-center text-blue-600 bg-blue-50 shrink-0">
                         <Icon className="w-4 h-4" aria-hidden="true" />
                       </span>
@@ -812,14 +808,14 @@ function Page({
                         <p className="font-bold text-slate-900 text-sm leading-snug">{label}</p>
                         <p className="text-[12px] text-slate-500 mt-0.5">{value}</p>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
-                </motion.div>
+                </div>
                 <p className="text-xs text-slate-400 mt-5 pt-4 border-t border-slate-100">
                   This is a sample report for illustration only — it does not describe a real vehicle. Run your own VIN to
                   get a report for an actual car.
                 </p>
-              </motion.div>
+              </div>
             )}
 
             {!paid && sample && children}
@@ -959,7 +955,7 @@ function Page({
           )}
 
           {/* ===== RIGHT: sticky checkout / success card ===== */}
-          <motion.aside id="order" className={wide ? undefined : 'lg:sticky lg:top-20'} {...panelIn}>
+          <aside id="order" className={wide ? 'animate-rise-delay-1' : 'animate-rise-delay-1 lg:sticky lg:top-20'}>
             {paid ? (
               /* ---- Post-payment success, or a vehicle this account unlocked before ---- */
               <div className="bg-white rounded-3xl shadow-xl shadow-slate-900/10 border border-slate-100 overflow-hidden">
@@ -1099,7 +1095,7 @@ function Page({
               <Users className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
               Built on NMVTIS title data
             </div>
-          </motion.aside>
+          </aside>
         </div>
 
         {/* The full text behind the agreement line under the pay button (CheckoutAgreement). The data provider wants

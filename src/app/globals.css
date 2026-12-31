@@ -31,6 +31,38 @@
   unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* What a browser shows until our fonts are there: the device's own font, made as wide and as high as ours. Otherwise
+   lines break in other places at first, and the page jumps when our fonts arrive. Next.js can make a stand-in by
+   itself, but only from regular Arial: up to 6% too wide for our headlines, and Android has no Arial. The sizes were
+   measured on the headlines and texts of all our pages (Dec 2026); measure again when a font changes. */
+@font-face {
+  font-family: "Stand-in";
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  size-adjust: 105%;
+  ascent-override: 98.9%;
+  descent-override: 21.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Stand-in";
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 100.5%;
+  ascent-override: 100.6%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+}
+/* Bold text on Android: regular Roboto, which the browser makes bold. A bold file isn't there on every phone. */
+@font-face {
+  font-family: "Stand-in Android";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 106.5%;
+  ascent-override: 94.9%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Trust & Authority palette (ui-ux-pro-max: SaaS trust blue + orange CTA) */
   --background: #f8fafc;
@@ -86,7 +118,8 @@ body {
 
 /* Smooth reveal for stats / cards */
 /* Moves only, never fades: Chrome doesn't count text that starts invisible as the page's main
-   content, so Google would time the first screen by whatever appears after it (seconds later). */
+   content, so Google would time the first screen by whatever appears after it (seconds later).
+   `backwards`: nothing of it stays on the element afterwards. */
 @keyframes rise-in {
   from {
     transform: translateY(16px);
@@ -97,15 +130,15 @@ body {
 }
 
 .animate-rise {
-  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-rise-delay-1 {
-  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
 }
 
 .animate-rise-delay-2 {
-  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
