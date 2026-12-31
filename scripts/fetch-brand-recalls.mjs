@@ -24,6 +24,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { recallPart } from './nhtsa-parts.mjs';
 
 const API = 'https://api.nhtsa.gov';
 const FIRST_YEAR = 2020;
@@ -191,16 +192,16 @@ async function campaignsAllYears(make, model) {
 }
 
 const parseDate = (d) => { const m = String(d).match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
-/** Most frequent top-level component — only when it leads outright with ≥2 campaigns. */
+/** The part recalled most often, in the words of the model pages — only when it leads outright with ≥2 campaigns. */
 function topComponent(list) {
   const counts = new Map();
   for (const c of list) {
-    const top = c.component.split(':')[0].trim();
-    if (top) counts.set(top, (counts.get(top) || 0) + 1);
+    const part = recallPart(c.component);
+    if (part) counts.set(part, (counts.get(part) || 0) + 1);
   }
   const [first, second] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   if (!first || first[1] < 2 || (second && second[1] === first[1])) return '';
-  return first[0].toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return first[0];
 }
 
 const data = {};
@@ -301,7 +302,7 @@ export interface ModelRecalls {
   campaigns: number;
   /** Of those, campaigns filed by companies other than the maker (e.g. van converters). */
   byOthers: number;
-  /** Top-level component that leads outright with 2+ campaigns, else ''. */
+  /** The part that leads outright with 2+ campaigns (names of scripts/nhtsa-parts.mjs), else ''. */
   topComponent: string;
   /** Most recent report-received date (YYYY-MM-DD). */
   latest: string;

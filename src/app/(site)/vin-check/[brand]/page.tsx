@@ -9,17 +9,24 @@ import { BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmis';
 import { vinStarts } from '@/lib/vin-starts';
 import { BRAND_RECALLS, BRAND_RECALLS_RETRIEVED, BRAND_RECALLS_YEARS } from '@/lib/brand-recalls';
 import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
+import { BRAND_RECALL_LISTS_JSON, type BrandRecall, type BrandRecallLists } from '@/lib/brand-recall-lists';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
 import { sampleForVehicle } from '@/lib/sample-reports';
-import { listText, plural, shortDate } from '@/lib/wording';
+import { reportPriceLine } from '@/lib/pricing';
+import { listText, partsText, plural, shortDate, yearsText } from '@/lib/wording';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import QuickAnswer from '@/components/QuickAnswer';
+import RecallItem from '@/components/RecallItem';
 import SearchForm from '@/components/SearchForm';
 
 export const runtime = 'edge';
+
+/** The brand's recalls over all its models; null for the brands without model pages (MINI, Genesis, Fiat). */
+const recallLists = (slug: string): BrandRecallLists | null =>
+  BRAND_RECALL_LISTS_JSON[slug] ? (JSON.parse(BRAND_RECALL_LISTS_JSON[slug]) as BrandRecallLists) : null;
 
 export async function generateMetadata({
   params,
@@ -29,10 +36,13 @@ export async function generateMetadata({
   const { brand: slug } = await params;
   const brand = getBrand(slug);
   if (!brand) return { title: 'Brand not found' };
+  const lists = recallLists(slug);
   return pageMetadata({
     title: `${brand.name} VIN Check & Decoder — Free Preview`,
     // Keep under ~160 chars for all brand names (incl. "Mercedes-Benz").
-    description: `${brand.name} VIN check — decode any ${brand.name} VIN and check title brands, salvage, theft, liens, and odometer history with NMVTIS title data.`,
+    description: lists
+      ? `${brand.name} VIN check and decoder: VIN codes, ${plural(lists.recalls, 'recall')} by model (${RECALL_YEARS}), and title, salvage, lien, theft and odometer records. Free preview.`
+      : `${brand.name} VIN check — decode any ${brand.name} VIN and check title brands, salvage, theft, liens, and odometer history with NMVTIS title data.`,
     path: `/vin-check/${brand.slug}`,
     ogAlt: `${brand.name} VIN check`,
   });
@@ -67,7 +77,7 @@ function WmiTable({ rows, more }: { rows: BrandWmi[]; more?: string }) {
   if (!more) return table;
   return (
     <details className="not-prose my-4">
-      <summary className="cursor-pointer text-sm font-semibold text-blue-700 hover:text-blue-800">{more}</summary>
+      <summary className="cursor-pointer py-1 text-sm font-semibold text-blue-700 hover:text-blue-800">{more}</summary>
       {table}
     </details>
   );
@@ -104,7 +114,7 @@ export default async function BrandPage({
   const THE = /^(United |Netherlands$|Czech Republic$|Dominican Republic$|Philippines$)/;
   const place = (r: string) => (THE.test(r) ? `the ${r}` : r); // "the United States"
   const WMI_ROWS = 15;
-  // One sentence for both the FAQ and the About paragraph (where `list` is bold);
+  // One sentence for the quick answer and for the paragraph on VIN starts (where `list` is bold);
   // null when there's nothing to say.
   const starts: { lead: string; list: string } | null = oneCode
     ? own.length
@@ -140,7 +150,20 @@ export default async function BrandPage({
   const next = lead.length ? recalls.slice(lead.length, lead.length + 2).filter((r) => r.recalls > 0) : [];
   const modelsTracked = `the ${recalls.length} ${brand.name} models we track`;
   const readRecalls =
-    `That counts recalls, not cars, and a model sold for only part of that period has fewer model years. To see which recalls are still open on one car, enter its VIN at nhtsa.gov/recalls.`;
+    `That counts recalls, not cars. To see which ones are still open on one car, enter its VIN at nhtsa.gov/recalls.`;
+  const lists = recallLists(brand.slug);
+  const modelName = (model: string) => getStickerModel(brand.slug, model)?.model.name ?? model;
+  /** "2021–2022 F-150 and Expedition", or "F-150 (2021) and Expedition (2022)" when their years differ. */
+  const carsText = (cars: BrandRecall['cars']) => {
+    const years = cars.map((c) => yearsText(c.years));
+    return years.every((y) => y === years[0])
+      ? `${years[0]} ${listText(cars.map((c) => modelName(c.model)))}`
+      : listText(cars.map((c, i) => `${modelName(c.model)} (${years[i]})`));
+  };
+  const recallItem = (c: BrandRecall) => <RecallItem key={c.id} c={c} cars={carsText(c.cars)} />;
+  const newest = lists?.newest[0];
+  const stop = lists?.warned.filter((c) => c.doNotDrive) ?? [];
+  const warning = [stop.length > 0 && 'do-not-drive', lists?.warned.some((c) => c.parkOutside) && 'park-outside'].filter(Boolean).join(' or ');
   const recallQuestion = lead.length
     ? {
         q: `Which ${brand.name} has the most recalls?`,
@@ -158,14 +181,30 @@ export default async function BrandPage({
     lead.length > 0 &&
       `Of ${modelsTracked}, the ${listText(lead.map((r) => r.name))} ${lead.length === 1 ? 'has' : 'have'} the most recalls: ${lead[0].recalls}${lead.length === 1 ? '' : ' each'} for ${recallYears} model years.`,
   ].filter(Boolean).join(' ');
+  const firstThree = `The first three characters of a VIN are the World Manufacturer Identifier (WMI), a code registered to one company in one country.`;
 
   const faq = [
-    { q: `Is the ${brand.name} VIN check free?`, a: `You get a free preview of the vehicle's identity. The full ${brand.name} history report — title brands, a theft check, liens, and odometer readings — is a paid unlock.` },
-    ...(startsLine
-      ? [{ q: `What do ${brand.name} VINs start with?`, a: `${brand.name} VINs begin with a three-character World Manufacturer Identifier (WMI). ${startsLine}; the table on this page shows the ${listJoin(typeWords)} ${oneCode ? 'code' : 'codes'} we found there, not every code the brand has used, so decode the full VIN to confirm the make.` }]
-      : []),
     ...(recallQuestion ? [recallQuestion] : []),
-    { q: `Where is the VIN on ${an(brand.name)} ${brand.name}?`, a: `Look at the lower-left corner of the windshield (visible from outside), the label on the driver-side door jamb, and the title, registration, or insurance card. All of them should show the same 17 characters.` },
+    ...(newest
+      ? [{
+          q: `What is the newest ${brand.name} recall?`,
+          a: `Among ${modelsTracked}, it is NHTSA recall ${newest.id}, reported on ${formatRevised(newest.date)}. It covers ${newest.vehicles ? `${plural(newest.vehicles, 'vehicle')}, among them` : 'some of the'} ${carsText(newest.cars)} models${newest.fault ? `: “${newest.fault}”` : '.'}`,
+        }]
+      : []),
+    ...(stop.length
+      ? [{
+          q: `Which ${brand.name} models have a do-not-drive warning?`,
+          a: `Some cars of these models: ${stop.map((c) => `${carsText(c.cars)} (recall ${c.id})`).join('; ')}. Enter the VIN at nhtsa.gov/recalls: if such a recall is still open on the car, don't drive it before it is repaired.`,
+        }]
+      : []),
+    {
+      q: `Is the ${brand.name} VIN check free?`,
+      a: `The preview is: it confirms the year, make and model. The full report costs ${reportPriceLine('short')}.`,
+    },
+    {
+      q: `Where is the VIN on ${an(brand.name)} ${brand.name}?`,
+      a: `On the driver's side of the dashboard, seen through the windshield, on the label in the driver's door opening, and on the title and registration. All should show the same 17 characters.`,
+    },
   ];
   const stickerModels = getStickerMake(slug)?.models ?? [];
 
@@ -246,43 +285,40 @@ export default async function BrandPage({
       </div>
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 prose-content">
-        <h2>About {brand.name} VINs</h2>
+        <h2>What do {brand.name} VINs start with?</h2>
         <p>
-          {brand.name} was founded in {brand.founded} ({brand.country}). Since the 1981 model year, every new car and truck
-          sold in the United States, {brand.name} included, has carried a unique 17-character Vehicle Identification
-          Number (VIN). Its first three characters are the World Manufacturer Identifier (WMI), and its 11th identifies
-          the assembly plant.
           {starts && (
             <>
-              {' '}{starts.lead}<strong>{starts.list}</strong>.
+              {starts.lead}<strong>{starts.list}</strong>.{' '}
             </>
           )}
-        </p>
-
-        {wmis.length > 0 && (
-          <>
-            <h2>{brand.name} VIN prefixes (WMI codes)</h2>
-            <p>
+          {firstThree}
+          {wmis.length > 0 && (
+            <>
+              {' '}
               {oneCode
                 ? `NHTSA's vPIC database lists this ${typeWords[0]} code under ${brand.name} (it may not be the only one the brand has used).`
                 : `NHTSA's vPIC database lists these ${listJoin(typeWords)} codes under ${brand.name} (not every code the brand has used).`}
               {regions.length > 0 &&
                 (oneCode
-                  ? ` Its leading characters show the country it's registered in (${place(regions[0])}) — not necessarily where the vehicle was built.`
-                  : ` Their leading characters show the country each is registered in (${listJoin(regions.map(place))}) — not necessarily where the vehicles were built.`)}
-            </p>
+                  ? ` Its leading characters stand for the country it's registered in (${place(regions[0])}), which isn't always where the car was built.`
+                  : ` Their leading characters stand for the country each is registered in (${listJoin(regions.map(place))}), which isn't always where the car was built.`)}
+            </>
+          )}
+        </p>
+        {wmis.length > 0 && (
+          <>
             {[wmis.slice(0, WMI_ROWS), wmis.slice(WMI_ROWS)].map((rows, part) =>
               rows.length === 0 ? null : (
                 <WmiTable key={part} rows={rows} more={part === 1 ? `Show ${rows.length} more ${brand.name} ${rows.length === 1 ? 'code' : 'codes'}` : undefined} />
               ),
             )}
             <p className="text-sm text-slate-500">
-              vPIC can list one code under several makes, and not every listed make has necessarily used it. Each code is
-              registered to one company. {brand.name}&apos;s own codes are those registered to its maker, its group, or a
-              joint venture building for it; codes registered to any other company are listed last. VIN positions 4–8
-              describe the model. Regions follow ISO 3780. Source:{' '}
+              vPIC can list one code under several makes. {brand.name}&apos;s own codes are registered to its maker, its group,
+              or a joint venture building for it; codes registered to other companies come last. Regions follow ISO 3780. Source:{' '}
               <a href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noopener noreferrer">NHTSA vPIC</a>, retrieved{' '}
-              {formatRevised(BRAND_WMIS_RETRIEVED)}. Try the <Link href="/vin-decoder">free VIN decoder</Link>.
+              {formatRevised(BRAND_WMIS_RETRIEVED)}. To read the other characters, use the{' '}
+              <Link href="/vin-decoder">free VIN decoder</Link>.
             </p>
           </>
         )}
@@ -291,11 +327,18 @@ export default async function BrandPage({
           <>
             <h2 id="recalls">{brand.name} recalls by model ({recallYears})</h2>
             <p>
-              The table counts the recalls NHTSA lists for each model&apos;s {recallYears} model years
-              {tracked && ', in every version we found (hybrids, for example)'}. It doesn&apos;t say how many cars had a problem, or
-              whether one car was repaired. To see which recalls are still open on one car, enter its VIN free at{' '}
-              <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a>; our full
-              report lists the recalls for the make, model, and year (see our <Link href="/recalls">recall check</Link>).
+              {lists ? (
+                <>
+                  NHTSA lists <strong>{plural(lists.recalls, 'recall')}</strong> that {lists.recalls === 1 ? 'covers' : 'cover'} at
+                  least one of these {recalls.length} {brand.name} models ({recallYears} model years).{' '}
+                  {partsText(lists.parts, lists.recalls)}{' '}
+                </>
+              ) : (
+                <>The table counts the recalls NHTSA lists for each model&apos;s {recallYears} model years.{' '}</>
+              )}
+              The counts don&apos;t say how many cars had a problem, or whether one car was repaired: for that, enter its VIN free
+              at <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a> (see our{' '}
+              <Link href="/recalls">recall check</Link>).
             </p>
             <div className="not-prose overflow-x-auto my-6">
               <table className="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
@@ -333,7 +376,7 @@ export default async function BrandPage({
             <p className="text-sm text-slate-500">
               Source: NHTSA recalls data, retrieved {recallsAsOf}.{' '}
               {tracked
-                ? "Each model's page lists its recalls by date, with the NHTSA names we counted."
+                ? "Each model's figure includes every version we found, such as hybrids; its page lists all the recalls."
                 : "Counts cover the recalls NHTSA files under each model's exact name. We leave a model out when we find a hybrid, EV, or trim version filed under another name with extra recalls, but a version we didn't find could still have more."}
               {anyByOthers &&
                 ` Recalls by another company were filed by one other than ${brand.name}, such as a van converter or equipment maker.`}{' '}
@@ -347,10 +390,36 @@ export default async function BrandPage({
           </>
         )}
 
+        {lists && lists.newest.length > 0 && (
+          <>
+            <h3>The newest {brand.name} recalls</h3>
+            <p>
+              The descriptions are NHTSA&apos;s own words. A recall covers only some of the cars built in the years shown, and the
+              number of vehicles is for the whole recall, which can include other model years and brands.
+            </p>
+            <ul>{lists.newest.map(recallItem)}</ul>
+          </>
+        )}
+        {lists && lists.warned.length > 0 && (
+          <>
+            <h3>{brand.name} recalls with a {warning} warning</h3>
+            <ul>{lists.warned.map(recallItem)}</ul>
+          </>
+        )}
+
         <h2>What to check on a used {brand.name}</h2>
         <p>
-          {brand.watchFor} Then check the records a seller can&apos;t show you at a glance: a salvage or flood brand from
-          another state, an open lien, the odometer readings, and the theft check.
+          {brand.watchFor} Then check what a test drive doesn&apos;t show: a <Link href="/salvage-check">salvage</Link> or{' '}
+          <Link href="/flood-damage-check">flood</Link> title from another state (from{' '}
+          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>), an open{' '}
+          <Link href="/lien-check">lien</Link>, the <Link href="/odometer-check">odometer readings</Link>, and{' '}
+          <Link href="/stolen-vehicle-check">theft records</Link>. See <Link href="/how-to/check-vin-number">how to check a
+          VIN</Link>, where the <Link href="/data-sources">data comes from</Link>
+          {sample ? (
+            <>, and a <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data).</>
+          ) : (
+            '.'
+          )}
         </p>
 
         <h2>Popular {brand.name} models to VIN check</h2>
@@ -371,19 +440,6 @@ export default async function BrandPage({
           </ul>
         )}
 
-        <h2>How to check {an(brand.name)} {brand.name} VIN</h2>
-        <p>
-          Find the 17-character VIN on the windshield, the driver-side door jamb, or the title, and enter it above for a free
-          vehicle preview. The full report covers{' '}
-          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a> title brands, salvage and flood records, liens, odometer readings, a
-          theft check, and recalls — see <Link href="/how-to/check-vin-number">how to check a VIN</Link> and our{' '}
-          <Link href="/data-sources">data sources</Link>.
-          {sample && (
-            <>
-              {' '}To see one first, open our <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data).
-            </>
-          )}
-        </p>
       </article>
 
       {/* Other brands */}
@@ -412,7 +468,7 @@ export default async function BrandPage({
       {/* FAQ — visible Q&A, mirrored in the FAQPage node of the JSON-LD graph above */}
       <section className="bg-white py-14 px-4 sm:px-6 lg:px-8 border-t border-slate-100">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">{brand.name} VIN check — FAQ</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">Questions about {brand.name} VINs and recalls</h2>
           <div className="space-y-4">
             {faq.map(({ q, a }) => (
               <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">

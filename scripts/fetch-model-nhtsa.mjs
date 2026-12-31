@@ -35,6 +35,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { complaintPart, recallPart, unknownParts } from './nhtsa-parts.mjs';
 
 const API = 'https://api.nhtsa.gov';
 const FIRST_YEAR = 2020;
@@ -240,24 +241,6 @@ const range = (vals) => {
 };
 // Recall dates come as DD/MM/YYYY.
 const recallDate = (d) => { const m = String(d).match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
-const SMALL = new Set(['and', 'or', 'of', 'the', 'a', 'for', 'to', 'in', 'on', 'with', 'than']);
-const ACRONYMS = new Set([
-  'ABS', 'AC', 'ACC', 'ADAS', 'AEB', 'AWD', 'BCM', 'BEV', 'CNG', 'CV', 'DC', 'DRL', 'ECM', 'EGR', 'ESC', 'EV', 'EVAP', 'FWD',
-  'GPS', 'HEV', 'HID', 'HV', 'HVAC', 'LED', 'LPG', 'OBD', 'PCM', 'PHEV', 'RWD', 'SRS', 'TCM', 'TPMS', 'USB', 'VIN',
-]);
-/** NHTSA's capitals → "Fuel/Propulsion System", "Electronic Stability Control (ESC): Control Module", "Module/BCM". */
-function label(s) {
-  return String(s).trim().toLowerCase().split(/\s+/).map((w, i) =>
-    w.replace(/[a-z0-9]+/g, (tok) => {
-      const up = tok.toUpperCase();
-      if (ACRONYMS.has(up) || /^\d+v$/.test(tok)) return up; // SRS, ADAS, 12V
-      if (i > 0 && SMALL.has(tok) && tok === w.replace(/[^a-z0-9]/g, '')) return tok; // "and", "of" as whole words
-      return tok[0].toUpperCase() + tok.slice(1);
-    }),
-  ).join(' ');
-}
-/** "AIR BAGS:FRONTAL:DRIVER SIDE:INFLATOR" → "Air Bags: Frontal". */
-const recallComponent = (c) => label(String(c).split(':').slice(0, 2).map((x) => x.trim()).filter(Boolean).join(': '));
 // Complaint components are comma-separated top-level names; some names contain ", " themselves.
 const complaintComponents = (c) => String(c).split(/,(?! )/).map((x) => x.trim()).filter(Boolean);
 
@@ -323,8 +306,8 @@ const campaign = (id) =>
 async function allCampaigns() {
   const where = `report_received_date >= '${FIRST_YEAR - 1}-01-01T00:00:00'`;
   const all = await getJson(
-    `${ALL_CAMPAIGNS}?$select=nhtsa_id,manufacturer,defect_summary&$where=${enc(where)}&$order=nhtsa_id&$limit=${CAMPAIGN_LIMIT}`,
-    (j) => (Array.isArray(j) ? j.map((r) => ({ id: r.nhtsa_id || '', maker: r.manufacturer || '', text: r.defect_summary || '' })) : []),
+    `${ALL_CAMPAIGNS}?$select=nhtsa_id,manufacturer,defect_summary,potentially_affected&$where=${enc(where)}&$order=nhtsa_id&$limit=${CAMPAIGN_LIMIT}`,
+    (j) => (Array.isArray(j) ? j.map((r) => ({ id: r.nhtsa_id || '', maker: r.manufacturer || '', text: r.defect_summary || '', size: Number(r.potentially_affected) || 0 })) : []),
   );
   if (!all || all.length < 5000 || all.length >= CAMPAIGN_LIMIT) throw new Error(`The list of all campaigns has ${all?.length ?? 0} rows — is it still complete? (no file written)`);
   return all;
@@ -385,6 +368,53 @@ function compareWithTexts(all) {
   console.error(`\nrecall texts name our models ${named} times, the data has ${have} of them (${((100 * have) / named).toFixed(1)}%); not in the data:\n  ${lines.sort((a, b) => b[0] - a[0]).map((l) => l[1]).join('\n  ')}`);
 }
 
+// What is wrong, in NHTSA's own words. A recall text says who recalls which cars, what can go wrong, and which
+// safety rule that breaks ("As such, these vehicles fail to comply with…"). The pages show the middle part:
+// whole sentences, word for word.
+const NO_END = /(?:\b(?:Inc|Corp|Co|Ltd|No|Nos|U\.S|U\.S\.A|N\.A|S\.p\.A|vs|approx|St|Mfg|Bros|etc)|(?:^|[\s(])[A-Z])\.$/;
+function sentencesOf(text) {
+  const out = [];
+  for (const block of text.trim().split(/(?<=[.!?]["”)]?)\s{2,}|[\r\n]+/)) {
+    let cur = '';
+    for (const piece of block.replace(/\s+/g, ' ').split(/(?<=[.!?]["”)]?) (?=["“(]?[A-Z0-9])/)) {
+      cur = cur ? `${cur} ${piece}` : piece;
+      if (NO_END.test(cur)) continue;
+      out.push(cur.trim());
+      cur = '';
+    }
+    out.push(cur.trim());
+  }
+  return out.filter(Boolean);
+}
+const NOT_THE_FAULT = [
+  /\b(?:is|are) (?:re-?)?(?:recalling|issuing|conducting|notifying)\b|\) recalled certain\b|\bexpanded (?:the|this) recall\b|\balso included\b|^On [A-Z][a-z]+ \d{1,2}, \d{4}, an additional\b/i, // who recalls what
+  /^As such\b|\b(?:comply|conform|meet)\b.*(?:Federal Motor Vehicle Safety Standard|FMVSS)/i, // the rule it breaks
+  /^(?:Please|For a (?:complete|full)|See|Refer to|Note)\b|\bnumber for this recall is\b|\bare not affected\.$/i, // where to read on
+  /^[^.]{0,50}\b(?:LLC|Inc|Corp|Ltd)\.$|^["“]?(?:[A-Z][\w-]*[ ,]*){1,5}\.["”]$/, // a company or the title of a rule, cut off
+];
+const MAX_FAULT = 260; // letters; longer texts end after the last whole sentence that fits
+const MIN_YEAR_PART = 3; // complaints a part needs before we say that it leads in one model year
+function whatIsWrong(text) {
+  const all = sentencesOf(text);
+  const fault = all.filter((s) => !NOT_THE_FAULT.some((re) => re.test(s)));
+  let out = '';
+  for (const s of fault.length ? fault : all.slice(0, 1)) {
+    if (out && out.length + s.length >= MAX_FAULT) break;
+    out = out ? `${out} ${s}` : s;
+  }
+  return out.replace(/ (?=[,;.](?: |$))/g, ''); // NHTSA's "(ESC) , traction control"
+}
+
+/** What the list of all campaigns adds to one: the fault, and how many vehicles (of all its models) it covers. */
+let campaignTexts;
+function faultAndSize(id) {
+  campaignTexts ??= new Map(everyCampaign.map((r) => [r.id, r]));
+  const r = campaignTexts.get(id);
+  const fault = whatIsWrong(r?.text || '');
+  if (!fault) warnings.push(`${id}: no text in the list of all campaigns`);
+  return { fault, ...(r?.size ? { vehicles: r.size } : {}) };
+}
+
 async function modelData(mk, model, yearLists, siblingNames, filed) {
   const match = matcher(mk.slug, mk.make, model.name, siblingNames);
   const makerTokens = MAKER_TOKENS[mk.slug] || [mk.make.toUpperCase()];
@@ -399,7 +429,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
 
   const addCampaign = (c, y) => {
     if (!c.id) return;
-    const e = campaigns.get(c.id) || { id: c.id, date: recallDate(c.date), component: recallComponent(c.comp), maker: c.maker, years: new Set(), park: false, outside: false, ota: false };
+    const e = campaigns.get(c.id) || { id: c.id, date: recallDate(c.date), part: recallPart(c.comp), maker: c.maker, years: new Set(), park: false, outside: false, ota: false };
     e.years.add(y);
     e.park ||= c.park;
     e.outside ||= c.outside;
@@ -473,6 +503,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
     ));
     let complaintKnown = false;
     const yearOdi = new Set();
+    const yearParts = new Map();
     for (const { n, x } of complaintLists) {
       if (!x) continue;
       complaintKnown = true;
@@ -480,12 +511,16 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
       if (x.items.length) names.add(shown(n));
       for (const c of x.items) {
         if (!c.odi) continue;
+        const parts = uniq(complaintComponents(c.comp).filter((x) => !/^(UNKNOWN OR OTHER|OTHER\/I AM NOT SURE|NONE)$/i.test(x)).map(complaintPart));
+        if (!yearOdi.has(c.odi)) for (const part of parts) yearParts.set(part, (yearParts.get(part) || 0) + 1);
         yearOdi.add(c.odi);
         if (seenOdi.has(c.odi)) continue;
         seenOdi.add(c.odi);
-        for (const comp of uniq(complaintComponents(c.comp))) areas.set(comp, (areas.get(comp) || 0) + 1);
+        for (const part of parts) areas.set(part, (areas.get(part) || 0) + 1);
       }
     }
+
+    const [lead, second] = [...yearParts].sort((a, b) => b[1] - a[1]);
 
     return {
       year: y,
@@ -495,6 +530,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
       rollover: range(rated.map((r) => r.r)),
       versions: ids.length,
       complaints: complaintKnown || listed ? yearOdi.size : null,
+      complaintPart: lead && lead[1] >= MIN_YEAR_PART && lead[1] > (second?.[1] ?? 0) ? { part: lead[0], count: lead[1] } : null,
       listed,
     };
   }));
@@ -523,8 +559,9 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
     .map((c) => ({
       id: c.id,
       date: c.date,
-      component: c.component,
+      part: c.part,
       years: [...c.years].sort(),
+      ...faultAndSize(c.id),
       ...(makerTokens.some((t) => c.maker.toUpperCase().includes(t)) ? {} : { by: c.maker }),
       ...(c.park ? { doNotDrive: true } : {}),
       ...(c.outside ? { parkOutside: true } : {}),
@@ -538,14 +575,14 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
     years: years.map((y) => ({
       year: y.year, overall: y.overall, front: y.front, side: y.side, rollover: y.rollover,
       versions: y.versions, recalls: y.recalls, complaints: y.complaints,
+      ...(y.complaintPart ? { complaintPart: y.complaintPart } : {}),
     })),
     campaigns: list,
     complaintsTotal: seenOdi.size,
     complaintAreas: [...areas.entries()]
-      .filter(([c]) => !/^UNKNOWN OR OTHER$/i.test(c))
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, 6)
-      .map(([c, count]) => ({ component: label(c), count })),
+      .map(([part, count]) => ({ part, count })),
   };
 }
 
@@ -580,6 +617,7 @@ for (const mk of MAKES) {
   }
 }
 
+if (unknownParts.size) warnings.push(`no plain name in nhtsa-parts.mjs for: ${[...unknownParts].join(', ')}`);
 if (warnings.length) console.error(`\nwarnings:\n  ${warnings.join('\n  ')}`);
 if (!NAMES_ONLY) compareWithTexts(everyCampaign);
 if (NAMES_ONLY || ONLY) {
@@ -590,7 +628,10 @@ const missing = ALL_MAKES.flatMap((m) => m.models.map((x) => `${m.slug}/${x.slug
 if (missing.length) throw new Error(`No data assembled for ${missing.join(', ')} (no file written)`);
 
 const today = new Date().toISOString().slice(0, 10);
-const body = Object.entries(data).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
+// Each model is one JSON text: a page reads only its own, which is about three times faster than one big object
+// (these pages mostly start cold, for crawlers, and the Free plan limits the computing time).
+const quoted = (s) => `'${s.replace(/[\\']/g, '\\$&')}'`;
+const body = Object.entries(data).map(([k, v]) => `  '${k}': ${quoted(JSON.stringify(v))},`).join('\n');
 const ts = `// GENERATED by scripts/fetch-model-nhtsa.mjs from NHTSA's public APIs on ${today} — do not edit by hand.
 // Sources (api.nhtsa.gov): 5-Star Safety Ratings (SafetyRatings), recalls (campaignNumber for every campaign
 // the maker filed, from data.transportation.gov's list, plus recallsByVehicle) and owner complaints
@@ -614,6 +655,8 @@ export interface NhtsaYear {
   recalls: number | null;
   /** Owner complaints for this model year; null when NHTSA neither lists the model that year nor has a record for it. */
   complaints: number | null;
+  /** The part named in the most of them, when one leads outright with ${MIN_YEAR_PART} or more. */
+  complaintPart?: { part: string; count: number };
 }
 
 export interface NhtsaCampaign {
@@ -621,8 +664,13 @@ export interface NhtsaCampaign {
   id: string;
   /** Report received date, YYYY-MM-DD. */
   date: string;
-  component: string;
+  /** The recalled part in plain words (scripts/nhtsa-parts.mjs). */
+  part: string;
   years: number[];
+  /** What is wrong: whole sentences from NHTSA's recall text, word for word. */
+  fault: string;
+  /** Vehicles the campaign covers, over all its models and years. */
+  vehicles?: number;
   /** Filed by a company other than the maker (a converter or equipment maker). */
   by?: string;
   /** NHTSA's "park it" (do not drive) and "park outside" advisories. */
@@ -639,11 +687,12 @@ export interface ModelNhtsa {
   /** Newest first. */
   campaigns: NhtsaCampaign[];
   complaintsTotal: number;
-  /** Most-reported complaint components (one complaint can name several). */
-  complaintAreas: { component: string; count: number }[];
+  /** The parts named in the most complaints (one complaint can name several; each counts once per part). */
+  complaintAreas: { part: string; count: number }[];
 }
 
-export const MODEL_NHTSA: Record<string, ModelNhtsa> = {
+/** One ModelNhtsa per page as JSON; read it with modelNhtsa() in ./model-pages.ts. */
+export const MODEL_NHTSA_JSON: Record<string, string> = {
 ${body}
 };
 `;

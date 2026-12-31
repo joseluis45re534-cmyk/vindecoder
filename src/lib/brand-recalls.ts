@@ -12,7 +12,7 @@ export interface ModelRecalls {
   campaigns: number;
   /** Of those, campaigns filed by companies other than the maker (e.g. van converters). */
   byOthers: number;
-  /** Top-level component that leads outright with 2+ campaigns, else ''. */
+  /** The part that leads outright with 2+ campaigns (names of scripts/nhtsa-parts.mjs), else ''. */
   topComponent: string;
   /** Most recent report-received date (YYYY-MM-DD). */
   latest: string;
@@ -24,7 +24,7 @@ export const BRAND_RECALLS: Record<string, ModelRecalls[]> = {
       "model": "Countryman",
       "campaigns": 4,
       "byOthers": 0,
-      "topComponent": "Electrical System",
+      "topComponent": "Electrical system",
       "latest": "2026-12-16"
     }
   ],
@@ -33,14 +33,14 @@ export const BRAND_RECALLS: Record<string, ModelRecalls[]> = {
       "model": "G70",
       "campaigns": 4,
       "byOthers": 0,
-      "topComponent": "Fuel System, Gasoline",
+      "topComponent": "Fuel system",
       "latest": "2024-07-12"
     },
     {
       "model": "GV80",
       "campaigns": 7,
       "byOthers": 0,
-      "topComponent": "Fuel System, Gasoline",
+      "topComponent": "Fuel system",
       "latest": "2026-04-10"
     },
     {

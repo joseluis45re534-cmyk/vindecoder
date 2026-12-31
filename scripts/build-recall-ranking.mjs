@@ -1,7 +1,8 @@
-// Generates src/lib/recall-ranking.ts, the figures on /most-recalled-cars, and
-// src/lib/brand-model-recalls.ts, the recall tables on the brand pages:
+// Generates src/lib/recall-ranking.ts, the figures on /most-recalled-cars, and for the brand pages
+// src/lib/brand-model-recalls.ts (their recall tables) and src/lib/brand-recall-lists.ts (each brand's
+// newest recalls and its do-not-drive and park-outside warnings):
 //
-//   node scripts/build-recall-ranking.mjs          writes both files (about 5 seconds)
+//   node scripts/build-recall-ranking.mjs          writes the three files (about 5 seconds)
 //   PRINT=1 node scripts/build-recall-ranking.mjs  prints the figures, writes nothing
 //
 // Run it right after scripts/fetch-model-nhtsa.mjs, which fetches the recalls of
@@ -27,14 +28,15 @@ const UA = { 'user-agent': 'Mozilla/5.0 (compatible; model-data-refresh/1.0)' };
 const TOP = 25; // models in the main table (ties with the last place are added)
 const TOP_YEARS = 10; // single model years
 const FEWEST_MAX = 1; // "fewest recalls" lists models with at most this many campaigns
+const NEWEST = 6; // recalls listed on a brand page
 const MAKERS_FROM = 2020; // the company table counts campaigns filed since January 1 of this year
 
 // ---------------------------------------------------------------------------
 // The models.
 const DATA = Object.fromEntries(
   read('model-nhtsa.ts').split(/\r?\n/).flatMap((l) => {
-    const m = l.match(/^ {2}"([^"]+)": (\{.*\}),$/);
-    return m ? [[m[1], JSON.parse(m[2])]] : [];
+    const m = l.match(/^ {2}'([^']+)': '(\{.*\})',$/); // one JSON text per model
+    return m ? [[m[1], JSON.parse(m[2].replace(/\\(.)/g, '$1'))]] : [];
   }),
 );
 const stats = read('model-nhtsa-stats.ts');
@@ -44,41 +46,6 @@ const keys = Object.keys(DATA);
 if (keys.length < 150 || !RETRIEVED || !FIRST || !LAST) throw new Error(`Read ${keys.length} models from model-nhtsa.ts — has its format changed?`);
 const split = (key) => { const [brand, model] = key.split('/'); return { brand, model }; };
 
-// NHTSA's component categories in plain words; related categories share one name.
-const PLAIN = {
-  'Electrical System': 'Electrical system',
-  'Back Over Prevention': 'Rearview camera',
-  'Power Train': 'Powertrain',
-  'Air Bags': 'Air bags',
-  'Seat Belts': 'Seat belts',
-  'Exterior Lighting': 'Lights',
-  'Fuel System, Gasoline': 'Fuel system', 'Fuel System, Diesel': 'Fuel system', 'Fuel System, Other': 'Fuel system', 'Fuel/Propulsion System': 'Fuel system',
-  Structure: 'Body and structure',
-  'Service Brakes, Hydraulic': 'Brakes', 'Service Brakes, Air': 'Brakes', 'Service Brakes, Electric': 'Brakes', 'Service Brakes': 'Brakes', 'Parking Brake': 'Brakes',
-  Steering: 'Steering',
-  Seats: 'Seats',
-  'Engine and Engine Cooling': 'Engine and cooling', Engine: 'Engine and cooling',
-  Visibility: 'Windshield, wipers and mirrors', 'Visibility/Wiper': 'Windshield, wipers and mirrors',
-  Suspension: 'Suspension',
-  Equipment: 'Labels and accessories', 'Equipment Adaptive/Mobility': 'Labels and accessories',
-  Tires: 'Tires and wheels', Wheels: 'Tires and wheels',
-  'Latches/Locks/Linkages': 'Door latches and locks',
-  'Forward Collision Avoidance': 'Driver-assistance systems', 'Lane Departure': 'Driver-assistance systems',
-  'Electronic Stability Control (ESC)': 'Stability control', 'Electronic Stability Control': 'Stability control', 'Traction Control System': 'Stability control',
-  'Vehicle Speed Control': 'Speed control',
-  'Trailer Hitches': 'Trailer hitches',
-  'Child Seat': 'Child-seat anchors',
-  Communication: 'Communication',
-  'Hybrid Propulsion System': 'Hybrid system',
-  'Interior Lighting': 'Interior lights',
-};
-const unknownParts = new Set();
-const part = (component) => {
-  const top = String(component).split(':')[0].trim();
-  if (!top) return '';
-  if (!PLAIN[top]) unknownParts.add(top);
-  return PLAIN[top] || top;
-};
 const tally = (list) => [...list.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
 const ranked = keys
@@ -86,7 +53,7 @@ const ranked = keys
     const d = DATA[key];
     const years = d.years.filter((y) => y.recalls !== null);
     const most = Math.max(0, ...years.map((y) => y.recalls));
-    const parts = tally(d.campaigns.map((c) => part(c.component)).filter(Boolean));
+    const parts = tally(d.campaigns.map((c) => c.part).filter(Boolean));
     const leads = parts.length > 0 && parts[0][1] >= 2 && parts[0][1] > (parts[1]?.[1] ?? 0);
     return {
       key, ...split(key), recalls: d.campaigns.length,
@@ -117,18 +84,35 @@ const fewest = ranked.filter((r) => r.soldAllYears && r.recalls <= FEWEST_MAX).s
 // Unique campaigns over all models, with the models and years each covers.
 const campaigns = new Map();
 for (const key of keys) for (const c of DATA[key].campaigns) {
-  const e = campaigns.get(c.id) || { id: c.id, date: c.date, component: c.component, doNotDrive: false, parkOutside: false, cars: [] };
+  const e = campaigns.get(c.id) || { id: c.id, date: c.date, part: c.part, fault: c.fault, vehicles: c.vehicles, by: c.by, doNotDrive: false, parkOutside: false, overTheAir: false, cars: [] };
   e.doNotDrive ||= !!c.doNotDrive;
   e.parkOutside ||= !!c.parkOutside;
+  e.overTheAir ||= !!c.overTheAir;
   e.cars.push({ ...split(key), years: c.years });
   campaigns.set(c.id, e);
 }
 const newestFirst = (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
 const warned = (test) => [...campaigns.values()].filter(test).sort(newestFirst)
-  .map((c) => ({ id: c.id, date: c.date, part: part(c.component), cars: c.cars }));
+  .map((c) => ({ id: c.id, date: c.date, part: c.part, fault: c.fault, cars: c.cars }));
 const doNotDrive = warned((c) => c.doNotDrive);
 const parkOutside = warned((c) => c.parkOutside && !c.doNotDrive);
-const parts = tally([...campaigns.values()].map((c) => part(c.component)).filter(Boolean)).slice(0, 10);
+const parts = tally([...campaigns.values()].map((c) => c.part).filter(Boolean)).slice(0, 10);
+
+// What a brand page says about the brand as a whole. Each recall counts once, however many of the brand's models it covers.
+const brandLists = Object.fromEntries(Object.keys(byBrand).map((brand) => {
+  const own = [...campaigns.values()].filter((c) => c.cars.some((x) => x.brand === brand)).sort(newestFirst);
+  const item = ({ cars, doNotDrive, parkOutside, overTheAir, ...c }) => ({
+    ...c, cars: cars.filter((x) => x.brand === brand).map((x) => ({ model: x.model, years: x.years })),
+    ...(doNotDrive && { doNotDrive }), ...(parkOutside && { parkOutside }), ...(overTheAir && { overTheAir }),
+  });
+  const most = tally(own.map((c) => c.part).filter(Boolean)).filter(([, n]) => n > 1);
+  return [brand, {
+    recalls: own.length,
+    parts: most.slice(0, 3).filter(([, n]) => n > (most[3]?.[1] ?? 0)).map(([part, recalls]) => ({ part, recalls })),
+    newest: own.slice(0, NEWEST).map(item),
+    warned: [...own.filter((c) => c.doNotDrive), ...own.filter((c) => c.parkOutside && !c.doNotDrive)].map(item),
+  }];
+}));
 
 // ---------------------------------------------------------------------------
 // NHTSA's list of all campaigns.
@@ -196,7 +180,6 @@ const summary = {
   top: { names: top[0].names.length, smallest: sizes[0], middle: sizes[Math.floor(sizes.length / 2)], largest: sizes.at(-1), sized: sizes.length },
   software: software.software ? { brand: software.brand, model: software.model, updates: software.software, recalls: software.recalls } : null,
 };
-if (unknownParts.size) console.error(`NHTSA categories without a plain name (add them to PLAIN): ${[...unknownParts].join(', ')}`);
 if (notListed.length) console.error(`${notListed.length} campaigns are missing from the list of all campaigns: ${notListed.slice(0, 10).join(', ')}`);
 if (mismatch.length) console.error(`NHTSA's two sources disagree on the warnings of ${mismatch.length} campaigns: ${mismatch.slice(0, 10).map((c) => c.id).join(', ')}`);
 
@@ -210,6 +193,7 @@ if (PRINT) {
   console.log('do not drive:', doNotDrive.length, '| park outside:', parkOutside.length);
   console.log(`companies since ${MAKERS_FROM}, through ${through}:`); for (const m of makers) console.log('  ', m.name.padEnd(20), String(m.recalls).padStart(4), `${(m.vehicles / 1e6).toFixed(1)}M`.padStart(7), m.peak.year, m.peak.recalls);
   console.log(JSON.stringify(summary));
+  for (const [brand, b] of Object.entries(brandLists)) console.log('  ', brand.padEnd(14), String(b.recalls).padStart(4), 'recalls | newest', b.newest[0]?.date, '| warnings', b.warned.length, '|', b.parts.map((p) => `${p.part} ${p.recalls}`).join(', '));
   process.exit(0);
 }
 
@@ -237,6 +221,8 @@ export interface WarnedCampaign {
   /** Report received date, YYYY-MM-DD. */
   date: string;
   part: string;
+  /** What is wrong, in NHTSA's words. */
+  fault: string;
   cars: (RecallModel & { years: number[] })[];
 }
 
@@ -313,6 +299,44 @@ ${Object.entries(byBrand).map(([brand, list]) => `  ${JSON.stringify(brand)}: [\
   .join('\n')}\n  ],`).join('\n')}
 };
 `;
+const listTs = `// GENERATED by scripts/build-recall-ranking.mjs on ${today} — do not edit by hand.
+// The recall campaigns in ./model-nhtsa.ts (model years ${FIRST}–${LAST}, retrieved ${RETRIEVED}) put together per brand,
+// over all its models we have a page for. One JSON text per brand, because a page reads only its own.
+
+export interface BrandRecall {
+  /** NHTSA campaign number. */
+  id: string;
+  /** Report received date, YYYY-MM-DD. */
+  date: string;
+  part: string;
+  /** What is wrong, in NHTSA's words. */
+  fault: string;
+  /** Vehicles in the whole recall, over all its models and years. */
+  vehicles?: number;
+  /** Filed by a company other than the maker. */
+  by?: string;
+  /** The brand's models in it, with their model years. */
+  cars: { model: string; years: number[] }[];
+  doNotDrive?: boolean;
+  parkOutside?: boolean;
+  overTheAir?: boolean;
+}
+
+export interface BrandRecallLists {
+  /** Recalls that cover at least one of the brand's models; each counts once. */
+  recalls: number;
+  /** The parts named in the most of them: up to three, only those that lead outright. */
+  parts: { part: string; recalls: number }[];
+  newest: BrandRecall[];
+  /** Every recall with a do-not-drive warning, then those with a park-outside warning, newest first. */
+  warned: BrandRecall[];
+}
+
+export const BRAND_RECALL_LISTS_JSON: Record<string, string> = {
+${Object.entries(brandLists).map(([brand, b]) => `  '${brand}': '${JSON.stringify(b).replace(/[\\']/g, '\\$&')}',`).join('\n')}
+};
+`;
 fs.writeFileSync(lib('recall-ranking.ts'), ts);
 fs.writeFileSync(lib('brand-model-recalls.ts'), brandTs);
-console.error(`wrote brand-model-recalls.ts (${Object.keys(byBrand).length} brands) and ${lib('recall-ranking.ts')} (${top.length} models, ${doNotDrive.length} do-not-drive and ${parkOutside.length} park-outside campaigns, ${makers.length} companies)`);
+fs.writeFileSync(lib('brand-recall-lists.ts'), listTs);
+console.error(`wrote brand-model-recalls.ts and brand-recall-lists.ts (${Object.keys(byBrand).length} brands) and ${lib('recall-ranking.ts')} (${top.length} models, ${doNotDrive.length} do-not-drive and ${parkOutside.length} park-outside campaigns, ${makers.length} companies)`);

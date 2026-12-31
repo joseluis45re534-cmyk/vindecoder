@@ -119,7 +119,7 @@ function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: stri
       columns={
         <>
           <th scope="col" className={head}>Cars</th>
-          <th scope="col" className={head}>Part</th>
+          <th scope="col" className={head}>What is wrong</th>
           <th scope="col" className={head}>Reported</th>
         </>
       }
@@ -135,13 +135,16 @@ function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: stri
               ))}
             </ul>
           </td>
-          <td className={cell}>{c.part}</td>
+          <td className={cell}>
+            <span className="font-semibold text-slate-900">{c.part}</span>
+            <span className="mt-0.5 block min-w-48">{c.fault}</span>
+          </td>
           <td className={cell}>
             <time dateTime={c.date} className="whitespace-nowrap">{shortDate(c.date)}</time>
             <a
               href={`https://www.nhtsa.gov/recalls?nhtsaId=${c.id}`}
               {...ext}
-              className="block font-mono text-xs text-blue-700 underline underline-offset-2 hover:text-blue-900"
+              className="block py-1 font-mono text-xs text-blue-700 underline underline-offset-2 hover:text-blue-900"
             >
               {c.id}
             </a>

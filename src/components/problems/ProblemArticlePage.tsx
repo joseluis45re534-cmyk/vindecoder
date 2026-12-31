@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { getProblemPage } from '@/lib/problem-pages';
-import { SITE_URL, SITE_NAME } from '@/lib/site';
+import { SITE_URL, SITE_NAME, formatRevised, pageRevised } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
@@ -24,12 +24,14 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
   if (!p) notFound();
 
   const url = `${SITE_URL}/${p.slug}`;
+  const revised = pageRevised(`/${p.slug}`);
   const schema = [
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: p.metaTitle,
       description: p.metaDescription,
+      dateModified: revised,
       author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
       publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
@@ -60,6 +62,9 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
           </nav>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-5 leading-tight">{p.metaTitle}</h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">{p.intro}</p>
+          <p className="mt-4 text-sm text-slate-400">
+            Last updated <time dateTime={revised}>{formatRevised(revised)}</time>
+          </p>
         </div>
       </section>
 

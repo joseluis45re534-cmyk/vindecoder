@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShieldCheck, FileText, AlertTriangle, Gauge, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { getBrand, an } from '@/lib/brands';
 import { getStickerMake, getStickerModel } from '@/lib/window-stickers';
 import { SITE_URL, formatRevised } from '@/lib/site';
 import { pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
-import type { ModelNhtsa, StarRange } from '@/lib/model-nhtsa';
+import type { ModelNhtsa, NhtsaCampaign, StarRange } from '@/lib/model-nhtsa';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import {
   modelNhtsa, hasNhtsaContent, isRatedYear, overallSummary, shownYears, starsText, yearsText, plural,
-  modelTitle, modelDescription,
+  modelTitle, modelDescription, partsByYear, partsSentence, starsOver, testDrive, thePart, topYears,
 } from '@/lib/model-pages';
+import { reportPriceLine } from '@/lib/pricing';
+import { listText } from '@/lib/wording';
 import { RECALL_RANKING_PATH, modelsWithMoreRecalls } from '@/lib/recall-facts';
 import { RECALL_SUMMARY } from '@/lib/recall-ranking';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import JsonLd from '@/components/JsonLd';
+import RecallItem from '@/components/RecallItem';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
 
@@ -56,7 +59,10 @@ const none = (n: number, one: string) => (n === 0 ? `no ${one}s` : plural(n, one
 const overallPhrase = (r: StarRange) =>
   r[0] === r[1] ? `an overall rating of ${starsText(r)}` : `overall ratings from ${r[0]} to ${r[1]} stars`;
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
-const VISIBLE_CAMPAIGNS = 10;
+const VISIBLE_RECALLS = 10;
+const recallItem = (c: NhtsaCampaign) => (
+  <RecallItem key={c.id} c={c} cars={`${yearsText(c.years)} ${c.years.length === 1 ? 'model' : 'models'}`} />
+);
 
 /** NHTSA crash-test ratings, recalls and complaints for the model — server-rendered for crawlers. */
 function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
@@ -65,11 +71,27 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
   const overall = overallSummary(d);
   const anyRated = d.years.some(isRatedYear);
   const top = d.complaintAreas[0];
-  const anyNull = rows.some((y) => y.recalls === null || y.complaints === null);
-  const moreRecalls = modelsWithMoreRecalls(d.campaigns.length);
   const absent = d.years.filter((y) => !rows.includes(y)).map((y) => y.year);
+  const anyNull = rows.some((y) => y.recalls === null || y.complaints === null);
+  const ratings = rows.flatMap((y) => [y.overall, y.front, y.side, y.rollover]);
+  const notes = [
+    anyRated && `Five stars is the highest rating.`,
+    ratings.some((r) => r && r[0] !== r[1]) && `A range means that versions of that year (body style, drive or powertrain) scored differently.`,
+    anyRated && ratings.some((r) => !r) && `“Not rated” means that NHTSA lists no such rating.`,
+    anyRated && `Compare overall and frontal ratings only with vehicles of the same class within 250 pounds.`,
+    rows.reduce((n, y) => n + (y.recalls ?? 0), 0) > d.campaigns.length && `One recall can cover several model years.`,
+    rows.some((y) => y.complaintPart) && `The small line under the complaints is the part owners named most that year.`,
+    anyNull && `A dash means that NHTSA's lists have no ${label} for that year.`,
+    absent.length > 0 && `NHTSA has no ${label} data for ${yearsText(absent)}.`,
+  ].filter(Boolean);
+  const moreRecalls = modelsWithMoreRecalls(d.campaigns.length);
+  const peak = d.campaigns.length > 2 ? topYears(d, 'recalls') : null;
   const cell = 'px-3 py-2 text-slate-700 whitespace-nowrap';
-  const stars = (r: StarRange | null) => <td className={r ? cell : `${cell} text-slate-400`}>{starsText(r)}</td>;
+  const stars = (r: StarRange | null) => <td className={r ? cell : 'px-3 py-2 text-slate-500 whitespace-nowrap'}>{starsText(r)}</td>;
+  const warned = d.campaigns.filter((c) => c.doNotDrive || c.parkOutside);
+  const others = d.campaigns.filter((c) => !warned.includes(c));
+  const warning = [warned.some((c) => c.doNotDrive) && 'do-not-drive', warned.some((c) => c.parkOutside) && 'park-outside'].filter(Boolean).join(' or ');
+  const updates = d.campaigns.filter((c) => c.overTheAir).length;
 
   return (
     <>
@@ -77,10 +99,13 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
         {label} {anyRated ? 'recalls, complaints and crash-test ratings' : 'recalls and complaints'} ({first}–{last})
       </h2>
       <p>
-        As of {formatRevised(MODEL_NHTSA_RETRIEVED)}, NHTSA lists <strong>{none(d.campaigns.length, 'recall campaign')}</strong> and{' '}
+        As of {formatRevised(MODEL_NHTSA_RETRIEVED)}, NHTSA lists <strong>{none(d.campaigns.length, 'recall')}</strong> and{' '}
         <strong>{none(d.complaintsTotal, 'owner complaint')}</strong> for {first}–{last} {label} models.{' '}
-        {moreRecalls === 0 ? 'No other model' : `${moreRecalls} of the ${RECALL_SUMMARY.models} models`} we track{' '}
-        {moreRecalls > 1 ? 'have' : 'has'} more recalls (see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>).{' '}
+        {d.campaigns.length === 0
+          ? `It is one of ${RECALL_SUMMARY.models - moreRecalls} models we track without a recall`
+          : `${moreRecalls === 0 ? 'No other model' : `${moreRecalls} of the ${RECALL_SUMMARY.models} models`} we track ${moreRecalls > 1 ? 'have' : 'has'} more recalls`}{' '}
+        (see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>).{' '}
+        {peak && `The ${listText(peak.years.map(String))} model ${peak.years.length > 1 ? 'years have' : 'year has'} the most, ${peak.most}${peak.years.length > 1 ? ' each' : ''}. `}
         {overall ? (
           <>In its 5-Star Safety Ratings, the versions NHTSA rated for {yearsText(overall.years)} received <strong>{overallPhrase(overall.range)}</strong>.</>
         ) : anyRated ? (
@@ -89,7 +114,7 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
           <>NHTSA&apos;s 5-Star Safety Ratings list no rated {label} for these years.</>
         )}{' '}
         {top && (
-          <>In owner complaints, the most-named component category is <strong>&ldquo;{top.component}&rdquo;</strong> ({plural(top.count, 'complaint')}).</>
+          <>Owners complain most about <strong>{thePart(top.part)}</strong> ({plural(top.count, 'complaint')}).</>
         )}{' '}
         To see whether one car still has an open recall, enter its VIN at{' '}
         <a href={SRC.nhtsaRecalls.href} {...ext}>nhtsa.gov/recalls</a>.
@@ -99,11 +124,13 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
         <div className="not-prose overflow-x-auto my-6">
           <table className="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
             <caption className="sr-only">
-              NHTSA {anyRated ? 'crash-test ratings, ' : ''}recall campaigns and owner complaints for the {label}, by model year
+              NHTSA {anyRated ? 'crash-test ratings, ' : ''}recalls and owner complaints for the {label}, by model year
             </caption>
             <thead className="bg-slate-50 text-slate-500 text-left">
               <tr>
                 <th scope="col" className="px-3 py-2.5 font-semibold">Model year</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">Recalls</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">Owner complaints</th>
                 {anyRated && (
                   <>
                     <th scope="col" className="px-3 py-2.5 font-semibold">Overall rating</th>
@@ -112,14 +139,21 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
                     <th scope="col" className="px-3 py-2.5 font-semibold">Rollover</th>
                   </>
                 )}
-                <th scope="col" className="px-3 py-2.5 font-semibold">Recall campaigns</th>
-                <th scope="col" className="px-3 py-2.5 font-semibold">Owner complaints</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((y) => (
-                <tr key={y.year} className="border-t border-slate-100">
+                <tr key={y.year} className="border-t border-slate-100 align-top">
                   <th scope="row" className="px-3 py-2 font-semibold text-slate-900 text-left">{y.year}</th>
+                  <td className={cell}>{y.recalls === null ? '—' : fmt(y.recalls)}</td>
+                  <td className={cell}>
+                    {y.complaints === null ? '—' : fmt(y.complaints)}
+                    {y.complaintPart && (
+                      <span className="block min-w-32 whitespace-normal text-xs text-slate-500">
+                        {y.complaintPart.part}: {fmt(y.complaintPart.count)}
+                      </span>
+                    )}
+                  </td>
                   {anyRated && (
                     <>
                       {stars(y.overall)}
@@ -128,73 +162,47 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
                       {stars(y.rollover)}
                     </>
                   )}
-                  <td className={cell}>{y.recalls === null ? '—' : fmt(y.recalls)}</td>
-                  <td className={cell}>{y.complaints === null ? '—' : fmt(y.complaints)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <p className="text-sm text-slate-500">
-        {anyRated &&
-          `Stars are NHTSA's 5-Star Safety Ratings: 5 is the highest rating and 1 the lowest. A range such as 4–5 stars means the versions NHTSA rated that year (body style, drive or powertrain) scored differently, and “Not rated” means NHTSA lists no such rating for them. NHTSA says frontal and overall ratings can only be compared with vehicles of the same class within 250 pounds of each other. `}
-        A recall campaign can cover several model years, so the yearly counts can add up to more than the total.
-        {anyNull && ` A dash means NHTSA's recall and complaint lists have no ${label} name for that year.`}
-        {absent.length > 0 && ` NHTSA lists no ${label} data for ${yearsText(absent)}.`}
-      </p>
-
-      {d.complaintAreas.length > 0 && (
-        <>
-          <h3>What {label} owners report most</h3>
-          <p>
-            The components named most often in the {fmt(d.complaintsTotal)} complaints owners filed with NHTSA about{' '}
-            {first}–{last} models. NHTSA reviews complaints for patterns, but each one is an owner&apos;s report, not a
-            confirmed defect; one complaint can name several components, and models with more cars on the road collect
-            more complaints, so a count is not a rate.
-          </p>
-          <ul>
-            {d.complaintAreas.map((a) => (
-              <li key={a.component}>
-                <strong>{a.component}</strong> — {plural(a.count, 'complaint')}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {notes.length > 0 && <p className="text-sm text-slate-500">{notes.join(' ')}</p>}
 
       {d.campaigns.length > 0 && (
         <>
-          <h3>{label} recall campaigns, newest first</h3>
+          <h3>What was recalled on the {label}</h3>
           <p>
-            Each campaign covers the model years listed with it, though not necessarily every car built in them, and many
-            cars have already been repaired. The maker must fix a safety recall free of charge (
-            <a href={SRC.recallFree.href} {...ext}>49 U.S.C. § 30120</a>), but no federal law generally stops someone from
-            selling a used car with an open recall — so check the VIN before you buy.
+            {partsSentence(d)}{' '}
+            {updates > 0 && `${updates} of the ${plural(d.campaigns.length, 'recall')} ${updates === 1 ? 'is' : 'are'} fixed by an over-the-air software update. `}
+            Each recall covers only some of the cars of those years. The repair is free (
+            <a href={SRC.recallFree.href} {...ext}>49 U.S.C. § 30120</a>), but <Link href="/recalls">a used car can be sold
+            without it</Link>. The descriptions are NHTSA&apos;s own words; the number of vehicles is for the whole recall, other
+            models and model years included.
           </p>
-          {[d.campaigns.slice(0, VISIBLE_CAMPAIGNS), d.campaigns.slice(VISIBLE_CAMPAIGNS)].map((list, part) => {
-            if (!list.length) return null;
-            const items = (
-              <ul>
-                {list.map((c) => (
-                  <li key={c.id}>
-                    <strong>{c.date ? formatRevised(c.date) : 'Date not listed'}</strong> — {c.component || 'Component not listed'}
-                    {' · '}
-                    {yearsText(c.years)} {c.years.length === 1 ? 'model' : 'models'} · campaign <span className="font-mono">{c.id}</span>
-                    {c.by && <> · filed by {c.by}</>}
-                    {c.overTheAir && <> · remedy: over-the-air software update</>}
-                    {c.doNotDrive && <strong className="text-red-700"> · NHTSA warning: do not drive until repaired</strong>}
-                    {c.parkOutside && <strong className="text-amber-700"> · NHTSA warning: park outside until repaired</strong>}
-                  </li>
-                ))}
+          {warned.length > 0 && (
+            <div className="not-prose my-6 rounded-xl border border-red-200 bg-red-50/60 px-5 py-4">
+              <p className="font-bold text-slate-900">
+                {plural(warned.length, 'recall')} with a {warning} warning
+              </p>
+              <ul className="mt-3 space-y-3 text-slate-700">
+                {warned.map(recallItem)}
               </ul>
-            );
+            </div>
+          )}
+          {[others.slice(0, VISIBLE_RECALLS), others.slice(VISIBLE_RECALLS)].map((list, part) => {
+            if (!list.length) return null;
+            const items = <ul>{list.map(recallItem)}</ul>;
             return part === 0 ? (
-              <div key={part}>{items}</div>
+              <div key={part}>
+                <p>{warned.length > 0 ? 'The other recalls, newest first:' : 'Newest first:'}</p>
+                {items}
+              </div>
             ) : (
               <details key={part} className="my-4">
-                <summary className="cursor-pointer text-sm font-semibold text-blue-700 hover:text-blue-800">
-                  Show {plural(list.length, 'older campaign')}
+                <summary className="cursor-pointer py-1 text-sm font-semibold text-blue-700 hover:text-blue-800">
+                  Show {plural(list.length, 'older recall')}
                 </summary>
                 {items}
               </details>
@@ -203,16 +211,35 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
         </>
       )}
 
+      {d.complaintAreas.length > 0 && (
+        <>
+          <h3>What {label} owners complain about most</h3>
+          <p>
+            Owners filed {plural(d.complaintsTotal, 'complaint')} with NHTSA about {first}–{last} models. They name these parts
+            most often (one complaint can name several):
+          </p>
+          <ul>
+            {d.complaintAreas.map((a) => (
+              <li key={a.part}>
+                <strong>{a.part}</strong>: {plural(a.count, 'complaint')}
+                {d.complaintsTotal >= 50 && ` (${Math.round((100 * a.count) / d.complaintsTotal)}%)`}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-slate-500">
+            These are owners&apos; reports, not confirmed defects, and a model with more cars on the road collects more of them.
+          </p>
+        </>
+      )}
+
       <p className="text-sm text-slate-500">
-        Sources: NHTSA&apos;s <a href={SRC.nhtsaRatings.href} {...ext}>5-Star Safety Ratings</a>, recall and complaint data
-        through its <a href={SRC.nhtsaApis.href} {...ext}>public APIs</a>, retrieved {formatRevised(MODEL_NHTSA_RETRIEVED)}.{' '}
+        Source: NHTSA&apos;s <a href={SRC.nhtsaRatings.href} {...ext}>5-Star Safety Ratings</a>, recall and complaint data (
+        <a href={SRC.nhtsaApis.href} {...ext}>public APIs</a>), retrieved {formatRevised(MODEL_NHTSA_RETRIEVED)}.{' '}
         {d.names.length > 1
-          ? `NHTSA files one model under several names, so these figures cover every ${first}–${last} name we matched to the ${label}: ${d.names.join(', ')}.`
+          ? `NHTSA files the ${label} under ${d.names.length} names, all counted here: ${d.names.join(', ')}.`
           : d.names.length === 1
-            ? `These figures cover NHTSA's records for the name “${d.names[0]}”.`
-            : ''}{' '}
-        Report a safety problem to NHTSA at{' '}
-        <a href={SRC.nhtsaComplaints.href} {...ext}>nhtsa.gov/report-a-safety-problem</a>.
+            ? `The figures cover NHTSA's records for the name “${d.names[0]}”.`
+            : ''}
       </p>
     </>
   );
@@ -233,42 +260,83 @@ export default async function ModelVinCheckPage({
   const url = `${SITE_URL}/vin-check/${brand}/${model}`;
   const siblings = make.models.filter((m) => m.slug !== found.model.slug);
   const sample = sampleForVehicle(b.name, found.model.name);
-  const raw = modelNhtsa(brand, model);
-  const d = hasNhtsaContent(raw) ? raw : null;
+  const d = modelNhtsa(brand, model);
   const { first, last } = MODEL_NHTSA_YEARS;
   const retrieved = formatRevised(MODEL_NHTSA_RETRIEVED);
+  // Any figure at all is shown; whether the page is indexed is decided in generateMetadata().
+  const hasData = !!d && (d.campaigns.length > 0 || d.complaintsTotal > 0 || d.years.some(isRatedYear));
+  const peak = d && d.campaigns.length > 2 ? topYears(d, 'recalls') : null;
 
   // FAQ answers come from the same data the page shows (and feed FAQPage JSON-LD).
   const faq: { q: string; a: string }[] = [];
-  if (d) {
+  if (d && hasData) {
+    const total = d.campaigns.length;
     const newest = d.campaigns[0];
     faq.push({
       q: `How many recalls does the ${label} have?`,
       a: newest
-        ? `NHTSA lists ${plural(d.campaigns.length, 'recall campaign')} for ${first}–${last} ${label} models (data retrieved ${retrieved}). The newest, campaign ${newest.id}${newest.date ? `, reported ${formatRevised(newest.date)},` : ''} ${newest.component ? `is filed under “${newest.component}”` : 'has no component listed'}. A campaign doesn't cover every car, and many have been repaired — enter the VIN at nhtsa.gov/recalls to see one car's open recalls.`
-        : `NHTSA lists no recall campaigns for ${first}–${last} ${label} models as of ${retrieved}. Recalls can be added at any time, so check a specific car's VIN at nhtsa.gov/recalls before you buy.`,
+        ? `NHTSA lists ${plural(total, 'recall')} for ${first}–${last} ${label} models (as of ${retrieved}). The ${total > 1 ? 'newest' : 'recall'}${newest.date ? `, reported on ${formatRevised(newest.date)},` : ''} concerns ${thePart(newest.part)}${newest.fault ? `: “${newest.fault}”` : '.'}`
+        : `None so far: NHTSA lists no recalls for ${first}–${last} ${label} models (as of ${retrieved}). That can change, so enter the VIN of the car you want at nhtsa.gov/recalls before you buy.`,
     });
-    const overall = overallSummary(d);
-    if (overall) {
+    if (peak) {
+      const two = peak.years.length > 1;
       faq.push({
-        q: `What safety rating did NHTSA give the ${label}?`,
-        a: `In NHTSA's 5-Star Safety Ratings, the ${label} versions it rated for ${yearsText(overall.years)} received ${overallPhrase(overall.range)}. Ratings differ by model year and version (body style, drive, powertrain), and NHTSA doesn't rate every version — the table on this page shows the frontal, side and rollover ratings for each year, and nhtsa.gov/ratings has each version's results.`,
+        q: `Which ${label} model year has the most recalls?`,
+        a: `${two ? `${listText(peak.years.map(String))}, with ${peak.most} recalls each` : `${peak.years[0]}, with ${plural(peak.most, 'recall')}`}, ahead of ${peak.rest}. For one car, what counts is whether its own recalls were repaired.`,
       });
     }
-    if (d.complaintAreas.length) {
-      const named = d.complaintAreas.slice(0, 3).map((a) => `“${a.component}”`);
-      const list = named.length < 3 ? named.join(' and ') : `${named[0]}, ${named[1]} and ${named[2]}`;
+    const stop = d.campaigns.filter((c) => c.doNotDrive);
+    const park = d.campaigns.filter((c) => c.parkOutside);
+    const say = (list: NhtsaCampaign[]) =>
+      `${list.length > 2 ? `${list.length} recalls carry this warning, for example: ` : ''}${list
+        .slice(0, 2)
+        .map((c) => `Recall ${c.id} (${yearsText(c.years)} models)${c.fault ? `: “${c.fault}”` : '.'}`)
+        .join(' ')} Enter the VIN at nhtsa.gov/recalls: if ${list.length > 1 ? 'one of these recalls' : 'this recall'} is still open on the car,`;
+    if (stop.length) {
+      faq.push({
+        q: `Is there a do-not-drive warning for the ${label}?`,
+        a: `Yes, for some cars. ${say(stop)} don't drive it before it is repaired.`,
+      });
+    }
+    if (park.length) {
+      faq.push({
+        q: `Do I have to park ${an(label)} ${label} outside because of a recall?`,
+        a: `Some cars, yes, because of a fire risk. ${say(park)} park it outside and away from buildings until it is repaired.`,
+      });
+    }
+    const [most, ...others] = d.complaintAreas.slice(0, 3);
+    if (most && d.complaintsTotal >= 10) {
+      const year = topYears(d, 'complaints');
+      const byYear = partsByYear(d);
+      const next = others.filter((a) => a.count > 1).map((a) => `${thePart(a.part)} (${fmt(a.count)})`);
       faq.push({
         q: `What do ${label} owners complain about most?`,
-        a: `Of the ${fmt(d.complaintsTotal)} complaints owners filed with NHTSA about ${first}–${last} ${label} models, the component categories named most often are ${list}. Complaints are unverified owner reports and one can name several components, so treat them as a guide to what to inspect on a test drive, not as proven defects.`,
+        a: `${thePart(most.part).replace(/^t/, 'T')}, named in ${fmt(most.count)} of the ${plural(d.complaintsTotal, 'complaint')} that owners filed with NHTSA about ${first}–${last} models${next.length ? `, followed by ${listText(next)}` : ''}. ${year && year.years.length === 1 ? `The ${year.years[0]} model year has the most complaints (${fmt(year.most)}). ` : ''}${byYear && `${byYear} `}These are owners' reports, not confirmed defects.`,
       });
     }
+    const overall = overallSummary(d);
+    if (overall) {
+      const rated = d.years.filter((y) => y.overall);
+      const same = rated.every((y) => starsText(y.overall) === starsText(rated[0].overall));
+      const tests = ([['front', 'in the frontal crash test'], ['side', 'in the side crash test'], ['rollover', 'for rollover resistance']] as const)
+        .map(([kind, name]) => [starsOver(d, kind), name])
+        .filter(([stars]) => stars)
+        .map(([stars, name]) => `${stars} ${name}`);
+      faq.push({
+        q: `What safety rating did NHTSA give the ${label}?`,
+        a: `${same ? `The versions NHTSA rated for ${yearsText(overall.years)} have ${overallPhrase(overall.range)}.` : `NHTSA's overall ratings by model year: ${rated.map((y) => `${y.year}: ${starsText(y.overall)}`).join('; ')}.`}${tests.length ? ` The rated versions got ${listText(tests)}.` : ''}`,
+      });
+    }
+  } else {
+    faq.push({
+      q: `Where do I find the VIN on ${an(label)} ${label}?`,
+      a: `On the driver's side of the dashboard, seen through the windshield, on the label in the driver's door opening, and on the title and registration. It has 17 characters.`,
+    });
   }
-  faq.push(
-    { q: `Is the ${label} VIN check free?`, a: `You get a free preview of the ${label}'s identity — year, make, model, and VIN validation. The full history report (title brands, theft check, liens, odometer readings) is a paid unlock.` },
-    { q: `What should I check on a used ${label}?`, a: `Confirm the title is clean in every state, the odometer readings only go up, there are no open liens or theft records, and any recalls were repaired — NHTSA's recall search shows open recalls by VIN. ${b.watchFor}` },
-    { q: `Can I check ${an(label)} ${label} by license plate?`, a: `Not yet — license-plate search is launching soon. For now, enter the 17-character VIN; it's on the windshield, the driver-side door jamb, and the title or registration.` },
-  );
+  faq.push({
+    q: `Is the ${label} VIN check free?`,
+    a: `The preview is: it confirms the year, make and model. The full report costs ${reportPriceLine('short')}.`,
+  });
 
   const schema = [
     {
@@ -280,7 +348,7 @@ export default async function ModelVinCheckPage({
       description: modelDescription(label, d),
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@type': 'Brand', name: b.name },
-      ...(d
+      ...(hasData
         ? {
             dateModified: MODEL_NHTSA_RETRIEVED,
             citation: [SRC.nhtsaRatings.href, SRC.nhtsaRecalls.href, SRC.nhtsaApis.href],
@@ -335,68 +403,41 @@ export default async function ModelVinCheckPage({
       </section>
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        {d && <NhtsaSection label={label} d={d} />}
+        {d && hasData && <NhtsaSection label={label} d={d} />}
 
-        <h2>Checking a used {label}</h2>
-        <p>
-          Used {label}s come in every condition — from clean, well-kept examples to cars hiding a branded title or an
-          odometer problem. Before you commit, decode the VIN to confirm the car is genuinely {an(label)} {label}, then pull
-          its history to see what happened to this specific vehicle.
-        </p>
-
-        <h2>What to watch for on {an(b.name)} {b.name}</h2>
-        <p>{b.watchFor} Beyond the mechanicals, the records that matter most are the ones a buyer cannot see at a glance: a <strong>salvage or flood title</strong> applied in another state, an <strong>open lien</strong>, an <strong>odometer rollback</strong>, or a <strong>theft record</strong>.</p>
-
-        <h2>What is included in {an(label)} {label} report</h2>
+        <h2>What to check on a used {label}</h2>
         <ul>
-          <li><strong>Title &amp; brand history</strong> — salvage, rebuilt, junk, and flood titles across all 50 states (<a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer">NMVTIS</a>).</li>
-          <li><strong>Damage &amp; total loss</strong> — total-loss and salvage records, plus damage and photos from salvage-auction listings, when on file.</li>
-          <li><strong>Theft check</strong> — theft and impound records for the VIN, when on file.</li>
-          <li><strong>Lien check</strong> — lien records reported for the VIN, with the lender and date when known.</li>
-          <li><strong>Odometer readings</strong> — reported mileage by date, so you can see whether a reading goes backwards.</li>
-          <li><strong>Recalls &amp; specs</strong> — NHTSA recall campaigns for the make, model, and year, where available, plus the decoded {label} specs.</li>
+          <li>
+            <strong>Recall repairs.</strong>{' '}
+            {peak ? `The ${listText(peak.years.map(String))} models have up to ${plural(peak.most, 'recall')}. ` : ''}
+            NHTSA&apos;s <a href={SRC.nhtsaRecalls.href} {...ext}>free VIN search</a> shows the ones still open on the car in front
+            of you. Ask the seller to have them repaired before you buy.
+          </li>
+          {d && testDrive(d).map((a) => (
+            <li key={a.part}>
+              <strong>{a.part}.</strong> {a.tip}
+            </li>
+          ))}
+          <li>
+            <strong>Title, damage and mileage.</strong> A test drive doesn&apos;t show them; a report on the VIN does:{' '}
+            <Link href="/salvage-check">salvage</Link> and <Link href="/flood-damage-check">flood</Link> titles from{' '}
+            <a href={SRC.nmvtis.href} {...ext}>NMVTIS</a>, damage and photos from salvage auctions,{' '}
+            <Link href="/odometer-check">odometer readings</Link> by date, and <Link href="/stolen-vehicle-check">theft</Link> and{' '}
+            <Link href="/lien-check">lien</Link> records, when on file.
+          </li>
         </ul>
-        {sample && (
-          <p>To see one first, open our <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data).</p>
-        )}
-
-        <h2>How to check {an(label)} {label} VIN</h2>
-        <ol>
-          <li>Find the 17-character VIN on the windshield, driver-side door jamb, title, or registration.</li>
-          <li>Enter the VIN in the search box above.</li>
-          <li>Review the free preview, then unlock the full {label} history report.</li>
-        </ol>
-
         <p>
-          Window-sticker lookup by VIN is launching soon — see what a{' '}
-          <Link href={`/window-sticker/${brand}/${model}`}>{label} window sticker</Link> shows, or check{' '}
-          <Link href={`/vin-check/${brand}`}>other {b.name} models</Link>.
+          {sample && (
+            <>To see such a report first, open our <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data). </>
+          )}
+          Looking for the original price and options? See what {an(label)}{' '}
+          <Link href={`/window-sticker/${brand}/${model}`}>{label} window sticker</Link> shows (lookup by VIN is launching soon).
         </p>
       </article>
 
-      {/* Feature cards */}
-      <section className="bg-white py-14 px-4 sm:px-6 lg:px-8 border-y border-slate-100">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            { icon: AlertTriangle, c: 'text-amber-600 bg-amber-50', t: 'Title brands', d: `Salvage, rebuilt & flood ${b.name} titles.` },
-            { icon: ShieldCheck, c: 'text-emerald-600 bg-emerald-50', t: 'Theft check', d: 'Theft and impound records on file.' },
-            { icon: Gauge, c: 'text-blue-600 bg-blue-50', t: 'Odometer', d: 'Reported readings by date.' },
-            { icon: FileText, c: 'text-violet-600 bg-violet-50', t: 'Liens & recalls', d: `Lien records + ${found.model.name} recalls.` },
-          ].map(({ icon: Icon, c, t, d: text }) => (
-            <div key={t} className="bg-slate-50 rounded-2xl border border-slate-100 p-6">
-              <span className={`inline-flex w-11 h-11 rounded-xl items-center justify-center mb-4 ${c}`}>
-                <Icon className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <h3 className="font-bold text-slate-900 mb-1">{t}</h3>
-              <p className="text-sm text-slate-500">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <h2 className="text-2xl font-extrabold text-slate-900 mb-8">{label} VIN check — FAQ</h2>
+        <h2 className="text-2xl font-extrabold text-slate-900 mb-8">Questions about the {label}</h2>
         <div className="space-y-3">
           {faq.map(({ q, a }) => (
             <details key={q} className="group bg-white rounded-2xl border border-slate-100 open:shadow-md transition-all">
