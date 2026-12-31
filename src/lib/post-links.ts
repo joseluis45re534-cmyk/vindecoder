@@ -34,6 +34,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   '/vin-decoder': [
     'vin-code-decoding-how-to-read-every-part-of-a-vin', 'how-to-find-trim-level-by-vin', 'where-to-find-car-vin-number',
     'classic-car-vin-lookup-before-1981', 'trailer-vin-number-location', 'rv-vin-check', 'matching-numbers-car-meaning',
+    'mopar-vin-decoder', 'vin-decoder-paint-code', 'freightliner-vin-breakdown',
   ],
 
   // How-to guides
@@ -54,7 +55,10 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'title-jumping', 'how-to-buy-a-car-from-a-private-seller', 'facebook-marketplace-car-scams', 'safest-way-to-pay-for-a-used-car',
   ],
   '/how-to/read-carfax-report': ['clean-title', 'how-to-correct-a-vehicle-history-report', 'vehicle-history-report-scam'],
-  '/how-to/find-motorcycle-vin': ['decode-harley-vin-number', 'what-is-vin-verification'],
+  '/how-to/find-motorcycle-vin': [
+    'how-to-check-a-motorcycle-vin', 'decode-harley-vin-number', 'decode-yamaha-vin-number', 'how-to-check-a-dirt-bike-vin',
+    'atv-vin-number', 'polaris-vin-lookup', 'what-is-vin-verification',
+  ],
   '/how-to/check-title-status': [
     'types-of-car-titles', 'branded-title-mean', 'what-is-a-bonded-title', 'electronic-car-title',
     'is-the-title-number-the-same-as-the-vin', 'names-on-car-title-and-vs-or', 'how-to-fix-a-mistake-on-a-car-title',
@@ -80,9 +84,22 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   '/most-stolen-cars': [
     'what-to-do-if-your-car-is-stolen', 'what-happens-if-you-buy-a-stolen-car', 'theft-recovery-title', 'vin-etching', 'what-is-vin-cloning',
   ],
+  '/most-recalled-cars': [
+    'vin-number-check-recalls', 'pre-purchase-inspection', 'questions-to-ask-when-buying-a-used-car', 'used-car-inspection-checklist',
+    'buying-a-used-electric-car',
+  ],
   '/worst-cars-to-buy': [
     'pre-purchase-inspection', 'used-car-inspection-checklist', 'questions-to-ask-when-buying-a-used-car', 'as-is-used-car',
     'can-you-return-a-used-car', 'lemon-law-buyback-title',
+  ],
+  // Calculators
+  '/auto-loan-calculator': [
+    'negative-equity-on-a-car', 'trading-in-a-car-you-still-owe-money-on', 'what-is-a-doc-fee', 'how-to-sell-a-car-with-a-loan',
+  ],
+  '/lease-calculator': ['what-is-a-doc-fee', 'registered-owner-vs-legal-owner'],
+  '/depreciation-calculator': [
+    'negative-equity-on-a-car', 'how-much-mileage-is-too-much-for-a-used-car', 'is-a-rebuilt-title-bad',
+    'should-i-buy-a-car-with-an-accident-history',
   ],
   '/glossary': [
     'types-of-car-titles', 'how-to-sign-over-a-car-title', 'title-jumping', 'car-title-vs-registration',

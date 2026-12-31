@@ -116,7 +116,7 @@ export function CheckLandingPage({ slug }: { slug: string }) {
         <div className="not-prose bg-white border border-blue-100 rounded-2xl p-6 shadow-sm mb-10">
           <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-2">Quick answer</p>
           <p className="text-slate-700 leading-relaxed">{c.answer}</p>
-          <p className="text-xs text-slate-400 mt-4">
+          <p className="text-xs text-slate-500 mt-4">
             Last reviewed <time dateTime={reviewed}>{formatRevised(reviewed)}</time> by the{' '}
             <Link href="/about" className="underline hover:text-slate-600">CarVinLookup team</Link>
           </p>

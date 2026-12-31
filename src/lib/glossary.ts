@@ -106,7 +106,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'Recall',
     definition:
       'A manufacturer- or NHTSA-ordered correction for a safety defect or non-compliance issue, offered to owners at no cost. NHTSA gives each recall a campaign number, such as 24V128000, so a “recall campaign” is simply one recall. Open recalls are searchable by VIN at NHTSA.gov/Recalls.',
-    related: { label: 'Our data sources', href: '/data-sources' },
+    related: { label: 'Most recalled cars', href: '/most-recalled-cars' },
   },
   {
     term: 'Salvage auction',
@@ -146,7 +146,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Branded title',
     definition:
-      'An umbrella term for any title marked with a permanent history flag — salvage, rebuilt, junk, flood, or lemon-law buyback — that a state DMV records and discloses on future title transfers.',
+      'An umbrella term for any title marked with a note about the vehicle’s past, such as salvage, rebuilt, junk, flood, or lemon-law buyback. A state puts the brand on the title. The federal NMVTIS record keeps it permanently, even when a later title from another state leaves it out.',
     related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
   },
   {

@@ -6,6 +6,7 @@ import { allCheckPages } from '@/lib/checks';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import { FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_RANKING_PATH } from '@/lib/recall-facts';
 
 export const runtime = 'edge';
 
@@ -146,6 +147,15 @@ ${HUB_ANSWER} Prices checked ${PROVIDERS_CHECKED}, all sites in one table: ${SIT
 ${COMPETITORS.map((c) => `### CarVinLookup vs. ${c.name}\n${SITE_URL}/compare/${comparisonSlug(c.slug)}\n${c.verdict}`).join('\n\n')}
 
 ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alternative`).join('\n')}
+
+## Recalls — which cars have the most?
+
+${SITE_URL}${RECALL_RANKING_PATH}
+${MOST_RECALLED_ANSWER}
+
+- By car company: ${MOST_RECALLED_COMPANY_ANSWER}
+- Fewest recalls: ${FEWEST_RECALLS_ANSWER}
+- Which recalls are still open on one car is shown only by a search with its VIN at https://www.nhtsa.gov/recalls (free).
 
 ## Coverage
 

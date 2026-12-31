@@ -26,7 +26,7 @@ export default function SampleReportGuide({ guide }: { guide: SampleGuide }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-400">
+      <p className="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500">
         Sources:{' '}
         {guide.sources.map((k, i) => (
           <span key={k}>

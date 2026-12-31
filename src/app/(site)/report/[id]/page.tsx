@@ -6,7 +6,7 @@ import ReportView from '@/components/report/ReportView';
 import SampleReportGuide from '@/components/report/SampleReportGuide';
 import { getSampleReport } from '@/lib/sample-reports';
 import { getSampleGuide } from '@/lib/sample-report-guides';
-import { sampleReportLd } from '@/lib/structured-data';
+import { sampleReportLd, topLevelBreadcrumbLd } from '@/lib/structured-data';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
 import { emailOwnsReport } from '@/lib/account';
 import { reportsLeft } from '@/lib/packs';
@@ -112,7 +112,12 @@ export default async function ReportPage({
   return (
     <>
       {sample && (
-        <JsonLd data={sampleReportLd({ vin: sample.vin, title: sample.title, url: `${SITE_URL}/report/${sample.vin}` })} />
+        <JsonLd
+          data={[
+            sampleReportLd({ vin: sample.vin, title: sample.title, url: `${SITE_URL}/report/${sample.vin}` }),
+            topLevelBreadcrumbLd(`Sample report: ${sample.title}`, `/report/${sample.vin}`),
+          ]}
+        />
       )}
       {sample ? (
         // Indexable sample: render inline (no Suspense) so the H1 and report rows

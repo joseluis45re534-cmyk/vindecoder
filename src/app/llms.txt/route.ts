@@ -2,12 +2,14 @@ import { SITE_URL } from '@/lib/site';
 import { PACK_NOTE, PLANS, REFUND_DAYS, formatPrice, perReport, planName, reportPriceLine } from '@/lib/pricing';
 import { AFFILIATE } from '@/lib/affiliate-terms';
 import { BRANDS } from '@/lib/brands';
+import { CALCULATORS } from '@/lib/calculators';
 import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { COMPETITORS, PROVIDERS_CHECKED, SITES_COMPARED } from '@/lib/comparisons';
 import { allCheckPages } from '@/lib/checks';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
 
 export const runtime = 'edge';
 
@@ -97,6 +99,9 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 
 ## Reference
 
+- Most recalled cars (${RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
+- Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
+${CALCULATORS.map((c) => `- ${c.name} (${c.gives}): ${SITE_URL}${c.path}`).join('\n')}
 - VIN & title glossary: ${SITE_URL}/glossary
 - Data sources & methodology: ${SITE_URL}/data-sources
 - Sample reports: ${SITE_URL}/#examples

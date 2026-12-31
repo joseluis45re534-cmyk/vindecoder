@@ -34,6 +34,37 @@ export const SITE_TAGLINE = 'U.S. Vehicle History Reports by VIN';
 // ONLY when evergreen page content materially changes — never use new Date().
 export const CONTENT_REVISED = '2026-11-24';
 
+/**
+ * The day (YYYY-MM-DD) a fixed page last changed in a way its reader would notice. Pages without an entry last changed
+ * on CONTENT_REVISED. The sitemap sends these dates to search engines, and pages that print or mark up a date take it
+ * from here too, so they can't disagree. Set a page's date by hand when you change what it says: never compute it, and
+ * leave it alone for layout and code.
+ */
+const PAGE_REVISED: Record<string, string> = {
+  '/': '2026-12-31',
+  '/vin-check': '2026-12-31',
+  '/vin-check/[brand]': '2026-12-31',
+  '/pricing': '2026-12-27',
+  '/how-to': '2026-12-13',
+  '/auctions': '2026-12-27',
+  '/auto-loan-calculator': '2026-12-31',
+  '/lease-calculator': '2026-12-31',
+  '/depreciation-calculator': '2026-12-31',
+  '/problems': '2026-12-31',
+  '/most-totaled-cars': '2026-12-27',
+  '/most-flooded-cars': '2026-12-27',
+  '/glossary': '2026-12-31',
+  '/about': '2026-12-27',
+  '/contact': '2026-12-25',
+  '/report/[sample]': '2026-12-28',
+  // The legal pages print these as "Last updated".
+  '/terms': '2026-12-30',
+  '/privacy': '2026-12-31',
+  '/cookies': '2026-12-30',
+  '/refund': '2026-12-26',
+};
+export const pageRevised = (path: string): string => PAGE_REVISED[path] ?? CONTENT_REVISED;
+
 /** True for a real YYYY-MM-DD date (guards per-page `reviewed` values). */
 export function isIsoDate(s: unknown): s is string {
   return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));

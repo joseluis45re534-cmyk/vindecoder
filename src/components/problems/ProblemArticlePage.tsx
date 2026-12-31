@@ -11,6 +11,7 @@ import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { RelatedPosts } from '@/components/RelatedPosts';
+import { MoreLists } from '@/components/problems/MoreLists';
 
 export function problemMetadata(slug: string): Metadata {
   const p = getProblemPage(slug);
@@ -88,6 +89,7 @@ export function ProblemArticlePage({ slug }: { slug: string }) {
       </article>
 
       <RelatedPosts path={`/${p.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
+      <MoreLists current={`/${p.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
 
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">

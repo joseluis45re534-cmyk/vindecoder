@@ -5,6 +5,9 @@
 import { MODEL_NHTSA, type ModelNhtsa, type NhtsaYear, type StarRange } from '@/lib/model-nhtsa';
 import { MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { qualifies } from '@/lib/model-index';
+import { plural, yearsText } from '@/lib/wording';
+
+export { plural, yearsText };
 
 export function modelNhtsa(brand: string, model: string): ModelNhtsa | null {
   return MODEL_NHTSA[`${brand}/${model}`] ?? null;
@@ -24,26 +27,10 @@ export function hasNhtsaContent(d: ModelNhtsa | null): d is ModelNhtsa {
 // and no "safest"/"perfect"-style claims. A range ("4–5 stars") is the lowest
 // and highest rating among the versions NHTSA rated, never an average.
 
-const count = (n: number) => n.toLocaleString('en-US');
-export const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
-
 /** "5 stars", "4–5 stars"; null → "Not rated". */
 export function starsText(r: StarRange | null): string {
   if (!r) return 'Not rated';
   return r[0] === r[1] ? `${r[0]} ${r[0] === 1 ? 'star' : 'stars'}` : `${r[0]}–${r[1]} stars`;
-}
-
-/** [2020, 2021, 2022, 2024] → "2020–2022 and 2024". */
-export function yearsText(years: readonly number[]): string {
-  const ys = [...new Set(years)].sort((a, b) => a - b);
-  const runs: string[] = [];
-  for (let i = 0; i < ys.length; ) {
-    let j = i;
-    while (j + 1 < ys.length && ys[j + 1] === ys[j] + 1) j++;
-    runs.push(j > i ? `${ys[i]}–${ys[j]}` : String(ys[i]));
-    i = j + 1;
-  }
-  return runs.length < 3 ? runs.join(' and ') : `${runs.slice(0, -1).join(', ')}, and ${runs[runs.length - 1]}`;
 }
 
 /** Lowest and highest OVERALL rating across every rated year, with those years. */
@@ -63,7 +50,9 @@ export const shownYears = (d: ModelNhtsa) =>
 /** Meta title (brand suffix is added or dropped by pageMetadata). */
 export function modelTitle(label: string, d: ModelNhtsa | null): string {
   if (!hasNhtsaContent(d)) return `${label} VIN Check & History Report`;
-  return `${label} VIN Check, Recalls & ${d.years.some(isRatedYear) ? 'Safety Ratings' : 'Complaints'}`;
+  if (!d.years.some(isRatedYear)) return `${label} VIN Check, Recalls & Complaints`;
+  const full = `${label} VIN Check, Recalls & Safety Ratings`;
+  return full.length <= 60 ? full : `${label} VIN Check, Recalls & Ratings`; // Mitsubishi Outlander Sport
 }
 
 /** Meta description, ≤160 characters: the longest variant that fits. */

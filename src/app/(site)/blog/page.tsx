@@ -3,6 +3,9 @@ import { pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { listPublishedPosts } from '@/lib/blog-posts';
+import { postsByTopic } from '@/lib/blog-topics';
+import { topLevelBreadcrumbLd } from '@/lib/structured-data';
+import JsonLd from '@/components/JsonLd';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic'; // always fresh: new posts appear the moment they're published
@@ -45,6 +48,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
 
   return (
     <main className="min-h-screen bg-slate-50">
+      <JsonLd data={topLevelBreadcrumbLd('Blog', '/blog')} />
       <section className="bg-white border-b border-slate-100 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-sm font-semibold text-blue-600 uppercase tracking-widest mb-3">CarVinLookup Blog</p>
@@ -89,7 +93,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                     </Link>
                   )}
                   <div className="p-6 flex flex-col flex-1">
-                    <div className="flex items-center gap-2 text-xs text-slate-400 mb-3">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
                       <time dateTime={p.publishedAt}>{fmtDate(p.publishedAt)}</time>
                       <span aria-hidden="true">·</span>
                       <span>{p.readingMinutes} min read</span>
@@ -120,6 +124,29 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                   </Link>
                 )}
               </nav>
+            )}
+
+            {page === 1 && totalPages > 1 && (
+              <section aria-labelledby="by-topic" className="mt-16">
+                <h2 id="by-topic" className="text-2xl font-extrabold text-slate-900 mb-6">All guides by topic</h2>
+                <div className="md:columns-2 gap-6">
+                  {postsByTopic(all).map((t) => (
+                    <section key={t.title} className="break-inside-avoid mb-6 bg-white border border-slate-100 rounded-2xl p-6">
+                      <h3 className="font-bold text-slate-900 mb-2">{t.title}</h3>
+                      <ul className="text-sm">
+                        {t.posts.map((p) => (
+                          <li key={p.slug}>
+                            {/* No prefetch: scrolling past would ask the server for every post at once. */}
+                            <Link href={`/blog/${p.slug}`} prefetch={false} className="inline-block py-1 text-blue-700 hover:underline">
+                              {p.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              </section>
             )}
           </>
         )}

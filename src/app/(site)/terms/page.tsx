@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
 import {
   formatRevised,
+  pageRevised,
   SUPPORT_EMAIL,
   NMVTIS_DISCLAIMER_URL,
   NMVTIS_DISCLAIMER_SUMMARY_URL,
@@ -11,11 +12,13 @@ import { formatPrice, OFFER_PERCENT, PACK_NOTE, REFUND_DAYS, reportPriceLine } f
 import { FOLLOWUP } from '@/lib/followup-terms';
 import { TRIAL } from '@/lib/stripe-billing';
 import NmvtisDisclaimer from '@/components/legal/NmvtisDisclaimer';
+import JsonLd from '@/components/JsonLd';
+import { topLevelBreadcrumbLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
 
-// Set by hand when these terms change — never computed at render time.
-const UPDATED = '2026-12-30';
+// Set by hand in lib/site.ts when these terms change — never computed at render time.
+const UPDATED = pageRevised('/terms');
 
 export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service',
@@ -31,6 +34,7 @@ export const metadata: Metadata = pageMetadata({
 export default function TermsPage() {
   return (
     <main className="min-h-screen bg-white">
+      <JsonLd data={topLevelBreadcrumbLd('Terms of Service', '/terms')} />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 prose-content">
         <h1 className="text-4xl font-extrabold text-slate-900 mb-6 tracking-tight">Terms of Service</h1>
         <p>

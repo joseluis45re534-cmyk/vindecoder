@@ -55,7 +55,7 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     img: '/images/samples/toyota-camry.jpg',
     alt: 'Dark gray Toyota Camry parked by a row of loading docks',
     statusLabel: 'Clean history',
-    badgeClass: 'bg-emerald-600',
+    badgeClass: 'bg-emerald-700',
     finding: 'No brands, liens, or theft records found. Odometer readings consistent.',
     sections: {
       titleBrand: 'Clean — no brands recorded',
@@ -107,7 +107,7 @@ export const SAMPLE_REPORTS: SampleReport[] = [
     img: '/images/samples/chevrolet-malibu.jpg',
     alt: 'Silver Chevrolet Malibu sedan parked beside a grassy bank',
     statusLabel: 'Salvage title',
-    badgeClass: 'bg-amber-600',
+    badgeClass: 'bg-amber-700',
     finding: 'Branded salvage after an insurance total loss. Expect heavy repairs.',
     sections: {
       titleBrand: 'Salvage — insurance total loss',

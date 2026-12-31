@@ -1,7 +1,10 @@
 // Generates src/lib/brand-recalls.ts from NHTSA's public recalls API — the
-// verified recall-campaign counts shown on /vin-check/[brand].
+// verified recall-campaign counts shown on /vin-check/[brand] for the brands
+// WITHOUT model pages (MINI, Genesis, Fiat). All others show the figures of their
+// model pages (scripts/build-recall-ranking.mjs), so the two can't disagree.
 //
 //   node scripts/fetch-brand-recalls.mjs
+//   ONLY=ford,hyundai node scripts/fetch-brand-recalls.mjs   any brands: prints the exact-name counts, writes nothing
 //
 // For each brand's popular models (src/lib/brands.ts) and model years
 // FIRST_YEAR..LAST_YEAR we query recallsByVehicle (EXACT model-name match) and
@@ -103,13 +106,15 @@ function recallNamesFor(productName) {
 }
 
 const brandsSrc = fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'brands.ts'), 'utf8');
-// ONLY=ford,hyundai node scripts/fetch-brand-recalls.mjs -> dry run for those brands (prints, writes nothing).
+// Brands with model pages (keys like "toyota/camry").
+const TRACKED = new Set([...fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'model-nhtsa-stats.ts'), 'utf8').matchAll(/^ {2}"([^"/]+)\//gm)].map((m) => m[1]));
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const BRANDS = [...brandsSrc.matchAll(/slug: '([^']+)', name: '([^']+)'[^\n]*?models: \[([^\]]*)\]/g)].map((m) => ({
   slug: m[1],
   name: m[2],
   models: [...m[3].matchAll(/'([^']+)'/g)].map((x) => x[1]),
-})).filter((b) => !ONLY || ONLY.has(b.slug));
+})).filter((b) => (ONLY ? ONLY.has(b.slug) : !TRACKED.has(b.slug)));
+if (!BRANDS.length) throw new Error('No brands to fetch — has the format of brands.ts or model-nhtsa-stats.ts changed?');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

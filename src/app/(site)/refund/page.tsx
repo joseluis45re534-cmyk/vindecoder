@@ -3,7 +3,9 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { formatPrice, perReport, planFor, REFUND_DAYS } from '@/lib/pricing';
 import { TRIAL } from '@/lib/stripe-billing';
-import { SUPPORT_EMAIL, formatRevised } from '@/lib/site';
+import { SUPPORT_EMAIL, formatRevised, pageRevised } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { topLevelBreadcrumbLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
 
@@ -13,14 +15,15 @@ export const metadata: Metadata = pageMetadata({
   path: '/refund',
 });
 
-// Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-26';
+// Set by hand in lib/site.ts when this policy changes — never computed at render time.
+const UPDATED = pageRevised('/refund');
 const pack = planFor(3, false);
 const plan = planFor(3, true);
 
 export default function RefundPage() {
   return (
     <main className="min-h-screen bg-white">
+      <JsonLd data={topLevelBreadcrumbLd('Refund & Cancellation Policy', '/refund')} />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 prose-content">
         <h1 className="text-4xl font-extrabold text-slate-900 mb-6 tracking-tight">Refund &amp; Cancellation Policy</h1>
         <p>

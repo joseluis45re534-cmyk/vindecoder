@@ -5,6 +5,8 @@ import { ArrowRight } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
+import { PROBLEM_LISTS } from '@/lib/problem-pages';
+import { SRC } from '@/lib/sources';
 
 export const runtime = 'edge';
 
@@ -14,13 +16,6 @@ export const metadata: Metadata = pageMetadata({
     'The used-car problems that cost buyers the most — theft, total losses, flood damage, and hidden red flags — and how to check any VIN before you buy.',
   path: '/problems',
 });
-
-const CARDS = [
-  { href: '/most-stolen-cars', title: 'Most stolen cars', desc: 'The models that top the NICB most-stolen rankings — and how to check for theft.' },
-  { href: '/most-totaled-cars', title: 'Most totaled cars', desc: 'What makes a car a total loss, and how to spot one before you buy.' },
-  { href: '/most-flooded-cars', title: 'Most flooded cars', desc: 'How flood cars spread nationwide, and how to avoid buying one.' },
-  { href: '/worst-cars-to-buy', title: 'Worst cars to buy', desc: 'The red flags that make any used car a bad buy.' },
-];
 
 export default function ProblemsHub() {
   const schema = [
@@ -55,7 +50,7 @@ export default function ProblemsHub() {
 
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {CARDS.map((c) => (
+          {PROBLEM_LISTS.map((c) => (
             <Link
               key={c.href}
               href={c.href}
@@ -84,6 +79,8 @@ export default function ProblemsHub() {
             <li><strong>Total loss:</strong> a <Link href="/salvage-check">salvage title check</Link> is designed to catch salvage, rebuilt, and junk brands, plus insurer total-loss reports, recorded in any state.</li>
             <li><strong>Flood damage:</strong> a <Link href="/flood-damage-check">flood damage check</Link> plus a close inspection for silt, rust, and electrical faults.</li>
             <li><strong>Odometer fraud:</strong> an <Link href="/odometer-check">odometer check</Link> lines up the mileage readings reported over time.</li>
+            <li><strong>Unpaid loan:</strong> a <Link href="/lien-check">lien check</Link> shows loans reported against the car. Ask the seller for the lender&apos;s release before you pay.</li>
+            <li><strong>Open recall:</strong> enter the VIN in <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">NHTSA&apos;s free recall search</a> to see the recalls still open on that car. The repair is usually free.</li>
           </ul>
           <p>
             No report sees every event, so pair the history check with an independent pre-purchase inspection. Our{' '}

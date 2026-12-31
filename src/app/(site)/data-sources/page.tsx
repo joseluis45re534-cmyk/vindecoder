@@ -117,7 +117,7 @@ export default function DataSourcesPage() {
             A CarVinLookup report combines NMVTIS title data with insurance, salvage, auction, theft, lien, and recall records —
             here&apos;s exactly what each source contributes, and what a report can&apos;t tell you.
           </p>
-          <p className="text-xs text-slate-400 mt-4">Last reviewed {formatRevised(DATA_SOURCES_REVIEWED)}</p>
+          <p className="text-xs text-slate-500 mt-4">Last reviewed {formatRevised(DATA_SOURCES_REVIEWED)}</p>
         </div>
       </section>
 
@@ -133,10 +133,10 @@ export default function DataSourcesPage() {
             <div key={s.name} className="bg-slate-50 rounded-2xl border border-slate-100 p-6">
               <h3 className="font-display font-bold text-slate-900">
                 {s.name}
-                <span className="block text-xs font-normal text-slate-400 mt-0.5">{s.full}</span>
+                <span className="block text-xs font-normal text-slate-500 mt-0.5">{s.full}</span>
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed mt-3">{s.provides}</p>
-              <p className="text-xs text-slate-400 mt-3">{s.overseenBy}</p>
+              <p className="text-xs text-slate-500 mt-3">{s.overseenBy}</p>
               {s.href && (
                 <a
                   href={s.href}

@@ -13,6 +13,8 @@ import {
   modelNhtsa, hasNhtsaContent, isRatedYear, overallSummary, shownYears, starsText, yearsText, plural,
   modelTitle, modelDescription,
 } from '@/lib/model-pages';
+import { RECALL_RANKING_PATH, modelsWithMoreRecalls } from '@/lib/recall-facts';
+import { RECALL_SUMMARY } from '@/lib/recall-ranking';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
@@ -63,6 +65,7 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
   const anyRated = d.years.some(isRatedYear);
   const top = d.complaintAreas[0];
   const anyNull = rows.some((y) => y.recalls === null || y.complaints === null);
+  const moreRecalls = modelsWithMoreRecalls(d.campaigns.length);
   const absent = d.years.filter((y) => !rows.includes(y)).map((y) => y.year);
   const cell = 'px-3 py-2 text-slate-700 whitespace-nowrap';
   const stars = (r: StarRange | null) => <td className={r ? cell : `${cell} text-slate-400`}>{starsText(r)}</td>;
@@ -75,6 +78,8 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
       <p>
         As of {formatRevised(MODEL_NHTSA_RETRIEVED)}, NHTSA lists <strong>{none(d.campaigns.length, 'recall campaign')}</strong> and{' '}
         <strong>{none(d.complaintsTotal, 'owner complaint')}</strong> for {first}–{last} {label} models.{' '}
+        {moreRecalls === 0 ? 'No other model' : `${moreRecalls} of the ${RECALL_SUMMARY.models} models`} we track{' '}
+        {moreRecalls > 1 ? 'have' : 'has'} more recalls (see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>).{' '}
         {overall ? (
           <>In its 5-Star Safety Ratings, the versions NHTSA rated for {yearsText(overall.years)} received <strong>{overallPhrase(overall.range)}</strong>.</>
         ) : anyRated ? (

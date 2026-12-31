@@ -10,6 +10,7 @@
 // to avoid keyword cannibalization.
 
 import { SRC } from '@/lib/sources';
+import { SAMPLE_REPORTS } from '@/lib/sample-reports';
 
 export interface HowToStep {
   name: string;
@@ -50,7 +51,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'Checking a VIN can save you from an expensive mistake. Learn where to find the VIN, how to validate it, and how to pull a full vehicle history.',
     keyword: 'how to check a VIN number',
     category: 'VIN basics',
-    readingMinutes: 4,
+    readingMinutes: 5,
     totalTime: 'PT2M',
     intro:
       'A VIN check is the fastest way to confirm a used car is what the seller claims. Here is exactly how to find, validate, and check any 17-character VIN.',
@@ -66,15 +67,68 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Unlock the full history report', text: 'Review title brands, the theft check, liens, and odometer readings — built on NMVTIS title data.' },
       { name: 'Compare against the paperwork', text: 'If the report shows a brand or odometer problem the seller did not disclose, you have your answer before spending a dollar more.' },
     ],
+    sections: [
+      {
+        h2: 'Which kind of VIN check do I need?',
+        body: [
+          'There are four, and each answers a different question. A VIN decoder reads the number itself: year, make, model, engine, and plant. It says what the factory built, not what has happened to the car since. NHTSA has a free one, and so do we.',
+          "A recall search shows the safety recalls still open on that one car. NHTSA runs it, and it's free.",
+          "A theft screen looks for theft reports. NICB's VINCheck is free. It covers vehicles that participating insurers reported stolen in the past five years and that were not recovered, plus vehicles they reported as salvage. It doesn't search police records.",
+          'A history report collects what states, insurers, and salvage yards recorded about the car: title brands, total losses, and mileage readings. Ours adds salvage-auction sales, lien records, and theft records when they are on file. This is the one that costs money. For a car you want to buy, use all four.',
+        ],
+      },
+      {
+        h2: 'How can I tell if a VIN is valid?',
+        body: [
+          'Count the characters first. Cars built for the U.S. market since model year 1981 have exactly 17, and the letters I, O, and Q are never used. If you think you see one of them, it is a 1 or a 0.',
+          "Position 9 is a check digit, calculated from the other 16 characters. It lets a decoder notice when one of them was typed wrong. A correct check digit doesn't prove that the VIN belongs to the car you are looking at.",
+          'Position 10 stands for the model year: L is 2020, M 2021, N 2022, P 2023, R 2024, S 2025, and T 2026. The codes repeat every 30 years. On cars and light trucks, position 7 tells the cycles apart: a number means 1980–2009, a letter 2010–2039.',
+          'Then compare what the decoder returns with the car itself. Year, make, model, and engine should all fit.',
+        ],
+      },
+      {
+        h2: "What if the VIN on the car doesn't match the title?",
+        body: [
+          'Rule out a typing mistake first. If the title has one wrong character, ask the seller to have the state motor vehicle agency correct it before you pay.',
+          "If the plate at the windshield and the label in the door jamb don't match each other, or one of them looks scratched, lifted, or newer than the car, walk away. Knowingly removing or altering a VIN is a federal crime.",
+          'Two vehicles may not share a VIN for 60 years, so a number that also belongs to another car means an error or a clone. NICB warns that a cloned car is confiscated and returned to its owner, or to the insurer that paid the claim. The buyer loses it.',
+        ],
+      },
+      {
+        h2: 'What if a VIN check finds nothing?',
+        body: [
+          "An empty result is not the same as a clean one. Look for typing mistakes, then try a decoder: if it doesn't know the VIN either, the number is probably wrong. Cars from before 1981 had shorter numbers, and machines built only for off-road use may carry a serial number in another format, so a search can come back empty for them.",
+          'Records have gaps too. The Justice Department says a report on title history can miss something, because not every event is reported and reports arrive with a delay. So use the report together with a test drive and an inspection by a mechanic you choose.',
+        ],
+      },
+      {
+        h2: 'When should I check the VIN?',
+        body: [
+          "Before you go to see the car. Ask for the VIN in your first message: a salvage title or a lien can save you the trip. If the seller won't give it to you, look for another car.",
+          'At the car, make sure the VIN on the windshield, in the door jamb, and on the title is the one you checked. Listings can show the VIN of a different car, by mistake or on purpose.',
+        ],
+      },
+    ],
+    resources: [
+      { label: 'Free VIN decoder', href: '/vin-decoder' },
+      { label: 'Recall check by VIN', href: '/recalls' },
+      { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
+      { label: 'Salvage title check', href: '/salvage-check' },
+      { label: 'Lien check', href: '/lien-check' },
+      { label: 'What each brand’s VINs start with', href: '/vin-check' },
+    ],
     faq: [
       { q: 'Is a VIN check free?', a: 'The identity preview — year, make, model, and VIN validation — is free. The full history report (title brands, theft, liens, odometer) is a paid unlock.' },
       { q: 'What if the VIN is not 17 characters?', a: 'Vehicles built before 1981 used shorter, non-standard VINs. Modern U.S. vehicles are always 17 characters; a short or malformed VIN on a newer car is a red flag.' },
       { q: 'Can I check by license plate instead?', a: 'Not on CarVinLookup yet — plate-to-VIN search is launching soon. The VIN printed on the car gets you exactly the same report today.' },
+      { q: 'Where do I get the VIN if I have not seen the car yet?', a: 'Ask the seller for a photo of the VIN plate at the windshield and of the title. The registration shows it too. Many listings print it, but check at the car that it is the same one.' },
+      { q: 'Can two cars have the same VIN?', a: 'No. Federal rules bar two vehicles from sharing a VIN for 60 years, starting with model year 1980. If the same VIN turns up on two cars, one of them has an error in its papers or is a clone of the other.' },
     ],
     related: ['decode-wmi', 'read-vin-report', 'check-title-status'],
     answer:
       "To check a VIN, find the 17-character number on the lower-left corner of the windshield or the driver-side door jamb, confirm it matches the title and registration, and enter it into a VIN check. A valid VIN never contains I, O, or Q. The free preview confirms the car; a full report adds title-brand, lien, and odometer records plus a theft check.",
-    sources: ['nmvtis', 'nicb', 'vpic'],
+    sources: ['nmvtis', 'nicb', 'nicbTerms', 'nicbBuying', 'vpic', 'nhtsaRecalls', 'vinPlacement', 'vinContent', 'vinTamper'],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'read-vin-report',
@@ -83,7 +137,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'A vehicle history report has five sections that matter. Learn how to read the title, odometer, theft, lien, and recall data and spot the red flags.',
     keyword: 'how to read a vehicle history report',
     category: 'Reports & records',
-    readingMinutes: 5,
+    readingMinutes: 4,
     totalTime: 'PT5M',
     intro:
       'A report is only useful if you know which sections to trust and what to compare. Here is how to read one section by section.',
@@ -99,15 +153,53 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Review liens', text: 'An open lien means a lender still has a claim. Confirm it is released before money changes hands.' },
       { name: 'Confirm recalls are closed', text: 'Our report lists recalls for the make, model, and year, but it can miss some. Enter the VIN at nhtsa.gov/recalls to see which are still open, and ask the seller for proof of the repairs.' },
     ],
+    sections: [
+      {
+        h2: 'What does “no records found” mean?',
+        body: [
+          "That none of the report's sources has an entry. It doesn't mean that nothing happened. Not every event is reported, and reports arrive with a delay. A repair paid in cash may leave no trace at all.",
+          'If a seller hands you a report, look at its date. It shows what was on file that day, so run the VIN yourself before you buy.',
+        ],
+      },
+      {
+        h2: 'Which findings should make me walk away?',
+        body: [
+          'A theft record that is still active, a junk brand, a VIN that belongs to another car, and mileage nobody can explain. A lower price solves none of them.',
+          'Other findings need an answer before you decide. For a rebuilt title or old auction damage, ask for the repair papers and photos and have a mechanic look at that part of the car. For a lien, ask for the release from the lender.',
+        ],
+      },
+      {
+        h2: 'How do I tell a rollback from a typing error?',
+        body: [
+          'Look at the readings after the drop. If they return to the old, higher line, somebody probably mistyped one entry. If every later reading continues from the lower figure, suspect a rollback.',
+          'Then look at the car. NHTSA advises comparing the odometer with the title, the maintenance and inspection records, and the wear on the pedals and tires.',
+        ],
+      },
+      {
+        h2: 'What does an auction listing in the report tell me?',
+        body: [
+          'That the car was offered at a salvage auction, and usually which damage was named there. If there are photos, study them: they show the car before it was repaired.',
+          'Compare them with the car in front of you. Look at the gaps between the panels, the color of the paint, and the parts that were damaged. A car can go through an auction like this and still have a clean title.',
+        ],
+      },
+      {
+        h2: 'Why do two reports on the same car differ?',
+        body: [
+          'Because every company has its own sources. Title brands and total losses in NMVTIS are the common part. Auction photos, service visits, theft records, and police reports depend on where else the company buys its data.',
+          'No report has everything, ours included. When two of them disagree, ask the seller for the paper behind the entry.',
+        ],
+      },
+    ],
     faq: [
       { q: 'Does a clean report guarantee no accidents?', a: 'No. A report shows only what reached its sources. Ours has no police or body-shop accident reports: a crash appears only when it led to a total loss or salvage record, a title brand, or a salvage-auction listing. Always add a physical inspection.' },
       { q: 'What is the most important section?', a: 'The title/brand section. A salvage or flood brand affects safety, insurability, financing, and resale all at once.' },
     ],
     related: ['check-title-status', 'check-vin-number', 'avoid-curbstoner'],
+    resources: SAMPLE_REPORTS.map((r) => ({ label: `Sample report: ${r.title} (${r.statusLabel.toLowerCase()})`, href: `/report/${r.vin}` })),
     answer:
       "Read a vehicle history report from the title section down: look for brands such as salvage, flood, or rebuilt first, then confirm the odometer readings only increase, check for open liens and theft records, and look for a total loss or damage listed at a salvage auction. Compare every section with the seller's paperwork, and remember a clean report only means nothing was reported.",
-    sources: ['nmvtis', 'ftcDealer', 'nhtsaRecalls'],
-    reviewed: '2026-12-27',
+    sources: ['nmvtis', 'ftcDealer', 'nhtsaOdometer', 'nhtsaRecalls'],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'decode-wmi',
@@ -129,17 +221,60 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Isolate the first three characters', text: 'Write out the VIN and separate positions 1, 2, and 3 — that block is the WMI.' },
       { name: 'Read the region from character 1', text: '1, 4, and 5 (and some newer 7s) = United States; 2 = Canada; 3 = Mexico; J = Japan; K = South Korea; S–Z = Europe.' },
       { name: 'Identify the manufacturer', text: 'Characters 2 and 3 narrow it to a specific maker (for example, 1HG is a Honda code registered in the United States).' },
-      { name: 'Cross-check the badge', text: 'If the WMI says one manufacturer and the badges say another, treat it as a serious red flag for a cloned VIN.' },
+      { name: 'Cross-check the badge', text: 'If the WMI belongs to another company than the badge, decode the whole VIN. Sister brands share codes, but a decoder that returns another make or model than the car in front of you is a serious red flag for a cloned VIN.' },
+    ],
+    sections: [
+      {
+        h2: 'Which country does the first character stand for?',
+        body: [
+          'Some countries have a first character to themselves: 1, 4, and 5 belong to the United States, like the newer codes that start with 7. Canada has 2, Japan J, China L, and Germany W. For others you need the second character too. S is the United Kingdom only from SA to SM, and K is South Korea from KL to KR. V is shared by several countries, among them Austria, France, and Spain.',
+          "It is the country where the code is registered, not proof of where the car was built. MINI's codes are German, for example, although many of its cars were built in the United Kingdom. Position 11 of the VIN names the plant, in a code of the maker's own.",
+        ],
+      },
+      {
+        h2: 'Why does a Jeep VIN start like a Dodge VIN?',
+        body: [
+          "Because a code belongs to a company, not to a brand. NHTSA's vPIC database lists 1C4 for SUVs of Jeep, Dodge, Ram, Chrysler, and Fiat. KND stands for Kia and Hyundai, 5TD for Toyota and Lexus, and 1N4 for Nissan and Infiniti. Companies that work together can share one as well: 7MM is listed for both Toyota and Mazda.",
+          "So the first three characters can't tell sister brands apart. Positions 4–8 do that, and a decoder reads them for you.",
+        ],
+      },
+      {
+        h2: 'Why does one brand have several codes?',
+        body: [
+          "Makers use different codes for different countries and types of vehicle. In NHTSA's list, Ford has 1FA for cars, 1FM for SUVs, and 1FT for trucks registered in the United States, and codes starting with 2F for Canada and 3F for Mexico. Our brand pages list the codes of each make.",
+        ],
+      },
+      {
+        h2: 'What does a 9 in the third position mean?',
+        body: [
+          "It marks a maker that builds only a small number of vehicles. Its identifier is six characters long: positions 1–3 together with positions 12–14. On their own, the first three characters don't say who built the vehicle.",
+        ],
+      },
+      {
+        h2: "What can't a WMI tell you?",
+        body: [
+          "The model, the year, or anything about the car's past. The model is described in positions 4–8, and the year is in position 10. What happened to the car since it left the plant is in no part of the VIN. That takes a history report.",
+          "A start that doesn't fit the badge is no proof of a fake, because codes are shared. It is a reason to decode the whole VIN and compare the result with the car.",
+        ],
+      },
+    ],
+    resources: [
+      { label: 'What each brand’s VINs start with', href: '/vin-check' },
+      { label: 'Free VIN decoder', href: '/vin-decoder' },
+      { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
+      { label: 'VIN & title glossary', href: '/glossary' },
     ],
     faq: [
       { q: 'Can the WMI tell me the model?', a: 'No. The WMI only identifies region and manufacturer. Model, body, and engine live in positions 4–8 (the Vehicle Descriptor Section).' },
-      { q: 'Why do some makers have several WMIs?', a: 'Large manufacturers use different WMIs per country and plant, so the same brand can start with different three-character codes.' },
+      { q: 'Why do some makers have several WMIs?', a: 'Large manufacturers use different WMIs per country and type of vehicle, so the same brand can start with different three-character codes.' },
+      { q: 'What does it mean when a VIN starts with 1?', a: 'The manufacturer code is registered in the United States, like codes that start with 4, 5, or 7. It does not prove the car was built there: position 11 names the plant.' },
+      { q: 'What does it mean when a VIN starts with J?', a: 'The manufacturer code is registered in Japan. Toyota, Honda, Nissan, Subaru, Mazda, and Mitsubishi all have codes that start with J, and also codes from other countries.' },
     ],
     related: ['check-vin-number', 'read-vin-report', 'find-motorcycle-vin'],
     answer:
       "The World Manufacturer Identifier (WMI) is a VIN's first three characters and identifies the manufacturer. Its first character (sometimes two) shows the country the code is registered in — not necessarily where the vehicle was built: 1, 4, or 5 (and some newer 7s) for the United States, 2 Canada, 3 Mexico, J Japan, K South Korea, W Germany. NHTSA's free vPIC tool decodes it.",
-    sources: ['vpic', 'cfr565'],
-    reviewed: '2026-11-25',
+    sources: ['vpic', 'cfr565', 'vinContent'],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'value-used-car',
@@ -148,7 +283,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'Learn how to value a used car step by step — from book values to condition and history adjustments — so you never overpay for a branded or high-risk vehicle.',
     keyword: 'how to value a used car',
     category: 'Buying safely',
-    readingMinutes: 5,
+    readingMinutes: 3,
     intro:
       "A fair price starts with a fair valuation. Here is how to build one from public data and the car's actual history.",
     takeaways: [
@@ -163,6 +298,35 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Compare local listings', text: 'Look at what the same model actually sells for in your area, not just national averages.' },
       { name: 'Factor in needed repairs', text: 'Deduct the cost of tires, brakes, or deferred maintenance the car needs now.' },
     ],
+    sections: [
+      {
+        h2: 'Which of the published values applies to me?',
+        body: [
+          'Valuation guides give several values for the same car. Retail is what a dealer asks. Trade-in is what a dealer pays you for it. The private-party value is for a sale between two people and usually lies between the other two. Compare the asking price with the one that fits your deal.',
+          'Pick the exact trim, not only the model, and be honest about the condition. The best category is meant for cars that look and drive like new.',
+        ],
+      },
+      {
+        h2: 'Why do valuation tools disagree?',
+        body: [
+          'Each uses its own sales data and its own idea of what “good” condition means. Look at two or three and work with the range, not with the figure you like best.',
+          'Listings are a different thing again: they show what sellers hope to get, not what buyers paid. If a car has been listed for weeks, the price is worth questioning.',
+        ],
+      },
+      {
+        h2: 'Does a vehicle history report show what a car is worth?',
+        body: [
+          "Ours shows Black Book's retail, trade-in, and wholesale values by condition when they are available for the car. They aren't adjusted for its mileage or a title brand, so treat them as a starting point and correct them yourself.",
+          'What the report adds is the reason for a correction: a brand on the title, damage on record, or mileage readings that don’t fit. An inspection adds what no record can show, such as worn tires or a tired transmission.',
+        ],
+      },
+    ],
+    resources: [
+      { label: 'Depreciation calculator', href: '/depreciation-calculator' },
+      { label: 'Salvage title check', href: '/salvage-check' },
+      { label: 'Odometer check', href: '/odometer-check' },
+      { label: 'What a report contains', href: '/data-sources' },
+    ],
     faq: [
       { q: 'How much does a salvage title lower value?', a: 'It varies by car and market, but a branded title typically sells well below a comparable clean-title car, and it can limit financing and insurance. See our salvage title check for what the brand means.' },
       { q: 'Do valuation tools account for accidents?', a: 'Not automatically. You have to adjust for past damage and title brands yourself — which is why you pull the history and have the car inspected first.' },
@@ -170,8 +334,8 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     related: ['negotiate-used-car-price', 'check-title-status', 'avoid-curbstoner'],
     answer:
       "To value a used car, start from published market values for the same year, make, model, trim, and mileage, then adjust for condition, options, and history. A branded title or past accident lowers what a car is worth, and an open lien must be paid off and released before the title can transfer, so run a history check and get an independent inspection before you settle on a number.",
-    sources: ['ftcDealer'],
-    reviewed: '2026-12-27',
+    sources: ['ftcDealer', 'nmvtisTips', 'nhtsaOdometer'],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'avoid-curbstoner',
@@ -268,7 +432,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'Learn how to read a vehicle history report section by section, what the common icons and events mean, and the limits every history report shares.',
     keyword: 'how to read a Carfax report',
     category: 'Reports & records',
-    readingMinutes: 5,
+    readingMinutes: 2,
     intro:
       'Whichever provider you use, a history report follows the same logic. Here is how to read the sections and understand their limits.',
     takeaways: [
@@ -386,11 +550,11 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     readingMinutes: 4,
     totalTime: 'PT3M',
     intro:
-      'The title in the seller hand is only part of the story. Here is how to verify a car true title status across all 50 states.',
+      "The title in the seller's hand is only part of the story. Here is how to check the records behind it.",
     takeaways: [
-      'A title brand applied in one state can be washed away by retitling in another.',
-      'NMVTIS is the federal system that catches brands across state lines.',
-      'Always compare the report title status against the physical title.',
+      'A title brand from one state can be missing from the paper title of another.',
+      'In NMVTIS, the federal title database, a brand stays on record permanently.',
+      'Always compare the title status in the report with the paper title.',
     ],
     steps: [
       { name: 'Get the VIN', text: 'Take the 17-character VIN from the car and confirm it matches the title in hand.' },
@@ -398,14 +562,60 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Understand NMVTIS coverage', text: 'The federal NMVTIS database aggregates state title data, which is how a hidden out-of-state brand surfaces.' },
       { name: 'Compare to the physical title', text: 'If the paper title says clean but the report shows a brand elsewhere, you have caught title washing.' },
     ],
+    sections: [
+      {
+        h2: 'What does the title status tell me?',
+        body: [
+          "Whether a state has put a brand on the title: a note about the car's past, such as salvage, rebuilt, junk, or flood. A title without one is called clean.",
+          "Clean doesn't mean never damaged. A brand is added only when the damage was reported and meets the rules of that state. It doesn't mean paid off either: a car can have a clean title and a loan on it.",
+        ],
+      },
+      {
+        h2: 'Why can the paper title and the records disagree?',
+        body: [
+          'Every state writes its own titles, with its own names and thresholds for brands. One state may brand a damaged car as salvage while another does not, and some have no flood brand.',
+          "When a car moves, the law of the new state decides what the new title shows, so an old brand can be missing from the paper. It isn't gone. Once a state has branded a title, the brand stays in the NMVTIS record permanently.",
+        ],
+      },
+      {
+        h2: "What if the report shows a brand the title doesn't?",
+        body: [
+          'Trust the record until somebody can explain it. Ask the seller for the papers from the state that applied the brand, and ask your own state motor vehicle agency how it would title the car.',
+          "Then ask your insurer, and your lender if you need a loan, whether they accept that brand. Do it before you pay anything. If the seller knew and didn't tell you, that is reason enough to walk away.",
+        ],
+      },
+      {
+        h2: 'Does a title check show a loan on the car?',
+        body: [
+          "Not always. A lien is a lender's claim on the car, and it has to be paid and released before you get a clear title. Liens are not on the Justice Department's list of what an NMVTIS report contains.",
+          "Our report shows lien records from the National Vehicle Service when there are any. A record can be old, and it doesn't say whether the loan is still open. Ask the seller for the lender's lien release before you pay.",
+        ],
+      },
+      {
+        h2: "What if the title isn't in the seller's name?",
+        body: [
+          'Stop there. Selling a car without titling it in your own name first is called title jumping. State title laws generally prohibit it, and you may be unable to register the car.',
+          "Watch for an open title too. That is one the owner signed with the buyer's name left blank. Ask the seller to title the car in their own name first, or look for another one.",
+        ],
+      },
+    ],
+    resources: [
+      { label: 'Salvage title check', href: '/salvage-check' },
+      { label: 'Lien check', href: '/lien-check' },
+      { label: 'Flood damage check', href: '/flood-damage-check' },
+      { label: 'VIN & title glossary', href: '/glossary' },
+    ],
     faq: [
       { q: 'What is title washing?', a: 'Moving a car across state lines and retitling it to drop a brand from the paperwork. A multi-state check via NMVTIS is what exposes it.' },
-      { q: 'Is a clean title a guarantee?', a: 'No. It means no brand is currently on that state paperwork. A full history report checks whether a brand exists anywhere else.' },
+      { q: 'Is a clean title a guarantee?', a: "No. It means there is no brand on that state's paperwork. A full history report checks whether another state has put one on record." },
+      { q: 'How long does a salvage brand stay with a car?', a: 'In NMVTIS, permanently. What the paper title shows depends on the law of the state that issued it, so check the record and not only the paper.' },
+      { q: 'Can I check a title for free?', a: "Partly. NICB's VINCheck is free and shows vehicles that participating insurers reported as salvage, or as stolen in the past five years and not recovered. The title brands of the states are in NMVTIS reports, which approved providers offer, usually for a fee." },
     ],
     related: ['read-vin-report', 'check-vin-number', 'read-carfax-report'],
     answer:
       "To check a car's title status, run the VIN through a history check that searches NMVTIS, which collects title brands from state titling agencies and total-loss reports from insurers and salvage yards. Then compare the result with the physical title: a brand in the records that isn't on the paper title can be a sign of title washing.",
-    sources: ['nmvtis', 'nmvtisTips'],
+    sources: ['nmvtis', 'nmvtisTips', 'nmvtisStates', 'nmvtisProviders', 'nicbTerms', 'usaDmv'],
+    reviewed: '2026-12-31',
   },
   {
     slug: 'negotiate-used-car-price',
@@ -414,7 +624,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'The best negotiating leverage is documented facts. Learn how to use a valuation, a history report, and an inspection to negotiate a fair used-car price.',
     keyword: 'negotiate used car price',
     category: 'Buying safely',
-    readingMinutes: 5,
+    readingMinutes: 4,
     intro:
       'Confidence at the negotiating table comes from evidence. Here is how to build it and use it.',
     takeaways: [
@@ -429,15 +639,60 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Negotiate on total price', text: 'Talk out-the-door price, not monthly payment — monthly framing hides the real cost.' },
       { name: 'Be ready to walk', text: 'The willingness to leave is your strongest position. There is always another car.' },
     ],
+    sections: [
+      {
+        h2: 'What can I use to ask for a lower price?',
+        body: [
+          'Things you can put on the table: a title brand, damage on record, mileage readings that don’t fit, worn tires, or a repair quote from the mechanic who inspected the car. Say what you found, what it costs, and what you offer. A number with a reason is harder to wave away.',
+          'An open safety recall is not one of them. The maker has to repair it free of charge, for a second or third owner too, so it costs you a visit to the dealer. That duty ends only if the car was first sold more than 15 years before the recall.',
+        ],
+      },
+      {
+        h2: 'What belongs in the out-the-door price?',
+        body: [
+          "Everything you pay to drive away: the car, the dealer's fees, sales tax, title, and registration. Ask for that figure in writing before you talk about a loan.",
+          'Then compare loans by APR, term, and total cost, not only by the monthly payment. A longer loan makes the payment smaller and the car more expensive. You can ask a bank or credit union for an offer before you visit the dealer.',
+        ],
+      },
+      {
+        h2: 'Which extras can I say no to?',
+        body: [
+          'A service contract, often sold as an “extended warranty,” is optional and costs extra. The FTC says that it isn’t a warranty and can repeat coverage you already have.',
+          'GAP is optional too. It is meant to cover the difference between what you owe and what the insurer pays when the car is stolen or totaled. Insurers and some lenders sell it as well, so compare prices before you take the dealer’s.',
+        ],
+      },
+      {
+        h2: 'Should I offer less for a car sold “as is”?',
+        body: [
+          'Find out what is wrong first, because repairs are your problem after the sale. A dealer’s Buyers Guide has to say whether the car comes with a warranty or is sold as is. State law can limit or ban as-is sales. A private sale is usually as is.',
+          'If a dealer promises a repair or new tires to close the deal, have it written on the Buyers Guide. The Guide is part of the contract, and spoken promises are hard to enforce.',
+        ],
+      },
+      {
+        h2: 'When should I stop negotiating?',
+        body: [
+          'When the VIN on the car doesn’t match the title, when the title isn’t in the seller’s name, or when the seller refuses an inspection by a mechanic you choose. No discount makes up for those.',
+          'The same goes for anyone who insists on a wire transfer before you have seen the car.',
+        ],
+      },
+    ],
+    resources: [
+      { label: 'Auto loan calculator', href: '/auto-loan-calculator' },
+      { label: 'Depreciation calculator', href: '/depreciation-calculator' },
+      { label: 'Recall check by VIN', href: '/recalls' },
+      { label: 'Lien check', href: '/lien-check' },
+    ],
     faq: [
       { q: 'How does a history report help me negotiate?', a: 'A documented total loss, title brand, or odometer issue is objective leverage. It moves the conversation from opinion to fact and justifies a lower price.' },
       { q: 'Should I negotiate on monthly payments?', a: 'No. Always negotiate the total out-the-door price. Monthly-payment framing can hide a higher price stretched over a longer loan.' },
+      { q: 'Can I still negotiate after the inspection?', a: 'Yes, and it is the best time. Make your offer depend on the inspection, then use the written findings to settle the final price.' },
+      { q: 'Can I return the car if I paid too much?', a: 'Usually not. There is no general federal right to return a car, and the FTC Cooling-Off Rule does not cover vehicles sold at a dealership. Return policies depend on the contract and on state law.' },
     ],
     related: ['value-used-car', 'check-title-status', 'read-vin-report'],
     answer:
       "To negotiate a used car price, research the market value for the same model, mileage, and condition, set a walk-away number, and use documented problems — a history-report finding or an inspection result — as leverage. Negotiate the total out-the-door price rather than the monthly payment, and be ready to walk away.",
-    sources: ['ftcDealer'],
-    reviewed: '2026-12-27',
+    sources: ['ftcDealer', 'ftcFinance', 'ftcServiceContract', 'cfpbGap', 'buyersGuide', 'buyersGuideContract', 'recallFree', 'coolingOffExempt'],
+    reviewed: '2026-12-31',
   },
 ];
 

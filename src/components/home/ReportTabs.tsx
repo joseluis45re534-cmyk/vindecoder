@@ -102,7 +102,7 @@ export default function ReportTabs({ recallsUrl }: { recallsUrl: string }) {
 
           {/* Panel */}
           <div className="relative bg-slate-50 rounded-3xl border border-slate-100 p-6 sm:p-8 min-h-[280px]">
-            <span className="absolute top-5 right-5 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-white px-2.5 py-1 rounded-full border border-slate-100">Sample</span>
+            <span className="absolute top-5 right-5 text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-100">Sample</span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={tab.id}
@@ -121,7 +121,7 @@ export default function ReportTabs({ recallsUrl }: { recallsUrl: string }) {
                   {tab.rows.map((r) => (
                     <div key={r.k} className="flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-slate-100">
                       <dt className="text-sm text-slate-500">{r.k}</dt>
-                      <dd className={`text-sm font-bold ${r.warn ? 'text-amber-600' : r.ok ? 'text-emerald-600' : 'text-slate-900'}`}>{r.v}</dd>
+                      <dd className={`text-sm font-bold ${r.warn ? 'text-amber-700' : r.ok ? 'text-emerald-700' : 'text-slate-900'}`}>{r.v}</dd>
                     </div>
                   ))}
                 </dl>

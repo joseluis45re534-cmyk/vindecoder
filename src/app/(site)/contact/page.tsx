@@ -3,7 +3,9 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { Mail, Clock, ShieldCheck, MapPin, Phone } from 'lucide-react';
 import ContactForm from '@/components/ContactForm';
+import JsonLd from '@/components/JsonLd';
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SITE_ADDRESS } from '@/lib/site';
+import { topLevelBreadcrumbLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
 
@@ -17,6 +19,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ContactPage() {
   return (
     <main className="min-h-screen bg-slate-50">
+      <JsonLd data={topLevelBreadcrumbLd('Contact', '/contact')} />
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h1 className="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Contact us</h1>
         <p className="text-slate-500 mb-10 text-lg">

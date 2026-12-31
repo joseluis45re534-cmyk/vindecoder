@@ -2,12 +2,22 @@
 // /worst-cars-to-buy). These mirror the market's /problems tree, but because
 // there is no authoritative public per-model ranking for these categories, they
 // are written as EDUCATIONAL explainers — no fabricated model lists — funneling
-// to the relevant check. (/most-stolen-cars is its own page with NICB citations.)
+// to the relevant check. Two lists have real figures and a page of their own:
+// /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
 
 import { SRC } from '@/lib/sources';
 
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
 export const MOST_STOLEN_REVIEWED = '2026-12-13';
+
+/** All lists of used-car problems, in the order of the cards on /problems; each list links to the others. */
+export const PROBLEM_LISTS: { href: string; title: string; desc: string }[] = [
+  { href: '/most-stolen-cars', title: 'Most stolen cars', desc: 'The models that top the NICB most-stolen rankings — and how to check for theft.' },
+  { href: '/most-recalled-cars', title: 'Most recalled cars', desc: 'The models with the most NHTSA recalls, and the cars it says not to drive until they are repaired.' },
+  { href: '/most-totaled-cars', title: 'Most totaled cars', desc: 'What makes a car a total loss, and how to spot one before you buy.' },
+  { href: '/most-flooded-cars', title: 'Most flooded cars', desc: 'How flood cars spread nationwide, and how to avoid buying one.' },
+  { href: '/worst-cars-to-buy', title: 'Worst cars to buy', desc: 'The red flags that make any used car a bad buy.' },
+];
 
 export interface ProblemSection {
   h2: string;

@@ -1,0 +1,52 @@
+// What /most-recalled-cars, its FAQ, llms.txt, llms-full.txt and the model pages say about recall counts. Every
+// figure comes from a generated file (./recall-ranking.ts, ./model-nhtsa-stats.ts): never type a number here, or
+// the texts go wrong the next time the scripts run.
+import { getBrand } from '@/lib/brands';
+import { getStickerModel } from '@/lib/window-stickers';
+import { formatRevised } from '@/lib/site';
+import { count, listText } from '@/lib/wording';
+import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_STATS, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import {
+  FEWEST_RECALLS, MOST_RECALLED, RECALL_COMPANIES, RECALL_COMPANIES_SINCE, RECALL_COMPANIES_THROUGH, RECALL_SUMMARY,
+  type RecallModel,
+} from '@/lib/recall-ranking';
+
+export const RECALL_RANKING_PATH = '/most-recalled-cars';
+export const RECALL_YEARS = `${MODEL_NHTSA_YEARS.first}–${MODEL_NHTSA_YEARS.last}`;
+
+/** How many brands the models we track belong to. */
+export const RECALL_BRANDS = new Set(Object.keys(MODEL_NHTSA_STATS).map((key) => key.split('/')[0])).size;
+
+/** "Ford F-150". */
+export const recallModelName = (m: RecallModel) =>
+  `${getBrand(m.brand)?.name ?? m.brand} ${getStickerModel(m.brand, m.model)?.model.name ?? m.model}`;
+export const recallModelPath = (m: RecallModel) => `/vin-check/${m.brand}/${m.model}`;
+
+/** 58,400,000 → "58.4 million". */
+export const millions = (n: number) => `${(n / 1e6).toFixed(1)} million`;
+
+const [no1, no2, no3] = MOST_RECALLED;
+const asOf = formatRevised(MODEL_NHTSA_RETRIEVED);
+
+/** Shown first on the page. */
+export const MOST_RECALLED_ANSWER =
+  `The ${recallModelName(no1)} has the most recalls of the ${RECALL_SUMMARY.models} models we track. NHTSA lists ${no1.recalls} recalls ` +
+  `for ${RECALL_YEARS} model years as of ${asOf}. The ${recallModelName(no2)} (${no2.recalls}) and ${recallModelName(no3)} (${no3.recalls}) ` +
+  `come next. The number shows how often a model was recalled. It doesn't say how many cars had the problem, or whether one car was repaired.`;
+
+const [co1, co2, co3] = RECALL_COMPANIES;
+export const MOST_RECALLED_COMPANY_ANSWER =
+  `${co1.name} (${co1.brands.replace(/, ([^,]+)$/, ' and $1')}) filed the most: ${count(co1.recalls)} vehicle recalls from January ${RECALL_COMPANIES_SINCE} ` +
+  `through ${formatRevised(RECALL_COMPANIES_THROUGH)}. ${co2.name} filed ${count(co2.recalls)} and ${co3.name} ${count(co3.recalls)}.`;
+
+const none = FEWEST_RECALLS.filter((m) => m.recalls === 0).map(recallModelName);
+const one = FEWEST_RECALLS.filter((m) => m.recalls === 1).map(recallModelName);
+/** Only models NHTSA lists for every one of the years, so a model that was on sale for one year doesn't win. */
+export const FEWEST_RECALLS_ANSWER = [
+  none.length ? `As of ${asOf}, NHTSA lists no recall for the ${RECALL_YEARS} ${listText(none)}.` : '',
+  one.length ? `The ${listText(one)} ${one.length === 1 ? 'has' : 'have'} one each.`.replace(/has one each/, 'has one') : '',
+].filter(Boolean).join(' ');
+
+/** Where a model stands: how many of the models we track have more recalls than `recalls`. */
+export const modelsWithMoreRecalls = (recalls: number) =>
+  Object.values(MODEL_NHTSA_STATS).filter((s) => s.campaigns > recalls).length;

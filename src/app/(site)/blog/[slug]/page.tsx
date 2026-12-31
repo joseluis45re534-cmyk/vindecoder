@@ -195,7 +195,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </ol>
         </nav>
 
-        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400 mb-4">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500 mb-4">
           <time dateTime={a.publishedAt}>{fmtDate(a.publishedAt)}</time>
           {updated && (
             <>
@@ -239,7 +239,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         {contents.length > 1 && (
           <nav aria-label="On this page" className="mb-10 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-3">On this page</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3">On this page</p>
             <ul className={`space-y-1.5 ${contents.length > 7 ? 'sm:columns-2 sm:gap-8' : ''}`}>
               {contents.map((h) => (
                 <li key={h.id} className="break-inside-avoid" style={{ paddingLeft: `${Math.max(0, h.level - 2) * 14}px` }}>

@@ -5,6 +5,7 @@ import JsonLd from '@/components/JsonLd';
 import Hero from '@/components/home/Hero';
 import TrustStrip from '@/components/home/TrustStrip';
 import ReportTabs from '@/components/home/ReportTabs';
+import WhatIsVinCheck, { VIN_CHECK_ANSWER } from '@/components/home/WhatIsVinCheck';
 import SupportBand from '@/components/home/SupportBand';
 import ProblemBlock from '@/components/home/ProblemBlock';
 import { BRANDS } from '@/lib/brands';
@@ -99,6 +100,8 @@ export default function Home() {
         </div>
       </section>
 
+      <WhatIsVinCheck />
+
       <ProblemBlock />
 
       {/* ===== Coverage grid ===== */}
@@ -173,7 +176,7 @@ export default function Home() {
                 </div>
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-bold text-slate-900">{ex.title}</h3>
-                  <p className="font-mono text-[11px] text-slate-400 mt-1 mb-3 truncate">{ex.vin}</p>
+                  <p className="font-mono text-[11px] text-slate-500 mt-1 mb-3 truncate">{ex.vin}</p>
                   <p className="text-sm text-slate-500 leading-relaxed flex-1">{ex.finding}</p>
                   <span className="mt-4 text-sm font-bold text-blue-600 group-hover:text-blue-700 inline-flex items-center gap-1">
                     View sample report
@@ -229,7 +232,7 @@ export default function Home() {
       </section>
 
       {/* ===== FAQ — visible Q&A + matching FAQPage/HowTo JSON-LD ===== */}
-      <JsonLd data={[faqPageLd(FAQ), vinCheckHowToLd()]} />
+      <JsonLd data={[faqPageLd([{ q: 'What is a VIN check?', a: VIN_CHECK_ANSWER }, ...FAQ]), vinCheckHowToLd()]} />
       <section id="faq" className="py-16 sm:py-24 bg-white px-4 sm:px-6 lg:px-8" aria-labelledby="faq-heading">
         <div className="max-w-3xl mx-auto scroll-reveal">
           <p className="text-center text-sm font-semibold text-blue-600 uppercase tracking-widest mb-3">FAQ</p>

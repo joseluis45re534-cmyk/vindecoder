@@ -71,14 +71,14 @@ export default function Hero() {
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Sample report
               </span>
-              <span className="text-[11px] text-slate-400 font-mono">4T1…6321</span>
+              <span className="text-[11px] text-slate-500 font-mono">4T1…6321</span>
             </div>
             <div className="relative rounded-2xl h-36 bg-slate-100 mb-4 overflow-hidden">
               {/* Phones never show this card: "lazy" keeps them from loading its photo, and React from asking for it first. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/HERO-IMAGES.avif" alt="2021 Toyota Camry SE" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             </div>
-            <h3 className="font-display text-lg font-bold text-slate-900">2021 Toyota Camry SE</h3>
+            <p className="font-display text-lg font-bold text-slate-900">2021 Toyota Camry SE</p>
             <div className="flex flex-wrap gap-1.5 mt-2 mb-4">
               {MOCK_SPECS.map((s) => (
                 <span key={s} className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">{s}</span>
@@ -88,19 +88,19 @@ export default function Hero() {
               {MOCK_ROWS.map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between text-sm">
                   <span className="text-slate-500">{k}</span>
-                  <span className="flex items-center gap-1 font-bold text-emerald-600"><CheckCircle2 className="w-3.5 h-3.5" /> {v}</span>
+                  <span className="flex items-center gap-1 font-bold text-emerald-700"><CheckCircle2 className="w-3.5 h-3.5" /> {v}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100 text-center">Sample report · Title · Salvage · Theft · Liens · Odometer</p>
+            <p className="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100 text-center">Sample report · Title · Salvage · Theft · Liens · Odometer</p>
           </div>
           {/* floating accent chip */}
           <motion.div
             {...(reduce ? {} : { animate: { y: [0, -10, 0] }, transition: { duration: 4, repeat: Infinity, ease: 'easeInOut' } })}
             className="absolute -top-4 -left-4 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-2.5"
           >
-            <p className="text-[10px] text-slate-400 leading-none">Verdict</p>
-            <p className="text-sm font-extrabold text-emerald-600 leading-tight">Clean history ✓</p>
+            <p className="text-[10px] text-slate-500 leading-none">Verdict</p>
+            <p className="text-sm font-extrabold text-emerald-700 leading-tight">Clean history ✓</p>
           </motion.div>
         </div>
       </div>

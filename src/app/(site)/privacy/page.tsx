@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
 import { FOLLOWUP } from '@/lib/followup-terms';
-import { formatRevised, SUPPORT_EMAIL } from '@/lib/site';
+import { formatRevised, pageRevised, SUPPORT_EMAIL } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { topLevelBreadcrumbLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
 
-// Set by hand when this policy changes — never computed at render time.
-const UPDATED = '2026-12-31';
+// Set by hand in lib/site.ts when this policy changes — never computed at render time.
+const UPDATED = pageRevised('/privacy');
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -19,6 +21,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <main className="min-h-screen bg-white">
+      <JsonLd data={topLevelBreadcrumbLd('Privacy Policy', '/privacy')} />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 prose-content">
         <h1 className="text-4xl font-extrabold text-slate-900 mb-6 tracking-tight">Privacy Policy</h1>
         <p>

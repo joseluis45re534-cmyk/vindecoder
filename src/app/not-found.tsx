@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+
+// Without it a missing page carries the home page's title, in the browser tab and in Analytics.
+export const metadata: Metadata = { title: "Page not found", description: null };
 
 export default function NotFound() {
   return (

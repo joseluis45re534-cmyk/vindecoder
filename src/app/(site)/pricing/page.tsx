@@ -7,7 +7,7 @@ import {
 } from '@/lib/pricing';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { SRC } from '@/lib/sources';
-import { faqPageLd } from '@/lib/structured-data';
+import { faqPageLd, topLevelBreadcrumbLd } from '@/lib/structured-data';
 import JsonLd from '@/components/JsonLd';
 import PricingCard from '@/components/checkout/PricingCard';
 
@@ -61,7 +61,7 @@ const FAQ = [
 export default function PricingPage() {
   return (
     <main className="min-h-screen bg-slate-50">
-      <JsonLd data={faqPageLd(FAQ)} />
+      <JsonLd data={[topLevelBreadcrumbLd('Pricing', '/pricing'), faqPageLd(FAQ)]} />
 
       <section className="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 pt-20 pb-32 px-4 text-center">
         <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">

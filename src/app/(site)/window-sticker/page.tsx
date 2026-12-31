@@ -68,7 +68,7 @@ export default function WindowStickerHub() {
               className="bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 px-5 py-4 transition-all"
             >
               <span className="font-semibold text-slate-800">{m.name}</span>
-              <span className="block text-xs text-slate-400 mt-0.5">{m.models.length} models</span>
+              <span className="block text-xs text-slate-500 mt-0.5">{m.models.length} models</span>
             </Link>
           ))}
         </div>

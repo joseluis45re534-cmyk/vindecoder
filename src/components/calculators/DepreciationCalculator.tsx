@@ -2,28 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import { Calculator, BadgeDollarSign, Percent, CalendarClock, TrendingDown } from 'lucide-react';
-import { CalcSlider, usd0 } from './CalcSlider';
+import { CalcSlider } from './CalcSlider';
+import { VALUE_START, usd0, valueByYear } from '@/lib/calculators';
 
-// Simple declining-balance depreciation:
-//   value(y) = price * (1 - firstYearRate) * (1 - laterRate)^(y-1)
-// New cars typically drop faster in year one, so year 1 uses its own rate.
 export default function DepreciationCalculator() {
-  const [price, setPrice] = useState(35000);
-  const [firstYear, setFirstYear] = useState(20);
-  const [laterRate, setLaterRate] = useState(15);
-  const [years, setYears] = useState(5);
+  const [price, setPrice] = useState<number>(VALUE_START.price);
+  const [firstYear, setFirstYear] = useState<number>(VALUE_START.firstYear);
+  const [laterRate, setLaterRate] = useState<number>(VALUE_START.laterYears);
+  const [years, setYears] = useState<number>(VALUE_START.years);
 
-  const rows = useMemo(() => {
-    const out: { year: number; value: number; lost: number }[] = [];
-    let value = price;
-    for (let y = 1; y <= years; y++) {
-      const rate = y === 1 ? firstYear : laterRate;
-      const next = value * (1 - rate / 100);
-      out.push({ year: y, value: next, lost: value - next });
-      value = next;
-    }
-    return out;
-  }, [price, firstYear, laterRate, years]);
+  const rows = useMemo(() => valueByYear(price, firstYear, laterRate, years), [price, firstYear, laterRate, years]);
 
   const endValue = rows.length ? rows[rows.length - 1].value : price;
   const totalLost = price - endValue;

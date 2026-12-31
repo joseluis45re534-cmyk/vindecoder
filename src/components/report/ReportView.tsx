@@ -811,7 +811,7 @@ function Page({
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-slate-400 mt-5 pt-4 border-t border-slate-100">
+                <p className="text-xs text-slate-500 mt-5 pt-4 border-t border-slate-100">
                   This is a sample report for illustration only — it does not describe a real vehicle. Run your own VIN to
                   get a report for an actual car.
                 </p>

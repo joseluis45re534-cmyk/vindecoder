@@ -28,7 +28,7 @@ export default function TrustStrip() {
       <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl shadow-slate-900/5 border border-slate-100 overflow-hidden">
         {/* Record sources */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-4 border-b border-slate-100 bg-slate-50/60">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Records from</span>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Records from</span>
           {SOURCES.map(({ label, href }) =>
             href ? (
               <a

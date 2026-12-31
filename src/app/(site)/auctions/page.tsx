@@ -62,7 +62,7 @@ export default function AuctionsHub() {
               className="bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 px-5 py-4 transition-all"
             >
               <span className="font-semibold text-slate-800">{d.name}</span>
-              <span className="block text-xs text-slate-400 mt-0.5">{d.short}</span>
+              <span className="block text-xs text-slate-500 mt-0.5">{d.short}</span>
             </Link>
           ))}
         </div>
@@ -76,7 +76,7 @@ export default function AuctionsHub() {
               className="bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 px-5 py-4 transition-all"
             >
               <span className="font-semibold text-slate-800">{v.name}</span>
-              <span className="block text-xs text-slate-400 mt-0.5">{v.short}</span>
+              <span className="block text-xs text-slate-500 mt-0.5">{v.short}</span>
             </Link>
           ))}
         </div>

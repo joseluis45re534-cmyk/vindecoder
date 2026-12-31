@@ -3,13 +3,19 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Database, Search } from 'lucide-react';
 import { getBrand, BRANDS, an } from '@/lib/brands';
-import { getStickerMake } from '@/lib/window-stickers';
-import { SITE_URL, CONTENT_REVISED, formatRevised } from '@/lib/site';
-import { BRAND_WMIS, BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmis';
+import { getStickerMake, getStickerModel } from '@/lib/window-stickers';
+import { SITE_URL, formatRevised, pageRevised } from '@/lib/site';
+import { BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmis';
+import { vinStarts } from '@/lib/vin-starts';
 import { BRAND_RECALLS, BRAND_RECALLS_RETRIEVED, BRAND_RECALLS_YEARS } from '@/lib/brand-recalls';
+import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
+import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
+import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
+import { listText, plural, shortDate } from '@/lib/wording';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import QuickAnswer from '@/components/QuickAnswer';
 import SearchForm from '@/components/SearchForm';
 
 export const runtime = 'edge';
@@ -83,34 +89,7 @@ export default async function BrandPage({
     return BRANDS[(bi + d + BRANDS.length) % BRANDS.length];
   }).filter((b, i, arr) => b.slug !== brand.slug && arr.findIndex((x) => x.slug === b.slug) === i);
 
-  // Verified NHTSA vPIC manufacturer codes (scripts/fetch-brand-wmis.mjs).
-  // The brand's own codes first — codes vPIC lists under the brand but another
-  // company registered (e.g. FCA codes under Volkswagen) go last — then North
-  // American regions (what U.S. buyers mostly see), then by code.
-  const NA = ['United States', 'Canada', 'Mexico'];
-  const rank = (r: string) => (NA.includes(r) ? NA.indexOf(r) : NA.length);
-  const wmis = [...(BRAND_WMIS[brand.slug] ?? [])].sort(
-    (a, b) => Number(b.own) - Number(a.own) || rank(a.region) - rank(b.region) || a.region.localeCompare(b.region) || a.wmi.localeCompare(b.wmi),
-  );
-  // What the brand's VINs start with: the two-character starts most common among
-  // the brand's OWN codes in vPIC (Ford: 1F, 2F, 3F; Toyota: JT, 5T, 4T) — a
-  // statement about vPIC's list, not about how many cars carry each code. When
-  // no start repeats, name up to three own codes instead (Tesla: 5YJ, 7G2, 7SA).
-  const own = wmis.filter((w) => w.own);
-  const startCounts = new Map<string, { n: number; best: number }>();
-  for (const w of own) {
-    const s = startCounts.get(w.wmi.slice(0, 2)) ?? { n: 0, best: NA.length };
-    startCounts.set(w.wmi.slice(0, 2), { n: s.n + 1, best: Math.min(s.best, rank(w.region)) });
-  }
-  const repeated = [...startCounts.entries()]
-    .filter(([, s]) => s.n >= 2)
-    .sort((a, b) => b[1].n - a[1].n || a[1].best - b[1].best || a[0].localeCompare(b[0]));
-  // Top three, but never split a tie: starts exactly as common as the third
-  // are named too (up to five); past that, only the strictly more common ones.
-  const cut = repeated[2]?.[1].n ?? 0;
-  const withTies = repeated.filter(([, s]) => s.n >= cut);
-  const commonStarts = (withTies.length <= 5 ? withTies : repeated.filter(([, s]) => s.n > cut)).map(([p]) => p);
-  const allOneStart = commonStarts.length === 1 && startCounts.get(commonStarts[0])?.n === own.length;
+  const { wmis, own, commonStarts, allOneStart } = vinStarts(brand.slug);
   const exampleCodes = own.slice(0, 3).map((w) => w.wmi); // own codes, North American first
   const oneCode = wmis.length === 1;
   const TYPES = [['Passenger Car', 'car'], ['SUV / MPV', 'SUV'], ['Truck', 'truck']] as const;
@@ -140,22 +119,50 @@ export default async function BrandPage({
           ? { lead: `${brand.name}'s own codes in NHTSA's vPIC database include `, list: listJoin(exampleCodes) }
           : null;
   const startsLine = starts ? starts.lead + starts.list : null;
-  // Verified NHTSA recall campaigns for popular models (scripts/fetch-brand-recalls.mjs).
-  const recalls = [...(BRAND_RECALLS[brand.slug] ?? [])].sort((a, b) => b.campaigns - a.campaigns);
-  const { first: recallFrom, last: recallTo } = BRAND_RECALLS_YEARS;
-  const byOthersText = (n: number, of: number) =>
-    n === of ? (n === 1 ? 'filed by another company' : 'all filed by other companies') : n === 1 ? '1 by another company' : `${n} by other companies`;
+  // NHTSA recalls per model, most first. Brands with model pages show those pages' figures, which cover every version of a
+  // model (scripts/build-recall-ranking.mjs). MINI, Genesis and Fiat have no model pages: their figures cover each model's
+  // exact name (scripts/fetch-brand-recalls.mjs).
+  const tracked = RECALLS_BY_BRAND[brand.slug];
+  const recalls = tracked
+    ? tracked.map((r) => ({ ...r, name: getStickerModel(brand.slug, r.model)?.model.name ?? r.model, href: `/vin-check/${brand.slug}/${r.model}` }))
+    : [...(BRAND_RECALLS[brand.slug] ?? [])]
+        .sort((a, b) => b.campaigns - a.campaigns)
+        .map((r) => ({ name: r.model, href: '', recalls: r.campaigns, byOthers: r.byOthers, part: r.topComponent, latest: r.latest }));
+  const recallYears = tracked ? RECALL_YEARS : `${BRAND_RECALLS_YEARS.first}–${BRAND_RECALLS_YEARS.last}`;
+  const recallsAsOf = formatRevised(tracked ? MODEL_NHTSA_RETRIEVED : BRAND_RECALLS_RETRIEVED);
   const anyByOthers = recalls.some((r) => r.byOthers > 0);
-  const top = recalls[0];
+  // The model with the most recalls (or up to three that share the place). Only where we count every version of at least
+  // three models: elsewhere a model we left out could have more.
+  const most = recalls.filter((r) => r.recalls === recalls[0].recalls);
+  const lead = tracked && recalls.length >= 3 && most.length <= 3 && most[0].recalls >= 2 ? most : [];
+  const next = lead.length ? recalls.slice(lead.length, lead.length + 2).filter((r) => r.recalls > 0) : [];
+  const modelsTracked = `the ${recalls.length} ${brand.name} models we track`;
+  const readRecalls =
+    `That counts recalls, not cars, and a model sold for only part of that period has fewer model years. To see which recalls are still open on one car, enter its VIN at nhtsa.gov/recalls.`;
+  const recallQuestion = lead.length
+    ? {
+        q: `Which ${brand.name} has the most recalls?`,
+        a: `Of ${modelsTracked}, the ${listText(lead.map((r) => r.name))} ${lead.length === 1 ? 'has' : 'have'} the most: NHTSA lists ${plural(lead[0].recalls, 'recall')} ${lead.length === 1 ? 'for its' : 'each for their'} ${recallYears} model years, as of ${recallsAsOf}.${next.length ? ` The ${listText(next.map((r) => `${r.name} (${r.recalls})`))} ${next.length === 1 ? 'comes' : 'come'} next.` : ''} ${readRecalls}`,
+      }
+    : recalls[0]?.recalls
+      ? {
+          q: `How many recalls does the ${recallYears} ${brand.name} ${recalls[0].name} have?`,
+          a: `NHTSA lists ${plural(recalls[0].recalls, 'recall')} ${tracked ? '' : `under the name "${recalls[0].name}" `}for ${recallYears} model years, as of ${recallsAsOf}. ${readRecalls}`,
+        }
+      : null;
+  const answer = [
+    `To check ${an(brand.name)} ${brand.name} VIN, enter its 17 characters on CarVinLookup. The free preview confirms the year, make, and model; the paid report adds title brands, liens, odometer readings, and a theft check.`,
+    startsLine && `${startsLine}.`,
+    lead.length > 0 &&
+      `Of ${modelsTracked}, the ${listText(lead.map((r) => r.name))} ${lead.length === 1 ? 'has' : 'have'} the most recalls: ${lead[0].recalls}${lead.length === 1 ? '' : ' each'} for ${recallYears} model years.`,
+  ].filter(Boolean).join(' ');
 
   const faq = [
     { q: `Is the ${brand.name} VIN check free?`, a: `You get a free preview of the vehicle's identity. The full ${brand.name} history report — title brands, a theft check, liens, and odometer readings — is a paid unlock.` },
     ...(startsLine
       ? [{ q: `What do ${brand.name} VINs start with?`, a: `${brand.name} VINs begin with a three-character World Manufacturer Identifier (WMI). ${startsLine}; the table on this page shows the ${listJoin(typeWords)} ${oneCode ? 'code' : 'codes'} we found there, not every code the brand has used, so decode the full VIN to confirm the make.` }]
       : []),
-    ...(top
-      ? [{ q: `How many recall campaigns cover the ${recallFrom}–${recallTo} ${brand.name} ${top.model}?`, a: `NHTSA's recall database lists ${top.campaigns} recall campaign${top.campaigns === 1 ? '' : 's'} filed under the model name "${top.model}" for ${recallFrom}–${recallTo} model years${top.byOthers ? ` (${byOthersText(top.byOthers, top.campaigns)}, such as a conversion or equipment maker)` : ''}${top.topComponent ? `; the most common component category is "${top.topComponent}"` : ''}. That counts campaigns, not affected cars; a model sold for only part of that period has fewer model years counted, and versions NHTSA files under another name (such as a hybrid or EV) aren't included. To see which recalls are still open on one car, enter its VIN at nhtsa.gov/recalls.` }]
-      : []),
+    ...(recallQuestion ? [recallQuestion] : []),
     { q: `Where is the VIN on ${an(brand.name)} ${brand.name}?`, a: `Look at the lower-left corner of the windshield (visible from outside), the label on the driver-side door jamb, and the title, registration, or insurance card. All of them should show the same 17 characters.` },
   ];
   const stickerModels = getStickerMake(slug)?.models ?? [];
@@ -171,7 +178,7 @@ export default async function BrandPage({
         description: `${brand.name} VIN check and decoder: a free vehicle preview, then a paid full report with title brands, liens, odometer readings, and a theft check.`,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@type': 'Brand', name: brand.name },
-        dateModified: CONTENT_REVISED,
+        dateModified: pageRevised('/vin-check/[brand]'),
       },
       {
         '@type': 'BreadcrumbList',
@@ -231,7 +238,12 @@ export default async function BrandPage({
         </div>
       </section>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
+      {/* Outside the article: its text styles would turn the box's label into a big heading. */}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        <QuickAnswer updated={pageRevised('/vin-check/[brand]')}>{answer}</QuickAnswer>
+      </div>
+
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 prose-content">
         <h2>About {brand.name} VINs</h2>
         <p>
           {brand.name} was founded in {brand.founded} ({brand.country}). Since the 1981 model year, every new car and truck
@@ -275,42 +287,60 @@ export default async function BrandPage({
 
         {recalls.length > 0 && (
           <>
-            <h2>NHTSA safety recalls for popular {brand.name} models</h2>
+            <h2 id="recalls">{brand.name} recalls by model ({recallYears})</h2>
             <p>
-              The table counts the recall campaigns NHTSA lists for each model&apos;s {recallFrom}–{recallTo} model years —
-              campaigns, not how many cars were affected or fixed. To see which are still open on one car, enter its VIN free at{' '}
-              <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a>; our full
-              report lists campaigns for the make, model, and year (see our <Link href="/recalls">recall check</Link>).
+              The table counts the recalls NHTSA lists for each model&apos;s {recallYears} model years
+              {tracked && ', in every version we found (hybrids, for example)'}. It doesn&apos;t say how many cars had a problem, or
+              whether one car was repaired. To see which recalls are still open on one car, enter its VIN free at{' '}
+              <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a>; our full
+              report lists the recalls for the make, model, and year (see our <Link href="/recalls">recall check</Link>).
             </p>
             <div className="not-prose overflow-x-auto my-6">
               <table className="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
                 <thead className="bg-slate-50 text-slate-500 text-left">
                   <tr>
                     <th scope="col" className="px-4 py-2.5 font-semibold">Model</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Recall campaigns ({recallFrom}–{recallTo})</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Most-recalled component</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Latest campaign</th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">Recalls</th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">Part named most</th>
+                    <th scope="col" className="hidden sm:table-cell px-4 py-2.5 font-semibold">Newest recall</th>
                   </tr>
                 </thead>
                 <tbody>
                   {recalls.map((r) => (
-                    <tr key={r.model} className="border-t border-slate-100">
-                      <td className="px-4 py-2 font-semibold text-slate-900">{brand.name} {r.model}</td>
-                      <td className="px-4 py-2 text-slate-700">{r.campaigns}{r.byOthers ? ` (${byOthersText(r.byOthers, r.campaigns)})` : ''}</td>
-                      <td className="px-4 py-2 text-slate-700">{r.topComponent || '—'}</td>
-                      <td className="px-4 py-2 text-slate-500">{r.latest ? formatRevised(r.latest) : '—'}</td>
+                    <tr key={r.name} className="border-t border-slate-100">
+                      <td className="px-4 py-2 font-semibold text-slate-900">
+                        {r.href ? (
+                          <Link href={r.href} prefetch={false} className="text-blue-700 hover:underline">{brand.name} {r.name}</Link>
+                        ) : (
+                          `${brand.name} ${r.name}`
+                        )}
+                      </td>
+                      <td className="px-4 py-2 text-slate-700">
+                        {r.recalls}
+                        {r.byOthers > 0 && (
+                          <span className="block text-xs text-slate-500">{r.byOthers} by {r.byOthers === 1 ? 'another company' : 'other companies'}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-2 text-slate-700">{r.part || '—'}</td>
+                      <td className="hidden sm:table-cell px-4 py-2 text-slate-500 whitespace-nowrap">{r.latest ? shortDate(r.latest) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p className="text-sm text-slate-500">
-              Source: NHTSA recalls data, retrieved {formatRevised(BRAND_RECALLS_RETRIEVED)}. Counts cover campaigns NHTSA files
-              under each model&apos;s exact name. We leave a model out when we find a hybrid, EV, or trim version filed under
-              another name with extra campaigns, but a version we didn&apos;t find could still have more.
+              Source: NHTSA recalls data, retrieved {recallsAsOf}.{' '}
+              {tracked
+                ? "Each model's page lists its recalls by date, with the NHTSA names we counted."
+                : "Counts cover the recalls NHTSA files under each model's exact name. We leave a model out when we find a hybrid, EV, or trim version filed under another name with extra recalls, but a version we didn't find could still have more."}
               {anyByOthers &&
-                ` Campaigns marked as filed by another company come from a company other than ${brand.name}, such as a van converter or equipment maker.`}{' '}
-              A component is named only when it leads outright.
+                ` Recalls by another company were filed by one other than ${brand.name}, such as a van converter or equipment maker.`}{' '}
+              A part is named only when it leads outright.
+              {tracked && (
+                <>
+                  {' '}To compare with other brands, see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>.
+                </>
+              )}
             </p>
           </>
         )}

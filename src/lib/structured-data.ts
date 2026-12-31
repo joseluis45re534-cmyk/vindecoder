@@ -209,6 +209,22 @@ export function breadcrumbLd(items: { name: string; url: string }[]): Json {
   };
 }
 
+/** Breadcrumbs of a page right under the home page: "Home > name". */
+export const topLevelBreadcrumbLd = (name: string, path: string): Json =>
+  breadcrumbLd([{ name: 'Home', url: SITE_URL }, { name, url: `${SITE_URL}${path}` }]);
+
+/** An ordered list of pages, such as the models on /most-recalled-cars, highest first. */
+export function itemListLd(input: { name: string; items: { name: string; url: string }[] }): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: input.name,
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    numberOfItems: input.items.length,
+    itemListElement: input.items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: it.url })),
+  };
+}
+
 /** BlogPosting for one of our own blog posts. Author and publisher are the Organization (no invented people). */
 export function blogPostingLd(post: {
   slug: string;

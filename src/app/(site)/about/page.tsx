@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd } from '@/lib/structured-data';
-import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, SITE_ADDRESS, CONTENT_REVISED, formatRevised } from '@/lib/site';
+import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, SITE_ADDRESS, formatRevised, pageRevised } from '@/lib/site';
 import { PACK_NOTE, reportPriceLine } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 
@@ -15,6 +15,8 @@ export const metadata: Metadata = pageMetadata({
     'CarVinLookup runs instant U.S. vehicle history reports built on NMVTIS title data, helping buyers spot salvage, flood, theft, lien, and odometer problems.',
   path: '/about',
 });
+
+const REVISED = pageRevised('/about');
 
 // Facts only: everything on this page is verifiable on the site itself
 // (pricing.ts, /data-sources, /refund). Don't add team bios, customer counts,
@@ -32,7 +34,7 @@ export default function AboutPage() {
             '@id': `${SITE_URL}/about`,
             url: `${SITE_URL}/about`,
             name: `About ${SITE_NAME}`,
-            dateModified: CONTENT_REVISED,
+            dateModified: REVISED,
             isPartOf: { '@id': `${SITE_URL}/#website` },
             mainEntity: { '@id': `${SITE_URL}/#organization` },
           },
@@ -105,7 +107,7 @@ export default function AboutPage() {
           browse <Link href="/vin-check" className="text-blue-600 font-semibold">checks by brand</Link>, or{' '}
           <Link href="/compare" className="text-blue-600 font-semibold">compare report providers</Link>.
         </p>
-        <p className="text-xs text-slate-400">Last reviewed <time dateTime={CONTENT_REVISED}>{formatRevised()}</time></p>
+        <p className="text-xs text-slate-500">Last reviewed <time dateTime={REVISED}>{formatRevised(REVISED)}</time></p>
       </article>
     </main>
   );

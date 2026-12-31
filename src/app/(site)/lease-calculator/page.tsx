@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
+import CalculatorPage from '@/components/calculators/CalculatorPage';
 import LeaseCalculator from '@/components/calculators/LeaseCalculator';
-import { SITE_URL } from '@/lib/site';
-import JsonLd from '@/components/JsonLd';
-import SearchForm from '@/components/SearchForm';
-import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
+import NumberTable from '@/components/calculators/NumberTable';
+import { LEASE_START, leasePayment, moneyFactorApr, usd0, usd2, type Lease } from '@/lib/calculators';
+import { pageMetadata } from '@/lib/seo';
+import { SRC } from '@/lib/sources';
 
 export const runtime = 'edge';
 
@@ -16,79 +16,124 @@ export const metadata: Metadata = pageMetadata({
   path: '/lease-calculator',
 });
 
+// The example is what the calculator shows before you touch it.
+const e = LEASE_START;
+const r = leasePayment(e);
+const FACTORS = [0.0005, 0.001, 0.0015, 0.002, 0.0025, 0.003, 0.004];
+const CHANGES: [string, Partial<Lease>][] = [
+  [`Price ${usd0.format(1000)} lower`, { price: e.price - 1000 }],
+  [`Residual ${e.residualPct + 5}% instead of ${e.residualPct}%`, { residualPct: e.residualPct + 5 }],
+  [`Money factor 0.0025 instead of ${e.moneyFactor}`, { moneyFactor: 0.0025 }],
+  [`Nothing down instead of ${usd0.format(e.down)}`, { down: 0 }],
+];
+const aprText = (factor: number) => `${moneyFactorApr(factor).toFixed(1)}%`;
+const difference = (n: number) => `${n < 0 ? '−' : '+'}${usd0.format(Math.abs(n))}`;
+
+const answer =
+  `A lease payment covers the value the car loses while you drive it, plus a rent charge that works like interest, plus tax. For a ${usd0.format(e.msrp)} car at a negotiated ${usd0.format(e.price)}, ` +
+  `with ${usd0.format(e.down)} down, a ${e.residualPct}% residual, and a money factor of ${e.moneyFactor}, a ${e.months}-month lease costs ${usd2.format(r.base)} a month, ` +
+  `or ${usd2.format(r.monthly)} with ${e.taxPct}% sales tax.`;
+
 const faq = [
-  { q: 'How is a lease payment calculated?', a: 'A lease payment has two parts: the depreciation fee (the negotiated price minus the residual value, divided by the term) and the finance or rent charge (the price plus residual, times the money factor). Sales tax is then applied.' },
-  { q: 'What is a money factor?', a: 'The money factor is the lease equivalent of an interest rate. Multiply it by 2400 to approximate the APR — for example, a 0.0015 money factor is roughly 3.6% APR.' },
-  { q: 'What is residual value?', a: 'The residual is the vehicle projected worth at the end of the lease, set as a percentage of MSRP. A higher residual means less depreciation to pay for and a lower monthly payment.' },
+  { q: 'How is a lease payment calculated?', a: 'A lease payment has two parts: the depreciation fee (the negotiated price minus the down payment and the residual value, divided by the months) and the rent charge (the price after the down payment plus the residual value, times the money factor). Sales tax is then added.' },
+  { q: 'What is a money factor?', a: `The money factor sets the rent charge of a lease, much like an interest rate does for a loan. Multiply it by 2,400 to compare it with an APR: a money factor of ${e.moneyFactor} is roughly ${aprText(e.moneyFactor)} APR.` },
+  { q: 'What is residual value?', a: "The residual is what the leasing company expects the car to be worth at the end of the lease, set as a percentage of MSRP. A higher residual means less depreciation to pay for and a lower monthly payment." },
 ];
 
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
 export default function LeaseCalculatorPage() {
-  const schema = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'Car Lease Calculator',
-      url: `${SITE_URL}/lease-calculator`,
-      applicationCategory: 'FinanceApplication',
-      operatingSystem: 'Web',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      isPartOf: { '@id': `${SITE_URL}/#website` },
-    },
-    breadcrumbLd([
-      { name: 'Home', url: SITE_URL },
-      { name: 'Lease calculator', url: `${SITE_URL}/lease-calculator` },
-    ]),
-    faqPageLd(faq),
-  ];
-
   return (
-    <main className="min-h-screen bg-slate-50">
-      <JsonLd data={schema} />
+    <CalculatorPage
+      path="/lease-calculator"
+      h1="Car lease calculator"
+      intro="Estimate your monthly lease payment from MSRP, residual, and money factor."
+      calculator={<LeaseCalculator />}
+      answer={answer}
+      sources={[SRC.fedRentCharge, SRC.ftcFinance]}
+      faq={faq}
+      cta="Know the car before you lease"
+    >
+      <div className="prose-content">
+        <h2>How to calculate a lease payment, step by step</h2>
+        <p>These are the numbers from the example. Put yours in the calculator above.</p>
+        <ol>
+          <li>
+            <strong>Residual value:</strong> {e.residualPct}% of the {usd0.format(e.msrp)} sticker price (MSRP) = {usd0.format(r.residual)}.
+          </li>
+          <li>
+            <strong>Amount to finance:</strong> {usd0.format(e.price)} − {usd0.format(e.down)} down payment = {usd0.format(r.financed)}.
+          </li>
+          <li>
+            <strong>Depreciation:</strong> ({usd0.format(r.financed)} − {usd0.format(r.residual)}) ÷ {e.months} months ={' '}
+            {usd2.format(r.depreciation)} a month.
+          </li>
+          <li>
+            <strong>Rent charge:</strong> ({usd0.format(r.financed)} + {usd0.format(r.residual)}) × {e.moneyFactor} ={' '}
+            {usd2.format(r.rent)} a month.
+          </li>
+          <li>
+            <strong>Payment before tax:</strong> {usd2.format(r.depreciation)} + {usd2.format(r.rent)} = {usd2.format(r.base)}. With{' '}
+            {e.taxPct}% sales tax it is {usd2.format(r.monthly)}.
+          </li>
+        </ol>
+        <p>Fees for starting and ending the lease are not in the calculator. Ask for them in writing.</p>
 
-      <section className="bg-white border-b border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="text-sm font-semibold text-blue-600 uppercase tracking-widest mb-3">Calculator</p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">Car lease calculator</h1>
-          <p className="text-lg text-slate-500">Estimate your monthly lease payment from MSRP, residual, and money factor.</p>
-        </div>
-      </section>
+        <h2>What is a money factor in APR?</h2>
+        <p>
+          Multiply the money factor by 2,400 to get an approximate APR. The number comes from 2 × 12 × 100: the rent charge is figured on
+          the amount you finance plus the residual, which is about twice what you owe on average, a year has 12 months, and a rate is
+          given in percent. Moving the decimal point instead gives a wrong, much lower rate.
+        </p>
+      </div>
+      <NumberTable
+        caption="Money factors and the APR they roughly equal"
+        head={['Money factor', 'APR, about']}
+        rows={FACTORS.map((f) => [f.toFixed(4), aprText(f)])}
+      />
+      <div className="prose-content">
+        <p>
+          Ask the dealer for the money factor. The{' '}
+          <a href={SRC.fedRentCharge.href} {...ext}>Federal Reserve</a> points out that it typically isn&apos;t disclosed to you.
+        </p>
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <LeaseCalculator />
-      </section>
+        <h2>What changes a lease payment the most?</h2>
+        <p>Each row changes one number of the example, which costs {usd0.format(r.monthly)} a month with tax:</p>
+      </div>
+      <NumberTable
+        caption="How one change moves the monthly lease payment of the example"
+        head={['Change', 'Payment', 'Difference']}
+        rows={CHANGES.map(([name, change]) => {
+          const { monthly } = leasePayment({ ...e, ...change });
+          return [name, usd0.format(monthly), difference(monthly - r.monthly)];
+        })}
+      />
+      <div className="prose-content">
+        <p>So negotiate the price of the car, even if you lease it, and compare the residual and the money factor between offers.</p>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 prose-content">
+        <h2>What can a lease cost you at the end?</h2>
+        <p>
+          The <a href={SRC.ftcFinance.href} {...ext}>FTC</a> names three costs to know before you sign:
+        </p>
+        <ul>
+          <li>
+            <strong>Extra miles.</strong> Most standard leases allow 15,000 miles a year or less. A higher limit will probably raise the
+            payment, and driving more than agreed will probably cost a fee.
+          </li>
+          <li>
+            <strong>Wear and damage.</strong> You are responsible for excess wear and damage, and for missing equipment.
+          </li>
+          <li>
+            <strong>Leaving early.</strong> Ending the lease early can bring a substantial charge.
+          </li>
+        </ul>
+
         <h2>Leasing a used car? Check the VIN first</h2>
         <p>
-          Lease deals hinge on the residual value — and a title brand or past damage quietly lowers what a car is really
-          worth. Before you sign, run a <Link href="/#vin-search">VIN check</Link> to confirm the history. Compare financing
-          with our <Link href="/auto-loan-calculator">auto loan calculator</Link> and{' '}
-          <Link href="/depreciation-calculator">depreciation calculator</Link>.
+          Lease deals hinge on the residual value, and a title brand or past damage lowers what a car is really worth. Before you
+          sign, run a <Link href="/#vin-search">VIN check</Link> to confirm the history.
         </p>
-      </article>
-
-      <section className="bg-white border-t border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">Lease calculator — FAQ</h2>
-          <div className="space-y-3">
-            {faq.map(({ q, a }) => (
-              <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">
-                <summary className="flex items-center justify-between cursor-pointer list-none px-6 py-4 font-bold text-slate-900">
-                  {q}
-                  <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
-                </summary>
-                <p className="px-6 pb-5 text-slate-500 leading-relaxed">{a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-gradient-to-br from-blue-700 to-blue-900 py-14 px-4 text-center">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Know the car before you lease</h2>
-        <p className="text-blue-100 mb-6">Free preview · full history by VIN.</p>
-        <SearchForm />
-      </section>
-    </main>
+      </div>
+    </CalculatorPage>
   );
 }

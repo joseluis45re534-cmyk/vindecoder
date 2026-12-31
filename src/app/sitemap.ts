@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, CONTENT_REVISED as CONTENT_REVISED_ISO, DATA_SOURCES_REVIEWED, isIsoDate } from "@/lib/site";
+import { SITE_URL, CONTENT_REVISED, DATA_SOURCES_REVIEWED, isIsoDate, pageRevised } from "@/lib/site";
 import { AFFILIATE } from "@/lib/affiliate-terms";
 import { listPublishedPosts } from "@/lib/blog-posts";
 import { allGuides } from "@/lib/how-to";
@@ -7,61 +7,63 @@ import { MOST_STOLEN_REVIEWED } from "@/lib/problem-pages";
 import { COMPETITORS, comparisonSlug, PROVIDERS_CHECKED } from "@/lib/comparisons";
 import { allCheckPages } from "@/lib/checks";
 import { BRANDS } from "@/lib/brands";
+import { CALCULATORS } from "@/lib/calculators";
 import { indexedModelPages } from "@/lib/model-index";
 import { MODEL_NHTSA_RETRIEVED } from "@/lib/model-nhtsa-stats";
+import { RECALL_RANKING_BUILT } from "@/lib/recall-ranking";
+import { RECALL_RANKING_PATH } from "@/lib/recall-facts";
 import { SAMPLE_REPORTS } from "@/lib/sample-reports";
 
 export const runtime = "edge";
 
-// Stable content-revision date. Using `new Date()` here would stamp EVERY page's
-// <lastmod> as "today" on every sitemap fetch — telling Google all ~690 pages
-// change daily, which erodes trust in lastmod and wastes crawl budget on a young
-// domain. Bump this only when the programmatic content actually changes. Blog
-// posts keep their own real dates below. Single source: CONTENT_REVISED in
-// lib/site.ts (also drives the visible "Last reviewed" dates).
-const CONTENT_REVISED = new Date(`${CONTENT_REVISED_ISO}T00:00:00Z`);
+// Every <lastmod> is the day the page's content really changed. `new Date()`
+// here would tell Google on every fetch that all pages changed today, which
+// erodes its trust in lastmod and wastes crawl budget on a young domain; one
+// date for everything hid that the home page and prices had changed. Fixed
+// pages: pageRevised() in lib/site.ts. Data pages: the day their data was
+// fetched. Blog posts: their own dates.
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = CONTENT_REVISED;
-  const compared = new Date(`${PROVIDERS_CHECKED}T00:00:00Z`);
+  const compared = day(PROVIDERS_CHECKED);
+  const page = (path: string, iso = pageRevised(path)) => ({ url: `${SITE_URL}${path}`, lastModified: day(iso) });
 
   const core: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/vin-check`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/how-to`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/window-sticker`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/auctions`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/compare`, lastModified: compared, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/auto-loan-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/lease-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/depreciation-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/problems`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/most-stolen-cars`, lastModified: new Date(`${MOST_STOLEN_REVIEWED}T00:00:00Z`), changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/most-totaled-cars`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/most-flooded-cars`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/worst-cars-to-buy`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/glossary`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/data-sources`, lastModified: new Date(`${DATA_SOURCES_REVIEWED}T00:00:00Z`), changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${SITE_URL}/affiliates`, lastModified: new Date(`${AFFILIATE.terms}T00:00:00Z`), changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
-    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/refund`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/cookies`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { ...page("/"), changeFrequency: "weekly", priority: 1 },
+    { ...page("/vin-check"), changeFrequency: "weekly", priority: 0.9 },
+    { ...page("/pricing"), changeFrequency: "monthly", priority: 0.8 },
+    { ...page("/how-to"), changeFrequency: "weekly", priority: 0.7 },
+    { ...page("/window-sticker"), changeFrequency: "weekly", priority: 0.7 },
+    { ...page("/auctions"), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/compare", PROVIDERS_CHECKED), changeFrequency: "monthly", priority: 0.7 },
+    ...CALCULATORS.map((c) => ({ ...page(c.path), changeFrequency: "monthly" as const, priority: 0.6 })),
+    { ...page("/problems"), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/most-stolen-cars", MOST_STOLEN_REVIEWED), changeFrequency: "monthly", priority: 0.6 },
+    { ...page(RECALL_RANKING_PATH, RECALL_RANKING_BUILT), changeFrequency: "monthly", priority: 0.7 },
+    { ...page("/most-totaled-cars"), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/most-flooded-cars"), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/worst-cars-to-buy"), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/glossary"), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/data-sources", DATA_SOURCES_REVIEWED), changeFrequency: "monthly", priority: 0.6 },
+    { ...page("/about"), changeFrequency: "yearly", priority: 0.4 },
+    { ...page("/affiliates", AFFILIATE.terms), changeFrequency: "monthly", priority: 0.5 },
+    { ...page("/contact"), changeFrequency: "yearly", priority: 0.4 },
+    { ...page("/privacy"), changeFrequency: "yearly", priority: 0.2 },
+    { ...page("/terms"), changeFrequency: "yearly", priority: 0.2 },
+    { ...page("/refund"), changeFrequency: "yearly", priority: 0.2 },
+    { ...page("/cookies"), changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const brands: MetadataRoute.Sitemap = BRANDS.map((b) => ({
     url: `${SITE_URL}/vin-check/${b.slug}`,
-    lastModified: now,
+    lastModified: day(pageRevised("/vin-check/[brand]")),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
   // Model pages that carry NHTSA data (qualifies() in lib/model-index.ts;
   // the rest stay noindex). lastmod is the day the NHTSA data was retrieved.
-  const modelLastmod = new Date(`${MODEL_NHTSA_RETRIEVED}T00:00:00Z`);
+  const modelLastmod = day(MODEL_NHTSA_RETRIEVED);
   const modelPages: MetadataRoute.Sitemap = indexedModelPages().map((p) => ({
     url: `${SITE_URL}/vin-check/${p.brand}/${p.model}`,
     lastModified: modelLastmod,
@@ -79,18 +81,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
   // The /blog index only when it lists something (it is noindex while empty).
-  if (posts.length) posts.unshift({ url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  // Newest first, so the first post's date is the day the index last changed.
+  if (posts.length) posts.unshift({ url: `${SITE_URL}/blog`, lastModified: new Date(blogEntries[0].publishedAt), changeFrequency: "weekly", priority: 0.7 });
 
   const guides: MetadataRoute.Sitemap = allGuides().map((g) => ({
     url: `${SITE_URL}/how-to/${g.slug}`,
-    lastModified: isIsoDate(g.reviewed) ? new Date(`${g.reviewed}T00:00:00Z`) : now,
+    lastModified: day(isIsoDate(g.reviewed) ? g.reviewed : CONTENT_REVISED),
     changeFrequency: "monthly",
     priority: 0.6,
   }));
 
   const checks: MetadataRoute.Sitemap = allCheckPages().map((c) => ({
     url: `${SITE_URL}/${c.slug}`,
-    lastModified: isIsoDate(c.reviewed) ? new Date(`${c.reviewed}T00:00:00Z`) : now,
+    lastModified: day(isIsoDate(c.reviewed) ? c.reviewed : CONTENT_REVISED),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -126,7 +129,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // (see lib/sample-reports.ts + robots.ts for the matching allow carve-out).
   const sampleReports: MetadataRoute.Sitemap = SAMPLE_REPORTS.map((r) => ({
     url: `${SITE_URL}/report/${r.vin}`,
-    lastModified: now,
+    lastModified: day(pageRevised("/report/[sample]")),
     changeFrequency: "yearly",
     priority: 0.5,
   }));

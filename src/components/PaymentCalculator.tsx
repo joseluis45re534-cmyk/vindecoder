@@ -3,32 +3,20 @@
 
 import { useMemo, useState } from 'react';
 import { Calculator, BadgeDollarSign, Percent, CalendarClock } from 'lucide-react';
-
-const usd = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-});
-
-const usdCents = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 2,
-});
+import { LOAN_START, loanPayment, usd0 as usd, usd2 as usdCents } from '@/lib/calculators';
 
 export default function PaymentCalculator() {
-    const [price, setPrice] = useState(25000);
-    const [down, setDown] = useState(5000);
-    const [apr, setApr] = useState(7.5);
-    const [months, setMonths] = useState(60);
+    const [price, setPrice] = useState<number>(LOAN_START.price);
+    const [down, setDown] = useState<number>(LOAN_START.down);
+    const [apr, setApr] = useState<number>(LOAN_START.apr);
+    const [months, setMonths] = useState<number>(LOAN_START.months);
 
     const downClamped = Math.min(down, price);
     const principal = Math.max(price - downClamped, 0);
 
     const { monthly, totalInterest, totalCost } = useMemo(() => {
         if (principal <= 0) return { monthly: 0, totalInterest: 0, totalCost: downClamped };
-        const r = apr / 100 / 12;
-        const m = r === 0 ? principal / months : (principal * r) / (1 - Math.pow(1 + r, -months));
+        const m = loanPayment(principal, apr, months);
         const paid = m * months;
         return {
             monthly: m,

@@ -10,6 +10,7 @@ import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
+import { MoreLists } from '@/components/problems/MoreLists';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -124,7 +125,7 @@ export default function MostStolenCarsPage() {
             </a>{' '}
             has the current figures.
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Last reviewed <time dateTime={MOST_STOLEN_REVIEWED}>{formatRevised(MOST_STOLEN_REVIEWED)}</time> by the{' '}
             <Link href="/about" className="underline hover:text-slate-600">CarVinLookup team</Link>
           </p>
@@ -226,6 +227,7 @@ export default function MostStolenCarsPage() {
       </article>
 
       <RelatedPosts path="/most-stolen-cars" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
+      <MoreLists current="/most-stolen-cars" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
 
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">

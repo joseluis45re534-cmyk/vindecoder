@@ -1,0 +1,439 @@
+import type { ReactNode } from 'react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ShieldAlert } from 'lucide-react';
+import { pageMetadata } from '@/lib/seo';
+import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
+import { SRC } from '@/lib/sources';
+import { count, plural, shortDate, yearsText } from '@/lib/wording';
+import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
+import {
+  DO_NOT_DRIVE, MOST_RECALLED, MOST_RECALLED_YEARS, PARK_OUTSIDE, RECALL_COMPANIES, RECALL_COMPANIES_SINCE,
+  RECALL_COMPANIES_THROUGH, RECALL_PARTS, RECALL_RANKING_BUILT, RECALL_SUMMARY, type RecallModel, type WarnedCampaign,
+} from '@/lib/recall-ranking';
+import {
+  FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_BRANDS, RECALL_RANKING_PATH, RECALL_YEARS,
+  millions, recallModelName, recallModelPath,
+} from '@/lib/recall-facts';
+import JsonLd from '@/components/JsonLd';
+import SearchForm from '@/components/SearchForm';
+import QuickAnswer from '@/components/QuickAnswer';
+import VinBox from '@/components/VinBox';
+import { RelatedPosts } from '@/components/RelatedPosts';
+import { MoreLists } from '@/components/problems/MoreLists';
+import { breadcrumbLd, faqPageLd, itemListLd } from '@/lib/structured-data';
+
+export const runtime = 'edge';
+
+// A ranking by number of recalls, from NHTSA's records. All figures are generated
+// (scripts/fetch-model-nhtsa.mjs, then scripts/build-recall-ranking.mjs), and the
+// texts take them from there. The count is no rate and no verdict on a car: keep
+// words like "worst", "unsafe" or "unreliable" out of this page.
+
+const PATH = `${SITE_URL}${RECALL_RANKING_PATH}`;
+const top = MOST_RECALLED[0];
+const topName = recallModelName(top);
+const year1 = MOST_RECALLED_YEARS[0];
+
+export const metadata: Metadata = pageMetadata({
+  title: `Most Recalled Cars: ${RECALL_YEARS} Models Ranked`,
+  description: `The ${topName} leads with ${top.recalls} recalls. See the ${MOST_RECALLED.length} most recalled ${RECALL_YEARS} models, do-not-drive warnings and the count for each car company.`,
+  path: RECALL_RANKING_PATH,
+  type: 'article',
+});
+
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
+const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recallFree];
+
+const faq = [
+  { q: 'What car has the most recalls?', a: MOST_RECALLED_ANSWER },
+  { q: 'Which car company has the most recalls?', a: `${MOST_RECALLED_COMPANY_ANSWER} These are counts of recalls, not of cars.` },
+  {
+    q: 'Which cars have the fewest recalls?',
+    a: `${FEWEST_RECALLS_ANSWER} We only compare models NHTSA lists for all five model years. No recall doesn't mean no problems, and new recalls can be added at any time.`,
+  },
+  {
+    q: 'Should I avoid a car with many recalls?',
+    a: "Not because of the number alone. What counts is whether the recalls on the car in front of you were repaired. Enter its VIN at nhtsa.gov/recalls, which is free, and ask the seller for the repair paperwork.",
+  },
+  {
+    q: 'Are recall repairs free?',
+    a: 'Yes, for most cars. The maker must fix a safety recall free of charge unless the first buyer bought the car more than 15 years before the recall notice. It does not matter whether you are the first owner.',
+  },
+  {
+    q: 'Can someone sell a used car with an open recall?',
+    a: 'Generally, yes. Federal law stops dealers from delivering a new car with an open recall, and large rental companies from renting or selling one. No federal law generally stops a dealer or private seller from selling a used car with an open recall, though a state can have its own rules.',
+  },
+];
+
+const cell = 'px-3 py-2.5 align-top text-slate-700';
+const head = 'px-3 py-2.5 font-semibold';
+
+/** The site's plain table; the page's numbers must stay readable without a chart. */
+function Table({ caption, columns, children }: { caption: string; columns: ReactNode; children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto my-6">
+      <table className="w-full text-sm bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="bg-slate-100 text-slate-600 text-left">
+          <tr>{columns}</tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The figure with a bar under it, as long as its share of the highest one. */
+function Bar({ value, max }: { value: number; max: number }) {
+  return (
+    <>
+      <span className="font-semibold text-slate-900 tabular-nums">{count(value)}</span>
+      <span aria-hidden="true" className="mt-1 block h-1.5 min-w-1 rounded-r bg-blue-600" style={{ width: `${(100 * value) / max}%` }} />
+    </>
+  );
+}
+
+const ModelLink = ({ m }: { m: RecallModel }) => (
+  <Link href={recallModelPath(m)} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">
+    {recallModelName(m)}
+  </Link>
+);
+
+function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: string }) {
+  return (
+    <Table
+      caption={caption}
+      columns={
+        <>
+          <th scope="col" className={head}>Cars</th>
+          <th scope="col" className={head}>Part</th>
+          <th scope="col" className={head}>Reported</th>
+        </>
+      }
+    >
+      {list.map((c) => (
+        <tr key={c.id} className="border-t border-slate-100">
+          <td className={cell}>
+            <ul className="space-y-1">
+              {c.cars.map((m) => (
+                <li key={recallModelPath(m)}>
+                  <ModelLink m={m} /> <span className="whitespace-nowrap">{yearsText(m.years)}</span>
+                </li>
+              ))}
+            </ul>
+          </td>
+          <td className={cell}>{c.part}</td>
+          <td className={cell}>
+            <time dateTime={c.date} className="whitespace-nowrap">{shortDate(c.date)}</time>
+            <a
+              href={`https://www.nhtsa.gov/recalls?nhtsaId=${c.id}`}
+              {...ext}
+              className="block font-mono text-xs text-blue-700 underline underline-offset-2 hover:text-blue-900"
+            >
+              {c.id}
+            </a>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
+export default function MostRecalledCarsPage() {
+  const h1 = `Most recalled cars: ${RECALL_YEARS} models`;
+  const { smallest, middle, largest, names } = RECALL_SUMMARY.top;
+  const { software } = RECALL_SUMMARY;
+  const mostYears = MOST_RECALLED_YEARS[0].recalls;
+  const [firstYear, lastYear] = RECALL_YEARS.split('–');
+  const schema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: h1,
+      description: metadata.description,
+      dateModified: RECALL_RANKING_BUILT,
+      author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+      publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': PATH },
+      citation: SOURCES.map((s) => s.href),
+    },
+    breadcrumbLd([
+      { name: 'Home', url: SITE_URL },
+      { name: 'Problems', url: `${SITE_URL}/problems` },
+      { name: 'Most recalled cars', url: PATH },
+    ]),
+    itemListLd({ name: h1, items: MOST_RECALLED.map((m) => ({ name: recallModelName(m), url: `${SITE_URL}${recallModelPath(m)}` })) }),
+    faqPageLd(faq),
+  ];
+
+  return (
+    <main className="min-h-screen bg-slate-50">
+      <JsonLd data={schema} />
+
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 pt-12 sm:pt-16 pb-16 px-4 sm:px-6 lg:px-8">
+        <div aria-hidden="true" className="animate-float pointer-events-none absolute -top-40 left-1/2 w-[600px] h-[400px] rounded-full bg-blue-600/20 blur-3xl" />
+        <div className="relative max-w-3xl mx-auto text-center">
+          <nav aria-label="Breadcrumb" className="mb-6">
+            <ol className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-blue-200/70">
+              <li><Link href="/" className="hover:text-white">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href="/problems" className="hover:text-white">Problems</Link></li>
+              <li aria-hidden="true">/</li>
+              <li className="text-blue-100 font-medium">Most recalled cars</li>
+            </ol>
+          </nav>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">{h1}</h1>
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
+            Which models were recalled most often, which model years stand out, and how to check one car before you buy it.
+          </p>
+        </div>
+      </section>
+
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <QuickAnswer updated={RECALL_RANKING_BUILT} from="NHTSA's records">{MOST_RECALLED_ANSWER}</QuickAnswer>
+
+        <VinBox className="my-8" />
+
+        <div className="prose-content">
+          <h2>The {MOST_RECALLED.length} most recalled {RECALL_YEARS} models</h2>
+          <p>
+            Each number counts the recalls that cover at least one {RECALL_YEARS} model year of that model. Models with the same
+            number share a place. The peak year is the model year with the most recalls, with its own count in brackets. Each link
+            leads to the model&apos;s page, which lists every recall.
+          </p>
+        </div>
+        <Table
+          caption={`The ${MOST_RECALLED.length} models with the most NHTSA recalls for ${RECALL_YEARS} model years`}
+          columns={
+            <>
+              <th scope="col" className={`${head} pr-0`}><span aria-hidden="true">#</span><span className="sr-only">Place</span></th>
+              <th scope="col" className={head}>Model</th>
+              <th scope="col" className={head}>Recalls</th>
+              <th scope="col" className={head}>Peak year</th>
+              <th scope="col" className={`${head} hidden sm:table-cell`}>Part recalled most</th>
+            </>
+          }
+        >
+          {MOST_RECALLED.map((m) => (
+            <tr key={recallModelPath(m)} className="border-t border-slate-100">
+              <td className={`${cell} pr-0 text-slate-500 tabular-nums`}>{m.rank}</td>
+              <th scope="row" className={`${cell} text-left font-normal`}><ModelLink m={m} /></th>
+              <td className={`${cell} w-20 sm:w-32`}><Bar value={m.recalls} max={top.recalls} /></td>
+              <td className={cell}>
+                <span className="whitespace-nowrap">{yearsText(m.peak.years)}</span>
+                {m.peak.years.length > 1 ? ' ' : '\u00a0'}
+                <span className="whitespace-nowrap">({m.peak.recalls}{m.peak.years.length > 1 && ' each'})</span>
+              </td>
+              <td className={`${cell} hidden sm:table-cell`}>
+                {m.part ? `${m.part.name} (${m.part.recalls})` : <span className="text-slate-500">No part stands out</span>}
+              </td>
+            </tr>
+          ))}
+        </Table>
+
+        <div className="prose-content">
+          <h2>Which model years have the most recalls?</h2>
+          <p>
+            The {year1.year} {recallModelName(year1)} is covered by {year1.recalls} recalls, more than any other single model year
+            we track. These are the highest counts:
+          </p>
+        </div>
+        <Table
+          caption="The single model years with the most NHTSA recalls"
+          columns={
+            <>
+              <th scope="col" className={head}>Model year</th>
+              <th scope="col" className={head}>Recalls</th>
+            </>
+          }
+        >
+          {MOST_RECALLED_YEARS.map((m) => (
+            <tr key={`${recallModelPath(m)}-${m.year}`} className="border-t border-slate-100">
+              <th scope="row" className={`${cell} text-left font-normal`}>{m.year} <ModelLink m={m} /></th>
+              <td className={`${cell} w-32 sm:w-1/2`}><Bar value={m.recalls} max={mostYears} /></td>
+            </tr>
+          ))}
+        </Table>
+
+        <div className="prose-content">
+          <h2>What does a high number mean?</h2>
+          <p>It means that the maker had to announce many repairs. It doesn&apos;t tell you that a car is bad:</p>
+          <ul>
+            <li>
+              <strong>It counts recalls, not cars.</strong> The {topName}&apos;s recalls range from {plural(smallest, 'vehicle')} to{' '}
+              {millions(largest)}. Half of them cover fewer than {count(Math.ceil(middle / 1000) * 1000)}.
+            </li>
+            <li>
+              <strong>More versions, more recalls.</strong> NHTSA files the {topName} under {names} names, because body styles,
+              engines and special versions can have a name of their own. A recall of any of them counts here, even if it
+              can&apos;t concern the car you are looking at.
+            </li>
+            {software && (
+              <li>
+                <strong>Some repairs are software.</strong> NHTSA marks {software.updates} of the {recallModelName(software)}&apos;s{' '}
+                {software.recalls} recalls as fixed by an update sent to the car, without a visit to a dealer.
+              </li>
+            )}
+            <li>
+              <strong>Newer cars have had less time.</strong> A {firstYear} model has been on the road for years longer than a{' '}
+              {lastYear} one, so more recalls have had time to come up.
+            </li>
+          </ul>
+
+          <h2>Cars NHTSA says not to drive until they are repaired</h2>
+          <p>
+            {DO_NOT_DRIVE.length} of the recalls in our data come with a special warning: park the car and don&apos;t drive it until
+            it is repaired. If you are looking at one of these, check the VIN before you drive it home. A recall often covers only
+            some of the cars built in those years. Each number links to the recall on NHTSA&apos;s site.
+          </p>
+        </div>
+        <WarningTable list={DO_NOT_DRIVE} caption={`Recalls of ${RECALL_YEARS} models with a do-not-drive warning, newest first`} />
+        <details className="my-6 bg-white border border-slate-200 rounded-xl">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
+            Show {plural(PARK_OUTSIDE.length, 'recall')} with a &ldquo;park outside&rdquo; warning (fire risk)
+          </summary>
+          <div className="px-4">
+            <p className="text-sm text-slate-600">
+              NHTSA advises owners to park these cars outside and away from buildings until they are repaired, because they can
+              catch fire while parked.
+            </p>
+            <WarningTable list={PARK_OUTSIDE} caption={`Recalls of ${RECALL_YEARS} models with a park-outside warning, newest first`} />
+          </div>
+        </details>
+
+        <div className="prose-content">
+          <h2>Which car company has the most recalls?</h2>
+          <p>
+            {MOST_RECALLED_COMPANY_ANSWER} The order changes when you count vehicles instead: a company with few recalls can still
+            have called back millions of cars.
+          </p>
+        </div>
+        <Table
+          caption={`Vehicle recalls filed with NHTSA from January ${RECALL_COMPANIES_SINCE} through ${formatRevised(RECALL_COMPANIES_THROUGH)}, by company`}
+          columns={
+            <>
+              <th scope="col" className={head}>Company</th>
+              <th scope="col" className={head}>Recalls</th>
+              <th scope="col" className={head}>Vehicles covered</th>
+              <th scope="col" className={`${head} hidden sm:table-cell`}>Most in one year</th>
+            </>
+          }
+        >
+          {RECALL_COMPANIES.map((c) => (
+            <tr key={c.name} className="border-t border-slate-100">
+              <th scope="row" className={`${cell} text-left font-normal`}>
+                <span className="font-semibold text-slate-900">{c.name}</span>
+                {c.brands !== c.name && <span className="block text-xs text-slate-500">{c.brands}</span>}
+              </th>
+              <td className={`${cell} w-20 sm:w-32`}><Bar value={c.recalls} max={RECALL_COMPANIES[0].recalls} /></td>
+              <td className={cell}>{millions(c.vehicles)}</td>
+              <td className={`${cell} hidden sm:table-cell`}>{c.peak.recalls} in {c.peak.year}</td>
+            </tr>
+          ))}
+        </Table>
+        <p className="text-sm text-slate-500 mb-8">
+          Counted from NHTSA&apos;s <a href={SRC.nhtsaRecallList.href} {...ext} className="underline">list of all recalls</a>, by the
+          day the company reported them, for every model and model year. A vehicle counts once for each recall it is part of, and
+          the company estimates how many are affected.
+        </p>
+
+        <div className="prose-content">
+          <h2>Which parts are recalled most?</h2>
+          <p>
+            {count(RECALL_SUMMARY.campaigns)} different recalls cover the models we track. These parts are named most often:
+          </p>
+        </div>
+        <Table
+          caption={`Parts named most often in recalls of ${RECALL_YEARS} models`}
+          columns={
+            <>
+              <th scope="col" className={head}>Part</th>
+              <th scope="col" className={head}>Recalls</th>
+            </>
+          }
+        >
+          {RECALL_PARTS.map((p) => (
+            <tr key={p.name} className="border-t border-slate-100">
+              <th scope="row" className={`${cell} text-left font-normal`}>{p.name}</th>
+              <td className={`${cell} w-32 sm:w-1/2`}><Bar value={p.recalls} max={RECALL_PARTS[0].recalls} /></td>
+            </tr>
+          ))}
+        </Table>
+
+        <div className="prose-content">
+          <h2>Which cars have the fewest recalls?</h2>
+          <p>
+            {FEWEST_RECALLS_ANSWER} We only compare models that NHTSA lists for all five model years. A model without recalls can
+            still have problems, so have any used car inspected.
+          </p>
+
+          <h2>How to check one car for open recalls</h2>
+          <ol>
+            <li>
+              Enter the VIN at <a href={SRC.nhtsaRecalls.href} {...ext}>nhtsa.gov/recalls</a>. It&apos;s free and shows the recalls
+              that haven&apos;t been repaired on that car.
+            </li>
+            <li>
+              Know what the search leaves out: recalls that were repaired, most that are over 15 years old, and some small makers. A
+              very new recall may not be listed by VIN yet.
+            </li>
+            <li>
+              If a recall is open, ask the seller to have it repaired before you pay. A dealer of that brand does it{' '}
+              <a href={SRC.recallFree.href} {...ext}>free of charge</a> for most cars, whoever owns them.
+            </li>
+            <li>
+              Check the rest of the car&apos;s past. A recall search says nothing about a salvage title, theft or a rolled-back
+              odometer. Our <Link href="/recalls">recall check</Link> explains what our report shows for the make, model and year.
+            </li>
+          </ol>
+
+          <h2>How we counted</h2>
+          <p>
+            We read every recall that the makers of {RECALL_BRANDS} brands reported to NHTSA since January {Number(firstYear) - 1},
+            and looked up which models and years each one covers. Body styles, trims, hybrids and electric
+            versions count with their model. Models sold under a name of their own, such as the Mustang Mach-E or the Bronco Sport,
+            don&apos;t. We track {RECALL_SUMMARY.models} popular models, not every car on sale, so a model that is missing here can
+            have more recalls. Figures are from {formatRevised(MODEL_NHTSA_RETRIEVED)}, and NHTSA can add a recall at any time.
+          </p>
+
+          <h2>Sources</h2>
+          <ul>
+            {SOURCES.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} {...ext}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+
+      <RelatedPosts path={RECALL_RANKING_PATH} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
+      <MoreLists current={RECALL_RANKING_PATH} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
+
+      <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">Most recalled cars — FAQ</h2>
+          <div className="space-y-3">
+            {faq.map(({ q, a }) => (
+              <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">
+                <summary className="flex items-center justify-between cursor-pointer list-none px-6 py-4 font-bold text-slate-900">
+                  {q}
+                  <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
+                </summary>
+                <p className="px-6 pb-5 text-slate-600 leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-gradient-to-br from-blue-700 to-blue-900 py-14 px-4 text-center">
+        <ShieldAlert className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Check the VIN before you buy</h2>
+        <p className="text-blue-100 mb-6">Free preview · title, theft, lien &amp; odometer history.</p>
+        <SearchForm />
+      </section>
+    </main>
+  );
+}
