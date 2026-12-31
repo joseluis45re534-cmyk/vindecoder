@@ -3,11 +3,12 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Check, ShieldCheck, Search, ArrowRight } from 'lucide-react';
-import { getComparisonBySlug, COMPETITORS, comparisonSlug } from '@/lib/comparisons';
+import { getComparisonBySlug, COMPETITORS, comparisonSlug, onePrice, OUR_FACTS, pricesAsOf, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
-import { PACK_NOTE, reportPriceLine } from '@/lib/pricing';
+import { formatPrice, planFor, reportPriceLine, singlePrice } from '@/lib/pricing';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import { CheckedOn, FactTable, Questions } from '@/components/compare/parts';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -24,22 +25,11 @@ export async function generateMetadata({
   return pageMetadata({
     title: `CarVinLookup vs. ${c.name}: Which Vehicle History Report?`,
     absoluteTitle: true, // already names the brand
-    description: `CarVinLookup vs. ${c.name} compared head-to-head — data sources, free preview, pricing model, and coverage — to pick the right VIN report.`,
+    description: `CarVinLookup vs. ${c.name}: one report costs ${singlePrice()} or ${onePrice(c.facts)}. See who has federal title data, what is free, and whether unused reports expire.`,
     path: `/compare/${comparisonSlug(c.slug)}`,
     ogAlt: `CarVinLookup vs ${c.name}`,
   });
 }
-
-const ROWS = [
-  { feature: 'Free identity preview before paying', us: 'Yes — always', them: 'Varies by provider' },
-  { feature: 'Title brands (salvage, rebuilt, flood)', us: 'Yes — NMVTIS, all 50 states', them: 'Typically yes' },
-  { feature: 'Theft check', us: 'Yes', them: 'Varies' },
-  { feature: 'Lien records', us: 'Yes', them: 'Varies' },
-  { feature: 'Odometer history', us: 'Yes', them: 'Typically yes' },
-  { feature: 'Search by license plate', us: 'Launching soon', them: 'Varies' },
-  { feature: 'Pricing model', us: 'One-time packs, or a monthly plan if you want one', them: 'Varies by provider' },
-  { feature: 'Unused reports expire', us: 'No', them: 'Varies' },
-];
 
 export default async function ComparePage({
   params,
@@ -53,13 +43,43 @@ export default async function ComparePage({
   const url = `${SITE_URL}/compare/${comparisonSlug(c.slug)}`;
   const others = COMPETITORS.filter((x) => x.slug !== c.slug).slice(0, 6);
 
+  const rows = [
+    { feature: 'One report', us: OUR_FACTS.one, them: onePrice(c.facts) },
+    { feature: 'More reports', us: OUR_FACTS.more, them: c.facts.more },
+    { feature: 'Federal title data (NMVTIS)', us: OUR_FACTS.nmvtis, them: c.facts.nmvtis },
+    { feature: 'Unused reports', us: OUR_FACTS.unused, them: c.facts.unused },
+    { feature: 'Free before you pay', us: OUR_FACTS.free, them: c.facts.free },
+    { feature: 'Accidents and service visits', us: OUR_FACTS.accidents, them: c.accidents },
+    { feature: 'Search by license plate', us: OUR_FACTS.plate, them: c.plate },
+  ];
+
+  const lessForOne = (c.facts.oneCents ?? Infinity) < planFor(1, false).cents ? c.name : 'CarVinLookup';
   const faq = [
-    { q: `Is CarVinLookup better than ${c.name}?`, a: `For a typical U.S. used-car purchase, CarVinLookup gives you the core records that matter — title brands, theft, liens, and odometer — built on NMVTIS title data, with a free preview first. A full report costs ${reportPriceLine()}. ${c.name} ${c.bestFor.charAt(0).toLowerCase() + c.bestFor.slice(1)}` },
-    { q: `Do CarVinLookup and ${c.name} use the same data?`, a: `Most U.S. history reports draw on NMVTIS title data plus other record sources. CarVinLookup combines NMVTIS title and brand data (via an approved NMVTIS data provider) with insurance, salvage, lien, odometer, and recall records, and always shows a free vehicle preview before you pay. ${c.name} describes its own sources on its site.` },
-    { q: `Which is cheaper?`, a: `A CarVinLookup report costs ${reportPriceLine()}. ${PACK_NOTE} The vehicle preview is free. Competitor pricing changes — check ${c.name}'s site for current rates.` },
+    {
+      q: `Which costs less, CarVinLookup or ${c.name}?`,
+      a: `${lessForOne}, for one report: it costs ${singlePrice()} at CarVinLookup and ${onePrice(c.facts)} at ${c.name}. ${c.packs} At CarVinLookup, three cost ${formatPrice(planFor(3, false).cents)} and five cost ${formatPrice(planFor(5, false).cents)}. ${pricesAsOf(c.facts)}`,
+    },
+    {
+      q: `Can I get NMVTIS title data from ${c.name}?`,
+      a: `${c.nmvtisText} CarVinLookup isn't a listed provider itself: it gets its NMVTIS title data from one that is.`,
+    },
+    {
+      q: `What does ${c.name} show that CarVinLookup doesn't?`,
+      a: `${c.extra} CarVinLookup has no accident reports and no service visits: the damage in our report comes from insurers, salvage yards and salvage auctions.`,
+    },
   ];
 
   const schema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      name: `CarVinLookup vs. ${c.name}`,
+      url,
+      dateModified: PROVIDERS_CHECKED,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      about: { '@id': `${SITE_URL}/#service` },
+    },
     breadcrumbLd([
       { name: 'Home', url: SITE_URL },
       { name: 'Compare', url: `${SITE_URL}/compare` },
@@ -89,7 +109,7 @@ export default async function ComparePage({
             CarVinLookup <span className="text-slate-400 font-bold">vs.</span> {c.name}
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
-            A head-to-head look at data sources, free preview, pricing model, and coverage — so you pick the right vehicle history report.
+            What one report costs, who has federal title data, and what each site shows you for free.
           </p>
         </div>
       </section>
@@ -99,36 +119,20 @@ export default async function ComparePage({
         <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-wide text-blue-600 mb-2">The short answer</p>
           <p className="text-slate-700 leading-relaxed">
-            {c.known} <strong className="text-slate-900">CarVinLookup</strong> is built for U.S. used-car buyers who want the records that decide a purchase — title brands, theft, liens, and odometer — built on <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a> title data, with a free preview before paying. A full report costs {reportPriceLine()}.
+            {c.verdict}
           </p>
         </div>
       </section>
 
       {/* Table */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <h2 className="text-2xl font-extrabold text-slate-900 mb-6 text-center">Feature-by-feature</h2>
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="text-left font-semibold text-slate-700 px-4 py-3">Feature</th>
-                <th className="text-left font-semibold text-blue-700 px-4 py-3">CarVinLookup</th>
-                <th className="text-left font-semibold text-slate-600 px-4 py-3">{c.name}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((row) => (
-                <tr key={row.feature} className="border-b border-slate-100 last:border-0 align-top">
-                  <td className="px-4 py-3 text-slate-700 font-medium">{row.feature}</td>
-                  <td className="px-4 py-3 text-slate-700">{row.us}</td>
-                  <td className="px-4 py-3 text-slate-500">{row.them}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-slate-400 mt-3 text-center">
-          Provider plans and features change. Confirm current {c.name} details on their official site.
+        <h2 className="text-2xl font-extrabold text-slate-900 mb-6 text-center">CarVinLookup and {c.name} side by side</h2>
+        <FactTable name={c.name} rows={rows} />
+        <CheckedOn name={c.name} facts={c.facts} />
+        <p className="text-sm text-slate-600 mt-4 leading-relaxed">
+          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">NMVTIS</a>{' '}
+          is the U.S. Justice Department&apos;s database of car titles, total losses and salvage records. Our{' '}
+          <Link href="/data-sources" className="text-blue-600 font-semibold hover:underline">data sources</Link> page lists everything else in a CarVinLookup report.
         </p>
       </section>
 
@@ -136,36 +140,26 @@ export default async function ComparePage({
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl border-2 border-blue-200 bg-blue-50/40 p-6">
-            <h3 className="font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <h2 className="font-extrabold text-slate-900 mb-3 flex items-center gap-2">
               <Check className="w-5 h-5 text-blue-600" aria-hidden="true" /> Choose CarVinLookup if…
-            </h3>
-            <ul className="space-y-2 text-sm text-slate-600">
-              <li>You want to confirm the car with a free preview before paying.</li>
-              <li>You want NMVTIS title data plus theft, lien, and odometer records in one clear report.</li>
-              <li>You are buying a U.S. car and want to pay once, without a subscription, and keep the reports you don&apos;t use.</li>
+            </h2>
+            <ul className="space-y-2 text-sm text-slate-600 list-disc pl-4">
+              {c.chooseUs.map((t) => <li key={t}>{t}</li>)}
             </ul>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-            <h3 className="font-extrabold text-slate-900 mb-3">Consider {c.name} if…</h3>
-            <p className="text-sm text-slate-600">{c.bestFor}</p>
+            <h2 className="font-extrabold text-slate-900 mb-3">Choose {c.name} if…</h2>
+            <ul className="space-y-2 text-sm text-slate-600 list-disc pl-4">
+              {c.chooseThem.map((t) => <li key={t}>{t}</li>)}
+            </ul>
           </div>
         </div>
       </section>
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <h2 className="text-2xl font-extrabold text-slate-900 mb-6">FAQ</h2>
-        <div className="space-y-3">
-          {faq.map(({ q, a }) => (
-            <details key={q} className="group bg-white rounded-2xl border border-slate-100 open:shadow-md transition-all">
-              <summary className="flex items-center justify-between cursor-pointer list-none px-6 py-4 font-bold text-slate-900">
-                {q}
-                <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
-              </summary>
-              <p className="px-6 pb-5 text-slate-500 leading-relaxed">{a}</p>
-            </details>
-          ))}
-        </div>
+        <h2 className="text-2xl font-extrabold text-slate-900 mb-6">Common questions</h2>
+        <Questions items={faq} />
         <div className="mt-8">
           <Link href={`/${c.slug}-alternative`} className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
             Read: the best {c.name} alternative <ArrowRight className="w-4 h-4" aria-hidden="true" />

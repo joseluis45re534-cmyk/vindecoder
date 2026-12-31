@@ -3,7 +3,7 @@ import { PACK_NOTE, PLANS, REFUND_DAYS, formatPrice, perReport, planName, report
 import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
-import { COMPETITORS } from '@/lib/comparisons';
+import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 
@@ -141,8 +141,10 @@ lookup is launching soon; the guide explains what a sticker shows and how to get
 
 ## Compare & alternatives
 
-How CarVinLookup compares with other vehicle history report providers:
-- Compare hub: ${SITE_URL}/compare
+${HUB_ANSWER} Prices checked ${PROVIDERS_CHECKED}, all sites in one table: ${SITE_URL}/compare
+
+${COMPETITORS.map((c) => `### CarVinLookup vs. ${c.name}\n${SITE_URL}/compare/${comparisonSlug(c.slug)}\n${c.verdict}`).join('\n\n')}
+
 ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alternative`).join('\n')}
 
 ## Coverage

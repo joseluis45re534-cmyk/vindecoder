@@ -4,7 +4,7 @@ import { AFFILIATE } from "@/lib/affiliate-terms";
 import { listPublishedPosts } from "@/lib/blog-posts";
 import { allGuides } from "@/lib/how-to";
 import { MOST_STOLEN_REVIEWED } from "@/lib/problem-pages";
-import { COMPETITORS, comparisonSlug } from "@/lib/comparisons";
+import { COMPETITORS, comparisonSlug, PROVIDERS_CHECKED } from "@/lib/comparisons";
 import { allCheckPages } from "@/lib/checks";
 import { BRANDS } from "@/lib/brands";
 import { indexedModelPages } from "@/lib/model-index";
@@ -23,6 +23,7 @@ const CONTENT_REVISED = new Date(`${CONTENT_REVISED_ISO}T00:00:00Z`);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = CONTENT_REVISED;
+  const compared = new Date(`${PROVIDERS_CHECKED}T00:00:00Z`);
 
   const core: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
@@ -31,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/how-to`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/window-sticker`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/auctions`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/compare`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/compare`, lastModified: compared, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/auto-loan-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/lease-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/depreciation-calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
@@ -109,13 +110,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const compare: MetadataRoute.Sitemap = COMPETITORS.flatMap((c) => [
     {
       url: `${SITE_URL}/${c.slug}-alternative`,
-      lastModified: now,
+      lastModified: compared,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     },
     {
       url: `${SITE_URL}/compare/${comparisonSlug(c.slug)}`,
-      lastModified: now,
+      lastModified: compared,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     },

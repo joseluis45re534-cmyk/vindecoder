@@ -135,7 +135,7 @@ export function SiteFooter() {
               <li><Link href="/window-sticker" className="hover:text-white transition-colors">Window sticker guide</Link></li>
               <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
               <li><Link href="/#examples" className="hover:text-white transition-colors">Sample reports</Link></li>
-              <li><Link href="/compare" className="hover:text-white transition-colors">Compare providers</Link></li>
+              <li><Link href="/compare" className="hover:text-white transition-colors">Compare VIN check sites</Link></li>
               <li><Link href="/auto-loan-calculator" className="hover:text-white transition-colors">Auto loan calculator</Link></li>
               <li><Link href="/lease-calculator" className="hover:text-white transition-colors">Lease calculator</Link></li>
               <li><Link href="/depreciation-calculator" className="hover:text-white transition-colors">Depreciation calculator</Link></li>

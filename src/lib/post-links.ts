@@ -64,6 +64,13 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'pre-purchase-inspection', 'questions-to-ask-when-buying-a-used-car', 'what-is-a-doc-fee', 'bill-of-sale-for-a-car',
   ],
 
+  // Comparisons
+  '/compare': [
+    'check-vin-for-free', 'vin-number-check-nicb', 'vehicle-history-report-scam',
+    'how-long-does-it-take-for-an-accident-to-show-on-a-vehicle-history', 'how-to-correct-a-vehicle-history-report',
+    'check-salvage-title-free',
+  ],
+
   // Problem pages, glossary, auctions
   '/most-totaled-cars': [
     'what-happens-when-your-car-is-totaled', 'is-a-car-totaled-if-airbags-deploy', 'who-gets-the-insurance-check-when-a-car-is-totaled',

@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Check, X, ShieldCheck, Search } from 'lucide-react';
-import { getCompetitor, comparisonSlug, OUR_ADVANTAGES, COMPETITORS } from '@/lib/comparisons';
+import { Check, ShieldCheck, Search } from 'lucide-react';
+import { getCompetitor, comparisonSlug, onePrice, OUR_ADVANTAGES, OUR_FACTS, pricesAsOf, COMPETITORS, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/site';
-import { PACK_NOTE, reportPriceLine, singlePrice } from '@/lib/pricing';
-import { SRC } from '@/lib/sources';
+import { reportPriceLine, singlePrice } from '@/lib/pricing';
 import JsonLd from '@/components/JsonLd';
+import { CheckedOn, FactTable, Questions } from '@/components/compare/parts';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
 
@@ -18,27 +18,10 @@ export function altMetadata(slug: string): Metadata {
   if (!c) return { title: 'Alternative not found' };
   return pageMetadata({
     title: `${c.name} Alternative for VIN History Reports`,
-    description: `${c.name} alternative: U.S. vehicle history reports built on NMVTIS title data. Free vehicle preview, then ${singlePrice()} for a full report, less in a pack.`,
+    description: `Looking for a ${c.name} alternative? One ${c.name} report costs ${onePrice(c.facts)}, ours ${singlePrice()}. Compare prices, NMVTIS title data and what is free.`,
     path: `/${c.slug}-alternative`,
     ogAlt: `${c.name} alternative`,
   });
-}
-
-const COMPARE_ROWS = [
-  { feature: 'Free preview before paying', us: true, them: 'varies' as const },
-  { feature: 'Title brands (NMVTIS)', us: true, them: true },
-  { feature: 'Theft check', us: true, them: 'varies' as const },
-  { feature: 'Lien check', us: true, them: 'varies' as const },
-  { feature: 'Odometer history', us: true, them: true },
-  { feature: 'Instant VIN decode', us: true, them: 'varies' as const },
-  { feature: 'Full price shown before checkout', us: true, them: 'varies' as const },
-  { feature: 'Unused reports never expire', us: true, them: 'varies' as const },
-];
-
-function Cell({ value }: { value: boolean | 'varies' }) {
-  if (value === true) return <Check className="w-5 h-5 text-emerald-600 mx-auto" aria-label="Yes" />;
-  if (value === 'varies') return <span className="text-slate-400 text-sm">Varies</span>;
-  return <X className="w-5 h-5 text-slate-300 mx-auto" aria-label="No" />;
 }
 
 export function AlternativePage({ slug }: { slug: string }) {
@@ -48,10 +31,26 @@ export function AlternativePage({ slug }: { slug: string }) {
   const others = COMPETITORS.filter((x) => x.slug !== c.slug).slice(0, 6);
   const url = `${SITE_URL}/${c.slug}-alternative`;
 
+  const rows = [
+    { feature: 'One report', us: OUR_FACTS.one, them: onePrice(c.facts) },
+    { feature: 'More reports', us: OUR_FACTS.more, them: c.facts.more },
+    { feature: 'Federal title data (NMVTIS)', us: OUR_FACTS.nmvtis, them: c.facts.nmvtis },
+    { feature: 'Unused reports', us: OUR_FACTS.unused, them: c.facts.unused },
+  ];
+
   const faq = [
-    { q: `Is CarVinLookup a good ${c.name} alternative?`, a: `Yes. CarVinLookup covers the core records that matter on a used car — title brands, theft, liens, and odometer history — built on NMVTIS title data, with a free vehicle preview before you pay. A full report costs ${reportPriceLine()}.` },
-    { q: `How much does CarVinLookup cost compared to ${c.name}?`, a: `A full report costs ${reportPriceLine()}. ${PACK_NOTE} You always see a free preview first, so you confirm the vehicle before spending anything. ${c.name}'s pricing changes, so check its site for current rates.` },
-    { q: `Can I check a car by license plate?`, a: `Not yet — license-plate search is launching soon. For now, enter the 17-character VIN; it's on the windshield, the driver-side door jamb, and the title or registration.` },
+    {
+      q: `How much is one ${c.name} report?`,
+      a: `One ${c.name} report costs ${onePrice(c.facts)}, before tax. ${c.packs} ${pricesAsOf(c.facts)} One CarVinLookup report costs ${singlePrice()}.`,
+    },
+    {
+      q: `Is CarVinLookup a good ${c.name} alternative?`,
+      a: `Yes, unless ${c.unless}. You get NMVTIS title brands, insurance and salvage records, salvage-auction damage, theft, liens, odometer readings and recall campaigns in one report, and you see the car's details before you pay.`,
+    },
+    {
+      q: 'Can I check a car by license plate?',
+      a: "Not yet at CarVinLookup: license-plate search is launching soon. For now, enter the 17-character VIN. It's on the windshield, the driver-side door jamb, and the title or registration.",
+    },
   ];
 
   const schema = [
@@ -61,7 +60,8 @@ export function AlternativePage({ slug }: { slug: string }) {
       '@id': url,
       name: `${c.name} Alternative for VIN History Reports`,
       url,
-      description: `Why CarVinLookup is a strong ${c.name} alternative for U.S. vehicle history reports.`,
+      description: `What ${c.name} and CarVinLookup charge, who has NMVTIS title data, and when each one fits.`,
+      dateModified: PROVIDERS_CHECKED,
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#service` },
     },
@@ -94,84 +94,61 @@ export function AlternativePage({ slug }: { slug: string }) {
             A <span className="bg-gradient-to-r from-blue-400 to-sky-300 bg-clip-text text-transparent">{c.name} alternative</span> for VIN history reports
           </h1>
           <p className="text-base sm:text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
-            {c.known} CarVinLookup gives you the records that actually decide a used-car purchase — with a free preview before you pay a cent.
+            {c.known} CarVinLookup shows you the car for free first, then the title, salvage, theft, lien and odometer records.
           </p>
           <SearchForm />
           <p className="mt-5 text-sm text-slate-400">Free preview · Full report {reportPriceLine('short')} · All 50 states</p>
         </div>
       </section>
 
-      {/* Comparison table */}
+      {/* Quick answer + prices */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <h2 className="text-2xl font-extrabold text-slate-900 mb-6 text-center">CarVinLookup vs. {c.name}</h2>
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="text-left font-semibold text-slate-700 px-4 py-3">Feature</th>
-                <th className="font-semibold text-blue-700 px-4 py-3">CarVinLookup</th>
-                <th className="font-semibold text-slate-600 px-4 py-3">{c.name}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE_ROWS.map((row) => (
-                <tr key={row.feature} className="border-b border-slate-100 last:border-0">
-                  <td className="px-4 py-3 text-slate-700">{row.feature}</td>
-                  <td className="px-4 py-3 text-center"><Cell value={row.us} /></td>
-                  <td className="px-4 py-3 text-center"><Cell value={row.them} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 sm:p-7 mb-12">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-blue-700 mb-2">Quick answer</h2>
+          <p className="text-slate-800 leading-relaxed">{c.answer}</p>
         </div>
-        <p className="text-xs text-slate-400 mt-3 text-center">
-          &ldquo;Varies&rdquo; reflects that provider plans and features change. Always confirm current details on {c.name}&rsquo;s official site.
-          NMVTIS is the U.S. Justice Department&rsquo;s{' '}
-          <a href={SRC.nmvtis.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">National Motor Vehicle Title Information System</a>.
+
+        <h2 className="text-2xl font-extrabold text-slate-900 mb-6 text-center">What {c.name} and CarVinLookup cost</h2>
+        <FactTable name={c.name} rows={rows} />
+        <CheckedOn name={c.name} facts={c.facts} />
+        <p className="mt-6 text-center">
+          <Link href={`/compare/${comparisonSlug(c.slug)}`} className="text-sm font-bold text-blue-600 hover:text-blue-700">
+            See the full comparison: CarVinLookup vs. {c.name}
+          </Link>
         </p>
       </section>
 
       {/* Our advantages */}
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-8 text-center">Why buyers choose CarVinLookup</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <h2 className="text-2xl font-extrabold text-slate-900 mb-8 text-center">What you get at CarVinLookup</h2>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
             {OUR_ADVANTAGES.map((a) => (
-              <div key={a.label} className="bg-slate-50 rounded-2xl border border-slate-100 p-6">
-                <span className="inline-flex w-10 h-10 rounded-xl items-center justify-center mb-4 text-emerald-600 bg-emerald-50">
-                  <Check className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-bold text-slate-900 mb-1">{a.label}</h3>
-                <p className="text-sm text-slate-500">{a.detail.replace('{price}', reportPriceLine())}</p>
-              </div>
+              <li key={a.label} className="flex gap-3">
+                <Check className="w-5 h-5 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <div>
+                  <h3 className="font-bold text-slate-900">{a.label}</h3>
+                  <p className="text-sm text-slate-600 mt-0.5">{a.detail.replace('{price}', reportPriceLine())}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Switch angle + honest balance */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        <h2>Switching from {c.name}</h2>
+        <h2>What changes when you switch from {c.name}</h2>
         <p>{c.switchAngle}</p>
-        <h2>Where {c.name} might still fit</h2>
-        <p>{c.bestFor} We think most U.S. used-car buyers are best served by seeing a free preview first and paying only when they are ready to open the full history.</p>
+        <h2>When {c.name} is the better choice</h2>
+        <p>{c.bestFor}</p>
       </section>
 
       {/* FAQ */}
       <section className="bg-white border-t border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">{c.name} alternative — FAQ</h2>
-          <div className="space-y-3">
-            {faq.map(({ q, a }) => (
-              <details key={q} className="group bg-slate-50 rounded-2xl border border-slate-100 open:bg-white open:shadow-md transition-all">
-                <summary className="flex items-center justify-between cursor-pointer list-none px-6 py-4 font-bold text-slate-900">
-                  {q}
-                  <span className="ml-4 text-blue-600 transition-transform group-open:rotate-45 text-xl leading-none" aria-hidden="true">+</span>
-                </summary>
-                <p className="px-6 pb-5 text-slate-500 leading-relaxed">{a}</p>
-              </details>
-            ))}
-          </div>
+          <h2 className="text-2xl font-extrabold text-slate-900 mb-8">Common questions</h2>
+          <Questions items={faq} />
         </div>
       </section>
 

@@ -17,6 +17,7 @@ export const SRC = {
   // 2026-12-02; ftc.gov, nhtsa.gov and consumerfinance.gov block bots, so those
   // were confirmed through the search index. The eCFR redirects bots too, so
   // regulations link to Cornell LII's copy.
+  nmvtisProviders: { label: 'NMVTIS — approved data providers (U.S. Department of Justice)', href: 'https://vehiclehistory.bja.ojp.gov/nmvtis_vehiclehistory' },
   nmvtisStates: { label: 'NMVTIS — state participation (U.S. Department of Justice)', href: 'https://vehiclehistory.bja.ojp.gov/nmvtis_states' },
   nicbTerms: { label: 'NICB VINCheck — terms of use (what it covers)', href: 'https://www.nicb.org/vincheck/terms-use-vincheck' },
   nicbBuying: { label: 'NICB — buying a used vehicle: cloning, flood and online scams', href: 'https://www.nicb.org/prevent-fraud-theft/buying-vehicle' },
