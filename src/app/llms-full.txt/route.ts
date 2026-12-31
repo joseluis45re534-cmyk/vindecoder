@@ -136,8 +136,10 @@ ${checks.map((c) => `### ${c.h1}\n${SITE_URL}/${c.slug}\n${c.answer}`).join('\n\
 
 ## Window sticker lookup
 
-A window sticker (Monroney label) lists a car's original MSRP, factory options,
-EPA fuel economy, and standard equipment. CarVinLookup's VIN-based window sticker
+A window sticker (Monroney label) is the price label that federal law requires on every
+new car (15 U.S.C. § 1232). It shows the VIN, the final assembly point, the suggested price,
+the price of each factory option, the delivery charge, the total, and NHTSA's safety ratings
+when the car has any. Used cars don't need one. CarVinLookup's VIN-based window sticker
 lookup is launching soon; the guide explains what a sticker shows and how to get one.
 - Window sticker hub: ${SITE_URL}/window-sticker
 

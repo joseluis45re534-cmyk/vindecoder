@@ -130,5 +130,8 @@ export const SRC = {
   nhtsaEvDamaged: { label: 'NHTSA — guidance for owners of damaged electric and hybrid vehicles (PDF)', href: 'https://www.nhtsa.gov/sites/nhtsa.gov/files/811577-interimguidehev-hv-batt_owner-v2.pdf' },
   nhtsaAirBags: { label: 'NHTSA — deadly air bag inflator replacements: what to know', href: 'https://www.nhtsa.gov/air-bags/deadly-air-bag-replacements' },
   nhtsaAirBagAlert: { label: 'NHTSA — consumer alert of September 3, 2026: an 11th death', href: 'https://www.nhtsa.gov/press-releases/banned-chinese-air-bag-inflator-kills-11th-person-us' },
+  stickerLaw: { label: '15 U.S.C. § 1232 — what the price label of a new car must show (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/15/1232' },
+  stickerPenalty: { label: '15 U.S.C. § 1233 — penalties for a missing or removed label (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/15/1233' },
+  fuelLabelLaw: { label: '49 U.S.C. § 32908 — the fuel economy label (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/49/32908' },
   nhtsaAirBagBan: { label: 'NHTSA — ban on the sale and import of these inflators (April 2026)', href: 'https://www.nhtsa.gov/press-releases/banning-sale-import-deadly-air-bag-inflators' },
 } as const;

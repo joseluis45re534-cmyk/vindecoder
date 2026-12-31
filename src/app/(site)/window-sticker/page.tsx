@@ -3,8 +3,11 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { STICKER_MAKES } from '@/lib/window-stickers';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageRevised } from '@/lib/site';
+import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import QuickAnswer from '@/components/QuickAnswer';
+import { ext } from '@/components/problems/Table';
 import { breadcrumbLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
 
@@ -20,6 +23,8 @@ export const metadata: Metadata = pageMetadata({
   path: '/window-sticker',
   ogAlt: 'Window sticker lookup by VIN',
 });
+
+const SOURCES = [SRC.stickerLaw, SRC.stickerPenalty, SRC.fuelLabelLaw, SRC.buyersGuide];
 
 export default function WindowStickerHub() {
   const schema = [
@@ -58,7 +63,15 @@ export default function WindowStickerHub() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        <QuickAnswer updated={pageRevised('/window-sticker')} from="federal law">
+          A window sticker, or Monroney label, is the price label that federal law requires on every new car. It shows the VIN, the
+          suggested price, the price of each factory option, the delivery charge and the total. Used cars don&apos;t need one. To get it
+          for a used car, ask the seller or a dealer of that brand. Our own lookup by VIN is launching soon.
+        </QuickAnswer>
+      </div>
+
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h2 className="text-xl font-extrabold text-slate-900 mb-6">Browse window stickers by make</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {STICKER_MAKES.map((m) => (
@@ -77,32 +90,60 @@ export default function WindowStickerHub() {
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 prose-content">
         <h2>What is a window sticker?</h2>
         <p>
-          A window sticker — officially the <strong>Monroney label</strong> — is the price and equipment label that
-          federal law (the Automobile Information Disclosure Act of 1958) requires on the window of every new car sold
-          in the United States. It is the clearest record of how a specific car left the factory.
+          A window sticker, also called the <strong>Monroney label</strong>, is the price label on the window of a new car. A federal law
+          from 1958, the Automobile Information Disclosure Act, requires it. It is the clearest record of how one car left the factory.
         </p>
-        <h2>What a window sticker shows</h2>
+        <h2>What must a window sticker show?</h2>
+        <p>
+          <a href={SRC.stickerLaw.href} {...ext}>The law</a> asks the maker for these details:
+        </p>
         <ul>
-          <li><strong>Base MSRP</strong> and the price of each factory option or package</li>
-          <li><strong>Standard and optional equipment</strong> — trim, engine, transmission, and features</li>
-          <li><strong>Destination charge</strong> and the total MSRP</li>
-          <li><strong>EPA fuel-economy and environment ratings</strong></li>
-          <li><strong>Government crash-test ratings</strong>, when the model was tested</li>
-          <li>Where the car and its major parts were assembled</li>
+          <li>the make, the model and the <strong>VIN</strong></li>
+          <li>the place where the car was finally assembled, and the dealer it was sent to</li>
+          <li>the <strong>suggested retail price</strong> (MSRP) and the price of each factory option that isn&apos;t included in it</li>
+          <li>the <strong>delivery charge</strong> and the total</li>
+          <li><strong>NHTSA&apos;s safety ratings</strong>, when the car has any</li>
         </ul>
+        <p>
+          The <strong>fuel economy label</strong> comes from <a href={SRC.fuelLabelLaw.href} {...ext}>another law</a>, and the two may
+          share one sticker. Most stickers also list the standard equipment.
+        </p>
+        <h2>Does a used car need a window sticker?</h2>
+        <p>
+          No. The law is about new cars. Until the first buyer has the car, it is an offense to remove the label on purpose:{' '}
+          <a href={SRC.stickerPenalty.href} {...ext}>the penalty</a> is a fine of up to $1,000, up to a year in prison, or both. After that
+          the owner can throw it away, so many used cars no longer have it.
+        </p>
+        <p>
+          Dealers in most states must put a different paper on each used car, the{' '}
+          <a href={SRC.buyersGuide.href} {...ext}>Buyers Guide</a>. It says whether the car comes with a warranty or is sold as is. It
+          doesn&apos;t list the factory options or the original price.
+        </p>
         <h2>Why it matters on a used car</h2>
         <p>
-          Sellers often list a lower trim as a higher one, or claim options a car never had. The window sticker shows
+          Some sellers list a lower trim as a higher one, or claim options a car never had. The window sticker shows
           exactly what the car came with, which helps you check the listing and price it fairly. Pair it with a{' '}
-          <Link href="/vin-decoder">VIN decode</Link> and a full history check — a perfect sticker says nothing about
+          <Link href="/vin-decoder">VIN decode</Link> and a full history check, because a perfect sticker says nothing about
           salvage, flood, or odometer problems.
         </p>
         <h2>How to get a window sticker by VIN</h2>
         <p>
-          Ask the seller first — some keep the original. A dealer for that brand can sometimes print the build sheet
+          Ask the seller first, because some keep the original. A dealer for that brand can sometimes print the build sheet
           from the VIN. Our own VIN-based window sticker lookup is launching soon. Until then, enter the VIN above for a
           free vehicle preview, and see our <Link href="/how-to/check-vin-number">guide to checking a VIN</Link>.
         </p>
+        <p>
+          When a seller shows you a sticker, compare its VIN with the one on the dashboard. Every sticker has to show it, so a sticker
+          with another VIN belongs to another car.
+        </p>
+        <h2>Sources</h2>
+        <ul>
+          {SOURCES.map((s) => (
+            <li key={s.href}>
+              <a href={s.href} {...ext}>{s.label}</a>
+            </li>
+          ))}
+        </ul>
       </article>
 
       <section className="bg-gradient-to-br from-blue-700 to-blue-900 py-14 px-4 text-center">

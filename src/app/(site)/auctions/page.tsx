@@ -3,8 +3,11 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { DAMAGE_TYPES, VEHICLE_TYPES } from '@/lib/auctions';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageRevised } from '@/lib/site';
+import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import QuickAnswer from '@/components/QuickAnswer';
+import { ext } from '@/components/problems/Table';
 import { breadcrumbLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
 import { RelatedPosts } from '@/components/RelatedPosts';
@@ -17,6 +20,8 @@ export const metadata: Metadata = pageMetadata({
     'Buying at a salvage or online car auction? Understand every damage type and vehicle category, the risks, and how to check the VIN before you bid.',
   path: '/auctions',
 });
+
+const SOURCES = [SRC.salvageDef, SRC.nmvtis, SRC.ftcFlood, SRC.nhtsaAirBags];
 
 export default function AuctionsHub() {
   const schema = [
@@ -52,7 +57,15 @@ export default function AuctionsHub() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        <QuickAnswer updated={pageRevised('/auctions')}>
+          A salvage auction sells damaged and written-off cars as they are. The listing names the main damage, such as front end, flood or
+          burn, but nobody promises that this is all of it. Before you bid, run the VIN, study every photo, check which title the car has,
+          and add up the repairs. Some of these cars may only be sold for parts and can never go back on the road.
+        </QuickAnswer>
+      </div>
+
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h2 className="text-xl font-extrabold text-slate-900 mb-6">By damage type</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-14">
           {DAMAGE_TYPES.map((d) => (
@@ -123,6 +136,18 @@ export default function AuctionsHub() {
               </details>
             ))}
           </div>
+
+          <h2 className="text-2xl font-extrabold text-slate-900 mt-14 mb-3">Sources and further reading</h2>
+          <ul className="space-y-1">
+            {SOURCES.map((s) => (
+              <li key={s.href} className="py-1">
+                <a href={s.href} {...ext} className="text-blue-600 hover:underline">{s.label}</a>
+              </li>
+            ))}
+            <li className="py-1">
+              <Link href="/most-totaled-cars" className="text-blue-600 hover:underline">Which cars get totaled, and when a state calls a car salvage</Link>
+            </li>
+          </ul>
 
           <RelatedPosts path="/auctions" className="mt-14" />
         </div>

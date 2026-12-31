@@ -4,6 +4,7 @@
 // so a post that is still on the calendar can be listed here: its link
 // appears on the day it goes public. Links from these long-standing pages are
 // how search engines find a new post, so give every new post at least one.
+// The post links back to the guides and lists that name it (pagesForPost below).
 
 export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   // Checks
@@ -40,6 +41,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   // How-to guides
   '/how-to/check-vin-number': [
     'where-to-find-car-vin-number', 'check-vin-for-free', 'vin-on-title-does-not-match-car', 'is-it-safe-to-give-out-your-vin-number',
+    'trailer-vin-number-location', 'rv-vin-check',
   ],
   '/how-to/read-vin-report': [
     'clean-title', 'should-i-buy-a-car-with-an-accident-history', 'how-to-correct-a-vehicle-history-report',
@@ -47,9 +49,11 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   ],
   '/how-to/decode-wmi': [
     'vin-code-decoding-how-to-read-every-part-of-a-vin', 'how-to-find-trim-level-by-vin', 'classic-car-vin-lookup-before-1981',
+    'freightliner-vin-breakdown', 'mopar-vin-decoder',
   ],
   '/how-to/value-used-car': [
     'how-much-mileage-is-too-much-for-a-used-car', 'is-a-rebuilt-title-bad', 'what-is-a-doc-fee', 'negative-equity-on-a-car',
+    'trading-in-a-car-you-still-owe-money-on',
   ],
   '/how-to/avoid-curbstoner': [
     'title-jumping', 'how-to-buy-a-car-from-a-private-seller', 'facebook-marketplace-car-scams', 'safest-way-to-pay-for-a-used-car',
@@ -62,7 +66,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   '/how-to/check-title-status': [
     'types-of-car-titles', 'branded-title-mean', 'what-is-a-bonded-title', 'electronic-car-title',
     'is-the-title-number-the-same-as-the-vin', 'names-on-car-title-and-vs-or', 'how-to-fix-a-mistake-on-a-car-title',
-    'buying-a-car-without-a-title',
+    'buying-a-car-without-a-title', 'not-actual-mileage-title', 'registered-owner-vs-legal-owner',
   ],
   '/how-to/negotiate-used-car-price': [
     'pre-purchase-inspection', 'questions-to-ask-when-buying-a-used-car', 'what-is-a-doc-fee', 'bill-of-sale-for-a-car',
@@ -78,9 +82,13 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   // Problem pages, glossary, auctions
   '/most-totaled-cars': [
     'what-happens-when-your-car-is-totaled', 'is-a-car-totaled-if-airbags-deploy', 'who-gets-the-insurance-check-when-a-car-is-totaled',
-    'can-you-keep-a-totaled-car', 'junk-title-vs-salvage-title',
+    'can-you-keep-a-totaled-car', 'junk-title-vs-salvage-title', 'can-you-drive-a-car-with-a-salvage-title',
+    'reconstructed-vs-rebuilt-vs-salvage-title', 'rebuilt-title-what-it-means-and-what-to-check',
   ],
-  '/most-flooded-cars': ['title-washing', 'clean-title', 'pre-purchase-inspection', 'types-of-car-titles'],
+  '/most-flooded-cars': [
+    'title-washing', 'clean-title', 'branded-title-mean', 'used-car-inspection-checklist', 'buying-a-used-electric-car',
+    'types-of-car-titles',
+  ],
   '/most-stolen-cars': [
     'what-to-do-if-your-car-is-stolen', 'what-happens-if-you-buy-a-stolen-car', 'theft-recovery-title', 'vin-etching', 'what-is-vin-cloning',
   ],
@@ -89,8 +97,10 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'buying-a-used-electric-car',
   ],
   '/worst-cars-to-buy': [
-    'pre-purchase-inspection', 'used-car-inspection-checklist', 'questions-to-ask-when-buying-a-used-car', 'as-is-used-car',
-    'can-you-return-a-used-car', 'lemon-law-buyback-title',
+    'pre-purchase-inspection', 'used-car-inspection-checklist', 'questions-to-ask-when-buying-a-used-car',
+    'bought-a-car-with-a-rolled-back-odometer', 'how-to-tell-if-a-vin-has-been-tampered-with', 'how-to-buy-a-car-with-a-lien',
+    'how-to-tell-if-a-car-has-been-repainted', 'frame-damage-on-a-car', 'as-is-used-car', 'can-you-return-a-used-car',
+    'lemon-law-buyback-title',
   ],
   // Calculators
   '/auto-loan-calculator': [
@@ -111,3 +121,6 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'junk-title-vs-salvage-title',
   ],
 };
+
+/** The pages that name a post above, so that the post can link back to them. */
+export const pagesForPost = (slug: string) => Object.keys(POSTS_FOR_PAGE).filter((path) => POSTS_FOR_PAGE[path].includes(slug));

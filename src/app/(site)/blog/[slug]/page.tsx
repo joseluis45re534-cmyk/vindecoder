@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { ArrowLeft, ShieldCheck, Search, Calculator } from 'lucide-react';
+import { ArrowLeft, BookOpen, ShieldCheck, Search, Calculator } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
@@ -13,6 +13,9 @@ import { FAQ_HEADING } from '@/lib/article-quality';
 import { blogPostingLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { pageMetadata } from '@/lib/seo';
 import { CHECK_PAGES } from '@/lib/checks';
+import { HOW_TO_GUIDES } from '@/lib/how-to';
+import { pagesForPost } from '@/lib/post-links';
+import { PROBLEM_LISTS } from '@/lib/problem-pages';
 import { SITE_URL } from '@/lib/site';
 import { IMAGE_HEIGHT, IMAGE_WIDTH } from '@/lib/blog-images';
 
@@ -74,6 +77,17 @@ const TOOLS = [
   { href: '/depreciation-calculator', label: 'Depreciation calculator' },
   { href: '/lease-calculator', label: 'Lease calculator' },
 ];
+
+/** The guides and lists that name a post in post-links.ts; the post links back to them. Checks and tools have rows of their own. */
+const GUIDES = new Map<string, string>([
+  ...PROBLEM_LISTS.map((l): [string, string] => [l.href, l.title]),
+  ...HOW_TO_GUIDES.map((g): [string, string] => [`/how-to/${g.slug}`, g.title.split(/[:(]/)[0].trim()]),
+  ['/compare', 'VIN check sites compared'],
+  ['/glossary', 'VIN & title glossary'],
+  ['/auctions', 'Salvage auction guide'],
+]);
+
+const CHIP = 'inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors';
 
 // Our own post first; if there is none, an old URL from the retired blog feed
 // (or a post we folded into another page) 308s to the page that answers it.
@@ -160,6 +174,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const contents = sections.length >= 5 ? sections : headings;
   const faq = faqItems(a.body, FAQ_HEADING);
   const related = relatedPosts(a, live);
+  const guides = pagesForPost(a.slug).filter((path) => GUIDES.has(path));
   const updated = a.updatedAt.slice(0, 10) !== a.publishedAt.slice(0, 10);
 
   return (
@@ -273,24 +288,36 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             )}
           </div>
 
-          {/* Related VIN checks + buying tools — internal links into the money pages. */}
-          <section className="mt-12" aria-label="Related VIN checks">
+          {/* Related VIN checks, guides and buying tools — internal links into the money pages. */}
+          <section className="mt-12" aria-label="Related VIN checks and guides">
             <h2 className="text-xl font-extrabold text-slate-900 mb-4">Check a VIN for…</h2>
             <div className="flex flex-wrap gap-2.5">
               {checksFor(`${a.slug} ${a.title}`).map((c) => (
-                <Link key={c.slug} href={`/${c.slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
+                <Link key={c.slug} href={`/${c.slug}`} className={CHIP}>
                   <Search className="w-3.5 h-3.5" aria-hidden="true" /> {c.name}
                 </Link>
               ))}
             </div>
+            {guides.length > 0 && (
+              <>
+                <h2 className="text-xl font-extrabold text-slate-900 mt-8 mb-4">Guides and lists on this topic</h2>
+                <div className="flex flex-wrap gap-2.5">
+                  {guides.map((path) => (
+                    <Link key={path} href={path} className={CHIP}>
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {GUIDES.get(path)}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
             <h2 className="text-xl font-extrabold text-slate-900 mt-8 mb-4">Car-buying tools</h2>
             <div className="flex flex-wrap gap-2.5">
               {TOOLS.map((t) => (
-                <Link key={t.href} href={t.href} className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
+                <Link key={t.href} href={t.href} className={CHIP}>
                   <Calculator className="w-3.5 h-3.5" aria-hidden="true" /> {t.label}
                 </Link>
               ))}
-              <Link href="/how-to" className="inline-flex items-center gap-1.5 text-sm font-medium bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-700 px-4 py-2 rounded-full transition-colors">
+              <Link href="/how-to" className={CHIP}>
                 Step-by-step how-to guides
               </Link>
             </div>
