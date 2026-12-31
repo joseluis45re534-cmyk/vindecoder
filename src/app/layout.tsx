@@ -19,11 +19,14 @@ export const viewport: Viewport = {
 // The fonts are stored in ./fonts, not fetched with next/font/google: a build that has to ask
 // Google for them fails now and then (four times in December 2026). These are the Latin files,
 // which every page preloads; globals.css adds the ones for letters like Ł or ễ. Next.js wants
-// the unicode-range written out in every call.
+// the unicode-range written out in every call. "Stand-in" is what a browser shows until they are
+// there (globals.css).
 const jakarta = localFont({
   src: "./fonts/plus-jakarta-sans-latin.woff2",
   variable: "--font-jakarta",
   weight: "400 800",
+  adjustFontFallback: false,
+  fallback: ['"Stand-in"', '"Stand-in Android"'],
   declarations: [
     { prop: "font-family", value: "Plus Jakarta Sans" },
     {
@@ -54,6 +57,8 @@ const spaceGrotesk = localFont({
   src: "./fonts/space-grotesk-latin.woff2",
   variable: "--font-space-grotesk",
   weight: "500 700",
+  adjustFontFallback: false,
+  fallback: ['"Stand-in"', '"Stand-in Android"'],
   declarations: [
     { prop: "font-family", value: "Space Grotesk" },
     {
