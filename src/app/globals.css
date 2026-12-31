@@ -227,6 +227,17 @@ body {
   }
 }
 
+/* For parts far below the first screen: the browser lays them out when they come near it, so the first screen shows
+   up sooner (0.4 s on a slow phone for a long page). --later is the height it assumes until then, without the
+   element's own padding: set it close to the real one, for phones and for computers, or the scroll bar jumps.
+   Printing needs everything at once. */
+@media screen {
+  .render-later {
+    content-visibility: auto;
+    contain-intrinsic-height: auto var(--later, 60rem);
+  }
+}
+
 /* Rendered blog markdown (no typography plugin dependency) */
 .prose-content {
   color: #334155;

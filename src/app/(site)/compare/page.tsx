@@ -138,7 +138,7 @@ export default function CompareHub() {
         </details>
       </section>
 
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
+      <section className="render-later [--later:138rem] md:[--later:81rem] max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
         <h2>Questions about VIN check sites</h2>
         {HUB_QUESTIONS.map(({ q, a, links }) => (
           <div key={q}>
@@ -155,7 +155,7 @@ export default function CompareHub() {
         ))}
       </section>
 
-      <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
+      <section className="render-later [--later:68rem] md:[--later:40rem] bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-extrabold text-slate-900 mb-6">One-to-one comparisons</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
@@ -189,7 +189,7 @@ export default function CompareHub() {
         </div>
       </section>
 
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <section className="render-later [--later:91rem] md:[--later:56rem] max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="prose-content">
           <h2>How vehicle history reports differ</h2>
           <p>
