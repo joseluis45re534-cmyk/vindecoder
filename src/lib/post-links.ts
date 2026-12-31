@@ -3,8 +3,10 @@
 // RelatedPosts.tsx looks the posts up in D1 and shows the ones that are live,
 // so a post that is still on the calendar can be listed here: its link
 // appears on the day it goes public. Links from these long-standing pages are
-// how search engines find a new post, so give every new post at least one.
-// The post links back to the guides and lists that name it (pagesForPost below).
+// how search engines find a new post. A post no list names gets its page by the
+// words in its address (PAGE_BY_WORDS below), so the posts the automation writes
+// need no entry; a hand-picked one is still the better match.
+// The post links back to the guides and lists it stands on (pagesForPost below).
 
 export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   // Checks
@@ -122,5 +124,33 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   ],
 };
 
-/** The pages that name a post above, so that the post can link back to them. */
-export const pagesForPost = (slug: string) => Object.keys(POSTS_FOR_PAGE).filter((path) => POSTS_FOR_PAGE[path].includes(slug));
+/** The page for a post that no list above names, by the words in its address. First match wins; no match, no page. */
+const PAGE_BY_WORDS: readonly [slug: RegExp, path: string][] = [
+  [/motorcycle|harley|yamaha|kawasaki|suzuki|ducati|dirt-bike|\batv\b|polaris|scooter/, '/how-to/find-motorcycle-vin'],
+  [/recall/, '/recalls'],
+  [/stolen|theft|cloned|cloning|tampered|etching/, '/stolen-vehicle-check'],
+  [/odometer|mileage|rollback/, '/odometer-check'],
+  [/\blien|\bloan|\bowe\b|equity|legal-owner|repossess/, '/lien-check'],
+  [/flood|water-damage|washing/, '/flood-damage-check'],
+  [/auction|copart|iaai/, '/auctions'],
+  [/totaled|total-loss/, '/most-totaled-cars'],
+  [/salvage|rebuilt|\bjunk\b/, '/salvage-check'],
+  [/accident|crash|collision|frame|airbag|air-bag|repainted/, '/accident-check'],
+  [/title/, '/how-to/check-title-status'],
+  [/scam|private-seller|marketplace|craigslist|curbston/, '/how-to/avoid-curbstoner'],
+  [/history-report/, '/how-to/read-vin-report'],
+  [/negotiat|\bfees?\b|price/, '/how-to/negotiate-used-car-price'],
+  [/worth|\bvalue\b/, '/how-to/value-used-car'],
+  [/\bvin\b|decod|\btrim\b/, '/vin-decoder'],
+  [/buy|used-car|inspect|dealer|test-drive|lemon|warranty/, '/worst-cars-to-buy'],
+];
+
+const listed = new Set(Object.values(POSTS_FOR_PAGE).flat());
+
+/** The page an unlisted post belongs on; undefined for a listed one. */
+export const pageByWords = (slug: string): string | undefined =>
+  listed.has(slug) ? undefined : PAGE_BY_WORDS.find(([words]) => words.test(slug))?.[1];
+
+/** The pages that point to a post, so that the post can link back to them. */
+export const pagesForPost = (slug: string): string[] =>
+  listed.has(slug) ? Object.keys(POSTS_FOR_PAGE).filter((path) => POSTS_FOR_PAGE[path].includes(slug)) : [pageByWords(slug) ?? []].flat();

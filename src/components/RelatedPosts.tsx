@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { Newspaper } from 'lucide-react';
-import { livePostLinks } from '@/lib/blog-posts';
-import { POSTS_FOR_PAGE } from '@/lib/post-links';
+import { postsForPage } from '@/lib/blog-posts';
 
 /** Blog posts that go deeper into a page's subject (src/lib/post-links.ts). Shows nothing while none of them is live. */
 export async function RelatedPosts({ path, className }: { path: string; className?: string }) {
-  const posts = await livePostLinks(POSTS_FOR_PAGE[path] ?? []);
+  const posts = await postsForPage(path);
   if (posts.length === 0) return null;
   return (
     <section className={className}>
