@@ -39,8 +39,8 @@ const CHECK_TOPICS: [RegExp, string][] = [
 const NO_VIN_BOX = /driver.?s.licen|driving.permit|\bidp\b|classic.car|before.1981|matching.numbers/i;
 
 /**
- * The quick answer, the text up to the end of the first section, and everything after it. `later` gives the browser
- * the likely height of that last part (measured on sixteen articles: about 1 px per character of text on a phone and
+ * The quick answer, the text up to the end of the first section, and the rest of it. `later` gives the browser
+ * the likely height of that rest (measured on sixteen articles: about 1 px per character of text on a phone and
  * 0.6 px on a computer), because it is laid out only when a reader comes near it (render-later in globals.css).
  */
 function inParts(parts: string[]) {
@@ -55,7 +55,7 @@ function inParts(parts: string[]) {
     answer,
     start: text.slice(0, cut).join('\n'),
     rest,
-    later: { '--phone': `${Math.round(chars * 0.97) + 1400}px`, '--computer': `${Math.round(chars * 0.6) + 900}px` } as CSSProperties,
+    later: { '--phone': `${Math.round(chars * 0.97)}px`, '--computer': `${Math.round(chars * 0.6)}px` } as CSSProperties,
   };
 }
 
@@ -254,8 +254,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         {/* -mx/px: what is laid out later is cut off at its own edge, shadows of the cards included. */}
         <div className="render-later [--later:var(--phone)] md:[--later:var(--computer)] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" style={later}>
-          <div className="prose-content" dangerouslySetInnerHTML={{ __html: rest }} />
+          <div className="prose-content [&>:last-child]:mb-0!" dangerouslySetInnerHTML={{ __html: rest }} />
+        </div>
 
+        {/* A part of its own: Chrome looks up every form field soon after loading and lays out the whole part around it. */}
+        <div className="render-later [--later:79rem] md:[--later:54rem] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {/* Conversion CTA */}
           <div className="mt-12 -mx-4 sm:mx-0 sm:rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-4 py-8 sm:p-8 text-center">
             <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
