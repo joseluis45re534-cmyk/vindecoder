@@ -260,6 +260,14 @@ export const RECALLS_BY_BRAND: Record<string, BrandModelRecalls[]> = {
     {"model":"wrx","recalls":3,"byOthers":0,"part":"","latest":"2023-11-09"},
     {"model":"brz","recalls":1,"byOthers":0,"part":"","latest":"2023-08-31"},
   ],
+  "genesis": [
+    {"model":"g80","recalls":10,"byOthers":0,"part":"Fuel system","latest":"2026-10-09"},
+    {"model":"gv60","recalls":9,"byOthers":0,"part":"Electrical system","latest":"2025-09-19"},
+    {"model":"gv70","recalls":9,"byOthers":0,"part":"Electrical system","latest":"2026-04-10"},
+    {"model":"g90","recalls":7,"byOthers":0,"part":"","latest":"2026-04-10"},
+    {"model":"gv80","recalls":7,"byOthers":0,"part":"Fuel system","latest":"2026-04-10"},
+    {"model":"g70","recalls":5,"byOthers":0,"part":"Fuel system","latest":"2024-07-12"},
+  ],
   "lexus": [
     {"model":"nx","recalls":10,"byOthers":0,"part":"","latest":"2026-10-20"},
     {"model":"rx","recalls":9,"byOthers":0,"part":"","latest":"2026-03-18"},
@@ -293,5 +301,15 @@ export const RECALLS_BY_BRAND: Record<string, BrandModelRecalls[]> = {
     {"model":"cx-9","recalls":1,"byOthers":0,"part":"","latest":"2021-09-27"},
     {"model":"cx-5","recalls":0,"byOthers":0,"part":"","latest":""},
     {"model":"mazda6","recalls":0,"byOthers":0,"part":"","latest":""},
+  ],
+  "mini": [
+    {"model":"cooper","recalls":6,"byOthers":0,"part":"Electrical system","latest":"2026-12-16"},
+    {"model":"countryman","recalls":4,"byOthers":0,"part":"Electrical system","latest":"2026-12-16"},
+    {"model":"clubman","recalls":3,"byOthers":0,"part":"","latest":"2026-12-16"},
+  ],
+  "fiat": [
+    {"model":"500e","recalls":2,"byOthers":0,"part":"","latest":"2025-10-21"},
+    {"model":"500x","recalls":2,"byOthers":0,"part":"","latest":"2024-07-03"},
+    {"model":"124-spider","recalls":1,"byOthers":0,"part":"","latest":"2024-09-18"},
   ],
 };

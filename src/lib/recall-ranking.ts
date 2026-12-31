@@ -38,7 +38,7 @@ export interface RecallCompany {
 /** The day this file was made: the page's "last updated" date and its date in the sitemap. */
 export const RECALL_RANKING_BUILT = '2026-12-31';
 
-export const RECALL_SUMMARY = {"models":219,"campaigns":1647,"top":{"names":16,"smallest":1,"middle":16430,"largest":4381878,"sized":72},"software":{"brand":"tesla","model":"model-x","updates":21,"recalls":31}};
+export const RECALL_SUMMARY = {"models":231,"campaigns":1676,"top":{"names":16,"smallest":1,"middle":16430,"largest":4381878,"sized":72},"software":{"brand":"tesla","model":"model-x","updates":21,"recalls":31}};
 
 /** The 25 most recalled models (ties included). */
 export const MOST_RECALLED: RankedModel[] = [
@@ -96,16 +96,16 @@ export const FEWEST_RECALLS: (RecallModel & { recalls: number })[] = [
 
 /** Campaigns per part, over all models. */
 export const RECALL_PARTS: { name: string; recalls: number }[] = [
-  {"name":"Electrical system","recalls":260},
-  {"name":"Rearview camera","recalls":140},
-  {"name":"Air bags","recalls":121},
-  {"name":"Powertrain","recalls":121},
-  {"name":"Seat belts","recalls":100},
-  {"name":"Fuel system","recalls":94},
-  {"name":"Lights","recalls":92},
-  {"name":"Body and structure","recalls":87},
-  {"name":"Brakes","recalls":84},
-  {"name":"Engine and cooling system","recalls":80},
+  {"name":"Electrical system","recalls":269},
+  {"name":"Rearview camera","recalls":141},
+  {"name":"Powertrain","recalls":123},
+  {"name":"Air bags","recalls":122},
+  {"name":"Seat belts","recalls":103},
+  {"name":"Fuel system","recalls":99},
+  {"name":"Lights","recalls":93},
+  {"name":"Body and structure","recalls":89},
+  {"name":"Brakes","recalls":86},
+  {"name":"Engine and cooling system","recalls":81},
 ];
 
 /** NHTSA tells owners not to drive these cars until they are repaired. */
@@ -137,6 +137,7 @@ export const DO_NOT_DRIVE: WarnedCampaign[] = [
 
 /** NHTSA tells owners to park these cars outside until they are repaired. */
 export const PARK_OUTSIDE: WarnedCampaign[] = [
+  {"id":"26V664000","date":"2026-10-09","part":"Seats","fault":"The front power seat motors may overheat due to a stuck power seat control switch, which can result in a fire while parked or driving.","cars":[{"brand":"genesis","model":"g80","years":[2020]}]},
   {"id":"26V441000","date":"2026-07-08","part":"Electrical system","fault":"The engine starter relay may corrode, causing the relay to overheat and short circuit.","cars":[{"brand":"bmw","model":"5-series","years":[2020]}]},
   {"id":"26V430000","date":"2026-07-02","part":"Seats","fault":"The front power seat motor may overheat due to a stuck power seat slide knob or an improper recall 24V407 repair, which can result in a fire while parked or driving.","cars":[{"brand":"kia","model":"telluride","years":[2020,2021,2022,2023,2024]}]},
   {"id":"26V363000","date":"2026-06-04","part":"Steering","fault":"The electric hydraulic power steering pump wiring may overheat and cause a vehicle fire, even when the vehicle is parked with the ignition in the \"Off\" position.","cars":[{"brand":"jeep","model":"wrangler","years":[2021,2022,2023,2024]},{"brand":"jeep","model":"gladiator","years":[2021,2022,2023,2024]}]},
@@ -169,6 +170,8 @@ export const PARK_OUTSIDE: WarnedCampaign[] = [
   {"id":"22V346000","date":"2022-05-18","part":"Engine and cooling system","fault":"An engine compartment fire may occur while driving or parked, even with the ignition in the \"Off\" position.","cars":[{"brand":"ford","model":"expedition","years":[2021]},{"brand":"lincoln","model":"navigator","years":[2021]}]},
   {"id":"21V798000","date":"2021-10-14","part":"Electrical system","fault":"An electrical short in the relay may cause a vehicle fire with the ignition on or off.","cars":[{"brand":"ram","model":"2500","years":[2021,2022]},{"brand":"ram","model":"3500","years":[2021,2022]}]},
   {"id":"21V758000","date":"2021-09-29","part":"Brakes","fault":"The bolts that attach the brake pressure modulator valve (BPMV) assembly may not be properly tightened, which could fail to seal the two sub-assemblies and allow water intrusion.","cars":[{"brand":"chevrolet","model":"silverado-2500","years":[2021,2022]},{"brand":"gmc","model":"sierra-2500","years":[2021,2022]}]},
+  {"id":"21V161000","date":"2021-03-10","part":"Brakes","fault":"The Anti-Lock Brake System (ABS) module could malfunction and short circuit.","cars":[{"brand":"genesis","model":"g70","years":[2020,2021]}]},
+  {"id":"21V160000","date":"2021-03-10","part":"Brakes","fault":"The Anti-Lock Brake System (ABS) module could malfunction and short circuit.","cars":[{"brand":"genesis","model":"g80","years":[2020]}]},
   {"id":"21V137000","date":"2021-03-04","part":"Brakes","fault":"The electrical circuit in the Hydraulic Electronic Control Unit (HECU) may short-circuit, which can cause a fire in the engine compartment.","cars":[{"brand":"kia","model":"sportage","years":[2020,2021]}]},
   {"id":"21V127000","date":"2021-03-01","part":"Electrical system","fault":"The lithium-ion (Li-ion) battery may short-circuit.","cars":[{"brand":"hyundai","model":"kona","years":[2020]},{"brand":"hyundai","model":"ioniq","years":[2020]}]},
   {"id":"20V630000","date":"2020-10-13","part":"Electrical system","fault":"The lithium-ion (Li-ion) battery may short-circuit.","cars":[{"brand":"hyundai","model":"kona","years":[2020]}]},

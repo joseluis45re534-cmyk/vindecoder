@@ -1,7 +1,9 @@
 // Generates src/lib/brand-recalls.ts from NHTSA's public recalls API — the
-// verified recall-campaign counts shown on /vin-check/[brand] for the brands
-// WITHOUT model pages (MINI, Genesis, Fiat). All others show the figures of their
-// model pages (scripts/build-recall-ranking.mjs), so the two can't disagree.
+// verified recall-campaign counts shown on /vin-check/[brand] for brands
+// WITHOUT model pages. There is none since 31 Dec 2026, so the file is empty: this
+// serves a brand that is new in brands.ts and has no models in window-stickers.ts
+// yet. All others show the figures of their model pages
+// (scripts/build-recall-ranking.mjs), so the two can't disagree.
 //
 //   node scripts/fetch-brand-recalls.mjs
 //   ONLY=ford,hyundai node scripts/fetch-brand-recalls.mjs   any brands: prints the exact-name counts, writes nothing
@@ -115,7 +117,8 @@ const BRANDS = [...brandsSrc.matchAll(/slug: '([^']+)', name: '([^']+)'[^\n]*?mo
   name: m[2],
   models: [...m[3].matchAll(/'([^']+)'/g)].map((x) => x[1]),
 })).filter((b) => (ONLY ? ONLY.has(b.slug) : !TRACKED.has(b.slug)));
-if (!BRANDS.length) throw new Error('No brands to fetch — has the format of brands.ts or model-nhtsa-stats.ts changed?');
+if (!TRACKED.size || (ONLY && !BRANDS.length)) throw new Error('No brands to fetch — has the format of brands.ts or model-nhtsa-stats.ts changed?');
+if (!BRANDS.length) console.error('Every brand has model pages: the file will be empty.');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

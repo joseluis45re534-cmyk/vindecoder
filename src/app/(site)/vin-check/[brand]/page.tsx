@@ -24,7 +24,7 @@ import SearchForm from '@/components/SearchForm';
 
 export const runtime = 'edge';
 
-/** The brand's recalls over all its models; null for the brands without model pages (MINI, Genesis, Fiat). */
+/** The brand's recalls over all its models; null for a brand without model pages (none today). */
 const recallLists = (slug: string): BrandRecallLists | null =>
   BRAND_RECALL_LISTS_JSON[slug] ? (JSON.parse(BRAND_RECALL_LISTS_JSON[slug]) as BrandRecallLists) : null;
 
@@ -132,7 +132,7 @@ export default async function BrandPage({
           : null;
   const startsLine = starts ? starts.lead + starts.list : null;
   // NHTSA recalls per model, most first. Brands with model pages show those pages' figures, which cover every version of a
-  // model (scripts/build-recall-ranking.mjs). MINI, Genesis and Fiat have no model pages: their figures cover each model's
+  // model (scripts/build-recall-ranking.mjs). A new brand that has no model pages yet shows the figures for each model's
   // exact name (scripts/fetch-brand-recalls.mjs).
   const tracked = RECALLS_BY_BRAND[brand.slug];
   const recalls = tracked

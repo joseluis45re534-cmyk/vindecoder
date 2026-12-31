@@ -91,10 +91,14 @@ const ALIASES = {
   // NHTSA's catalogue says "GOLF GTI" and "JETTA GLI", its recall lists only "GTI" and "GLI".
   'volkswagen:Golf': ['GTI'],
   'volkswagen:Jetta': ['GLI'],
+  // The recall lists file the Hardtop and the Convertible as "COOPER", the ratings and complaints by body style.
+  'mini:Cooper': ['HARDTOP', 'CONVERTIBLE', 'JCW', 'JOHN COOPER WORKS'],
+  'mini:Clubman': ['COOPER CLUBMAN', 'COOPER S CLUBMAN'],
+  'mini:Countryman': ['COOPER COUNTRYMAN', 'COOPER S COUNTRYMAN'],
 };
 // Prefixes NHTSA sometimes puts before a model name ("RAM 1500 CREW CAB",
 // "AUDI Q5", "AMG C43", "NEW RANGE ROVER"); the make's own name is always stripped.
-const PREFIXES = { 'mercedes-benz': ['MERCEDES-AMG', 'AMG'], 'land-rover': ['NEW'] };
+const PREFIXES = { 'mercedes-benz': ['MERCEDES-AMG', 'AMG'], 'land-rover': ['NEW'], genesis: ['ELECTRIFIED'] };
 // Never counted for any model: police-only versions sold to agencies.
 const EXCLUDE_ALL = ['POLICE', 'PURSUIT', 'INTERCEPT'];
 // Separately sold vehicles whose NHTSA name starts with (or contains) a
@@ -119,6 +123,7 @@ const NOT_VARIANT_OF = {
   'ram:2500': ['PROMASTER'],
   'ram:3500': ['PROMASTER'],
   'mercedes-benz:S-Class': ['MAYBACH'],
+  'mini:Cooper': ['CLUBMAN', 'COUNTRYMAN'],
 };
 
 /** (nhtsaName) => whether NHTSA's name is a version of this model. */
@@ -153,7 +158,9 @@ function matcher(makeSlug, makeName, modelName, siblingNames) {
 // Polite NHTSA client with a same-day cache (node_modules/.cache, never committed).
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CACHE_DIR = path.join(process.cwd(), 'node_modules', '.cache', 'fetch-model-nhtsa');
-const CACHE_FILE = path.join(CACHE_DIR, `${new Date().toISOString().slice(0, 10)}.jsonl`);
+// The day of the run (UTC). DAY=2026-12-31 goes on with that day's answers, for a run that lasts past midnight.
+const DAY = process.env.DAY || new Date().toISOString().slice(0, 10);
+const CACHE_FILE = path.join(CACHE_DIR, `${DAY}.jsonl`);
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 const cache = new Map();
 if (fs.existsSync(CACHE_FILE)) {
@@ -278,8 +285,11 @@ const MAKER_TOKENS = {
   chrysler: ['CHRYSLER', 'FCA', 'STELLANTIS'],
   hyundai: ['HYUNDAI'], kia: ['KIA'], subaru: ['SUBARU', 'FUJI'], mazda: ['MAZDA'],
   tesla: ['TESLA'], volvo: ['VOLVO'], 'land-rover': ['JAGUAR', 'LAND ROVER'], jaguar: ['JAGUAR', 'LAND ROVER'],
-  mitsubishi: ['MITSUBISHI'],
+  mitsubishi: ['MITSUBISHI'], mini: ['BMW'], genesis: ['HYUNDAI'], fiat: ['CHRYSLER', 'FCA', 'STELLANTIS'],
 };
+
+// A brand whose recalls NHTSA partly files under its parent: make "HYUNDAI", model "GENESIS G70".
+const FILED_UNDER = { genesis: 'HYUNDAI' };
 
 const warnings = [];
 
@@ -460,9 +470,10 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
 
   // What the maker filed for this model, and the names the recalls API knows it by.
   const spelled = new Set();
+  const isMake = (car) => norm(car.make) === MAKE || (norm(car.make) === FILED_UNDER[mk.slug] && norm(car.model).startsWith(`${MAKE} `));
   const take = (c) => {
     for (const car of c.cars) {
-      if (norm(car.make) !== MAKE || !match(car.model)) continue;
+      if (!isMake(car) || !match(car.model)) continue;
       addCampaign(c, car.y);
       recallKnown.add(car.y);
       names.add(shown(car.model));
@@ -627,7 +638,7 @@ if (NAMES_ONLY || ONLY) {
 const missing = ALL_MAKES.flatMap((m) => m.models.map((x) => `${m.slug}/${x.slug}`)).filter((k) => !data[k]);
 if (missing.length) throw new Error(`No data assembled for ${missing.join(', ')} (no file written)`);
 
-const today = new Date().toISOString().slice(0, 10);
+const today = DAY;
 // Each model is one JSON text: a page reads only its own, which is about three times faster than one big object
 // (these pages mostly start cold, for crawlers, and the Free plan limits the computing time).
 const quoted = (s) => `'${s.replace(/[\\']/g, '\\$&')}'`;
