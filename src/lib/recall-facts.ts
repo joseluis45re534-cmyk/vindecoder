@@ -2,7 +2,7 @@
 // figure comes from a generated file (./recall-ranking.ts, ./model-nhtsa-stats.ts): never type a number here, or
 // the texts go wrong the next time the scripts run.
 import { getBrand } from '@/lib/brands';
-import { getStickerModel } from '@/lib/window-stickers';
+import { getModel } from '@/lib/model-catalogue';
 import { formatRevised } from '@/lib/site';
 import { REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { count, listText, monthText, percent } from '@/lib/wording';
@@ -26,7 +26,7 @@ export const RECALL_BRANDS = new Set(Object.keys(MODEL_NHTSA_STATS).map((key) =>
 
 /** "Ford F-150". */
 export const recallModelName = (m: RecallModel) =>
-  `${getBrand(m.brand)?.name ?? m.brand} ${getStickerModel(m.brand, m.model)?.model.name ?? m.model}`;
+  `${getBrand(m.brand)?.name ?? m.brand} ${getModel(m.brand, m.model)?.model.name ?? m.model}`;
 export const recallModelPath = (m: RecallModel) => `/vin-check/${m.brand}/${m.model}`;
 
 /** 58,400,000 → "58.4 million". */

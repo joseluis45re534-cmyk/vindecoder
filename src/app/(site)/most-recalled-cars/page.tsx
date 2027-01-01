@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import { getBrand } from '@/lib/brands';
-import { getStickerModel } from '@/lib/window-stickers';
+import { getModel } from '@/lib/model-catalogue';
 import { pageMetadata } from '@/lib/seo';
 import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
@@ -26,7 +26,7 @@ import QuickAnswer from '@/components/QuickAnswer';
 import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { MoreLists } from '@/components/problems/MoreLists';
-import { Bar, Table, cell, ext, head } from '@/components/problems/Table';
+import { Bar, Table, Unbroken, cell, ext, head } from '@/components/problems/Table';
 import { breadcrumbLd, datasetLd, faqPageLd, itemListLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
@@ -54,7 +54,7 @@ const ALL_MODELS = Object.entries(RECALLS_BY_BRAND)
   .map(([brand, models]) => ({
     brand,
     name: getBrand(brand)?.name ?? brand,
-    models: models.map((m) => ({ ...m, name: getStickerModel(brand, m.model)?.model.name ?? m.model })),
+    models: models.map((m) => ({ ...m, name: getModel(brand, m.model)?.model.name ?? m.model })),
   }))
   .sort((a, b) => (a.name < b.name ? -1 : 1));
 
@@ -85,7 +85,7 @@ const faq = [
 
 const ModelLink = ({ m }: { m: RecallModel }) => (
   <Link href={recallModelPath(m)} prefetch={false} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">
-    {recallModelName(m)}
+    <Unbroken text={recallModelName(m)} />
   </Link>
 );
 
@@ -206,11 +206,12 @@ export default function MostRecalledCarsPage() {
       description:
         `How many recalls and owner complaints NHTSA lists for each model year of ${RECALL_SUMMARY.models} popular cars, SUVs, trucks and vans in the ` +
         `United States, model years ${ALL_RECALL_YEARS}. Every version of a model counts with it. Counts are not rates: they don't take into account how ` +
-        `many cars were sold, and complaints are owners' reports that NHTSA has not confirmed.`,
+        `many cars were sold, and complaints are owners' reports that NHTSA has not confirmed. Each complaint counts only for the car its owner ` +
+        `named. To compare cars of the same age, one column counts only the complaints filed by the end of the second year after the model year.`,
       url: PATH,
       file: `${SITE_URL}${RECALL_DATA_FILE}`,
       years: `${MODEL_OLDER_YEARS.first}/${lastYear}`,
-      columns: ['Recalls', 'Owner complaints', 'Part named most in complaints'],
+      columns: ['Recalls', 'Owner complaints', 'Owner complaints in the first three years', 'Part named most in complaints'],
       basedOn: [SRC.nhtsaRecallList.href, SRC.nhtsaApis.href],
       modified: RECALL_RANKING_BUILT,
     }),
@@ -266,7 +267,7 @@ export default function MostRecalledCarsPage() {
                   <ul className="flex flex-wrap gap-x-5">
                     {b.models.map((m) => (
                       <li key={m.model} className="py-1">
-                        <Link href={`/vin-check/${b.brand}/${m.model}`} prefetch={false}>{m.name}</Link> {m.recalls}
+                        <Link href={`/vin-check/${b.brand}/${m.model}`} prefetch={false}>{m.name}</Link> {m.recalls ?? `${m.older} (${OLDER_YEARS})`}
                       </li>
                     ))}
                   </ul>
@@ -512,13 +513,19 @@ export default function MostRecalledCarsPage() {
             {String(MODEL_OLDER_RETRIEVED) !== MODEL_NHTSA_RETRIEVED && ` (${OLDER_YEARS} models: ${formatRevised(MODEL_OLDER_RETRIEVED)})`}, and NHTSA
             can add a recall at any time.
           </p>
+          <p>
+            For owner complaints, we count each one only for the car its owner named. A search by name alone counts too many: asked
+            for the 2016 Chevrolet Impala Limited on January 1, 2027, NHTSA&apos;s data service answered with 777 complaints, all of
+            them about the Malibu.
+          </p>
 
           <h2 id="data" className="scroll-mt-24">Download the figures</h2>
           <p>
             <a href={RECALL_DATA_FILE} download>Recalls and owner complaints by model and model year, {ALL_RECALL_YEARS} (CSV)</a>:
             one row for each model year, {count(RECALL_SUMMARY.rows)} in all. You can open it in Excel or Google Sheets. A recall
             counts in every model year it covers, so don&apos;t add the years of a model together. Complaints are owners&apos; reports,
-            not confirmed defects, and a model that sells well collects more of them.
+            not confirmed defects, and a model that sells well collects more of them. Old cars have had more time to collect them, so
+            one column counts only those filed by the end of the second year after the model year.
           </p>
           <p>
             You are welcome to use and quote these figures. Please name CarVinLookup and link to this page, so that readers can see

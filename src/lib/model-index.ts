@@ -6,7 +6,7 @@
 // Pages that don't qualify still render for visitors, as noindex,follow.
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_STATS, type ModelNhtsaStats } from '@/lib/model-nhtsa-stats';
 import { MODEL_OLDER_RETRIEVED, MODEL_OLDER_STATS, type ModelOlderStats } from '@/lib/model-older-stats';
-import { STICKER_MAKES } from '@/lib/window-stickers';
+import { MODEL_MAKES } from '@/lib/model-catalogue';
 import { getBrand } from '@/lib/brands';
 
 const MIN_CAMPAIGNS = 3;
@@ -29,7 +29,7 @@ export const modelPageUpdated = (brand: string, model: string): string =>
 
 /** Model pages to index (brand page exists + enough NHTSA data). Feeds sitemap.ts and llms.txt. */
 export function indexedModelPages(): { brand: string; model: string }[] {
-  return STICKER_MAKES.filter((m) => getBrand(m.slug)).flatMap((m) =>
+  return MODEL_MAKES.filter((m) => getBrand(m.slug)).flatMap((m) =>
     m.models
       .filter((x) => qualifies(MODEL_NHTSA_STATS[`${m.slug}/${x.slug}`], MODEL_OLDER_STATS[`${m.slug}/${x.slug}`]))
       .map((x) => ({ brand: m.slug, model: x.slug })),

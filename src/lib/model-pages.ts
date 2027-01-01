@@ -6,6 +6,7 @@
 import { MODEL_NHTSA_JSON, type ModelNhtsa, type NhtsaCampaign, type NhtsaYear, type StarRange } from '@/lib/model-nhtsa';
 import { MODEL_OLDER_JSON, type ModelOlder } from '@/lib/model-older';
 import { qualifies } from '@/lib/model-index';
+import { comparableYears, thinYears } from '@/lib/model-years';
 import { FEW_REPAIRED, REPAIRS_BEFORE, STILL_NEEDED_VEHICLES } from '@/lib/recall-ranking';
 import { count, listText, monthText, partsText, percent, plural, thePart, yearsText } from '@/lib/wording';
 
@@ -64,6 +65,13 @@ export function starsOver(d: ModelNhtsa, kind: 'front' | 'side' | 'rollover'): s
 export const shownYears = (d: ModelNhtsa) =>
   d.years.filter((y) => isRatedYear(y) || y.recalls !== null || y.complaints !== null).sort((a, b) => b.year - a.year);
 
+/** The newer model years NHTSA has something for: "2020–2024", or "2020" for a model that ended then. */
+export function newerYears(d: ModelNhtsa): string {
+  const years = shownYears(d).map((y) => y.year);
+  const [last, first] = [years[0], years[years.length - 1]];
+  return !years.length ? '' : first === last ? `${first}` : `${first}–${last}`;
+}
+
 /** The parts named in the most recalls: up to three with two recalls or more, and only if they lead outright. */
 export function partsRecalledMost(d: ModelNhtsa): { part: string; recalls: number }[] {
   const tally = new Map<string, number>();
@@ -104,15 +112,15 @@ export function repairsSentence(d: ModelNhtsa): string {
 export const stillNeeded = (d: Pick<ModelNhtsa, 'campaigns'>) =>
   judged(d).filter((c) => fewRepaired(c) && (c.vehicles ?? 0) >= STILL_NEEDED_VEHICLES);
 
-type YearCounts = { years: readonly Pick<NhtsaYear, 'year' | 'recalls' | 'complaints' | 'complaintPart'>[] };
+type YearCounts = { years: readonly Pick<NhtsaYear, 'year' | 'recalls' | 'complaints' | 'complaintPart' | 'early'>[] };
 
 /** Every model year we have counts for, older cars first. */
 export const everyYear = (d: ModelNhtsa | null, older: ModelOlder | null): YearCounts => ({ years: [...(older?.years ?? []), ...(d?.years ?? [])] });
 
 /** The model year (or the two) with the highest figure, and the next ones in order (at most `next`, but never only some of those
  *  with the same figure); null when no year stands out. */
-export function topYears(d: YearCounts, figure: 'recalls' | 'complaints', next = 4): { years: number[]; most: number; rest: string } | null {
-  const years = d.years.filter((y) => y[figure] !== null).sort((a, b) => b[figure]! - a[figure]! || a.year - b.year);
+export function topYears(d: YearCounts, figure: 'recalls' | 'complaints' | 'early', next = 4): { years: number[]; most: number; rest: string } | null {
+  const years = d.years.filter((y) => y[figure] != null).sort((a, b) => b[figure]! - a[figure]! || a.year - b.year);
   const most = years[0]?.[figure] ?? 0;
   const top = years.filter((y) => y[figure] === most);
   if (!most || top.length > 2 || top.length === years.length) return null;
@@ -124,8 +132,29 @@ export function topYears(d: YearCounts, figure: 'recalls' | 'complaints', next =
   return { years: top.map((y) => y.year), most, rest };
 }
 
+/** What the page says about thinYears(): "NHTSA's data has far fewer complaints for 2016 than …". '' when there are none. */
+export const thinNote = (years: readonly number[]) =>
+  years.length ? `NHTSA's data has far fewer complaints for ${yearsText(years)} than for the years around ${years.length > 1 ? 'them' : 'it'}: few of these cars were sold, or the data is incomplete.` : '';
+
+/** The model years compared at the same age: the complaints filed by the end of the second year after each. Null when there is too little. */
+export function yearsAtOneAge(d: YearCounts) {
+  const years = comparableYears(d.years);
+  const top = years && topYears({ years }, 'early');
+  if (!top) return null;
+  const last = years[years.length - 1].year;
+  const lead = top.years.length === 1 ? d.years.find((y) => y.year === top.years[0]) : undefined;
+  return {
+    years, top,
+    thin: thinYears(d.years),
+    /** The part owners name most on the leading model year, over all its complaints. */
+    part: lead?.complaintPart && { ...lead.complaintPart, of: lead.complaints ?? 0 },
+    tooNew: d.years.filter((y) => y.year > last && y.complaints !== null).map((y) => y.year),
+  };
+}
+export type YearsAtOneAge = NonNullable<ReturnType<typeof yearsAtOneAge>>;
+
 /** Which part leads the complaints in which model year; '' when NHTSA's figures show it for fewer than two years. */
-export function partsByYear(d: ModelNhtsa): string {
+export function partsByYear(d: YearCounts): string {
   const groups = new Map<string, number[]>();
   for (const y of d.years) if (y.complaintPart) groups.set(y.complaintPart.part, [...(groups.get(y.complaintPart.part) ?? []), y.year]);
   const years = [...groups.values()].flat();

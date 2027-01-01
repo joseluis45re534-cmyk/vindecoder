@@ -5,7 +5,7 @@ import { ShieldAlert } from 'lucide-react';
 import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { MOST_STOLEN_REVIEWED } from '@/lib/problem-pages';
-import { STICKER_MAKES } from '@/lib/window-stickers';
+import { MODEL_MAKES } from '@/lib/model-catalogue';
 import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
@@ -44,7 +44,7 @@ const MOST_STOLEN: [make: string, model: string][] = [
 
 /** The model's page when we have one (recalls, complaints, crash tests), else the brand's. */
 function modelHref(make: string, model: string): string | null {
-  const m = STICKER_MAKES.find((x) => x.name === make);
+  const m = MODEL_MAKES.find((x) => x.name === make);
   if (!m) return null;
   const mm = m.models.find((x) => x.name === model);
   return mm ? `/vin-check/${m.slug}/${mm.slug}` : `/vin-check/${m.slug}`;
@@ -139,8 +139,7 @@ export default function MostStolenCarsPage() {
             })}
           </ul>
           <p>
-            Each model links to its page with NHTSA recall and owner-complaint data and how to check one by VIN (the Kia Optima
-            links to the Kia brand page).
+            Each model links to its page with NHTSA recall and owner-complaint data and how to check one by VIN.
           </p>
         </div>
 

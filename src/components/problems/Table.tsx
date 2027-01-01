@@ -32,3 +32,12 @@ export function Bar({ value, max, prefix }: { value: number; max: number; prefix
     </>
   );
 }
+
+/** "Ford F-150", "Honda CR-V": a short name with a hyphen stays on one line of a narrow column. */
+export const Unbroken = ({ text }: { text: string }) => (
+  <>
+    {text.split(/(\S*-\S*)/).map((part, i) =>
+      i % 2 && part.length < 9 ? <span key={i} className="whitespace-nowrap">{part}</span> : part,
+    )}
+  </>
+);

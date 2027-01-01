@@ -1,10 +1,12 @@
+import { Fragment } from 'react';
 import type { ModelOlder } from '@/lib/model-older';
 import { MODEL_OLDER_RETRIEVED } from '@/lib/model-older-stats';
-import { none, topYears } from '@/lib/model-pages';
+import { none, thinNote, topYears } from '@/lib/model-pages';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { count, listText, percent, plural, shortDate, thePart, yearsText } from '@/lib/wording';
 import RecallItem from '@/components/RecallItem';
+import ComplaintAreas from './ComplaintAreas';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const head = 'px-3 py-2.5 font-semibold';
@@ -47,8 +49,9 @@ function chosen(o: ModelOlder, facts: { warned: boolean; waiting: boolean; these
   return `${of} ${warning}had the most vehicles still waiting for the repair when the maker last reported to NHTSA.`;
 }
 
-/** Recalls and owner complaints for the model years before the ones above it: most used cars for sale are that old. */
-export default function OlderModels({ label, o }: { label: string; o: ModelOlder }) {
+/** Recalls and owner complaints for the model years before the ones above it: most used cars for sale are that old.
+ *  `alone`: the model is no longer sold and NHTSA has no newer year of it, so nothing stands above. `thin`: see thinYears(). */
+export default function OlderModels({ label, o, alone, thin }: { label: string; o: ModelOlder; alone: boolean; thin: number[] }) {
   const span = yearsText(o.years.map((y) => y.year));
   const top = o.complaintAreas[0];
   const parts = o.years.some((y) => y.complaintPart);
@@ -63,13 +66,15 @@ export default function OlderModels({ label, o }: { label: string; o: ModelOlder
   return (
     <>
       <h2 id="older-models">
-        Older {label} models: recalls and complaints by year <span className="whitespace-nowrap">({span})</span>
+        {alone ? `${label} recalls and complaints by year` : `Older ${label} models: recalls and complaints by year`}
+        {/* "2010–2014" stays in one piece, "2010–2014 and 2016–2019" may wrap */}
+        {`(${span})`.split(' ').map((part, i) => <Fragment key={i}>{' '}<span className="whitespace-nowrap">{part}</span></Fragment>)}
       </h2>
       <p>
         For the {span} {label}, NHTSA lists <strong>{none(o.recalls, 'recall')}</strong> and{' '}
         <strong>{none(o.complaints, 'owner complaint')}</strong>. {most && `${most} `}
         {top && top.count > 2 && (
-          <>Owners of these years complain most about <strong>{thePart(top.part)}</strong> ({plural(top.count, 'complaint')}).</>
+          <>Owners {!alone && 'of these years '}complain most about <strong>{thePart(top.part)}</strong> ({plural(top.count, 'complaint')}).</>
         )}
       </p>
       <div className="not-prose overflow-x-auto my-6">
@@ -99,13 +104,14 @@ export default function OlderModels({ label, o }: { label: string; o: ModelOlder
         Counts are not rates: a year that sold more cars, or has been on the road longer, collects more complaints.
         {parts && ' A part is named when it leads that year outright.'}
         {gaps && " A dash means that NHTSA's public data has no figure for that year."}
+        {` ${thinNote(thin.filter((year) => o.years.some((y) => y.year === year)))}`}
         {noSize &&
-          ` NHTSA lists some of these recalls only under “${noSize}”, without a size. They count here unless their text names other sizes.`}
+          ` NHTSA lists some of these recalls only under “${noSize}”, without a size. They count here unless their text names other sizes. Complaints without a size are left out, unless their text names this one.`}
       </p>
 
       {o.named.length > 0 && (
         <>
-          <h3>Recalls to ask about on an older {label}</h3>
+          <h3>Recalls to ask about on {alone ? 'a used' : 'an older'} {label}</h3>
           <p>
             {chosen(o, { warned, waiting: shares || tooNew.length > 0, these })}{' '}
             {shares && 'The number of vehicles and the share repaired are for the whole recall, other models included. '}
@@ -159,6 +165,7 @@ export default function OlderModels({ label, o }: { label: string; o: ModelOlder
           )}
         </>
       )}
+      {alone && <ComplaintAreas label={label} span={span} areas={o.complaintAreas} total={o.complaints} />}
       <p className="text-sm text-slate-500">
         Source: NHTSA&apos;s recall and complaint data (<a href={SRC.nhtsaApis.href} {...ext}>public APIs</a>), retrieved{' '}
         {formatRevised(MODEL_OLDER_RETRIEVED)}

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Database, Search } from 'lucide-react';
 import { getBrand, BRANDS, an } from '@/lib/brands';
-import { getStickerMake, getStickerModel } from '@/lib/window-stickers';
+import { getModel, getModelMake } from '@/lib/model-catalogue';
 import { SITE_URL, formatRevised, pageRevised } from '@/lib/site';
 import { BRAND_WMIS_RETRIEVED, type BrandWmi } from '@/lib/brand-wmis';
 import { vinStarts } from '@/lib/vin-starts';
@@ -143,7 +143,7 @@ export default async function BrandPage({
   // exact name (scripts/fetch-brand-recalls.mjs).
   const tracked = RECALLS_BY_BRAND[brand.slug];
   const recalls = tracked
-    ? tracked.map((r) => ({ ...r, name: getStickerModel(brand.slug, r.model)?.model.name ?? r.model, href: `/vin-check/${brand.slug}/${r.model}` }))
+    ? tracked.map((r) => ({ ...r, name: getModel(brand.slug, r.model)?.model.name ?? r.model, href: `/vin-check/${brand.slug}/${r.model}` }))
     : [...(BRAND_RECALLS[brand.slug] ?? [])]
         .sort((a, b) => b.campaigns - a.campaigns)
         .map((r) => ({ name: r.model, href: '', recalls: r.campaigns, byOthers: r.byOthers, part: r.topComponent, latest: r.latest, older: null }));
@@ -152,9 +152,9 @@ export default async function BrandPage({
   const anyByOthers = recalls.some((r) => r.byOthers > 0);
   // The model with the most recalls (or up to three that share the place). Only where we count every version of at least
   // three models: elsewhere a model we left out could have more.
-  const most = recalls.filter((r) => r.recalls === recalls[0].recalls);
-  const lead = tracked && recalls.length >= 3 && most.length <= 3 && most[0].recalls >= 2 ? most : [];
-  const next = lead.length ? recalls.slice(lead.length, lead.length + 2).filter((r) => r.recalls > 0) : [];
+  const most = recalls.filter((r): r is typeof r & { recalls: number } => r.recalls !== null && r.recalls === recalls[0].recalls);
+  const lead = tracked && recalls.length >= 3 && most.length <= 3 && most[0]?.recalls >= 2 ? most : [];
+  const next = lead.length ? recalls.slice(lead.length, lead.length + 2).filter((r) => r.recalls) : [];
   // The same for the cars before those years, where NHTSA lists them: a column of the table and a sentence of the answer.
   const olderModels = recalls.filter((r): r is typeof r & { older: number } => r.older !== null).sort((a, b) => b.older - a.older);
   const olderLead =
@@ -166,7 +166,7 @@ export default async function BrandPage({
   const readRecalls =
     `That counts recalls, not cars. To see which ones are still open on one car, enter its VIN at nhtsa.gov/recalls.`;
   const lists = recallLists(brand.slug);
-  const modelName = (model: string) => getStickerModel(brand.slug, model)?.model.name ?? model;
+  const modelName = (model: string) => getModel(brand.slug, model)?.model.name ?? model;
   /** "2021–2022 F-150 and Expedition", or "F-150 (2021) and Expedition (2022)" when their years differ. */
   const carsText = (cars: BrandRecall['cars']) => {
     const years = cars.map((c) => yearsText(c.years));
@@ -232,7 +232,7 @@ export default async function BrandPage({
       a: `On the driver's side of the dashboard, seen through the windshield, on the label in the driver's door opening, and on the title and registration. All should show the same 17 characters.`,
     },
   ];
-  const stickerModels = getStickerMake(slug)?.models ?? [];
+  const models = getModelMake(slug)?.models ?? [];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -388,7 +388,7 @@ export default async function BrandPage({
                         )}
                       </td>
                       <td className="px-4 py-2 text-slate-700">
-                        {r.recalls}
+                        {r.recalls ?? '—'}
                         {r.byOthers > 0 && (
                           <span className="block text-xs text-slate-500">{r.byOthers} by {r.byOthers === 1 ? 'another company' : 'other companies'}</span>
                         )}
@@ -409,7 +409,8 @@ export default async function BrandPage({
               {anyByOthers &&
                 ` Recalls by another company were filed by one other than ${brand.name}, such as a van converter or equipment maker.`}{' '}
               A part is named only when it leads outright
-              {olderModels.length > 0 && `; it and the newest recall are for the ${recallYears} models. A dash means that NHTSA lists no such car`}.
+              {olderModels.length > 0 &&
+                ` in the recalls of the ${recallYears} models${recalls.some((r) => r.recalls === null) ? `, or of the ${OLDER_YEARS} ones for a model no longer sold` : ''}. The newest recall can concern any of these years. A dash in place of a number means that NHTSA lists no such car`}.
               {tracked && (
                 <>
                   {' '}To compare with other brands, see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>.
@@ -507,10 +508,10 @@ export default async function BrandPage({
 
         <h2>Popular {brand.name} models to VIN check</h2>
         <p>Check the history of a specific {brand.name} model:</p>
-        {stickerModels.length > 0 ? (
-          <ul>
-            {stickerModels.map((m) => (
-              <li key={m.slug}>
+        {models.length > 0 ? (
+          <ul className="sm:columns-2">
+            {models.map((m) => (
+              <li key={m.slug} className="break-inside-avoid" style={{ marginTop: 0 }}>
                 <Link href={`/vin-check/${brand.slug}/${m.slug}`} prefetch={false}>{brand.name} {m.name} VIN check</Link>
               </li>
             ))}

@@ -43,7 +43,7 @@ const CHILD_SEAT = /^(carry handle|shell|base|tether|lower anchor|chest clip|buc
 export const unknownParts = new Set();
 const plain = (component, own = {}) => {
   const top = String(component).split(/[:;]/)[0].trim().toUpperCase();
-  if (!top) return '';
+  if (!top || top === 'UNKNOWN OR OTHER') return ''; // the pages say "Part not listed"
   const name = own[top] || PLAIN[top];
   if (!name) unknownParts.add(top);
   return name || top[0] + top.slice(1).toLowerCase();

@@ -8,7 +8,7 @@
 
 import { BRANDS } from '@/lib/brands';
 import { COMPETITORS } from '@/lib/comparisons';
-import { STICKER_MAKES } from '@/lib/window-stickers';
+import { MODEL_MAKES } from '@/lib/model-catalogue';
 
 export const MAX_COMPETITORS = 15;
 export const OWN_DOMAIN = 'carvinlookup.us';
@@ -288,7 +288,7 @@ function makeTokens(): MakeTokens[] {
   const extra: Record<string, string[]> = { chevrolet: ['gm'], gmc: ['gm'], buick: ['gm'], cadillac: ['gm'] };
   makeTokensCache = BRANDS.map((b) => ({
     make: new Set([...intentTokens(b.name), ...intentTokens(b.slug), ...(extra[b.slug] ?? [])]),
-    models: (STICKER_MAKES.find((m) => m.slug === b.slug)?.models ?? [])
+    models: (MODEL_MAKES.find((m) => m.slug === b.slug)?.models ?? [])
       .map((m) => intentTokens(m.name))
       .filter((toks) => toks.length > 0),
   }));

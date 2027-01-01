@@ -3,23 +3,29 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { getBrand, an } from '@/lib/brands';
-import { STICKER_MAKES, getStickerMake, getStickerModel } from '@/lib/window-stickers';
+import { MODEL_MAKES, getModel, getModelMake } from '@/lib/model-catalogue';
+import { getStickerModel } from '@/lib/window-stickers';
 import { SITE_URL, formatRevised } from '@/lib/site';
 import { pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
 import type { ModelNhtsa, NhtsaCampaign, StarRange } from '@/lib/model-nhtsa';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import { MODEL_OLDER_RETRIEVED } from '@/lib/model-older-stats';
 import {
   modelNhtsa, modelOlder, isIndexed, isRatedYear, overallSummary, shownYears, starsText, yearsText, plural, none, everyYear,
-  modelTitle, modelDescription, partsByYear, partsSentence, repairsSentence, starsOver, stillNeeded, thePart, topYears,
+  modelTitle, modelDescription, newerYears, partsByYear, partsSentence, repairsSentence, starsOver, stillNeeded, thePart, topYears,
+  thinNote, yearsAtOneAge,
 } from '@/lib/model-pages';
+import { thinYears } from '@/lib/model-years';
 import { modelPageUpdated } from '@/lib/model-index';
+import ComplaintAreas from './ComplaintAreas';
 import OlderModels from './OlderModels';
+import YearsCompared from './YearsCompared';
 import { testDriveTips } from '@/lib/test-drive';
 import { reportPriceLine } from '@/lib/pricing';
 import { listText, percent } from '@/lib/wording';
-import { RECALL_RANKING_PATH, modelsWithMoreRecalls } from '@/lib/recall-facts';
-import { RECALL_SUMMARY } from '@/lib/recall-ranking';
+import { RECALL_RANKING_PATH, RECALL_YEARS, modelsWithMoreRecalls } from '@/lib/recall-facts';
+import { FEWEST_RECALLS, RECALL_SUMMARY } from '@/lib/recall-ranking';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import JsonLd from '@/components/JsonLd';
 import RecallItem from '@/components/RecallItem';
@@ -30,10 +36,10 @@ import SearchForm from '@/components/SearchForm';
 // the code that runs on Cloudflare's servers, and showing a page costs no computing time there.
 export const dynamicParams = false;
 export const generateStaticParams = () =>
-  STICKER_MAKES.filter((m) => getBrand(m.slug)).flatMap((m) => m.models.map((model) => ({ brand: m.slug, model: model.slug })));
+  MODEL_MAKES.filter((m) => getBrand(m.slug)).flatMap((m) => m.models.map((model) => ({ brand: m.slug, model: model.slug })));
 
 // Model-level VIN history pages nest under /vin-check/[brand]. They exist only
-// where the parent brand page (BRANDS) AND the model (STICKER_MAKES catalog)
+// where the parent brand page (BRANDS) AND the model (model-catalogue.ts)
 // both exist, so there are never orphan pages under a missing brand.
 //
 // Indexing: a model page is indexed (and listed in sitemap.ts) only when it
@@ -47,7 +53,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { brand, model } = await params;
   const b = getBrand(brand);
-  const found = getStickerModel(brand, model);
+  const found = getModel(brand, model);
   if (!b || !found) return { title: 'Not found' };
   const label = `${b.name} ${found.model.name}`;
   const d = modelNhtsa(brand, model);
@@ -67,14 +73,20 @@ const overallPhrase = (r: StarRange) =>
   r[0] === r[1] ? `an overall rating of ${starsText(r)}` : `overall ratings from ${r[0]} to ${r[1]} stars`;
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const VISIBLE_RECALLS = 10;
+/** "concerns the air bags: “…”". NHTSA names no part for a few recalls, and gives a few no words at all. */
+const concern = (c: NhtsaCampaign & { title?: string }) => {
+  if (c.part) return `concerns ${thePart(c.part)}${c.fault ? `: “${c.fault}”` : '.'}`;
+  const words = c.fault || c.title;
+  return words ? `is described as “${words}”.` : `is NHTSA recall ${c.id}.`;
+};
 const recallItem = (c: NhtsaCampaign) => (
   <RecallItem key={c.id} c={c} cars={`${yearsText(c.years)} ${c.years.length === 1 ? 'model' : 'models'}`} />
 );
 
 /** NHTSA crash-test ratings, recalls and complaints for the model — server-rendered for crawlers. */
-function NhtsaSection({ label, d, olderYears }: { label: string; d: ModelNhtsa; olderYears: string }) {
+function NhtsaSection({ label, d, olderYears, compared, thin }: { label: string; d: ModelNhtsa; olderYears: string; compared: boolean; thin: number[] }) {
   const repairs = repairsSentence(d);
-  const { first, last } = MODEL_NHTSA_YEARS;
+  const span = newerYears(d);
   const rows = shownYears(d);
   const overall = overallSummary(d);
   const anyRated = d.years.some(isRatedYear);
@@ -91,8 +103,13 @@ function NhtsaSection({ label, d, olderYears }: { label: string; d: ModelNhtsa; 
     rows.some((y) => y.complaintPart) && `The small line under the complaints is the part owners named most that year.`,
     anyNull && `A dash means that NHTSA's public data has no figure for that year.`,
     absent.length > 0 && `NHTSA has no ${label} data for ${yearsText(absent)}.`,
+    thinNote(thin.filter((year) => rows.some((y) => y.year === year))),
   ].filter(Boolean);
   const moreRecalls = modelsWithMoreRecalls(d.campaigns.length);
+  // Next to the others, a model sold in only some of these years would look better than it is.
+  const allYears = d.years.every((y) => y.recalls !== null);
+  const compare = allYears || (d.campaigns.length > 0 && moreRecalls < RECALL_SUMMARY.newer / 2);
+  const unrecalled = FEWEST_RECALLS.filter((m) => m.recalls === 0).length;
   const peak = d.campaigns.length > 2 ? topYears(d, 'recalls') : null;
   const cell = 'px-3 py-2 text-slate-700 whitespace-nowrap';
   const stars = (r: StarRange | null) => <td className={r ? cell : 'px-3 py-2 text-slate-500 whitespace-nowrap'}>{starsText(r)}</td>;
@@ -104,15 +121,23 @@ function NhtsaSection({ label, d, olderYears }: { label: string; d: ModelNhtsa; 
   return (
     <>
       <h2 id="nhtsa-data">
-        {label} {anyRated ? 'recalls, complaints and crash-test ratings' : 'recalls and complaints'} ({first}–{last})
+        {label} {anyRated ? 'recalls, complaints and crash-test ratings' : 'recalls and complaints'} ({span})
       </h2>
       <p>
         As of {formatRevised(MODEL_NHTSA_RETRIEVED)}, NHTSA lists <strong>{none(d.campaigns.length, 'recall')}</strong> and{' '}
-        <strong>{none(d.complaintsTotal, 'owner complaint')}</strong> for {first}–{last} {label} models.{' '}
-        {d.campaigns.length === 0
-          ? `It is one of ${RECALL_SUMMARY.models - moreRecalls} models we track without a recall`
-          : `${moreRecalls === 0 ? 'No other model' : `${moreRecalls} of the ${RECALL_SUMMARY.models} models`} we track ${moreRecalls > 1 ? 'have' : 'has'} more recalls`}{' '}
-        (see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>).{' '}
+        <strong>{none(d.complaintsTotal, 'owner complaint')}</strong> for {span} {label} models.{' '}
+        {compare && d.campaigns.length > 0 && (
+          <>
+            {moreRecalls === 0 ? 'No other model' : `${moreRecalls} of the ${RECALL_SUMMARY.newer} models`} we track for {RECALL_YEARS} {moreRecalls > 1 ? 'have' : 'has'} more recalls
+            (see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>).{' '}
+          </>
+        )}
+        {compare && d.campaigns.length === 0 && (
+          <>
+            {unrecalled > 1 ? `It is one of ${unrecalled} models` : 'It is the only model'} we track without a recall in any of these years
+            (see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>).{' '}
+          </>
+        )}
         {peak && `The ${listText(peak.years.map(String))} model ${peak.years.length > 1 ? 'years have' : 'year has'} the most, ${peak.most}${peak.years.length > 1 ? ' each' : ''}. `}
         {overall ? (
           <>In its 5-Star Safety Ratings, the versions NHTSA rated for {yearsText(overall.years)} received <strong>{overallPhrase(overall.range)}</strong>.</>
@@ -127,6 +152,7 @@ function NhtsaSection({ label, d, olderYears }: { label: string; d: ModelNhtsa; 
         To see whether one car still has an open recall, enter its VIN at{' '}
         <a href={SRC.nhtsaRecalls.href} {...ext}>nhtsa.gov/recalls</a>.
         {olderYears && <> For an older car, see the <a href="#older-models">{olderYears} models</a>.</>}
+        {compared && <> Further down, <a href="#years-compared">the model years are compared</a>.</>}
       </p>
 
       {rows.length > 0 && (
@@ -223,26 +249,7 @@ function NhtsaSection({ label, d, olderYears }: { label: string; d: ModelNhtsa; 
         </>
       )}
 
-      {d.complaintAreas.length > 0 && (
-        <>
-          <h3>What {label} owners complain about most</h3>
-          <p>
-            Owners filed {plural(d.complaintsTotal, 'complaint')} with NHTSA about {first}–{last} models. They name these parts
-            most often (one complaint can name several):
-          </p>
-          <ul>
-            {d.complaintAreas.map((a) => (
-              <li key={a.part}>
-                <strong>{a.part}</strong>: {plural(a.count, 'complaint')}
-                {d.complaintsTotal >= 50 && ` (${Math.round((100 * a.count) / d.complaintsTotal)}%)`}
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-slate-500">
-            These are owners&apos; reports, not confirmed defects, and a model with more cars on the road collects more of them.
-          </p>
-        </>
-      )}
+      <ComplaintAreas label={label} span={span} areas={d.complaintAreas} total={d.complaintsTotal} />
 
       <p className="text-sm text-slate-500">
         Source: NHTSA&apos;s <a href={SRC.nhtsaRatings.href} {...ext}>5-Star Safety Ratings</a>, recall and complaint data (
@@ -264,8 +271,8 @@ export default async function ModelVinCheckPage({
 }) {
   const { brand, model } = await params;
   const b = getBrand(brand);
-  const make = getStickerMake(brand);
-  const found = getStickerModel(brand, model);
+  const make = getModelMake(brand);
+  const found = getModel(brand, model);
   if (!b || !make || !found) notFound();
 
   const label = `${b.name} ${found.model.name}`;
@@ -274,11 +281,14 @@ export default async function ModelVinCheckPage({
   const sample = sampleForVehicle(b.name, found.model.name);
   const d = modelNhtsa(brand, model);
   const older = modelOlder(brand, model);
-  const { first, last } = MODEL_NHTSA_YEARS;
+  const { first } = MODEL_NHTSA_YEARS;
   const retrieved = formatRevised(MODEL_NHTSA_RETRIEVED);
   // Any figure at all is shown; whether the page is indexed is decided in generateMetadata().
   const hasData = !!d && (d.campaigns.length > 0 || d.complaintsTotal > 0 || d.years.some(isRatedYear));
+  const span = d && hasData ? newerYears(d) : '';
   const years = everyYear(d, older);
+  const compared = yearsAtOneAge(years);
+  const thin = thinYears(years.years);
   const peak = (d?.campaigns.length ?? 0) + (older?.recalls ?? 0) > 2 ? topYears(years, 'recalls') : null;
   const olderYears = older ? yearsText(older.years.map((y) => y.year)) : '';
   // What to look at on a test drive: the parts owners name most, over all model years.
@@ -301,14 +311,16 @@ export default async function ModelVinCheckPage({
   // FAQ answers come from the same data the page shows (and feed FAQPage JSON-LD).
   const faq: { q: string; a: string }[] = [];
   if (d && (hasData || older)) {
-    const total = d.campaigns.length;
-    const newest = d.campaigns[0];
-    const olderToo = older ? ` For ${olderYears} models, it lists ${none(older.recalls, 'recall')}${newest ? '' : ' so far'}.` : '';
+    // A model that is no longer sold has only the older years: then the answers are about those.
+    const list = hasData ? d.campaigns : [...older!.named, ...older!.others].sort((x, y) => y.date.localeCompare(x.date));
+    const [newest] = list as (NhtsaCampaign | undefined)[];
+    const about = `${hasData ? span : olderYears} ${label} models (as of ${hasData ? retrieved : formatRevised(MODEL_OLDER_RETRIEVED)})`;
+    const olderToo = older && hasData ? ` For ${olderYears} models, it lists ${none(older.recalls, 'recall')}${newest ? '' : ' so far'}.` : '';
     faq.push({
       q: `How many recalls does the ${label} have?`,
       a: newest
-        ? `NHTSA lists ${plural(total, 'recall')} for ${first}–${last} ${label} models (as of ${retrieved}). The ${total > 1 ? 'newest' : 'recall'}${newest.date ? `, reported on ${formatRevised(newest.date)},` : ''} concerns ${thePart(newest.part)}${newest.fault ? `: “${newest.fault}”` : '.'}${olderToo}`
-        : `NHTSA lists no recalls for ${first}–${last} ${label} models (as of ${retrieved}).${olderToo} That can change, so enter the VIN of the car you want at nhtsa.gov/recalls before you buy.`,
+        ? `NHTSA lists ${plural(list.length, 'recall')} for ${about}. The ${list.length > 1 ? 'newest' : 'recall'}${newest.date ? `, reported on ${formatRevised(newest.date)},` : ''} ${concern(newest)}${olderToo}`
+        : `NHTSA lists no recalls for ${about}.${olderToo} That can change, so enter the VIN of the car you want at nhtsa.gov/recalls before you buy.`,
     });
     if (peak) {
       const two = peak.years.length > 1;
@@ -331,7 +343,7 @@ export default async function ModelVinCheckPage({
       const lead = years.years.find((y) => y.year === worst.years[0])?.complaintPart;
       faq.push({
         q: `Which ${label} model years have the most complaints?`,
-        a: `${worst.years.length > 1 ? `${listText(worst.years.map(String))}, with ${fmt(worst.most)} owner complaints each` : `${worst.years[0]}, with ${fmt(worst.most)} owner complaints`} on file with NHTSA, ahead of ${worst.rest}.${lead && worst.years.length === 1 ? ` The part named most for ${worst.years[0]} is ${thePart(lead.part)} (${plural(lead.count, 'complaint')}).` : ''} A year that sold more cars, or has been on the road longer, collects more complaints, so these counts are not rates.`,
+        a: `${worst.years.length > 1 ? `${listText(worst.years.map(String))}, with ${fmt(worst.most)} owner complaints each` : `${worst.years[0]}, with ${fmt(worst.most)} owner complaints`} on file with NHTSA, ahead of ${worst.rest}.${lead && worst.years.length === 1 ? ` The part named most for ${worst.years[0]} is ${thePart(lead.part)} (${plural(lead.count, 'complaint')}).` : ''} A year that sold more cars, or has been on the road longer, collects more complaints, so these counts are not rates.${compared ? ` Compared at the same age, by the end of the second year after the model year, ${listText(compared.top.years.map(String))} ${compared.top.years.join() === worst.years.join() ? 'also leads' : compared.top.years.length > 1 ? 'lead' : 'leads'}, with ${fmt(compared.top.most)}${compared.top.years.length > 1 ? ' each' : ''}.` : ''}`,
       });
     }
     const stop = everyRecall.filter((c) => c.doNotDrive);
@@ -353,14 +365,19 @@ export default async function ModelVinCheckPage({
         a: `Some cars, yes, because of a fire risk. ${say(park)} park it outside and away from buildings until it is repaired.`,
       });
     }
-    const [most, ...others] = d.complaintAreas.slice(0, 3);
-    if (most && d.complaintsTotal >= 10) {
+    const told = hasData ? { areas: d.complaintAreas, total: d.complaintsTotal, span, years: d } : { areas: older!.complaintAreas, total: older!.complaints, span: olderYears, years: older! };
+    const [most, ...others] = told.areas.slice(0, 3);
+    if (most && told.total >= 10) {
       const year = older ? null : topYears(d, 'complaints'); // with older cars, the question above says it for all years
-      const byYear = partsByYear(d);
+      const byYear = partsByYear(told.years);
+      const before = hasData && older && older.complaintAreas[0]?.count > 2 ? older.complaintAreas[0] : null;
+      const olderToo = before
+        ? ` For ${olderYears} models, it is ${before.part === most.part ? 'the same' : thePart(before.part)} (${fmt(before.count)} of ${plural(older!.complaints, 'complaint')}).`
+        : '';
       const next = others.filter((a) => a.count > 1).map((a) => `${thePart(a.part)} (${fmt(a.count)})`);
       faq.push({
         q: `What do ${label} owners complain about most?`,
-        a: `${thePart(most.part).replace(/^t/, 'T')}, named in ${fmt(most.count)} of the ${plural(d.complaintsTotal, 'complaint')} that owners filed with NHTSA about ${first}–${last} models${next.length ? `, followed by ${listText(next)}` : ''}. ${year && year.years.length === 1 ? `The ${year.years[0]} model year has the most complaints (${fmt(year.most)}). ` : ''}${byYear && `${byYear} `}These are owners' reports, not confirmed defects.`,
+        a: `${thePart(most.part).replace(/^t/, 'T')}, named in ${fmt(most.count)} of the ${plural(told.total, 'complaint')} that owners filed with NHTSA about ${told.span} models${next.length ? `, followed by ${listText(next)}` : ''}.${olderToo} ${year && year.years.length === 1 ? `The ${year.years[0]} model year has the most complaints (${fmt(year.most)}). ` : ''}${byYear && `${byYear} `}These are owners' reports, not confirmed defects.`,
       });
     }
     const overall = overallSummary(d);
@@ -452,8 +469,9 @@ export default async function ModelVinCheckPage({
       </section>
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        {d && hasData && <NhtsaSection label={label} d={d} olderYears={olderYears} />}
-        {older && <OlderModels label={label} o={older} />}
+        {d && hasData && <NhtsaSection label={label} d={d} olderYears={olderYears} compared={!!compared} thin={thin} />}
+        {older && <OlderModels label={label} o={older} alone={!hasData} thin={thin} />}
+        {compared && <YearsCompared label={label} compared={compared} />}
 
         <h2>What to check on a used {label}</h2>
         <ul>
@@ -463,7 +481,7 @@ export default async function ModelVinCheckPage({
             NHTSA&apos;s <a href={SRC.nhtsaRecalls.href} {...ext}>free VIN search</a> shows the ones still open on the car in front
             of you. Ask the seller to have them repaired before you buy.
             {needed.length > 0 &&
-              ` Many cars still need the ${needed.length === 1 ? 'repair for recall' : 'repairs for recalls'} ${listText(needed.map((c) => `${c.id} (${thePart(c.part).slice(4)}, ${percent(c.repaired)} repaired)`))}.`}
+              ` Many cars still need the ${needed.length === 1 ? 'repair for recall' : 'repairs for recalls'} ${listText(needed.map((c) => `${c.id} (${c.part ? `${thePart(c.part).slice(4)}, ` : ''}${percent(c.repaired)} repaired)`))}.`}
           </li>
           {tips.map((a) => (
             <li key={a.part}>
@@ -482,8 +500,13 @@ export default async function ModelVinCheckPage({
           {sample && (
             <>To see such a report first, open our <Link href={`/report/${sample.vin}`}>sample report of a {sample.title}</Link> (made-up data). </>
           )}
-          Looking for the original price and options? See what {an(label)}{' '}
-          <Link href={`/window-sticker/${brand}/${model}`}>{label} window sticker</Link> shows (lookup by VIN is launching soon).
+          Looking for the original price and options? See what{' '}
+          {getStickerModel(brand, model) ? (
+            <>{an(label)} <Link href={`/window-sticker/${brand}/${model}`}>{label} window sticker</Link></>
+          ) : (
+            <>{an(b.name)} <Link href={`/window-sticker/${brand}`}>{b.name} window sticker</Link></>
+          )}{' '}
+          shows (lookup by VIN is launching soon).
         </p>
       </article>
 

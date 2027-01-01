@@ -15,7 +15,7 @@ import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_STATS, MODEL_NHTSA_YEARS } from '@/l
 import { countReports, formatPrice, getPlan, OFFER_PERCENT, planFor, planName, REFUND_DAYS, withOffer, type Plan } from '@/lib/pricing';
 import { formatRevised, SITE_NAME, SUPPORT_EMAIL } from '@/lib/site';
 import { SRC } from '@/lib/sources';
-import { STICKER_MAKES } from '@/lib/window-stickers';
+import { MODEL_MAKES } from '@/lib/model-catalogue';
 
 export type FollowupKind = 'findings' | 'checkout' | 'risks' | 'last';
 
@@ -70,7 +70,7 @@ export function modelRisk(c: FollowupCar): { name: string; campaigns: number; co
   const year = Number(c.year);
   if (!(year >= MODEL_NHTSA_YEARS.first && year <= MODEL_NHTSA_YEARS.last)) return null;
   const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const make = STICKER_MAKES.find((m) => plain(m.name) === plain(c.make) || plain(m.slug) === plain(c.make));
+  const make = MODEL_MAKES.find((m) => plain(m.name) === plain(c.make) || plain(m.slug) === plain(c.make));
   const model = make?.models.find((m) => plain(m.name) === plain(c.model));
   const stats = make && model && MODEL_NHTSA_STATS[`${make.slug}/${model.slug}`];
   if (!stats || !(stats.campaigns || stats.complaints) || !getBrand(make.slug)) return null;

@@ -20,6 +20,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { comparableYears } from '../src/lib/model-years.ts'; // Node 22.18 or newer reads the types away
+import { modelMakes } from './model-list.mjs';
 
 const PRINT = process.env.PRINT === '1';
 const lib = (f) => path.join(process.cwd(), 'src', 'lib', f);
@@ -36,6 +38,7 @@ const FEW = 75; // "many cars still need it": fewer than this percent repaired
 const OPEN_ON_BRAND = 5; // such recalls listed on a brand page, and the vehicles one must cover to get there
 const OPEN_MIN_VEHICLES = 1000;
 const OPEN_IN_RANKING = 10; // such recalls on /most-recalled-cars, by number of vehicles
+const YEARS_COMPARED = 20; // models on /worst-cars-to-buy whose model years are compared by owner complaints
 const MAKERS_FROM = 2020; // the company table counts campaigns filed since January 1 of this year
 
 // ---------------------------------------------------------------------------
@@ -85,7 +88,6 @@ const ranked = keys
       part: partOf(d.campaigns),
       software: d.campaigns.filter((c) => c.overTheAir).length,
       byOthers: d.campaigns.filter((c) => c.by).length,
-      latest: d.campaigns.map((c) => c.date).sort().at(-1) ?? '',
       listed: d.years.some((y) => y.recalls !== null),
       soldAllYears: d.years.every((y) => y.recalls !== null),
       names: d.names,
@@ -105,9 +107,16 @@ const olderRanked = Object.entries(OLDER)
 const topOlder = olderRanked
   .map((r) => ({ ...r, rank: olderRanked.findIndex((x) => x.recalls === r.recalls) + 1 }))
   .filter((r) => r.rank <= TOP_OLDER);
-const olderOf = new Map(olderRanked.map((r) => [r.key, r.recalls]));
-const byBrand = {}; // the models of each brand, most recalls first
-for (const r of ranked) if (r.listed) (byBrand[r.brand] ??= []).push(r);
+const olderOf = new Map(olderRanked.map((r) => [r.key, r]));
+// The models of each brand, most recalls first; then those no longer sold in the newer years (Ford Focus), by the recalls of their older cars.
+const byBrand = {};
+const newestDate = (key) => [...(DATA[key]?.campaigns ?? []), ...(OLDER[key] ? olderCampaigns(OLDER[key]) : [])].map((c) => c.date).sort().at(-1) ?? '';
+for (const r of [...ranked.filter((r) => r.listed), ...olderRanked.filter((o) => !ranked.find((r) => r.key === o.key)?.listed)]) {
+  (byBrand[r.brand] ??= []).push({
+    model: r.model, recalls: r.listed ? r.recalls : null, byOthers: r.byOthers ?? 0, part: r.part?.name ?? '', latest: newestDate(r.key), older: olderOf.get(r.key)?.recalls ?? null,
+  });
+}
+const tracked = Object.values(byBrand).flat().length;
 
 const modelYears = keys
   .flatMap((key) => DATA[key].years.filter((y) => y.recalls).map((y) => ({ ...split(key), year: y.year, recalls: y.recalls })))
@@ -188,12 +197,12 @@ const brandLists = Object.fromEntries(Object.keys(byBrand).map((brand) => {
     ...(doNotDrive && { doNotDrive }), ...(parkOutside && { parkOutside }), ...(overTheAir && { overTheAir }),
   });
   const most = tally(own.map((c) => c.part).filter(Boolean)).filter(([, n]) => n > 1);
-  const newest = own.slice(0, NEWEST);
+  const newest = [...own, ...before].sort(newestFirst).slice(0, NEWEST); // a new recall can concern only older cars
   const open = stillNeeded
     .filter((c) => own.includes(c) && c.vehicles >= OPEN_MIN_VEHICLES && !newest.includes(c) && !c.doNotDrive && !c.parkOutside)
     .sort((a, b) => notRepaired(b) - notRepaired(a)).slice(0, OPEN_ON_BRAND);
   const openOlder = before
-    .filter((c) => c.repaired !== undefined && c.date < MATURE_BEFORE && fewRepaired(c) && c.vehicles >= OPEN_MIN_VEHICLES && !c.doNotDrive && !c.parkOutside)
+    .filter((c) => c.repaired !== undefined && c.date < MATURE_BEFORE && fewRepaired(c) && c.vehicles >= OPEN_MIN_VEHICLES && !newest.includes(c) && !c.doNotDrive && !c.parkOutside)
     .sort((a, b) => notRepaired(b) - notRepaired(a)).slice(0, OPEN_ON_BRAND);
   const warnings = (list) => [...list.filter((c) => c.doNotDrive), ...list.filter((c) => c.parkOutside && !c.doNotDrive)].map(item);
   return [brand, {
@@ -213,13 +222,26 @@ const LIST = 'https://data.transportation.gov/resource/6axg-epim.json';
 const LIMIT = 50000;
 async function campaignList(select, where) {
   const q = Object.entries({ select, where, order: 'nhtsa_id', limit: LIMIT }).map(([k, v]) => `$${k}=${encodeURIComponent(v)}`).join('&');
-  const res = await fetch(`${LIST}?${q}`, { headers: UA, signal: AbortSignal.timeout(90000) });
-  if (!res.ok) throw new Error(`The list of all campaigns answered HTTP ${res.status} (no file written)`);
-  const rows = await res.json();
+  let rows;
+  for (const wait of [5, 20, 60, 0]) { // the server answers some requests for the whole list with HTTP 500
+    const res = await fetch(`${LIST}?${q}`, { headers: UA, signal: AbortSignal.timeout(90000) }).catch((e) => ({ ok: false, status: e.message }));
+    rows = res.ok ? await res.json().catch(() => undefined) : undefined;
+    if (rows) break;
+    if (!wait) throw new Error(`The list of all campaigns answered HTTP ${res.status} (no file written)`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
   if (!Array.isArray(rows) || rows.length < 5000 || rows.length >= LIMIT) throw new Error(`The list of all campaigns has ${rows?.length} rows — is it still complete? (no file written)`);
   return rows;
 }
-const all = await campaignList('nhtsa_id,manufacturer,report_received_date,recall_type,potentially_affected,do_not_drive,fire_risk_when_parked', `report_received_date >= '${OLDER_FIRST - 1}-01-01T00:00:00'`);
+// One download a day (UTC) is enough: runs after that read the copy.
+const COPY = path.join(process.cwd(), 'node_modules', '.cache', 'build-recall-ranking', `${new Date().toISOString().slice(0, 10)}.json`);
+let all;
+if (fs.existsSync(COPY)) all = JSON.parse(fs.readFileSync(COPY, 'utf8'));
+else {
+  all = await campaignList('nhtsa_id,manufacturer,report_received_date,recall_type,potentially_affected,do_not_drive,fire_risk_when_parked', `report_received_date >= '${OLDER_FIRST - 1}-01-01T00:00:00'`);
+  fs.mkdirSync(path.dirname(COPY), { recursive: true });
+  fs.writeFileSync(COPY, JSON.stringify(all));
+}
 const byId = new Map(all.map((r) => [r.nhtsa_id, r]));
 
 // Both NHTSA sources must agree on the warnings: a mismatch means one of them is read wrongly.
@@ -270,40 +292,55 @@ const today = new Date().toISOString().slice(0, 10);
 const short = (list, keep) => list.map((r) => Object.fromEntries(keep.map((k) => [k, r[k]])));
 const software = [...top].sort((a, b) => b.software - a.software || b.recalls - a.recalls)[0];
 const summary = {
-  models: counted, campaigns: campaigns.size,
+  models: tracked, newer: counted, campaigns: campaigns.size,
   top: { names: top[0].names.length, smallest: sizes[0], middle: sizes[Math.floor(sizes.length / 2)], largest: sizes.at(-1), sized: sizes.length },
   software: software.software ? { brand: software.brand, model: software.model, updates: software.software, recalls: software.recalls } : null,
   older: { models: olderRanked.length, campaigns: new Set(Object.values(OLDER).flatMap((d) => olderCampaigns(d).map((c) => c.id))).size },
 };
 
+// The model year owners complained about most, at the same age, for the models with the most complaints in all: as on their own pages.
+const compared = [...new Set([...keys, ...Object.keys(OLDER)])]
+  .map((key) => ({ key, years: [...(OLDER[key]?.years ?? []), ...(DATA[key]?.years ?? [])] }))
+  .sort((a, b) => b.years.reduce((n, y) => n + (y.complaints ?? 0), 0) - a.years.reduce((n, y) => n + (y.complaints ?? 0), 0))
+  .flatMap(({ key, years }) => {
+    const list = comparableYears(years);
+    if (!list) return [];
+    const order = [...list].sort((a, b) => b.early - a.early || a.year - b.year);
+    const first = order.filter((y) => y.early === order[0].early);
+    if (first.length > 1) return []; // no year stands out
+    return [{ ...split(key), year: first[0].year, complaints: first[0].early, next: { year: order[1].year, complaints: order[1].early }, from: list[0].year, to: list.at(-1).year }];
+  })
+  .slice(0, YEARS_COMPARED)
+  .sort((a, b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model, 'en', { numeric: true }));
+
 // The table to download: one row per model and model year, the same counts as on the model pages.
 const CSV = path.join(process.cwd(), 'public', 'data', 'nhtsa-recalls-complaints-by-model-year.csv');
-const catalogue = read('window-stickers.ts');
-const names = new Map([...catalogue.matchAll(/\{ slug: '([^']+)', name: '([^']+)', models: \[(.*?)\] \}/g)].flatMap(([, brand, , list]) =>
-  [...list.matchAll(/\['([^']+)', '([^']+)'\]/g)].map(([, model, name]) => [`${brand}/${model}`, name])));
-const brandNames = new Map([...read('brands.ts').matchAll(/slug: '([^']+)', name: '([^']+)'/g)].map((m) => [m[1], m[2]]));
+const makes = modelMakes();
+const names = new Map(makes.flatMap((m) => m.models.map((x) => [`${m.slug}/${x.slug}`, x.name])));
+const brandNames = new Map(makes.map((m) => [m.slug, m.name]));
 const field = (v) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
 const rows = [...new Set([...keys, ...Object.keys(OLDER)])]
   .flatMap((key) => {
     const { brand } = split(key);
     if (!names.has(key) || !brandNames.has(brand)) throw new Error(`No name for ${key} (no file written)`);
-    const row = (day) => (y) => [brandNames.get(brand), names.get(key), y.year, y.recalls, y.complaints, y.complaintPart?.part, day];
+    const row = (day) => (y) => [brandNames.get(brand), names.get(key), y.year, y.recalls, y.complaints, y.early, y.complaintPart?.part, day];
     return [...(OLDER[key]?.years ?? []).map(row(OLDER_RETRIEVED)), ...(DATA[key]?.years ?? []).map(row(RETRIEVED))].filter((r) => r[3] !== null || r[4] !== null);
   })
   .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1], 'en', { numeric: true }) || a[2] - b[2]);
-const csv = [['make', 'model', 'model_year', 'recalls', 'owner_complaints', 'part_named_most_in_complaints', 'retrieved'], ...rows].map((r) => r.map(field).join(',')).join('\r\n') + '\r\n';
+const csv = [['make', 'model', 'model_year', 'recalls', 'owner_complaints', 'owner_complaints_first_3_years', 'part_named_most_in_complaints', 'retrieved'], ...rows].map((r) => r.map(field).join(',')).join('\r\n') + '\r\n';
 summary.rows = rows.length;
 if (notListed.length) console.error(`${notListed.length} campaigns are missing from the list of all campaigns: ${notListed.slice(0, 10).join(', ')}`);
 if (mismatch.length) console.error(`NHTSA's two sources disagree on the warnings of ${mismatch.length} campaigns: ${mismatch.slice(0, 10).map((c) => c.id).join(', ')}`);
 
 if (PRINT) {
   const car = (c) => `${c.brand}/${c.model}`;
-  console.log(`${counted} of ${keys.length} models, ${campaigns.size} campaigns, retrieved ${RETRIEVED}`);
+  console.log(`${tracked} of ${keys.length} models, ${counted} of them in ${FIRST}–${LAST}, ${campaigns.size} campaigns, retrieved ${RETRIEVED}`);
   for (const r of top) console.log(String(r.rank).padStart(3), car(r).padEnd(28), String(r.recalls).padStart(3), '| most:', r.peak.years.join('/'), r.peak.recalls, '| part:', r.part ? `${r.part.name} ${r.part.recalls}` : '-', '| software', r.software);
   console.log(`${olderRanked.length} models of ${OLDER_FIRST}–${OLDER_LAST}, ${summary.older.campaigns} campaigns:`);
   for (const r of topOlder) console.log(String(r.rank).padStart(3), car(r).padEnd(28), String(r.recalls).padStart(3), '| most:', r.peak.years.join('/'), r.peak.recalls, '| part:', r.part ? `${r.part.name} ${r.part.recalls}` : '-');
   console.log(`table to download: ${rows.length} rows, ${Math.round(csv.length / 1024)} KB`);
   console.log('model years:', topYears.map((y) => `${y.year} ${car(y)} ${y.recalls}`).join(', '));
+  console.log('model years compared:', compared.map((m) => `${car(m)} ${m.year} ${m.complaints} (${m.next.year} ${m.next.complaints}; ${m.from}-${m.to})`).join(', '));
   console.log('fewest:', fewest.map((r) => `${car(r)} ${r.recalls}`).join(', '));
   console.log('parts:', parts.map((p) => p.join(' ')).join(', '));
   console.log('do not drive:', doNotDrive.length, '| park outside:', parkOutside.length, `| ${OLDER_FIRST}–${OLDER_LAST}:`, doNotDriveOlder.length, parkOutsideOlder.length);
@@ -385,6 +422,13 @@ export const MOST_RECALLED_YEARS: (RecallModel & { year: number; recalls: number
 ${lines(topYears)}
 ];
 
+/** The ${YEARS_COMPARED} models with the most owner complaints in all, by name: the model year with the most complaints filed by the end of the second
+ *  year after it, and the next one (\`from\`–\`to\`: the years compared). The same rule as on the model pages (./model-years.ts). */
+export interface ComparedModel extends RecallModel { year: number; complaints: number; next: { year: number; complaints: number }; from: number; to: number }
+export const MODEL_YEARS_COMPARED: ComparedModel[] = [
+${lines(compared)}
+];
+
 /** Models NHTSA lists for every year with at most ${FEWEST_MAX} campaign. */
 export const FEWEST_RECALLS: (RecallModel & { recalls: number })[] = [
 ${lines(short(fewest, ['brand', 'model', 'recalls']))}
@@ -442,21 +486,22 @@ const brandTs = `// GENERATED by scripts/build-recall-ranking.mjs on ${today} �
 
 export interface BrandModelRecalls {
   model: string;
-  recalls: number;
+  /** Recalls for model years ${FIRST}–${LAST}; null when NHTSA doesn't list the model for them (no longer sold). */
+  recalls: number | null;
   /** Of those, recalls filed by companies other than the maker (e.g. van converters). */
   byOthers: number;
-  /** The part named in the most recalls, when one leads outright with 2 or more; else ''. */
+  /** The part named in the most of them, when one leads outright with 2 or more; else ''. For a model no longer sold, over its older cars. */
   part: string;
-  /** Report received date of the newest recall (YYYY-MM-DD), '' without one. */
+  /** Report received date of the newest recall for any of the model years (YYYY-MM-DD), '' without one. */
   latest: string;
   /** Recalls for model years ${OLDER_FIRST}–${OLDER_LAST}; null when NHTSA doesn't list the model for them. */
   older: number | null;
 }
 
-/** Every model we have a page for and NHTSA lists, by brand, most recalls first. */
+/** Every model we have a page for and NHTSA lists, by brand, most recalls first; models no longer sold come last. */
 export const RECALLS_BY_BRAND: Record<string, BrandModelRecalls[]> = {
 ${Object.entries(byBrand).map(([brand, list]) => `  ${JSON.stringify(brand)}: [\n${list
-  .map((r) => `    ${JSON.stringify({ model: r.model, recalls: r.recalls, byOthers: r.byOthers, part: r.part?.name ?? '', latest: r.latest, older: olderOf.get(r.key) ?? null })},`)
+  .map((r) => `    ${JSON.stringify(r)},`)
   .join('\n')}\n  ],`).join('\n')}
 };
 `;
