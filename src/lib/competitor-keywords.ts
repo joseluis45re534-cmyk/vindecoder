@@ -182,7 +182,7 @@ const FILLER = new Set([
   'at', 'and', 'or', 'vs', 'per', 'via',
   'number', 'numbers', 'no', 'car', 'cars', 'vehicle', 'vehicles', 'auto', 'autos', 'automobile', 'truck', 'trucks',
   'online', 'website', 'site', 'vin', 'vins',
-  's', 'us', 'usa', 'america', 'american', 'united', 'states', 'common', 'commonly', 'frequently', 'often', 'top', 'list', 'lists',
+  's', 'us', 'usa', 'america', 'american', 'united', 'state', 'states', 'common', 'commonly', 'frequently', 'often', 'top', 'list', 'lists',
   'what', 'whats', 'which', 'there', 'get', 'does', 'it', 'you', 'be', 'how', 'why', 'when', 'who', 'tell', 'have', 'has',
   'had', 'if', 'been', 'was', 'were', 'will', 'should', 'need', 'this', 'that', 'its', 'any', 'all', 'about',
   'know', 'way', 'ways', 'free', 'best', 'easy', 'quick', 'fast', 'instant', 'full', 'complete', 'guide', 'tips', 'tip',
@@ -218,8 +218,9 @@ const MULTIWORD_MAKES: [RegExp, string][] = [
 const BY_VIN = /\b(by|from|with|using|via|through) (the |a |my |your )?vins?\b/;
 // "VIN starts with 4" asks what the first characters (the WMI) mean.
 const STARTS_WITH = /\b(start|starts|starting|begin|begins|beginning) with\b/;
-// Makes that only build motorcycles: "kawasaki motorcycle vin" = "kawasaki vin".
-const MOTORCYCLE_MAKES = new Set(['harley', 'kawasaki', 'ducati', 'triumph', 'ktm', 'aprilia', 'husqvarna', 'buell']);
+// Makes whose VIN searches are about motorcycles: "kawasaki motorcycle vin" = "kawasaki vin". Without Yamaha here, a
+// second Yamaha post was written two days after the first (Jan 2027).
+const MOTORCYCLE_MAKES = new Set(['harley', 'kawasaki', 'yamaha', 'suzuki', 'ducati', 'triumph', 'ktm', 'aprilia', 'husqvarna', 'buell']);
 
 /** Light stemmer: plural first, then one verb/noun ending ("readings" → "read"). */
 function stem(w: string): string {
@@ -236,7 +237,10 @@ function stem(w: string): string {
  *  terms ("free vin lookup", "vehicle history report") give an empty key: the
  *  home page and /vin-decoder already cover them. */
 export function intentKey(term: string): string {
-  return intentTokens(term).join(' ');
+  const toks = intentTokens(term);
+  // "Jeep CJ7" = "CJ7": a model code says whose it is.
+  const named = toks.some((t) => /^(?=.*[a-z])(?=.*\d)[a-z\d]+$/.test(t) && !/^\d+(st|nd|rd|th)$/.test(t));
+  return (named ? toks.filter((t) => !makeTokens().some(({ make }) => make.has(t))) : toks).join(' ');
 }
 
 function intentTokens(term: string): string[] {
@@ -247,6 +251,7 @@ function intentTokens(term: string): string[] {
   const words = t
     .replace(/\blook[ -]?ups?\b/g, 'lookup')
     .replace(/\bmotor bikes?\b/g, 'motorbike')
+    .replace(/\bvin (number )?(plate|tag|label|stamp)s?\b/g, 'vin location') // "cj7 vin plate" = "where is the vin on a cj7"
     .replace(/\b([a-z]{1,3})-(\d{1,4})\b/g, '$1$2') // "F-150" = "f150", "CX-5" = "cx5"
     .replace(/\btop \d+\b/g, ' ') //        "top 10 most stolen cars" = "most stolen cars"
     .replace(/\bwhat (is|does|are)\b/g, ' mean ') // "what is a branded title" = "branded title meaning"
@@ -260,6 +265,8 @@ function intentTokens(term: string): string[] {
     .filter((w) => w !== GENERIC);
   const set = new Set(words);
   if (words.some((w) => MOTORCYCLE_MAKES.has(w))) set.delete('motorcycl');
+  // "vin year f" asks for one line of the year table: the same search as "vin year".
+  if (set.has('year')) for (const w of words) if (w.length === 1) set.delete(w);
   return [...set].sort();
 }
 

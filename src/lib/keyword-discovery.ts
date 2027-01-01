@@ -153,6 +153,29 @@ function pageCoveredTerms(): Set<string> {
   return s;
 }
 
+/** The searches our pages and posts already answer, as intentKey()s. `written`: the keyword of every post. */
+function takenIntents(written: readonly (string | null)[]): Set<string> {
+  const keys = new Set<string>();
+  for (const t of pageCoveredTerms()) keys.add(intentKey(t));
+  for (const t of written) if (t) keys.add(intentKey(t));
+  return keys;
+}
+
+/**
+ * The queued keywords (best first) that must not become a post: a page, a post or a better keyword in the queue
+ * already answers their search, and two pages on one search compete with each other. Keywords are approved weeks
+ * before they are written, so what was free then may be taken by now. One that somebody typed in has no source and stays.
+ */
+export function competingKeywords<K extends { term: string; source: string | null }>(queue: readonly K[], written: readonly (string | null)[]): K[] {
+  const taken = takenIntents(written);
+  return queue.filter((k) => {
+    const key = intentKey(k.term);
+    if (k.source && k.source !== 'manual' && (!key || taken.has(key) || coveredByMakePage(k.term))) return true;
+    taken.add(key);
+    return false;
+  });
+}
+
 function saveErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
   const cause = err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : '';
@@ -176,14 +199,8 @@ async function saveCandidates(
     db.select({ slug: posts.slug, keyword: posts.keyword }).from(posts),
   ]);
   // Exact terms and search intents we already target (keywords, posts, pages).
-  const takenKeys = new Set<string>();
-  for (const t of pageCoveredTerms()) takenKeys.add(intentKey(t));
-  for (const k of existingKw) takenKeys.add(intentKey(k.term));
-  const takenSlugs = new Set<string>();
-  for (const p of existingPosts) {
-    if (p.slug) takenSlugs.add(p.slug);
-    if (p.keyword) takenKeys.add(intentKey(p.keyword));
-  }
+  const takenKeys = takenIntents([...existingKw.map((k) => k.term), ...existingPosts.map((p) => p.keyword)]);
+  const takenSlugs = new Set(existingPosts.map((p) => p.slug));
 
   // One keyword per search intent ("check vin for free" / "free car vin check"
   // would be two posts competing for one search); keep the highest-scoring.

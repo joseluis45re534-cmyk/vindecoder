@@ -10,7 +10,8 @@
 // an FAQ and a sources list. The writer returns the parts as JSON; this file
 // assembles them, so the structure never depends on the model's mood. Facts and
 // links come from the verified pack in article-facts.ts, and any other link is
-// dropped. If a draft comes back short, its thinnest sections are extended.
+// dropped. If a draft comes back short, its thinnest sections are extended; if its
+// questions are missing, the writer is asked for them on their own.
 //
 // The writing model is configurable: an OpenAI-compatible Responses API (e.g.
 // Codex models via the VNAI Pro gateway) or Claude; see src/lib/ai-writer.ts.
@@ -50,6 +51,8 @@ const TARGET_WORDS = 4400;
 const MAX_EXTENSIONS = 2;
 /** Fewer sections than this is a broken answer, not a short article. */
 const MIN_SECTIONS = 6;
+/** With fewer usable questions than this, the writer is asked for the FAQ on its own. */
+const MIN_QUESTIONS = 4;
 
 export function slugify(s: string, max = 70): string {
   const full = s
@@ -100,6 +103,8 @@ const list = (properties: Record<string, unknown>) => ({
 
 const IMAGES_JSON_SCHEMA = list({ prompt: str, alt: str, section: str, reuse: str });
 
+const FAQ_JSON_SCHEMA = list({ q: str, a: str });
+
 const ARTICLE_SCHEMA = {
   name: 'article',
   schema: {
@@ -115,11 +120,16 @@ const ARTICLE_SCHEMA = {
       intro: str,
       takeaways: { type: 'array', items: str },
       // Before the sections: written last, the answers came out careless and sometimes wrong.
-      faq: list({ q: str, a: str }),
+      faq: FAQ_JSON_SCHEMA,
       sections: list({ heading: str, markdown: str }),
       images: IMAGES_JSON_SCHEMA,
     },
   },
+};
+
+const FAQ_SCHEMA = {
+  name: 'faq',
+  schema: { type: 'object', additionalProperties: false, required: ['faq'], properties: { faq: FAQ_JSON_SCHEMA } },
 };
 
 const ADDITIONS_SCHEMA = {
@@ -319,6 +329,12 @@ interface Article {
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const rows = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === 'object') : []);
 
+/** The questions that can be printed. Now and then the writer repeats one, or puts it where its answer belongs. */
+const toQuestions = (v: unknown) =>
+  rows(v)
+    .map((f) => ({ q: text(f.q ?? f.question).replace(/^#+\s*/, ''), a: text(f.a ?? f.answer) }))
+    .filter((f, i, all) => f.q && visibleWords(f.a) > 15 && all.findIndex((x) => x.q === f.q && visibleWords(x.a) > 15) === i);
+
 function toArticle(j: Record<string, unknown>): Article {
   const a: Article = {
     title: text(j.title).replace(/^#+\s*/, ''),
@@ -329,10 +345,7 @@ function toArticle(j: Record<string, unknown>): Article {
     sections: rows(j.sections)
       .map((s) => ({ heading: text(s.heading).replace(/^#+\s*/, ''), markdown: text(s.markdown) }))
       .filter((s) => s.heading && s.markdown),
-    // Now and then the writer repeats a question, or puts it where its answer belongs.
-    faq: rows(j.faq)
-      .map((f) => ({ q: text(f.q).replace(/^#+\s*/, ''), a: text(f.a) }))
-      .filter((f, i, all) => f.q && visibleWords(f.a) > 15 && all.findIndex((x) => x.q === f.q && visibleWords(x.a) > 15) === i),
+    faq: toQuestions(j.faq),
   };
   if (!a.title || !a.sections.length) throw new Error('The writer returned an incomplete draft; nothing was saved.');
   return a;
@@ -342,6 +355,7 @@ function toArticle(j: Record<string, unknown>): Article {
 export function assemble(a: Article): string {
   const seen = new Map<string, number>();
   const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+  const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   // The answer box and takeaways carry no links: they are what search and AI answers quote.
   const unlinked = (s: string) => oneLine(cleanLinks(s).replace(/ ?\(\[[^\]]+\]\([^)]*\)\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'));
   const parts = [
@@ -350,9 +364,9 @@ export function assemble(a: Article): string {
     a.takeaways.length > 0 &&
       `## ${TAKEAWAYS_HEADING}\n\n${a.takeaways.map((t) => `- ${unlinked(t.replace(/^[-*•]\s*/, ''))}`).join('\n')}`,
     ...a.sections.map((s) => {
-      // Some drafts repeat the heading as the first line of the section.
-      const body = cleanMarkdown(s.markdown, seen).replace(/^###[ \t]+(.+)\n+/, (m, h: string) =>
-        h.trim().toLowerCase() === s.heading.toLowerCase() ? '' : m,
+      // Some drafts repeat the heading as the first line of the section, or above the text that extends it.
+      const body = cleanMarkdown(s.markdown, seen).replace(/^###[ \t]+(.+)\n+/gm, (m, h: string) =>
+        plain(h) === plain(s.heading) ? '' : m,
       );
       return `## ${s.heading}\n\n${body}`;
     }),
@@ -403,7 +417,7 @@ async function extend(env: Partial<Env>, a: Article, words: number, topic: strin
 All section headings (do not repeat what the others cover):
 ${a.sections.map((s) => `- ${s.heading}`).join('\n')}
 
-For each section below, write ${each} to ${each + 60} more words that continue it with new, specific detail: the next step, what a result means, an edge case, a mistake to avoid, a short worked example. Start with a ### subheading. Follow the same rules and format.
+For each section below, write ${each} to ${each + 60} more words that continue it with new, specific detail: the next step, what a result means, an edge case, a mistake to avoid, a short worked example. Start with a ### subheading that names the new detail, never with the section's own heading. Follow the same rules and format.
 
 ${thin.map((s) => `SECTION "${s.heading}" so far:\n${s.markdown}`).join('\n\n')}
 
@@ -426,6 +440,29 @@ Return JSON {"additions": [{"heading": exact section heading, "markdown": only t
       }),
     },
   };
+}
+
+/** How an FAQ answer is written, for the article itself and for a later call that asks for the FAQ alone. */
+const FAQ_ANSWERS = `"a" is 45-90 words in plain sentences, and its FIRST sentence repeats the subject and verb of that same question as a true statement. q: "Can I drive it home the same day?" a: "You can drive it home the same day only if it is insured and ..." q: "Does a decoder show accidents?" a: "A decoder does not show accidents. It ..." Never open with "Yes", "No", "Usually" or "Maybe". Then the reason and the next step. The answer must not contradict the article, and nothing in it may belong to a different question.`;
+
+/** Ask for the FAQ of a draft that came back without usable questions. */
+async function askQuestions(env: Partial<Env>, a: Article, topic: string): Promise<{ article: Article; usage: WriterUsage }> {
+  const user = `Your article "${a.title}" still needs its FAQ. The article:
+
+${a.quickAnswer}
+
+${a.sections.map((s) => `## ${s.heading}\n\n${s.markdown}`).join('\n\n')}
+
+Return JSON {"faq": [...]} with 6 objects {"q", "a"}: things readers ask right after reading this, about this exact topic, that none of its sections answers. ${FAQ_ANSWERS}`;
+  const res = await writeText(env, {
+    system: systemPrompt(topic),
+    user,
+    maxTokens: 2000,
+    headroom: 4000,
+    jsonSchema: FAQ_SCHEMA,
+  });
+  const faq = toQuestions(parseJson(res.text).faq);
+  return { usage: res.usage, article: faq.length > a.faq.length ? { ...a, faq } : a };
 }
 
 /**
@@ -457,7 +494,7 @@ Return JSON with exactly these keys:
 - "quickAnswer": 45-70 words that answer the search completely on their own. No links.
 - "intro": 2 or 3 paragraphs, 100-160 words: the situation the reader is in, what is at stake, what the article helps them decide. Not "in this article".
 - "takeaways": 6 one-sentence points, each a concrete fact or action.
-- "faq": 6 objects {"q", "a"}: things readers ask right after the main question, about this exact topic, that no section in your plan answers. "a" is 45-90 words in plain sentences, and its FIRST sentence repeats the subject and verb of that same question as a true statement. q: "Can I drive it home the same day?" a: "You can drive it home the same day only if it is insured and ..." q: "Does a decoder show accidents?" a: "A decoder does not show accidents. It ..." Never open with "Yes", "No", "Usually" or "Maybe". Then the reason and the next step. The answer must not contradict the article, and nothing in it may belong to a different question.
+- "faq": 6 objects {"q", "a"}: things readers ask right after the main question, about this exact topic, that no section in your plan answers. ${FAQ_ANSWERS}
 - "sections": 10 or 11 objects {"heading", "markdown"}. heading: sentence case, specific, no numbering. markdown: 330-400 words that open with a 1-2 sentence direct answer to the heading, then the detail.
   Across the article include at least 2 tables, 2 numbered procedures, 1 checklist of 8 or more items, and 4 callouts (one a worked example); one section on mistakes or edge cases; and one on what to do if something goes wrong.
 - "images": see below.
@@ -492,6 +529,18 @@ ${libraryPrompt(offered)}`;
     usage = addUsage(usage, first.usage);
     if (article.sections.length < MIN_SECTIONS) {
       throw new Error(`The writer returned only ${article.sections.length} of 10 sections, twice; nothing was saved.`);
+    }
+  }
+  // 2 of the 11 automatic drafts of 30 December 2026 to 1 January 2027 came back without usable questions and went live like that.
+  if (article.faq.length < MIN_QUESTIONS) {
+    console.error(`"${keyword}": ${article.faq.length} of ${rows(parsed.faq).length} questions can be used; asking for the FAQ again.`);
+    try {
+      const more = await askQuestions(env, article, topic);
+      article = more.article;
+      usage = addUsage(usage, more.usage);
+    } catch (err) {
+      // Keep the draft: the quality gate holds one without an FAQ for review.
+      console.error(`The FAQ for "${keyword}" failed: ${err instanceof Error ? err.message : err}`);
     }
   }
   let body = assemble(article);

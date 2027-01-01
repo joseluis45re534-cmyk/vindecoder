@@ -110,7 +110,9 @@ export function scoreQuality(body: string, keyword: string): { score: number; no
   if (!/^\|.+\|\s*\n\|?\s*:?-{2,}/m.test(text)) lose(5, 'No comparison table.');
   if (!/^\s*\d+[.)]\s/m.test(text)) lose(5, 'No numbered steps.');
   if (!/^\s*[-*+]\s/m.test(text)) lose(5, 'No bullet list or checklist.');
-  if (!new RegExp(`^## ${FAQ_HEADING}`, 'm').test(text)) lose(5, 'No FAQ section.');
+  const questions = (text.split(new RegExp(`^## ${FAQ_HEADING}`, 'm'))[1]?.match(/^###\s/gm) || []).length;
+  if (!questions) lose(21, 'No FAQ: the questions and answers are missing.');
+  else if (questions < 4) lose(5, `Only ${questions} question${questions === 1 ? '' : 's'} in the FAQ (aim for 6).`);
 
   // --- Topic: the search's meaningful words must appear early; no stuffing ---
   const kw = keyword.toLowerCase().trim();

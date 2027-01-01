@@ -5,7 +5,7 @@
 // hourly heartbeat works through the drafts of the current run one at a time,
 // then spends what is left of the picture budget.
 
-import { and, desc, eq, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { getDb, type Env } from '@/db';
 import { keywords, posts } from '@/db/schema';
 import { generatePost } from '@/lib/content-pipeline';
@@ -16,6 +16,7 @@ import { AUTO_LEAD_MS, resolveClashes, scheduledPosts, schedulePosts } from '@/l
 import { isDue } from '@/lib/blog-schedule';
 import { getBlogSchedule, readSettingOrThrow, setBlogSchedule } from '@/lib/settings';
 import { isRetiredBlogSlug } from '@/lib/retired-blog-slugs';
+import { competingKeywords } from '@/lib/keyword-discovery';
 
 export interface RunResult {
   keyword: string;
@@ -78,6 +79,25 @@ async function claimKeyword(db: Db): Promise<typeof keywords.$inferSelect | null
   return kw || null;
 }
 
+/** Skip the queued keywords that would compete with a page, a post or each other. */
+async function weedQueue(db: Db): Promise<void> {
+  const queue = await db
+    .select({ id: keywords.id, term: keywords.term, source: keywords.source })
+    .from(keywords)
+    .where(eq(keywords.status, 'queued'))
+    .orderBy(desc(keywords.priority), keywords.created_at);
+  if (!queue.length) return;
+  const written = await db.select({ keyword: posts.keyword }).from(posts);
+  const out = competingKeywords(queue, written.map((p) => p.keyword));
+  if (!out.length) return;
+  // D1 takes at most 100 values in one query.
+  for (let i = 0; i < out.length; i += 90) {
+    const ids = out.slice(i, i + 90).map((k) => k.id);
+    await db.update(keywords).set({ status: 'skipped' }).where(and(inArray(keywords.id, ids), eq(keywords.status, 'queued')));
+  }
+  console.log(`Skipped ${out.length} keyword(s) that a page or post already answers: ${out.slice(0, 20).map((k) => `"${k.term}"`).join(', ')}`);
+}
+
 /**
  * Write the next article from the keyword backlog. It goes on the publishing
  * calendar when auto-publish is on and it clears the quality threshold, else it
@@ -91,6 +111,7 @@ export async function draftNext(env: Partial<Env>): Promise<RunResult | null> {
 
   const db = getDb(env as { DB: D1Database });
   const sched = await getBlogSchedule(env, readSettingOrThrow); // never publish by the defaults
+  await weedQueue(db);
   const kw = await claimKeyword(db);
   if (!kw) return null;
 

@@ -5,7 +5,7 @@
 // themselves. What matches nothing stands under "More guides".
 
 const TOPICS: readonly [title: string, slug: RegExp][] = [
-  ['Motorcycles, trucks and trailers', /motorcycle|harley|yamaha|kawasaki|dirt-bike|\batv\b|polaris|can-am|trailer|\brv\b|freightliner/],
+  ['Motorcycles, trucks and trailers', /motorcycle|harley|yamaha|kawasaki|dirt-bike|\batv\b|polaris|can-am|trailer|\brv\b|freightliner|peterbilt|kenworth/],
   ['Theft and VIN fraud', /stolen|theft|cloning|etching|tampered|nicb|scam|safe-to-give-out|does-not-match/],
   ['Loans and liens', /lien|loan|owe-money|equity|legal-owner/],
   ['Mileage', /odometer|mileage/],
