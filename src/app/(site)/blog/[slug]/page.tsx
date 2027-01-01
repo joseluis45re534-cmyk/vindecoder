@@ -276,7 +276,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </div>
 
         {/* A part of its own: Chrome looks up every form field soon after loading and lays out the whole part around it. */}
-        <div className="render-later [--later:105rem] md:[--later:63rem] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="render-later [--later:114rem] md:[--later:67rem] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {/* Conversion CTA */}
           <div className="mt-12 -mx-4 sm:mx-0 sm:rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-4 py-8 sm:p-8 text-center">
             <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />

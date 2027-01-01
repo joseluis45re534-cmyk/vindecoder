@@ -68,7 +68,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   '/how-to/read-carfax-report': ['clean-title', 'how-to-correct-a-vehicle-history-report', 'vehicle-history-report-scam'],
   '/how-to/find-motorcycle-vin': [
     'how-to-check-a-motorcycle-vin', 'decode-harley-vin-number', 'decode-yamaha-vin-number', 'kawasaki-vin-decoder',
-    'how-to-check-a-dirt-bike-vin', 'atv-vin-number', 'polaris-vin-lookup', 'can-am-vin-decoder', 'what-is-vin-verification',
+    'how-to-check-a-dirt-bike-vin', 'atv-vin-number', 'polaris-vin-lookup', 'can-am-vin-decoder',
   ],
   '/how-to/check-title-status': [
     'types-of-car-titles', 'branded-title-mean', 'what-is-a-bonded-title', 'electronic-car-title',
