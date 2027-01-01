@@ -149,7 +149,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     metaTitle: 'Worst Used Cars to Buy: 9 Red Flags to Check First',
     metaDescription:
       'Nine red flags make any used car a bad buy, from a salvage title to a banned replacement air bag. What each one can cost you, and how to check before you pay.',
-    intro: 'Nine things that turn any used car into a bad buy, the models with a do-not-drive recall, and six checks before you pay.',
+    intro: 'Nine things that turn any used car into a bad buy, the models with a do-not-drive recall, the model years owners complain about most, and six checks before you pay.',
     answer:
       'The worst used cars to buy are the ones with a hidden past, whatever the model: a salvage or flood title, a rolled-back odometer, an open ' +
       'do-not-drive recall, or a banned replacement air bag. You can find most of them before you pay, with the VIN, the title and an inspection. ' +
@@ -159,6 +159,11 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       {
         q: 'What used cars should you avoid?',
         a: "Avoid any car with a title brand, a total loss, flood damage, an unpaid loan or a mileage gap that the seller can't explain, and any car you aren't allowed to have inspected. The model matters less than the past of the one car you are looking at.",
+      },
+      {
+        q: 'Which model years should you avoid?',
+        a: "No public record names years to avoid. NHTSA's owner complaints show which years of one model owners complained about most, and the fair way is to compare them at the same age, because old cars have had more time to collect complaints. Such a year is a reason to look more closely, not to walk away: the condition and the history of the one car matter more.",
+        sources: [SRC.nhtsaApis],
       },
       {
         q: 'What is the biggest red flag when buying a used car?',

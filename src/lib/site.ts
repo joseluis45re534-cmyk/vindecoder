@@ -54,7 +54,7 @@ const PAGE_REVISED: Record<string, string> = {
   '/problems': '2026-12-31',
   '/most-totaled-cars': '2026-12-31',
   '/most-flooded-cars': '2026-12-31',
-  '/worst-cars-to-buy': '2026-12-31',
+  '/worst-cars-to-buy': '2027-01-01',
   '/glossary': '2026-12-31',
   '/about': '2026-12-27',
   '/contact': '2026-12-25',
