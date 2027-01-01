@@ -11,6 +11,8 @@
 // VINCheck tool.
 // No feature is promised that the product does not deliver.
 
+import { FLOOD_TITLES } from '@/lib/flood-titles';
+import { MILEAGE_LOOKUP_SOURCES } from '@/lib/mileage-lookups';
 import { AIR_BAG_DEATHS, REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
 
@@ -118,14 +120,14 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'flood-damage-check',
     name: 'Flood damage check',
     h1: 'Flood Damage Check',
-    metaTitle: 'Flood Damage Check by VIN — Free Preview',
+    metaTitle: 'Flood Damage Check: How to Tell If a Car Was Flooded',
     metaDescription:
-      'Check a car for flood damage by VIN: flood and water-damage title brands from any state, plus salvage-auction listings that name flood damage.',
+      `Nine places to look for flood damage on a used car, what ${FLOOD_TITLES.length} states write on the title of a flooded car, and how to find flood records by VIN.`,
     icon: 'flood',
     intro:
       'After every major storm, flood cars are dried out and resold across state lines. Check the VIN before the damage becomes your problem.',
     whatItIs:
-      'A flood damage check looks for a flood or water-damage title brand, and for a salvage-auction listing that names flood as the damage. Flood damage is uniquely dangerous because electrical faults, mold, and corrosion keep surfacing long after a cosmetic clean-up — which is why the records check matters as much as a test drive.',
+      'A flood damage check has two halves: the records and the car. The records are a flood or water-damage brand on the title, and a salvage-auction listing that names flood as the damage. The car itself tells you about the floods that nobody reported.',
     reportShows: [
       'Flood and water-damage title brands (NMVTIS)',
       'Flood named as the damage in salvage-auction listings, with photos when on file',
@@ -133,36 +135,26 @@ export const CHECK_PAGES: CheckPage[] = [
       'Other title brands that often accompany flood damage',
     ],
     steps: [
-      { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: 'Confirm the year, make, and model in the free preview.' },
+      { name: 'Run the VIN', text: 'Type the 17 characters into the search box, and confirm the year, make, and model in the free preview.' },
       { name: 'Look for flood in two places', text: 'Unlock the report. Check the title section for a flood or water-damage brand from any state, and the sale history for an auction listing that names flood as the damage.' },
+      { name: 'Compare the places and dates', text: 'A car that left a flooded area soon after the storm deserves a closer look, even with a clean title.' },
+      { name: 'Inspect the car', text: 'Go through the nine places in the table above, and have a mechanic check the electrical system before you pay.' },
     ],
     faq: [
       { q: 'Does the report show flood damage?', a: 'Yes, when it is on record: as a flood or water-damage title brand in NMVTIS, or as the damage named in a salvage-auction listing. A car can have one without the other. A flood that nobody reported shows up in neither, so have the car inspected too.' },
-      { q: 'Why check for flood damage separately?', a: 'Flood cars are frequently shipped far from the storm and retitled to hide the brand. A multi-state VIN check is the reliable way to catch it.' },
+      { q: 'Can I check a car for flood damage for free?', a: 'Partly. NICB’s VINCheck is free, but it only knows cars that were insured when they were damaged. Florida shows the brands on a Florida title for free. Looking at the car costs nothing either, and it is the only way to find a flood that nobody reported.' },
+      { q: 'What is a flood title?', a: 'A title with a brand such as “Flood” or “Water damage”. The FTC describes it as a car that stood in water deep enough to fill the engine compartment. Each state has its own rule and its own words, and some have no flood brand at all.' },
+      { q: 'How deep does the water have to be to total a car?', a: 'There is no national limit. In South Carolina, water above the door sill is enough for the “Salvage Flood” brand once an insurer has paid a total loss. Kentucky draws the line at the dashboard. Most insurers compare the repair bill with the value of the car.' },
+      { q: 'Is salt water worse than fresh water?', a: 'Yes. Salt makes metal and wires corrode faster, and in Tennessee a car that was totaled by salt water never gets a title again. The title doesn’t always tell you: Texas writes “Flood Damage” for both. So ask where the car stood.' },
     ],
     related: ['salvage-check', 'accident-check', 'odometer-check'],
     answer:
-      "To check a car for flood damage, run its VIN and look for two things: a flood or water-damage title brand, and a salvage-auction listing that names flood as the damage. Then inspect the car itself. A flood that nobody reported leaves no record, so an uninsured flood car can still carry a clean title, and the inspection matters as much as the records.",
-    sections: [
-      {
-        h2: "Signs of flood damage to look for",
-        body: [
-          "Smell first: a musty, mildew odor, or a heavy air freshener masking one, is a classic sign. Pull back carpet edges and look under the seats for silt, sand, or water lines, and check seat-belt webbing, seat rails, and bolts under the dashboard for rust a car of that age shouldn't have.",
-          "Test every electrical feature: windows, locks, lights, the infotainment screen, and warning lights. Fog inside the headlights or instrument cluster, and corrosion on exposed wiring connectors, also point to water exposure.",
-        ],
-      },
-      {
-        h2: "Why flood cars turn up far from the storm",
-        body: [
-          "After a major hurricane or flood, damaged cars are often cleaned up and sold in other states, where buyers aren't looking for flood damage. A multi-state title check catches a flood brand recorded anywhere, and the free NICB VINCheck can also flag flood losses reported by participating insurers.",
-        ],
-      },
-    ],
-    sources: [SRC.nicb, SRC.nmvtisTips, SRC.ftcUsed],
+      'To tell if a car was in a flood, look for a musty smell, stained carpet, rust under the dashboard, mud in the spare-tire well, and fog in the headlights. Then run the VIN for a flood brand or a salvage auction that names water damage. A clean title is no proof, because some states write down a flood only after an insurer paid for a total loss.',
+    sections: [],
+    sources: [SRC.ftcFlood, SRC.ftcFloodTitle, SRC.nicbFloodSigns, SRC.txWater, SRC.nicb, SRC.nmvtis, SRC.flFlood, SRC.nhtsaEv],
     guides: ['check-title-status', 'read-vin-report'],
-    resources: [{ href: "/most-flooded-cars", label: "Flooded cars by state and storm" }, { href: "/glossary", label: "Flood titles defined" }],
-    reviewed: '2026-12-27',
+    resources: [{ href: '/most-flooded-cars', label: 'Flooded cars by state and storm' }, { href: '/total-loss-threshold-by-state', label: 'Total loss threshold by state' }, { href: '/glossary', label: 'Flood titles defined' }],
+    reviewed: '2027-01-01',
   },
   {
     slug: 'lien-check',
@@ -374,14 +366,14 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'odometer-check',
     name: 'Odometer check',
     h1: 'Odometer Check',
-    metaTitle: 'Odometer Rollback Check by VIN — Free Preview',
+    metaTitle: 'Odometer Check by VIN: Past Mileage and Rollback Signs',
     metaDescription:
-      'Run an odometer check by VIN. Compare reported mileage readings over time to spot a possible rollback or tampering before you overpay for a used car.',
+      'Check a car’s mileage by VIN. Five states show past readings online. Plus the signs of a rolled-back odometer, and what “not actual” means on a title.',
     icon: 'odometer',
     intro:
       'Odometer fraud is common and illegal. Check the reported mileage history before you trust the number on the dash.',
     whatItIs:
-      'An odometer check lines up the mileage readings reported over time, such as at title transfers and auction sales. Mileage should only go up, so a later reading that is lower than an earlier one is a warning sign that the odometer may have been rolled back.',
+      'An odometer check lines up the mileage readings reported over time, such as at title transfers, inspections, and auction sales. Mileage should only go up. A later reading that is lower than an earlier one is a warning sign that somebody may have rolled the odometer back.',
     reportShows: [
       'Reported odometer readings with their dates',
       'A warning when a later reading is lower than an earlier one',
@@ -389,36 +381,29 @@ export const CHECK_PAGES: CheckPage[] = [
       'Title brands about the mileage, such as “Not Actual”',
     ],
     steps: [
-      { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
-      { name: 'Review the odometer trend', text: 'Unlock the report and check that reported readings only ever increase over time.' },
+      { name: 'Write down the mileage', text: 'Take it from the dashboard, not from the ad, and note the date.' },
+      { name: 'Run the VIN', text: 'Type the 17 characters into the search box. The free preview shows the year, make, and model, and the full report the readings with their dates.' },
+      { name: 'Add what the report doesn’t know', text: 'Use the free state lookups above, and ask the seller for service invoices.' },
+      { name: 'Put all readings in order', text: 'Sort them by date. The mileage should rise from one to the next, and the wear on the car should fit the last one.' },
     ],
     faq: [
+      { q: 'Can I check a car’s mileage by VIN for free?', a: 'In some states. Delaware, Florida, Georgia, and Texas show past readings for free, but only from their own titles or inspections. No free lookup covers the whole country, so for a car that has moved you need a paid report and the service papers.' },
       { q: 'How does an odometer check catch fraud?', a: 'It lines up the reported readings by date. A newer reading that is lower than an older one can mean a rollback. It can also be a typing mistake, a replaced odometer, or an old mileage repeated on a new title, so ask the seller to explain it and compare it with service records.' },
-      { q: 'Is odometer rollback illegal?', a: 'Yes. Rolling back an odometer is a federal crime, but it still happens on both mechanical and digital dashboards — which is why you check the records.' },
+      { q: 'Can a digital odometer be rolled back?', a: 'Yes. Digital odometers can be reprogrammed to show fewer miles. NHTSA says that this is even harder to detect than on a mechanical one, because nothing moves that could look out of place. That makes the recorded readings all the more important.' },
+      { q: 'Is odometer rollback illegal?', a: 'Yes. Federal law bans changing the mileage on an odometer, with up to three years in prison. A buyer who was cheated can also sue for three times the loss or $10,000, whichever is more, within two years.' },
+      { q: 'What if the odometer was replaced?', a: 'That is legal. If the new one can’t show the old mileage, it has to be set to zero, and a notice on the left door frame must give the old mileage and the date. If the notice is missing, ask for the repair invoice.' },
     ],
     related: ['accident-check', 'salvage-check', 'vin-decoder'],
     answer:
-      "To check for odometer rollback, compare the car's mileage with the readings recorded over time in its title and history records. A reading lower than an earlier one is a red flag. Federal law requires sellers to disclose the mileage of model-year 2011 and newer vehicles until they're 20 years old. NHTSA estimates that more than 450,000 vehicles are sold each year with false odometer readings.",
-    sections: [
-      {
-        h2: "How odometer fraud works",
-        body: [
-          "Rolling back an odometer is illegal under federal law, but digital odometers can be reprogrammed with off-the-shelf tools, and NHTSA notes that tampered digital odometers are even harder to detect than old mechanical ones. Rollback pays most on higher-mileage cars, where a lower reading adds the most value.",
-        ],
-      },
-      {
-        h2: "Signs the mileage isn't real",
-        body: [
-          "Compare wear with the miles shown: a worn steering wheel, brake pedal, driver's seat, or shifter on a supposedly low-mileage car doesn't add up. Check oil-change stickers, service and inspection records, and the title for recorded readings.",
-          "Federal rules now require a mileage disclosure at each sale for the first 20 years of a vehicle's life, starting with model-year 2011 vehicles — so a newer car with no recorded readings deserves extra scrutiny.",
-        ],
-      },
+      'To check for odometer rollback, line up every recorded mileage by date: title transfers, inspections, service records, and auction sales. A reading lower than an earlier one is a red flag. Then compare the miles with the wear on the car. Federal law makes sellers state the mileage of a 2011 or newer car in writing until it is 20 years old, so a missing reading is a warning too.',
+    sections: [],
+    sources: [
+      SRC.nhtsaOdometer, SRC.odoTransfer, SRC.odoDisclosure, SRC.odoExempt, SRC.odoRepair, SRC.odoPenalty, SRC.odoDamages, SRC.nmvtisStateData,
+      SRC.rollbacks, SRC.odoStudy, SRC.wiTitleTerms, ...MILEAGE_LOOKUP_SOURCES,
     ],
-    sources: [SRC.nhtsaOdometer, SRC.nmvtis],
     guides: ['read-vin-report', 'value-used-car'],
     resources: [{ href: "/glossary", label: "Odometer rollback defined" }],
-    reviewed: '2026-12-27',
+    reviewed: '2027-01-01',
   },
   {
     slug: 'recalls',
@@ -485,51 +470,41 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'vin-decoder',
     name: 'VIN decoder',
     h1: 'Free VIN Decoder',
-    metaTitle: 'Free VIN Decoder — Decode Any 17-Digit VIN',
+    metaTitle: 'Free VIN Decoder and VIN Year Chart, 1980–2039',
     metaDescription:
-      'Decode any 17-character VIN free. See the make, model, year, body, and engine, then run the full title, lien, and odometer history plus a theft check.',
+      'Decode any 17-digit VIN for free: see what each character means, check it for typing mistakes, and find the model year in the VIN year chart.',
     icon: 'decoder',
     intro:
-      'Every VIN encodes what a car was built as. Decode it free, then check what actually happened to the car.',
+      'Every VIN says what a car was built as. Decode it free, then check what has happened to the car since.',
     whatItIs:
-      'A VIN decoder reads the 17 characters of a Vehicle Identification Number to reveal the manufacturer, model year, and build details defined by federal standard. Decoding tells you what the car should be; a history report tells you what happened to it.',
+      'A VIN decoder reads the 17 characters of a Vehicle Identification Number and translates them into the maker, the model year, and details such as body and engine. It tells you what the factory built. A history report tells you what happened to the car afterwards.',
     reportShows: [
-      'Make, manufacturer, and country of origin',
-      'Model year',
-      'Body, engine, and build details from the VIN',
-      'A format check (17 characters, no I, O, or Q) before the lookup',
+      'The decoded car: make, model, year, body, and engine (also in the free preview)',
+      'Title brands from any state, such as salvage, rebuilt, or flood',
+      'Odometer readings with their dates',
+      'Salvage-auction sales, theft records, and lien records when on file',
     ],
     steps: [
-      { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'See the decoded identity', text: 'Review the make, model, year, and build details in the free preview.' },
-      { name: 'Run the full history', text: 'Unlock title brands, theft, liens, and odometer history to complete the picture.' },
+      { name: 'Enter the VIN', text: 'Type the 17 characters into the search box. You find them on the dashboard by the windshield, on the driver’s door frame, and on the title.' },
+      { name: 'Compare the result with the car', text: 'The free preview shows the make, model, year, and engine. All of them should match the car in front of you.' },
+      { name: 'Check the history', text: 'The full report adds title brands, odometer readings, theft records, and liens.' },
     ],
     faq: [
-      { q: 'Is the VIN decoder free?', a: 'Yes. Decoding the VIN identity — make, model, year, and validation — is free. The full history report is a paid unlock.' },
-      { q: 'What can a VIN decoder not tell me?', a: 'It cannot tell you what happened to the car — salvage titles, total losses, and odometer rollbacks live in title and insurance records, not in the VIN itself.' },
+      { q: 'Is the VIN decoder free?', a: 'Yes. The reader on this page and the preview with make, model, year, and engine cost nothing and need no account. Only the full history report is paid. NHTSA has a free decoder too, called vPIC.' },
+      { q: 'What does the 10th digit of a VIN mean?', a: 'It is the model year: R is 2024, S is 2025, T is 2026, and V is 2027. The codes repeat every 30 years, so T is also 1996. On cars, SUVs, and pickups, a digit in the 7th place means 1980 to 2009 and a letter 2010 to 2039.' },
+      { q: 'What does the 8th digit of a VIN mean?', a: 'That depends on the maker. In NHTSA’s decoder it is the engine on a Ford F-150, a Chevrolet Silverado, or a Ram 1500. On a 2020 Honda Civic it is the trim, and on a 2021 Toyota Camry the model.' },
+      { q: 'Does a VIN show where a car was built?', a: 'Yes, but only in code. The 11th character stands for the factory, and each maker has its own list. The first character is the country where the maker’s code is registered. That can be another country than the one where the car was built.' },
+      { q: 'Can two cars have the same VIN?', a: 'They shouldn’t. The federal rule says that the VINs of any two vehicles built within 60 years must be different. If a second car with your VIN turns up, one of them may be a clone: a stolen car with a copied number.' },
+      { q: 'Does a correct check digit mean that the VIN is real?', a: 'No. It only means that the 17 characters fit together, so they were probably copied without a mistake. Somebody who invents or copies a VIN can get it right too. Compare the VIN on the car with the title, and the decoded details with the car.' },
     ],
     related: ['odometer-check', 'salvage-check', 'license-plate-lookup'],
     answer:
-      "A VIN decoder translates a car's 17-character Vehicle Identification Number into its factory details: manufacturer, country of origin, model year, body style, engine, and assembly plant. Characters 1–3 identify the manufacturer, 4–8 describe the vehicle, 9 is a check digit, 10 is the model year, 11 is the plant, and 12–17 are the serial number.",
-    sections: [
-      {
-        h2: "How to read a VIN, character by character",
-        body: [
-          "Positions 1–3 are the World Manufacturer Identifier (WMI). The first character (sometimes two) shows the country the code is registered in — not necessarily where the car was built: 1, 4, or 5 for the United States (some newer U.S. codes start with 7), 2 for Canada, 3 for Mexico, J for Japan, K for South Korea, and W for Germany. Position 11 names the actual assembly plant. Positions 4–8 describe the model, body, and engine. Position 9 is a check digit calculated from the other characters. It catches most typos and some made-up VINs, but a cloned or carefully forged VIN can still pass.",
-          "Position 10 is the model year: A was 2010, and the codes run through Y (skipping I, O, Q, U, Z, and 0) before cycling through 1–9 — R is 2024, S is 2025, and T is 2026. Position 11 is the assembly plant, and 12–17 are the production sequence number. The letters I, O, and Q never appear in a VIN.",
-        ],
-      },
-      {
-        h2: "Free decode vs. full history",
-        body: [
-          "Decoding is free: CarVinLookup's preview decodes the VIN instantly, and NHTSA's public vPIC decoder does too. But a decoder can't tell you about salvage brands, total losses, liens, or odometer rollback — those live in title and insurance records, which is what the full report checks.",
-        ],
-      },
-    ],
-    sources: [SRC.vpic, SRC.cfr565],
+      'A VIN decoder translates the 17 characters of a VIN into what the factory built. Characters 1 to 3 name the maker, 4 to 8 describe the model, body, and engine, 9 is a check digit, 10 is the model year, 11 is the plant, and 12 to 17 are the serial number.',
+    sections: [],
+    sources: [SRC.vinContent, SRC.vinPlacement, SRC.vinDefs, SRC.cfr565, SRC.vpic, SRC.vpicAbout],
     guides: ['check-vin-number', 'decode-wmi', 'find-motorcycle-vin'],
     resources: [{ href: "/glossary", label: "VIN, WMI, and check digit defined" }, { href: "/vin-check", label: "VIN check by brand" }, { href: "/years-to-avoid", label: "Car years to avoid, by model" }],
-    reviewed: '2026-12-27',
+    reviewed: '2027-01-01',
   },
   {
     slug: 'license-plate-lookup',

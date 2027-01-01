@@ -10,6 +10,8 @@ export const rowHead = 'px-2 sm:px-3 py-2.5 text-left align-top font-semibold te
 
 /** For links to other sites. */
 export const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
+/** A link inside a table, where .prose-content doesn't style it. */
+export const tableLink = 'text-blue-700 underline underline-offset-2 hover:text-blue-900';
 
 export function Table({ caption, columns, children }: { caption: string; columns: ReactNode; children: ReactNode }) {
   return (
@@ -86,7 +88,7 @@ export function StateLinks<T extends { state: string }>({ rules, extra }: { rule
       {rules.map((r, i) => (
         <span key={r.state}>
           {i > 0 && ', '}
-          <a href={`#${stateAnchor(r)}`} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">{r.state}</a>
+          <a href={`#${stateAnchor(r)}`} className={tableLink}>{r.state}</a>
           {extra && ` (${extra(r)})`}
         </span>
       ))}

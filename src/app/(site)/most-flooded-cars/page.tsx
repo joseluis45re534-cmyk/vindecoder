@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
 import { Bar, Table, cell, ext, head } from '@/components/problems/Table';
+import { FLOOD_TITLES } from '@/lib/flood-titles';
 import { FLOOD_STATES, FLOOD_STORMS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
 import { count } from '@/lib/wording';
@@ -92,44 +93,17 @@ export default function Page() {
           <a href={SRC.nicbStorms.href} {...ext}>According to NICB</a>, many of them are cleaned up and sold with no sign of the damage, and
           some buyers move a car with a branded title to another state to get a clean one.
         </p>
-        <p>Whether the title tells you about the flood depends on the state:</p>
-        <ul>
-          <li>
-            <strong>Wisconsin</strong> marks a car as <a href={SRC.wiBrands.href} {...ext}>flood damaged</a> when it was under water, or when
-            repairing the water damage costs more than 70% of its value.
-          </li>
-          <li>
-            <strong>Minnesota</strong> writes <a href={SRC.mnFlood.href} {...ext}>&ldquo;flood damaged&rdquo;</a> on the title of a car that
-            was a total loss because of water, and on every later Minnesota title.
-          </li>
-          <li>
-            <strong>Some states have no flood brand.</strong> NMVTIS, the national title database,{' '}
-            <a href={SRC.nmvtis.href} {...ext}>keeps the brands</a> a car got elsewhere, even if its new title doesn&apos;t show them.
-          </li>
-        </ul>
+        <p>
+          Whether the title tells you about the flood depends on the state. Some write it down whenever a car was under water, others only
+          after a total loss, and some have no flood brand. Here are{' '}
+          <Link href="/flood-damage-check#title-rules">the rules of {FLOOD_TITLES.length} states</Link>. NMVTIS, the national title database,{' '}
+          <a href={SRC.nmvtis.href} {...ext}>keeps the brands</a> a car got elsewhere, even if its new title doesn&apos;t show them.
+        </p>
 
         <h2 id="signs" className="scroll-mt-24">How can you spot a flooded car?</h2>
         <p>
-          <a href={SRC.nicbBuying.href} {...ext}>NICB</a>, the <a href={SRC.ftcFlood.href} {...ext}>FTC</a> and CARFAX name these signs. One
-          of them can have a harmless cause. Several together are a reason to walk away.
-        </p>
-        <ul>
-          <li><strong>Smell:</strong> a musty odor, or strong cleaning products that cover one.</li>
-          <li><strong>Carpet and seats:</strong> damp, stained or loose, or suspiciously new for the age of the car.</li>
-          <li>
-            <strong>Rust where water doesn&apos;t normally get:</strong> on the pedals, on screws under the dashboard, and in the hood and
-            trunk latches.
-          </li>
-          <li>
-            <strong>Mud, sand or silt:</strong> in the glove box, under the seats and carpets, in the seat-belt retractors and in the
-            spare-tire well.
-          </li>
-          <li><strong>Lights and dials:</strong> fog or drops of water inside the headlights, the cabin lights or the instrument panel.</li>
-          <li><strong>Wires:</strong> brittle ones under the dashboard.</li>
-        </ul>
-        <p>
-          Have a mechanic look as well. The FTC warns that water can slowly destroy a car&apos;s mechanical and electrical systems, so a
-          flooded car can break down long after you bought it.
+          Smell it, look for mud and rust where water normally never gets, and switch on everything electrical. Our flood damage check lists{' '}
+          <Link href="/flood-damage-check#signs">nine places to look</Link>, and how to check each of them.
         </p>
 
         <h2>What about a flooded electric car?</h2>
@@ -156,7 +130,7 @@ export default function Page() {
             insurers reported as salvage. It can only know a car that was insured when it was damaged.
           </li>
           <li>
-            <strong>Inspect the car.</strong> A flood that nobody reported leaves no record anywhere, so the signs above are all you have.
+            <strong>Inspect the car.</strong> A flood that nobody reported leaves no record anywhere, so the signs on the car are all you have.
           </li>
         </ol>
       </div>

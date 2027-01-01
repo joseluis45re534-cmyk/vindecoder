@@ -1,9 +1,9 @@
-// The figures on /most-totaled-cars, /most-flooded-cars and /worst-cars-to-buy. Each was read on 2026-12-31 on the
+// The figures on /most-totaled-cars, /most-flooded-cars, /worst-cars-to-buy and /odometer-check. Each was read on 2026-12-31 on the
 // page named next to it (SRC in ./sources.ts). Nobody counts total losses or flooded cars by model, so there is no
 // ranking of models here: never add one without a source that counts them.
 //
-// To refresh: CCC reports in spring and October, CARFAX every August to October, and NHTSA when it confirms another
-// air bag death. Change the figure here, read every sentence that uses it again (./problem-pages.ts and the three
+// To refresh: CCC reports in spring and October, CARFAX every August to October (floods) and in December (odometers), and
+// NHTSA when it confirms another air bag death. Change the figure here, read every sentence that uses it again (./problem-pages.ts and the three
 // pages), and set the pages' dates in ./site.ts.
 
 import { SRC } from '@/lib/sources';
@@ -59,6 +59,19 @@ export const REPAIRED_BY_AGE_TEXT =
   `In the recalls from 2018 to 2022 that NHTSA studied, ${percent(REPAIRED_BY_AGE.upTo3)} of the vehicles were repaired when the oldest car ` +
   `in the recall was up to 3 years old, ${percent(REPAIRED_BY_AGE.from4To9)} when it was 4 to 9 years old, and ` +
   `${percent(REPAIRED_BY_AGE.from10)} when it was 10 years or older.`;
+
+/** CARFAX's estimate of the cars on U.S. roads with a rolled-back odometer (rollbacks, read 2027-01-01). */
+export const ROLLED_BACK = {
+  month: 'December 2026',
+  cars: '2.5 million',
+  /** More than five years earlier. */
+  more: '20%',
+  /** Average per car: the missing miles, and how much less it was worth. */
+  miles: '57,000',
+  dollars: '$2,500',
+  /** The states with the most of them. */
+  states: 'California, Texas, and Florida',
+} as const;
 
 /** Deaths NHTSA links to the banned DTN60DB air bag inflator, as of its alert of September 3, 2026 (nhtsaAirBagAlert). */
 export const AIR_BAG_DEATHS = 11;

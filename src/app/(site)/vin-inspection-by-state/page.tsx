@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
 import { StateMap } from '@/components/problems/StateMap';
-import { NoteTable, StateLinks, ext } from '@/components/problems/Table';
+import { NoteTable, StateLinks, ext, tableLink } from '@/components/problems/Table';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { stateAnchor, statesText } from '@/lib/state-rules';
@@ -12,8 +12,6 @@ import {
 
 export const runtime = 'edge';
 export const metadata = problemMetadata('vin-inspection-by-state');
-
-const outside = 'text-blue-700 underline underline-offset-2 hover:text-blue-900';
 
 export default function Page() {
   return (
@@ -59,13 +57,13 @@ export default function Page() {
         columns={['State', 'VIN inspection', 'Good to know']}
         rows={VIN_RULES.map((r) => ({
           id: stateAnchor(r),
-          name: <a href={r.source.href} {...ext} className={outside}>{r.state}</a>,
+          name: <a href={r.source.href} {...ext} className={tableLink}>{r.state}</a>,
           value: (
             <>
               <span className={r.need === 'yes' ? 'font-semibold text-slate-900' : undefined}>{NEED_TEXT[r.need]}</span>
               {r.fee && (
                 <span className="block">
-                  {r.feeSource ? <a href={r.feeSource.href} {...ext} className={outside}>{r.fee}</a> : r.fee}
+                  {r.feeSource ? <a href={r.feeSource.href} {...ext} className={tableLink}>{r.fee}</a> : r.fee}
                 </span>
               )}
             </>

@@ -3,6 +3,9 @@ import { PACK_NOTE, PLANS, REFUND_DAYS, formatPrice, perReport, planName, report
 import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
+import { FLOOD_TITLES, FLOOD_TITLES_CHECKED } from '@/lib/flood-titles';
+import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
+import { CYCLE, FIRST_YEAR, YEAR_CODES } from '@/lib/vin-read';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
@@ -143,6 +146,24 @@ ${guides.map((g) => `### ${g.title}\n${SITE_URL}/how-to/${g.slug}${g.answer ? `\
 ## Specialty checks (by VIN) — quick answers
 
 ${checks.map((c) => `### ${c.h1}\n${SITE_URL}/${c.slug}\n${c.answer}`).join('\n\n')}
+
+### VIN year chart: the 10th character
+${SITE_URL}/vin-decoder#year-chart
+Each code stands for two years. On cars, and on SUVs and trucks up to 10,000 lb, a digit as the 7th character means the first one, a letter the second (49 CFR 565.15).
+
+${[...YEAR_CODES].map((code, i) => `${code} = ${FIRST_YEAR + i} or ${FIRST_YEAR + i + CYCLE}`).join(', ')}
+
+### When a flood goes on a car's title, in ${FLOOD_TITLES.length} states
+${SITE_URL}/flood-damage-check#title-rules
+Read in each state's law or on its agency's page on ${FLOOD_TITLES_CHECKED}; the page links them.
+
+${FLOOD_TITLES.map((r) => `- ${r.state}: ${r.brand}. ${r.when}`).join('\n')}
+
+### State lookups that show a car's past mileage by VIN
+${SITE_URL}/odometer-check#free-lookups
+No free lookup covers the whole country. Checked on ${MILEAGE_LOOKUPS_CHECKED}.
+
+${MILEAGE_LOOKUPS.map((r) => `- ${r.state} (${r.cost}): ${r.shows} ${r.href}`).join('\n')}
 
 ## Window sticker lookup
 

@@ -8,6 +8,7 @@ export const SRC = {
   nhtsaRecalls: { label: 'NHTSA — check for recalls by VIN', href: 'https://www.nhtsa.gov/recalls' },
   nhtsaOdometer: { label: 'NHTSA — odometer fraud', href: 'https://www.nhtsa.gov/vehicle-safety/odometer-fraud' },
   vpic: { label: 'NHTSA vPIC — public VIN decoder', href: 'https://vpic.nhtsa.dot.gov/decoder/' },
+  vpicAbout: { label: 'NHTSA vPIC — what the decoder covers', href: 'https://vpic.nhtsa.dot.gov/About' },
   cfr565: { label: '49 CFR Part 565 — federal VIN requirements (eCFR)', href: 'https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-565' },
   dppa: { label: "Driver's Privacy Protection Act, 18 U.S.C. § 2721 (Cornell LII)", href: 'https://www.law.cornell.edu/uscode/text/18/2721' },
   ftcDealer: { label: 'FTC — buying a used car from a dealer', href: 'https://consumer.ftc.gov/articles/buying-used-car-dealer' },
@@ -141,5 +142,16 @@ export const SRC = {
   stickerLaw: { label: '15 U.S.C. § 1232 — what the price label of a new car must show (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/15/1232' },
   stickerPenalty: { label: '15 U.S.C. § 1233 — penalties for a missing or removed label (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/15/1233' },
   fuelLabelLaw: { label: '49 U.S.C. § 32908 — the fuel economy label (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/49/32908' },
+  // For /odometer-check and /flood-damage-check, and the lists behind their tables (./mileage-lookups.ts, ./flood-titles.ts).
+  // Read 2027-01-01; nhtsa.gov, ftc.gov, nicb.org and flhsmv.gov were confirmed through the search index.
+  odoPenalty: { label: '49 U.S.C. § 32709 — penalties for odometer fraud (Cornell LII)', href: 'https://www.law.cornell.edu/uscode/text/49/32709' },
+  odoStudy: { label: 'NHTSA — the study behind its figure of 450,000 cars a year (April 2002, PDF)', href: 'https://www.nhtsa.gov/sites/nhtsa.gov/files/doths809441.pdf' },
+  rollbacks: { label: 'Carrier Management — CARFAX estimates of rolled-back odometers (December 2026)', href: 'https://www.carriermanagement.com/news/2026/12/17/294836.htm' },
+  nmvtisStateData: { label: '28 CFR 25.54 — the mileage that states report to NMVTIS (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/28/25.54' },
+  wiTitleTerms: { label: 'Wisconsin DMV — glossary, with the mileage notes on a title', href: 'https://wisconsindot.gov/Pages/online-srvcs/title-vehicle/glossary.aspx' },
+  ftcFloodTitle: { label: 'FTC — flood-damaged cars, and what a flood title means', href: 'https://consumer.ftc.gov/consumer-alerts/2018/10/dont-get-swamped-buying-flood-damaged-car' },
+  nicbFloodSigns: { label: 'NICB — where to look for flood damage', href: 'https://www.nicb.org/news/news-releases/after-hurricane-ian-floodwaters-receded-flood-damaged-vehicles-hit-resell-market' },
+  txWater: { label: 'Texas DMV — how to spot a water-damaged vehicle', href: 'https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle/title-check-look-before-you-buy/water-damage' },
+  flFlood: { label: 'Florida Highway Safety and Motor Vehicles — flooded vehicles', href: 'https://www.flhsmv.gov/safety-center/consumer-education/consumer-advisory-flooded-vehicles/' },
   nhtsaAirBagBan: { label: 'NHTSA — ban on the sale and import of these inflators (April 2026)', href: 'https://www.nhtsa.gov/press-releases/banning-sale-import-deadly-air-bag-inflators' },
 } as const;

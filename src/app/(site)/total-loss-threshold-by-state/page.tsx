@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
-import { NoteTable, StateLinks, Table, cell, ext, head, rowHead } from '@/components/problems/Table';
+import { NoteTable, StateLinks, Table, cell, ext, head, rowHead, tableLink } from '@/components/problems/Table';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { stateAnchor } from '@/lib/state-rules';
@@ -70,7 +70,7 @@ export default function Page() {
         columns={['State', 'Repairs cost', 'Good to know']}
         rows={STATE_RULES.map((r) => ({
           id: stateAnchor(r),
-          name: <a href={r.source.href} {...ext} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">{r.state}</a>,
+          name: <a href={r.source.href} {...ext} className={tableLink}>{r.state}</a>,
           value: (
             <>
               {r.line ? <span className="font-semibold text-slate-900">{lineText(r)}</span> : r.sum ? SUM_TEXT : 'No percentage'}

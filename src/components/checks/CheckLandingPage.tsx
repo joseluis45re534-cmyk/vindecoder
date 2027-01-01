@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
@@ -40,7 +41,9 @@ export function checkMetadata(slug: string): Metadata {
   return pageMetadata({ title: c.metaTitle, description: c.metaDescription, path: `/${c.slug}`, ogAlt: c.h1 });
 }
 
-export function CheckLandingPage({ slug }: { slug: string }) {
+/** `tool` stands right under the quick answer, and `children` (sections with tables and links) after the first explanation. Both bring
+ *  their own .prose-content, because its table styles would win over those of problems/Table.tsx. */
+export function CheckLandingPage({ slug, tool, children }: { slug: string; tool?: ReactNode; children?: ReactNode }) {
   const c = getCheckPage(slug);
   if (!c) notFound();
 
@@ -114,8 +117,8 @@ export function CheckLandingPage({ slug }: { slug: string }) {
       </section>
 
       {/* Quick answer + explainer — server-rendered so answer engines can quote it */}
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        <div className="not-prose bg-white border border-blue-100 rounded-2xl p-6 shadow-sm mb-10">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm mb-10 text-[1.0625rem]">
           <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-2">Quick answer</p>
           <p className="text-slate-700 leading-relaxed">{c.answer}</p>
           <p className="text-xs text-slate-500 mt-4">
@@ -124,17 +127,27 @@ export function CheckLandingPage({ slug }: { slug: string }) {
           </p>
         </div>
 
-        <h2>{`What is ${withArticle(c.name)}?`}</h2>
-        <p>{c.whatItIs}</p>
+        {tool}
 
-        {c.sections.map((sec) => (
-          <section key={sec.h2}>
-            <h2>{sec.h2}</h2>
-            {sec.body.map((para) => (
-              <p key={para.slice(0, 40)}>{para}</p>
+        <div className="prose-content">
+          <h2>{`What is ${withArticle(c.name)}?`}</h2>
+          <p>{c.whatItIs}</p>
+        </div>
+
+        {children}
+
+        {c.sections.length > 0 && (
+          <div className="prose-content">
+            {c.sections.map((sec) => (
+              <section key={sec.h2}>
+                <h2>{sec.h2}</h2>
+                {sec.body.map((para) => (
+                  <p key={para.slice(0, 40)}>{para}</p>
+                ))}
+              </section>
             ))}
-          </section>
-        ))}
+          </div>
+        )}
       </article>
 
       {/* What the report shows */}

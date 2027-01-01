@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
 import { cell, ext, head, rowHead, Table, Unbroken } from '@/components/problems/Table';
-import { AIR_BAG_DEATHS } from '@/lib/problem-figures';
+import { AIR_BAG_DEATHS, ROLLED_BACK } from '@/lib/problem-figures';
 import { ALL_RECALL_YEARS, RECALL_RANKING_PATH, recallModelName, recallModelPath } from '@/lib/recall-facts';
 import { MODEL_YEARS_COMPARED } from '@/lib/model-years-compared';
 import { YEARS_COMPARED } from '@/lib/model-years-stats';
@@ -55,7 +55,7 @@ const FLAGS: { flag: string; why: ReactNode; check: ReactNode }[] = [
     check: (
       <>
         Smell the cabin, and look for silt, stains and rust in odd places. These are{' '}
-        <Link href="/most-flooded-cars#signs">the signs of a flooded car</Link>.
+        <Link href="/flood-damage-check#signs">the signs of a flooded car</Link>.
       </>
     ),
   },
@@ -82,13 +82,14 @@ const FLAGS: { flag: string; why: ReactNode; check: ReactNode }[] = [
     flag: "Mileage that doesn't add up",
     why: (
       <>
-        The car has done more miles than you are paying for. <a href={SRC.nhtsaOdometer.href} {...ext}>NHTSA estimates</a> that more than
-        450,000 vehicles a year are sold with a false odometer reading.
+        The car has done more miles than you are paying for. CARFAX estimates that about{' '}
+        <a href={SRC.rollbacks.href} {...ext}>{ROLLED_BACK.cars} cars</a> on U.S. roads have a rolled-back odometer.
       </>
     ),
     check: (
       <>
-        Compare the odometer with the title, the service records and the readings in an <Link href="/odometer-check">odometer check</Link>.
+        <a href={SRC.nhtsaOdometer.href} {...ext}>NHTSA advises</a> comparing the odometer with the title and the service records. Add the
+        readings from an <Link href="/odometer-check">odometer check</Link>.
       </>
     ),
   },

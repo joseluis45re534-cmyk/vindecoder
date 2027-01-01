@@ -194,8 +194,8 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       },
     ],
     sources: [
-      SRC.floodStates, SRC.floodStates2024, SRC.floodCities, SRC.floodHelene, SRC.floodMilton, SRC.nicbStorms, SRC.nmvtis, SRC.wiBrands, SRC.mnFlood,
-      SRC.nicbBuying, SRC.nicb, SRC.ftcFlood, SRC.nhtsaEv, SRC.nhtsaEvDamaged,
+      SRC.floodStates, SRC.floodStates2024, SRC.floodCities, SRC.floodHelene, SRC.floodMilton, SRC.nicbStorms, SRC.nmvtis, SRC.nicb, SRC.ftcFlood,
+      SRC.nhtsaEv, SRC.nhtsaEvDamaged,
     ],
     cta: { href: '/flood-damage-check', label: 'Run a flood damage check' },
   },
@@ -237,8 +237,8 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       },
     ],
     sources: [
-      SRC.nhtsaAirBagAlert, SRC.nhtsaAirBags, SRC.nhtsaAirBagBan, SRC.nhtsaRecalls, SRC.nhtsaOdometer, SRC.nicbBuying, SRC.nicb, SRC.ftcDealer, SRC.ftcFlood,
-      SRC.uccLien,
+      SRC.nhtsaAirBagAlert, SRC.nhtsaAirBags, SRC.nhtsaAirBagBan, SRC.nhtsaRecalls, SRC.nhtsaOdometer, SRC.rollbacks, SRC.nicbBuying, SRC.nicb, SRC.ftcDealer,
+      SRC.ftcFlood, SRC.uccLien,
     ],
     cta: { href: '/salvage-check', label: 'Run a title & salvage check' },
   },

@@ -21,13 +21,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'VIN (Vehicle Identification Number)',
     definition:
       'A unique 17-character code assigned to every vehicle built for the U.S. market since 1981. It encodes the manufacturer, vehicle attributes, and a serial number, and is the key used to look up a vehicle’s title, registration, and history records.',
-    related: { label: 'How to read a VIN', href: '/how-to/read-vin-report' },
+    related: { label: 'Free VIN decoder', href: '/vin-decoder' },
   },
   {
     term: 'Check digit',
     definition:
       'The 9th character of a VIN — a digit or "X" calculated from the other 16 characters using a formula set out in federal regulation (49 CFR 565). It lets systems verify a VIN was transcribed correctly and helps catch certain kinds of tampering.',
-    related: { label: 'How to read a VIN', href: '/how-to/read-vin-report' },
+    related: { label: 'How the check digit is calculated', href: '/vin-decoder#check-digit' },
+  },
+  {
+    term: 'Model year',
+    definition:
+      'The year that the maker gives to a model, shown by the 10th character of the VIN. It doesn’t have to be the calendar year in which the car was built: a 2026 model can leave the factory in 2025.',
+    related: { label: 'VIN year chart', href: '/vin-decoder#year-chart' },
+    source: SRC.vinDefs,
   },
   {
     term: 'VIN inspection (VIN verification)',
@@ -40,7 +47,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'WMI (World Manufacturer Identifier)',
     definition:
       'The first three characters of a VIN, identifying the manufacturer, the vehicle type, and the country the code is registered in — VINs starting with "1", "4", or "5" (or some newer "7"s) carry U.S.-registered codes. That is not necessarily where the car was built; the 11th character names the actual assembly plant.',
-    related: { label: 'How to read a VIN', href: '/how-to/read-vin-report' },
+    related: { label: 'How to read the first three characters', href: '/how-to/decode-wmi' },
   },
   {
     term: 'NMVTIS (National Motor Vehicle Title Information System)',
@@ -84,7 +91,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Flood / water damage title',
     definition:
-      'A title brand applied when a vehicle was submerged in water badly enough to be declared a total loss. Flood damage can cause electrical and corrosion problems that only surface months or years after a cursory repair.',
+      'A title brand for a vehicle that was damaged by water. In some states standing in the water is enough, in others the car has to be a total loss or a salvage car first, and not every state has a flood brand. Flood damage can cause electrical and corrosion problems that only surface months or years after a cursory repair.',
     related: { label: 'How to check for flood damage', href: '/flood-damage-check' },
   },
   {
@@ -102,6 +109,14 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'Odometer rollback',
     definition:
       'Illegally setting a vehicle’s odometer back to show fewer miles than it has actually traveled, inflating its perceived value. For most vehicles, federal law requires the seller to disclose the mileage in writing when ownership changes. Vehicles of model year 2010 and older are exempt, newer ones once they are 20 years old.',
+    related: { label: 'How to check the mileage', href: '/odometer-check' },
+  },
+  {
+    term: 'Not actual mileage (TMU)',
+    definition:
+      'A note on a title that says the odometer reading can’t be relied on, for example because the odometer was broken, replaced, or turned back. In ads it is often called TMU, “true mileage unknown”.',
+    related: { label: 'What the mileage words on a title mean', href: '/odometer-check#title-words' },
+    source: SRC.odoDisclosure,
   },
   {
     term: 'Lien',

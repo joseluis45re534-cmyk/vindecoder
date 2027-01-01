@@ -111,6 +111,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     ],
     resources: [
       { label: 'Free VIN decoder', href: '/vin-decoder' },
+      { label: 'VIN year chart, 1980 to 2039', href: '/vin-decoder#year-chart' },
       { label: 'Recall check by VIN', href: '/recalls' },
       { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
       { label: 'Salvage title check', href: '/salvage-check' },
@@ -262,6 +263,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     resources: [
       { label: 'What each brand’s VINs start with', href: '/vin-check' },
       { label: 'Free VIN decoder', href: '/vin-decoder' },
+      { label: 'VIN year chart, 1980 to 2039', href: '/vin-decoder#year-chart' },
       { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
       { label: 'VIN & title glossary', href: '/glossary' },
     ],
