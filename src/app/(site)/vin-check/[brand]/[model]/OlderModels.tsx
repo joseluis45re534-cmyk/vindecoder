@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { ModelOlder } from '@/lib/model-older';
 import { MODEL_OLDER_RETRIEVED } from '@/lib/model-older-stats';
 import { none, thinNote, topYears } from '@/lib/model-pages';
@@ -7,6 +7,7 @@ import { SRC } from '@/lib/sources';
 import { count, listText, percent, plural, shortDate, thePart, yearsText } from '@/lib/wording';
 import RecallItem from '@/components/RecallItem';
 import ComplaintAreas from './ComplaintAreas';
+import YearTable, { yearTableNote } from './YearTable';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const head = 'px-3 py-2.5 font-semibold';
@@ -51,11 +52,9 @@ function chosen(o: ModelOlder, facts: { warned: boolean; waiting: boolean; these
 
 /** Recalls and owner complaints for the model years before the ones above it: most used cars for sale are that old.
  *  `alone`: the model is no longer sold and NHTSA has no newer year of it, so nothing stands above. `thin`: see thinYears(). */
-export default function OlderModels({ label, o, alone, thin }: { label: string; o: ModelOlder; alone: boolean; thin: number[] }) {
+export default function OlderModels({ label, o, alone, thin, children }: { label: string; o: ModelOlder; alone: boolean; thin: number[]; children?: ReactNode }) {
   const span = yearsText(o.years.map((y) => y.year));
   const top = o.complaintAreas[0];
-  const parts = o.years.some((y) => y.complaintPart);
-  const gaps = o.years.some((y) => y.recalls === null || y.complaints === null);
   const warned = o.named.some((c) => c.doNotDrive || c.parkOutside);
   const shares = o.named.some((c) => c.repaired !== undefined);
   const tooNew = o.named.filter((c) => c.repaired === undefined && c.date > yearBefore);
@@ -76,35 +75,12 @@ export default function OlderModels({ label, o, alone, thin }: { label: string; 
         {top && top.count > 2 && (
           <>Owners {!alone && 'of these years '}complain most about <strong>{thePart(top.part)}</strong> ({plural(top.count, 'complaint')}).</>
         )}
+        {children}
       </p>
-      <div className="not-prose overflow-x-auto my-6">
-        <table className="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
-          <caption className="sr-only">NHTSA recalls and owner complaints for the {span} {label}, by model year</caption>
-          <thead className="bg-slate-50 text-slate-500 text-left">
-            <tr>
-              <th scope="col" className={head}>Model year</th>
-              <th scope="col" className={head}>Recalls</th>
-              <th scope="col" className={head}>Owner complaints</th>
-              {parts && <th scope="col" className={head}>Named most by owners</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {[...o.years].reverse().map((y) => (
-              <tr key={y.year} className="border-t border-slate-100 align-top">
-                <th scope="row" className="px-3 py-2 font-semibold text-slate-900 text-left">{y.year}</th>
-                <td className={cell}>{y.recalls === null ? '—' : count(y.recalls)}</td>
-                <td className={cell}>{y.complaints === null ? '—' : count(y.complaints)}</td>
-                {parts && <td className={cell}>{y.complaintPart ? `${y.complaintPart.part} (${count(y.complaintPart.count)})` : '—'}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <YearTable caption={`NHTSA recalls and owner complaints for the ${span} ${label}, by model year`} years={o.years} />
       <p className="text-sm text-slate-500">
         Counts are not rates: a year that sold more cars, or has been on the road longer, collects more complaints.
-        {parts && ' A part is named when it leads that year outright.'}
-        {gaps && " A dash means that NHTSA's public data has no figure for that year."}
-        {` ${thinNote(thin.filter((year) => o.years.some((y) => y.year === year)))}`}
+        {` ${yearTableNote(o.years)} ${thinNote(thin.filter((year) => o.years.some((y) => y.year === year)))}`}
         {noSize &&
           ` NHTSA lists some of these recalls only under “${noSize}”, without a size. They count here unless their text names other sizes. Complaints without a size are left out, unless their text names this one.`}
       </p>

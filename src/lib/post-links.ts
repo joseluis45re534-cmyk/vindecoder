@@ -87,6 +87,10 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'can-you-keep-a-totaled-car', 'junk-title-vs-salvage-title', 'can-you-drive-a-car-with-a-salvage-title',
     'reconstructed-vs-rebuilt-vs-salvage-title', 'rebuilt-title-what-it-means-and-what-to-check',
   ],
+  '/total-loss-threshold-by-state': [
+    'what-happens-when-your-car-is-totaled', 'is-a-car-totaled-if-airbags-deploy', 'can-you-keep-a-totaled-car',
+    'junk-title-vs-salvage-title', 'types-of-car-titles', 'branded-title-mean', 'title-washing', 'how-to-get-a-rebuilt-title',
+  ],
   '/most-flooded-cars': [
     'title-washing', 'clean-title', 'branded-title-mean', 'used-car-inspection-checklist', 'buying-a-used-electric-car',
     'types-of-car-titles',

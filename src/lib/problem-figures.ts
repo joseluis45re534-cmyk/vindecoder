@@ -21,40 +21,6 @@ export const TOTAL_LOSS = {
   drivable: '11.2%',
 } as const;
 
-/** A damaged car is a salvage vehicle when the repairs cost more than `line`, from each state's own page. Lowest line first. */
-export const STATE_LINES: { state: string; line: string; note: string; source: Source }[] = [
-  {
-    state: 'Nevada',
-    line: '65% of its value',
-    note: "Paint isn't counted. A car ten or more model years old is left out when it only needs a few body parts.",
-    source: SRC.nvSalvage,
-  },
-  {
-    state: 'Iowa',
-    line: '70% of its value',
-    note: 'A car that an insurer takes over when it settles a claim is salvage as well.',
-    source: SRC.iaSalvage,
-  },
-  {
-    state: 'Wisconsin',
-    line: '70% of its value',
-    note: "Only for cars less than seven years old. Hail damage doesn't count.",
-    source: SRC.wiBrands,
-  },
-  {
-    state: 'Missouri',
-    line: '80% of its value',
-    note: "Only for damage up to six years after the model year. Air bags aren't counted.",
-    source: SRC.moSalvage,
-  },
-  {
-    state: 'Texas',
-    line: 'its full value',
-    note: 'The insurer usually decides.',
-    source: SRC.txSalvage,
-  },
-];
-
 /**
  * CARFAX's estimates of water-damaged cars on the road: October 2026 (floodStates) and September 2024
  * (floodStates2024). `before` is missing for states that weren't among the first ten in 2024.

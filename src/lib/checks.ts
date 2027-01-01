@@ -111,7 +111,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.nmvtis, SRC.nmvtisTips, SRC.ftcDealer, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
     guides: ['check-title-status', 'read-vin-report'],
-    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/glossary", label: "Salvage, rebuilt & junk titles defined" }, { href: "/auctions", label: "Salvage auction guide" }],
+    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/total-loss-threshold-by-state", label: "Total loss threshold by state" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/glossary", label: "Salvage, rebuilt & junk titles defined" }, { href: "/auctions", label: "Salvage auction guide" }],
     reviewed: '2026-12-31',
   },
   {
@@ -307,7 +307,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.ftcDealer, SRC.nmvtis, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
     guides: ['read-vin-report', 'value-used-car'],
-    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
+    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/total-loss-threshold-by-state", label: "Total loss threshold by state" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
     reviewed: '2026-12-31',
   },
   {

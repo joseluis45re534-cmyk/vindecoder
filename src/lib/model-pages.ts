@@ -26,8 +26,16 @@ export function modelOlder(brand: string, model: string): ModelOlder | null {
 /** "no recalls", "1 recall", "12 recalls". */
 export const none = (n: number, one: string) => (n === 0 ? `no ${one}s` : plural(n, one));
 
+type StarKind = 'overall' | 'front' | 'side' | 'rollover';
+/** The star ratings of one model year, of a newer or an older car. */
+export type Rated = { year: number } & { [K in StarKind]?: StarRange | null };
+
 /** NHTSA rated at least one version that year (any of the four ratings). */
-export const isRatedYear = (y: NhtsaYear) => !!(y.overall || y.front || y.side || y.rollover);
+export const isRatedYear = (y: Rated) => !!(y.overall || y.front || y.side || y.rollover);
+
+/** Every model year with a star rating, newest first. */
+export const ratedYears = (d: ModelNhtsa | null, older: ModelOlder | null): Rated[] =>
+  [...(d?.years ?? []), ...(older?.years ?? [])].filter(isRatedYear).sort((a, b) => b.year - a.year);
 
 /** The page has enough of its own to be indexed (same rule as indexedModelPages() in ./model-index.ts). */
 export const isIndexed = (d: ModelNhtsa | null, older: ModelOlder | null) =>
@@ -39,31 +47,30 @@ export const isIndexed = (d: ModelNhtsa | null, older: ModelOlder | null) =>
 // and no "safest"/"perfect"-style claims. A range ("4–5 stars") is the lowest
 // and highest rating among the versions NHTSA rated, never an average.
 
-/** "5 stars", "4–5 stars"; null → "Not rated". */
-export function starsText(r: StarRange | null): string {
-  if (!r) return 'Not rated';
-  return r[0] === r[1] ? `${r[0]} ${r[0] === 1 ? 'star' : 'stars'}` : `${r[0]}–${r[1]} stars`;
-}
+/** "5 stars", "4–5 stars". */
+export const starsText = (r: StarRange): string => `${starsNumber(r)} ${r[1] === 1 ? 'star' : 'stars'}`;
+/** The same without the word, for a table: "5", "4–5". */
+export const starsNumber = (r: StarRange): string => (r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`);
 
-/** Lowest and highest OVERALL rating across every rated year, with those years. */
-export function overallSummary(d: ModelNhtsa): { range: StarRange; years: number[] } | null {
-  const rated = d.years.filter((y) => y.overall);
-  if (!rated.length) return null;
-  return {
-    range: [Math.min(...rated.map((y) => y.overall![0])), Math.max(...rated.map((y) => y.overall![1]))],
-    years: rated.map((y) => y.year),
-  };
+/** "5 stars for 2015–2024 and 4–5 stars for 2011–2014": one rating by model year, in the order of `years`; '' when NHTSA gave none. */
+export function starsByYear(years: readonly Rated[], kind: StarKind): string {
+  const groups = new Map<string, number[]>();
+  for (const y of years) {
+    const r = y[kind];
+    if (r) groups.set(starsText(r), [...(groups.get(starsText(r)) ?? []), y.year]);
+  }
+  const parts = [...groups].map(([stars, ys]) => `${stars} for ${yearsText(ys)}`);
+  return parts.some((p) => p.includes(' and ')) ? parts.join('; ') : listText(parts);
 }
 
 /** Lowest and highest rating of one kind over all rated years, e.g. "4–5 stars"; '' when NHTSA gave none. */
-export function starsOver(d: ModelNhtsa, kind: 'front' | 'side' | 'rollover'): string {
-  const rated = d.years.map((y) => y[kind]).filter((r): r is StarRange => !!r);
+export function starsOver(years: readonly Rated[], kind: StarKind): string {
+  const rated = years.map((y) => y[kind]).filter((r): r is StarRange => !!r);
   return rated.length ? starsText([Math.min(...rated.map((r) => r[0])), Math.max(...rated.map((r) => r[1]))]) : '';
 }
 
-/** Years that have anything to show (a rating, or a name in NHTSA's recall/complaint catalogue), newest first. */
-export const shownYears = (d: ModelNhtsa) =>
-  d.years.filter((y) => isRatedYear(y) || y.recalls !== null || y.complaints !== null).sort((a, b) => b.year - a.year);
+/** Years with a count to show (the model is in NHTSA's recall or complaint catalogue), newest first. */
+export const shownYears = (d: ModelNhtsa) => d.years.filter((y) => y.recalls !== null || y.complaints !== null).sort((a, b) => b.year - a.year);
 
 /** The newer model years NHTSA has something for: "2020–2024", or "2020" for a model that ended then. */
 export function newerYears(d: ModelNhtsa): string {
@@ -173,7 +180,7 @@ export function partsByYear(d: YearCounts): string {
  *  compares the model years, the title says so. */
 export function modelTitle(label: string, d: ModelNhtsa | null, older: ModelOlder | null): string {
   if (!isIndexed(d, older)) return `${label} VIN Check & History Report`;
-  const last = yearsAtOneAge(everyYear(d, older)) ? 'Years to Avoid' : d?.years.some(isRatedYear) ? 'Safety Ratings' : 'Complaints';
+  const last = yearsAtOneAge(everyYear(d, older)) ? 'Years to Avoid' : ratedYears(d, older).length ? 'Safety Ratings' : 'Complaints';
   const full = `${label} VIN Check, Recalls & ${last}`;
   return full.length <= 60 ? full : `${label} VIN Check & ${last}`; // Mitsubishi Outlander Sport
 }
@@ -187,7 +194,7 @@ export function modelDescription(label: string, d: ModelNhtsa | null, older: Mod
   const recalls = new Set([...d.campaigns, ...(older?.named ?? []), ...(older?.others ?? [])].map((c) => c.id)).size;
   const complaints = d.complaintsTotal + (older?.complaints ?? 0);
   const years = yearsText(everyYear(d, older).years.filter((y) => y.recalls !== null || y.complaints !== null).map((y) => y.year));
-  const rated = d.years.some(isRatedYear) ? ', plus crash-test star ratings' : '';
+  const rated = ratedYears(d, older).length ? ', plus crash-test star ratings' : '';
   const facts = `${plural(recalls, 'recall')} and ${plural(complaints, 'owner complaint')}`;
   const compared = yearsAtOneAge(everyYear(d, older));
   const avoid = compared && `${label} years to avoid: at the same age, owners complained most about the ${listText(compared.lead.map(String))} models.`;

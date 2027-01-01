@@ -1,11 +1,15 @@
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
 import { Table, cell, ext, head } from '@/components/problems/Table';
-import { STATE_LINES, TOTAL_LOSS } from '@/lib/problem-figures';
+import { TOTAL_LOSS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
+import { RULES_WITH_AGE, TOTAL_LOSS_RULES_PATH, lineText, ruleOf } from '@/lib/total-loss-rules';
 
 export const runtime = 'edge';
 export const metadata = problemMetadata('most-totaled-cars');
+
+/** Lowest line first. */
+const EXAMPLES = ['Nevada', 'Iowa', 'Wisconsin', 'Missouri', 'Texas'].map(ruleOf);
 
 const FIGURES: { what: string; now: string; compare: string }[] = [
   { what: 'Claims that ended in a total loss', now: TOTAL_LOSS.claims, compare: '0.8 points more than a year earlier, and up from a low of 18.2% in 2022' },
@@ -78,22 +82,22 @@ export default function Page() {
         </p>
       </div>
       <Table
-        caption="Five states' lines: a damaged car is a salvage vehicle when the repairs cost more than this"
+        caption="Five states' lines: a damaged car is a salvage vehicle when the repairs cost this share of its value"
         columns={
           <>
             <th scope="col" className={head}>State</th>
-            <th scope="col" className={head}>Repairs cost more than</th>
+            <th scope="col" className={head}>Repairs cost</th>
             <th scope="col" className={head}>Good to know</th>
           </>
         }
       >
-        {STATE_LINES.map((s) => (
-          <tr key={s.state} className="border-t border-slate-100">
+        {EXAMPLES.map((r) => (
+          <tr key={r.state} className="border-t border-slate-100">
             <th scope="row" className={`${cell} text-left font-normal`}>
-              <a href={s.source.href} {...ext} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">{s.state}</a>
+              <a href={r.source.href} {...ext} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">{r.state}</a>
             </th>
-            <td className={cell}>{s.line}</td>
-            <td className={cell}>{s.note}</td>
+            <td className={cell}>{lineText(r)}</td>
+            <td className={cell}>{r.note}</td>
           </tr>
         ))}
       </Table>
@@ -105,8 +109,8 @@ export default function Page() {
           </p>
         </div>
         <p>
-          For another state, ask its <a href={SRC.usaDmv.href} {...ext}>motor vehicle agency</a>. NMVTIS, the national title database, has a
-          definition of its own: a car is salvage when{' '}
+          The rule of every other state is in our table, <Link href={TOTAL_LOSS_RULES_PATH}>total loss threshold by state</Link>. NMVTIS, the
+          national title database, has a definition of its own: a car is salvage when{' '}
           <a href={SRC.salvageDef.href} {...ext}>its salvage value and the repairs together cost more</a> than the car was worth. A car that
           an insurer declares a total loss counts too, even when the owner keeps it.
         </p>
@@ -122,8 +126,9 @@ export default function Page() {
             it.
           </li>
           <li>
-            <strong>State lines.</strong> Wisconsin&apos;s 70% line covers only cars less than seven years old, and Missouri&apos;s 80% line
-            only damage up to six years after the model year.
+            <strong>State lines.</strong> In {RULES_WITH_AGE.length} states the rule stops at a certain age, for all cars or for most.
+            Wisconsin&apos;s 70% line covers only cars less than seven years old, and Missouri&apos;s 80% line only damage up to six years
+            after the model year.
           </li>
           <li>
             <strong>No claim.</strong> When the owner pays for the repairs, no insurer has anything to report.

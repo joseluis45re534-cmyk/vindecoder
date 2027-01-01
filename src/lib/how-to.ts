@@ -603,6 +603,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { label: 'Salvage title check', href: '/salvage-check' },
       { label: 'Lien check', href: '/lien-check' },
       { label: 'Flood damage check', href: '/flood-damage-check' },
+      { label: 'Total loss threshold by state', href: '/total-loss-threshold-by-state' },
       { label: 'VIN & title glossary', href: '/glossary' },
     ],
     faq: [

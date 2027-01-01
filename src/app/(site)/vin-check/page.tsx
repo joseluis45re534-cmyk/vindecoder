@@ -109,8 +109,9 @@ export default function VinCheckHub() {
           <p>
             Every make uses the same 17-character VIN format, so <Link href="/#what-is-a-vin-check">a VIN check</Link> works the same
             way for a Ford or a Toyota. Our brand pages add what&apos;s specific to each make: all the manufacturer codes, the models
-            with the most recalls, and what to watch for on a used one. To compare model years, see the{' '}
-            <Link href="/years-to-avoid">car years to avoid</Link>, by model.
+            with the most recalls, and what to watch for on a used one. From there, a page for each model lists its recalls, owner
+            complaints, and NHTSA&apos;s <Link href="/glossary#5-star-safety-ratings">star ratings</Link> by model year. To compare
+            model years, see the <Link href="/years-to-avoid">car years to avoid</Link>, by model.
           </p>
           <h2>How to run a VIN check</h2>
           <ol>

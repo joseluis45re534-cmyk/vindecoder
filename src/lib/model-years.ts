@@ -9,6 +9,10 @@ export interface YearCount {
   early?: number;
 }
 
+/** NHTSA changed its crash tests, the dummies and the scoring with model year 2011, and says never to compare the stars from before with
+ *  those from after (SRC.starsSince2011). So the stars of older cars are neither read nor shown. */
+export const FIRST_RATED_YEAR = 2011;
+
 /** Model years with hardly any complaints between two years with many: NHTSA's data has 27 for the 2016 GMC Sierra 1500, but 731 for 2015
  *  and 363 for 2017. Few cars were sold then, or the data has a hole. Left as it is, such a year would look like the one to buy. */
 const MANY = 30;

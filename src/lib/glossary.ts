@@ -104,13 +104,21 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Total loss / ACV (actual cash value)',
     definition:
-      'An insurer’s determination that repairing a damaged vehicle would cost more than a set percentage of its actual cash value — its pre-damage market worth — which triggers a salvage title in most states.',
+      'An insurer’s decision that a damaged vehicle isn’t worth repairing, because the repairs cost too much compared with its actual cash value (ACV): what it was worth just before the damage. Many states also set a line of their own, often 75% of that value, above which a damaged vehicle needs a salvage title.',
+    related: { label: 'Total loss threshold by state', href: '/total-loss-threshold-by-state' },
   },
   {
     term: 'Recall',
     definition:
       'A manufacturer- or NHTSA-ordered correction for a safety defect or non-compliance issue, offered to owners at no cost. NHTSA gives each recall a campaign number, such as 24V128000, so a “recall campaign” is simply one recall. Open recalls are searchable by VIN at NHTSA.gov/Recalls.',
     related: { label: 'Most recalled cars', href: '/most-recalled-cars' },
+  },
+  {
+    term: '5-Star Safety Ratings (NCAP)',
+    definition:
+      'NHTSA’s ratings, from one to five stars, for how a new vehicle did in a frontal crash test, in a side crash test, and in resisting a rollover, plus an overall rating that combines them. NHTSA changed the tests with model year 2011, so the stars of older cars can’t be compared with those of newer ones.',
+    related: { label: 'Star ratings on our model pages', href: '/vin-check' },
+    source: SRC.nhtsaRatings,
   },
   {
     term: 'Salvage auction',

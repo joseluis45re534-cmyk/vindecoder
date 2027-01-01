@@ -70,6 +70,8 @@ export const SRC = {
   // Model pages' NHTSA data (scripts/fetch-model-nhtsa.mjs). Verified live
   // 2026-12-12 through the search index (nhtsa.gov blocks bots).
   nhtsaRatings: { label: 'NHTSA — 5-Star Safety Ratings', href: 'https://www.nhtsa.gov/ratings' },
+  // "Never compare star ratings from the old and new systems to each other." Confirmed through the search index 2027-01-01.
+  starsSince2011: { label: 'NHTSA — remarks on the new 5-Star Safety Ratings, October 5, 2010 (PDF)', href: 'https://www.nhtsa.gov/sites/nhtsa.gov/files/strickland_5-star_event_10052010.pdf' },
   // NHTSA's list of every recall campaign, behind the count by company on /most-recalled-cars. Verified live 2026-12-31.
   nhtsaRecallList: { label: 'NHTSA — Recalls Data, the list of all recall campaigns', href: 'https://data.transportation.gov/Automobiles/Recalls-Data/6axg-epim' },
   // NHTSA's report DOT HS 813 687 in the National Transportation Library, read in full 2026-12-31.
@@ -119,6 +121,9 @@ export const SRC = {
   iaSalvage: { label: 'Iowa Code § 321.52 — wrecked and salvage vehicles', href: 'https://www.legis.iowa.gov/docs/code/321.52.pdf' },
   wiBrands: { label: 'Wisconsin DMV — flood-damaged vehicles and other title brands', href: 'https://wisconsindot.gov/pages/dmv/vehicles/title-plates/brands.aspx' },
   moSalvage: { label: 'Missouri Revised Statutes § 301.010 — what a salvage vehicle is', href: 'https://revisor.mo.gov/main/OneSection.aspx?section=301.010' },
+  // Confirmed through the search index 2027-01-01, like the two lines of the manual it is cited for (over 100%; hail, paint and sales tax left out).
+  txSalvageManual: { label: 'Texas DMV — salvage vehicle manual (January 2026)', href: 'https://www.txdmv.gov/sites/default/files/body-files/Salvage_Nonrepairable_Manual.pdf' },
+  txTotaled: { label: 'Texas Department of Insurance — what “totaled” means', href: 'https://www.tdi.texas.gov/tips/car-totaled.html' },
   txSalvage: { label: 'Texas DMV — salvage brands', href: 'https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle/title-check-look-before-you-buy/salvage-brands' },
   mnFlood: { label: 'Minnesota Statutes § 325F.6642 — "flood damaged" on a title', href: 'https://www.revisor.mn.gov/statutes/cite/325F.6642' },
   floodStates: { label: 'Carrier Management — CARFAX estimates of water-damaged cars by state (October 2026)', href: 'https://www.carriermanagement.com/news/2026/10/13/292656.htm' },

@@ -1,13 +1,18 @@
-// The texts around the articles on /most-totaled-cars, /most-flooded-cars, /worst-cars-to-buy and /years-to-avoid: title,
-// quick answer, FAQ and sources. The articles themselves are in the four page.tsx files, their figures in
-// ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model, so the first three say so and
-// give what is on record instead (age, state, storm, warnings): never add a made-up list of models. /years-to-avoid
+// The texts around the articles on /most-totaled-cars, /total-loss-threshold-by-state, /most-flooded-cars,
+// /worst-cars-to-buy and /years-to-avoid: title, quick answer, FAQ and sources. The articles themselves are in the five
+// page.tsx files, their figures in ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model,
+// so the pages about them say so and give what is on record instead (age, state, storm, warnings): never add a made-up
+// list of models. /total-loss-threshold-by-state shows every state's rule (./total-loss-rules.ts), and /years-to-avoid
 // compares the years of one model, never two models (./years-to-avoid.ts, generated figures). The other two
 // lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
 
 import { AIR_BAG_DEATHS, FLOOD_STATES, TOTAL_LOSS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
-import { count } from '@/lib/wording';
+import {
+  COMMONEST_LINE, COMMONEST_LINE_ANSWER, HAIL_ANSWER, NO_LINE_ANSWER, RULES_ANSWER, RULES_CHECKED, STATE_RULES, STATES_WITH_LINE, TOTAL_LOSS_RULES_PATH,
+  ruleOf, statesText,
+} from '@/lib/total-loss-rules';
+import { count, monthText } from '@/lib/wording';
 import { YEARS_COMPARED, YEARS_COMPARED_BUILT, YEARS_STAND_OUT } from '@/lib/model-years-stats';
 import { MISSING_YEARS_ANSWER, ONE_YEAR_ANSWER, YEARS_ANSWER, YEARS_PATH, YEAR_PARTS_ANSWER, timesSecond, yearAndName } from '@/lib/years-to-avoid';
 
@@ -19,6 +24,7 @@ export const PROBLEM_LISTS: { href: string; title: string; desc: string }[] = [
   { href: '/most-stolen-cars', title: 'Most stolen cars', desc: 'The models that top the NICB most-stolen rankings — and how to check for theft.' },
   { href: '/most-recalled-cars', title: 'Most recalled cars', desc: 'The models with the most NHTSA recalls, and the cars it says not to drive until they are repaired.' },
   { href: '/most-totaled-cars', title: 'Most totaled cars', desc: 'How often insurers write cars off, where states draw the line, and how to find a total loss.' },
+  { href: TOTAL_LOSS_RULES_PATH, title: 'Total loss threshold by state', desc: 'How much the repairs must cost before a damaged car is a salvage vehicle, for every state.' },
   { href: '/most-flooded-cars', title: 'Most flooded cars', desc: 'The states and storms with the most flooded cars, and how to spot one.' },
   { href: '/worst-cars-to-buy', title: 'Worst cars to buy', desc: 'Nine red flags that make any used car a bad buy, and how to check each one.' },
   { href: YEARS_PATH, title: 'Car years to avoid', desc: 'The model year owners complained about most, model by model, and what to check on it.' },
@@ -41,6 +47,8 @@ export interface ProblemPage {
   faq: { q: string; a: string; sources?: readonly Source[] }[];
   /** Every page the article cites, for the list at its end. */
   sources: readonly Source[];
+  /** Sources of a long table in the article, folded up under that list. */
+  tableSources?: { title: string; list: readonly Source[] };
   cta: { href: string; label: string };
   /** YYYY-MM-DD the page last changed, when that is the day its figures were generated; else the date comes from pageRevised(). */
   revised?: string;
@@ -72,7 +80,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       {
         q: 'How much damage does it take to total a car?',
         a: "It depends on what the car was worth and on the state. In Nevada a repair bill above 65% of the car's value is enough, in Iowa above 70%. In Texas the repairs must cost more than the car was worth.",
-        sources: [SRC.nvSalvage, SRC.iaSalvage, SRC.txSalvage],
+        sources: [SRC.nvSalvage, SRC.iaSalvage, SRC.txSalvageManual],
       },
       {
         q: 'Can a car be totaled if it still drives?',
@@ -94,10 +102,45 @@ export const PROBLEM_PAGES: ProblemPage[] = [
       },
     ],
     sources: [
-      SRC.cccShare, SRC.cccValues, SRC.mitchellEv, SRC.iihsLosses, SRC.nvSalvage, SRC.iaSalvage, SRC.wiBrands, SRC.moSalvage, SRC.txSalvage,
+      SRC.cccShare, SRC.cccValues, SRC.mitchellEv, SRC.iihsLosses, SRC.nvSalvage, SRC.iaSalvage, SRC.wiBrands, SRC.moSalvage, SRC.txSalvageManual,
       SRC.salvageDef, SRC.nmvtisInsurers, SRC.nmvtisYards, SRC.nicbTerms,
     ],
     cta: { href: '/accident-check', label: 'Check a VIN for a total loss' },
+  },
+  {
+    slug: TOTAL_LOSS_RULES_PATH.slice(1),
+    name: 'Total loss threshold by state',
+    h1: 'Total loss threshold by state',
+    metaTitle: `Total Loss Threshold by State (${RULES_CHECKED.slice(0, 4)} Table)`,
+    metaDescription:
+      `In ${statesText(STATES_WITH_LINE)}, a damaged car is salvage once repairs reach a set share of its value, most often ${COMMONEST_LINE}%. See each state's rule and its source.`,
+    intro: 'How much the repairs must cost before a damaged car becomes a salvage vehicle, for all 50 states and DC, each with a link to the law or agency behind it.',
+    answer: RULES_ANSWER,
+    from: "each state's law or motor vehicle agency",
+    revised: RULES_CHECKED,
+    faq: [
+      { q: 'What percentage of damage totals a car?', a: COMMONEST_LINE_ANSWER },
+      { q: 'Which states have no total loss percentage?', a: NO_LINE_ANSWER },
+      {
+        q: 'Is there a federal total loss threshold?',
+        a: 'No. Each state sets its own rule. NMVTIS, the national title database, has a definition for the reports that insurers and junk yards must send in: a car is salvage when what the wreck still brings and the repairs together cost more than the car was worth before the damage.',
+        sources: [SRC.salvageDef],
+      },
+      {
+        q: "Can an insurer total a car below the state's line?",
+        a: "Usually yes. The line says when a car needs a salvage title, not when an insurer may pay out its value. Insurers add what the wreck still brings to the repair bill, so a payout can be cheaper than a repair well below the line. Texas's insurance department says that some companies do this.",
+        sources: [SRC.txTotaled],
+      },
+      {
+        q: 'What is the total loss threshold in Oklahoma?',
+        a: "70% of the car's value, for losses since November 1, 2026. Before that day it was 60%, and older lists may still show that. From 80%, the car gets a junk title. The rule covers cars up to ten model years old.",
+        sources: [ruleOf('Oklahoma').source],
+      },
+      { q: 'Does hail damage give a car a salvage title?', a: HAIL_ANSWER },
+    ],
+    sources: [SRC.salvageDef, SRC.txTotaled, SRC.usaDmv],
+    tableSources: { title: 'The laws and agency pages of all 50 states and DC', list: STATE_RULES.map((r) => r.source) },
+    cta: { href: '/salvage-check', label: 'Run a title & salvage check' },
   },
   {
     slug: 'most-flooded-cars',
@@ -226,6 +269,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
 export const PROBLEM_FACTS: Record<string, string> = {
   '/most-stolen-cars': 'Stolen most in 2025: the Hyundai Elantra (NICB)',
   '/most-totaled-cars': `${TOTAL_LOSS.sevenPlus} of totaled cars are seven years or older (CCC, first half of 2026)`,
+  [TOTAL_LOSS_RULES_PATH]: `Most common line: ${COMMONEST_LINE}% of the car's value (state laws, checked ${monthText(RULES_CHECKED)})`,
   '/most-flooded-cars': `${flood1.state}: about ${count(flood1.cars)} flooded cars on the road (CARFAX, October 2026)`,
   '/worst-cars-to-buy': `${AIR_BAG_DEATHS} deaths linked to one banned replacement air bag part (NHTSA, September 2026)`,
   [YEARS_PATH]: `${yearAndName(stands1)}: ${timesSecond(stands1)} times as many complaints as the year with the second most (NHTSA)`,

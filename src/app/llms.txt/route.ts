@@ -9,9 +9,11 @@ import { COMPETITORS, PROVIDERS_CHECKED, SITES_COMPARED } from '@/lib/comparison
 import { allCheckPages } from '@/lib/checks';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import { FIRST_RATED_YEAR } from '@/lib/model-years';
 import { ALL_RECALL_YEARS, RECALL_RANKING_PATH } from '@/lib/recall-facts';
 import { YEARS_COMPARED } from '@/lib/model-years-stats';
 import { YEARS_PATH } from '@/lib/years-to-avoid';
+import { RULES_CHECKED, TOTAL_LOSS_RULES_PATH } from '@/lib/total-loss-rules';
 import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 import { FEED_PATH } from '@/lib/seo';
 
@@ -29,7 +31,7 @@ export async function GET() {
   const checks = allCheckPages();
   const topBrands = BRANDS.slice(0, 14);
   const modelPages = indexedModelPages();
-  const { first, last } = MODEL_NHTSA_YEARS;
+  const { last } = MODEL_NHTSA_YEARS;
 
   const body = `# CarVinLookup
 
@@ -95,7 +97,7 @@ ${posts.length ? `- Blog (buying guides): ${SITE_URL}/blog\n` : ''}- How-to guid
 ## Popular brand VIN checks
 
 ${topBrands.map((b) => `- ${b.name} VIN check: ${SITE_URL}/vin-check/${b.slug}`).join('\n')}
-${modelPages.length ? `\nEach brand page links to model pages (${modelPages.length} of them, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) showing recalls and owner-complaint counts for ${ALL_RECALL_YEARS} model years and crash-test star ratings for ${first}–${last}, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. The counts by model year as one table (CSV): ${SITE_URL}${RECALL_DATA_FILE}\n` : ''}
+${modelPages.length ? `\nEach brand page links to model pages (${modelPages.length} of them, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) showing recalls and owner-complaint counts for ${ALL_RECALL_YEARS} model years and crash-test star ratings for ${FIRST_RATED_YEAR}–${last}, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. The counts by model year as one table (CSV): ${SITE_URL}${RECALL_DATA_FILE}\n` : ''}
 ## Compare & alternatives
 
 - ${SITES_COMPARED} VIN check sites compared (price of one report, NMVTIS title data, what is free; checked ${PROVIDERS_CHECKED}): ${SITE_URL}/compare
@@ -106,7 +108,8 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 - Most recalled cars (${ALL_RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
 - Car years to avoid (the model year owners complained about most, compared at the same age, for ${YEARS_COMPARED.models} models; NHTSA data): ${SITE_URL}${YEARS_PATH}
 - Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
-- Most totaled cars (share of insurance claims, age of totaled cars, salvage rules of five states): ${SITE_URL}/most-totaled-cars
+- Most totaled cars (share of insurance claims, age of totaled cars): ${SITE_URL}/most-totaled-cars
+- Total loss threshold by state (when a damaged car is a salvage vehicle, for all 50 states and DC, each with its law or agency; checked ${RULES_CHECKED}): ${SITE_URL}${TOTAL_LOSS_RULES_PATH}
 - Flood-damaged cars by state and hurricane: ${SITE_URL}/most-flooded-cars
 - Red flags in used cars (banned replacement air bag part, models with a do-not-drive recall): ${SITE_URL}/worst-cars-to-buy
 ${CALCULATORS.map((c) => `- ${c.name} (${c.gives}): ${SITE_URL}${c.path}`).join('\n')}

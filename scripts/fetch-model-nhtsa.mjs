@@ -8,9 +8,10 @@
 //   NAMES=1 node scripts/fetch-model-nhtsa.mjs             prints which NHTSA names each model
 //                                                          matched (cheap; run it after editing
 //                                                          ALIASES / NOT_VARIANT_OF)
-//   SPAN=older node scripts/fetch-model-nhtsa.mjs          the cars of 2010–2019: recalls and complaints,
-//                                                          written to src/lib/model-older.ts and
-//                                                          model-older-stats.ts (ONLY and NAMES work too)
+//   SPAN=older node scripts/fetch-model-nhtsa.mjs          the cars of 2010–2019: recalls, complaints and, from
+//                                                          2011 on, crash-test ratings, written to
+//                                                          src/lib/model-older.ts and model-older-stats.ts
+//                                                          (ONLY and NAMES work too)
 //
 // Names. NHTSA files one model under several names — body styles ("F-250 CREW
 // CAB"), trims ("RX 350", "RX 450H"), hybrids and EVs ("KONA ELECTRIC") — so an
@@ -40,11 +41,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { modelMakes } from './model-list.mjs';
-import { ENOUGH_COMPLAINTS } from '../src/lib/model-years.ts'; // Node 22.18 or newer reads the types away
+import { ENOUGH_COMPLAINTS, FIRST_RATED_YEAR } from '../src/lib/model-years.ts'; // Node 22.18 or newer reads the types away
 import { complaintPart, recallPart, unknownParts } from './nhtsa-parts.mjs';
 
 const API = 'https://api.nhtsa.gov';
-// SPAN=older reads the cars of 2010–2019: recalls and complaints, no crash tests, written to ./model-older.ts.
+// SPAN=older reads the cars of 2010–2019, written to ./model-older.ts.
 const OLDER = process.env.SPAN === 'older';
 const FIRST_YEAR = OLDER ? 2010 : 2020;
 const LAST_YEAR = OLDER ? 2019 : 2024;
@@ -109,7 +110,7 @@ const ALIASES = {
   'mazda:MX-5 Miata': ['MX-5', 'MX-5/ MIATA', '!MX-5'],
   'mazda:Mazda3': ['MAZDASPEED3'],
   'subaru:Crosstrek': ['XV CROSSTREK'],
-  'subaru:WRX': ['IMPREZA WRX'], // a version of the Impreza until 2014, then a model of its own
+  'subaru:WRX': ['IMPREZA WRX', 'IMPREZA WRX/STI'], // a version of the Impreza until 2014, then a model of its own
   'porsche:718 Cayman': ['CAYMAN', '718 GT4'],
   'porsche:718 Boxster': ['BOXSTER', '718 SPYDER'],
   'audi:RS6': ['RS 6'],
@@ -314,7 +315,7 @@ const makesIn = (mk, y) => (mk.slug !== 'ram' || y > 2012 ? [mk.make] : y < 2011
 const SECOND_SPELLING = { 'mercedes-benz': ['MERCEDES BENZ'] };
 const secondMakes = (mk) => (OLDER && SECOND_SPELLING[mk.slug]) || [];
 const ratingModels = async (make, y) =>
-  OLDER ? [] : getJson(`${API}/SafetyRatings/modelyear/${y}/make/${enc(make)}`, (j) => uniq((j?.Results || []).map((r) => r.Model).filter(Boolean)))
+  y < FIRST_RATED_YEAR ? [] : getJson(`${API}/SafetyRatings/modelyear/${y}/make/${enc(make)}`, (j) => uniq((j?.Results || []).map((r) => r.Model).filter(Boolean)))
     .then((x) => x || []);
 async function productNames(make, y, issueType) {
   const r = await getJson(
@@ -638,7 +639,7 @@ async function leaveOutUnsold(mk, model, match, years, campaigns, filedIn) {
   const car = `${mk.make} ${model.name}`;
   const sold = new Map();
   for (const yr of years) {
-    if (yr.recalls !== null || yr.complaints || hasStars(yr)) sold.set(yr, await registered(mk, model, match, yr.year));
+    if (yr.recalls !== null || yr.complaints || (!OLDER && hasStars(yr))) sold.set(yr, await registered(mk, model, match, yr.year));
     else yr.complaints = null; // the search knows the name, but nothing of it
   }
   const usual = [...sold].filter(([, yes]) => yes).map(([yr]) => yr.complaints ?? 0).sort((x, y) => x - y);
@@ -742,7 +743,8 @@ async function modelData(mk, model, yearLists, siblingNames, filed, { told, ever
     // NHTSA lists the model this year. The recalls API answers HTTP 400 — not a
     // count of 0 — when a name has no recalls that year, so a listed model with
     // no answers has 0 recalls; an unlisted, unanswered year stays null.
-    const listed = rNames.length > 0 || pNames.length > 0 || cMatched.length > 0 || also.some((s) => s.recalls.length > 0 || s.complaints.length > 0);
+    // (An older year that only the ratings list has stays open too: see `complaintKnown` below.)
+    const listed = (!OLDER && rNames.length > 0) || pNames.length > 0 || cMatched.length > 0 || also.some((s) => s.recalls.length > 0 || s.complaints.length > 0);
     // Most older years that NHTSA doesn't list are years in which the model didn't exist: nothing to ask for.
     if (OLDER && !listed && !recallKnown.has(y) && around(y).length < 2 && !(await registered(mk, model, match, y))) return { year: y, overall: null, front: null, side: null, rollover: null, versions: 0, complaints: null, complaintPart: null, listed };
 
@@ -905,7 +907,7 @@ for (const mk of MAKES) {
   for (const [slug, d] of rows) {
     data[`${mk.slug}/${slug}`] = d;
     const rated = d.years.filter((y) => y.overall).length;
-    console.error(`${`${mk.slug}/${slug}`.padEnd(32)} rated ${rated}/5 yrs, ${d.campaigns.length} recalls, ${d.complaintsTotal} complaints  [${requests} requests, ${Math.round((Date.now() - started) / 60000)} min]`);
+    console.error(`${`${mk.slug}/${slug}`.padEnd(32)} rated ${rated}/${YEARS.length} yrs, ${d.campaigns.length} recalls, ${d.complaintsTotal} complaints  [${requests} requests, ${Math.round((Date.now() - started) / 60000)} min]`);
   }
 }
 
@@ -928,7 +930,10 @@ function olderModel(d) {
   const named = (ask.length ? ask : ranked).slice(0, Math.max(OLDER_NAMED, ranked.filter(warned).length));
   return {
     names: d.names,
-    years: years.map(({ year, recalls, complaints, complaintPart, early, earlyPart }) => ({ year, recalls, complaints, ...(complaintPart && { complaintPart }), ...(early !== undefined && { early }), ...(earlyPart && { earlyPart }) })),
+    years: years.map(({ year, recalls, complaints, complaintPart, early, earlyPart, overall, front, side, rollover }) => ({
+      year, recalls, complaints, ...(complaintPart && { complaintPart }), ...(early !== undefined && { early }), ...(earlyPart && { earlyPart }),
+      ...(overall && { overall }), ...(front && { front }), ...(side && { side }), ...(rollover && { rollover }),
+    })),
     recalls: d.campaigns.length,
     complaints: d.complaintsTotal,
     complaintAreas: d.complaintAreas,
@@ -951,11 +956,11 @@ const today = DAY;
 const quoted = (s) => `'${s.replace(/[\\']/g, '\\$&')}'`;
 if (older) {
   fs.writeFileSync(OUT_OLDER, `// GENERATED by SPAN=older scripts/fetch-model-nhtsa.mjs from NHTSA's public APIs on ${today} — do not edit by hand.
-// Recalls and owner complaints for model years ${FIRST_YEAR}–${LAST_YEAR}, read and counted exactly like ./model-nhtsa.ts
-// (every NHTSA name that is a version of the model, unique campaigns, one complaint per ODI number). No crash tests.
+// Recalls, owner complaints and crash-test ratings (from ${FIRST_RATED_YEAR} on) for model years ${FIRST_YEAR}–${LAST_YEAR}, read and counted exactly like
+// ./model-nhtsa.ts (every NHTSA name that is a version of the model, unique campaigns, one complaint per ODI number).
 // A model that NHTSA doesn't list for these years is missing. Dates and totals: ./model-older-stats.ts.
 
-import type { NhtsaCampaign } from './model-nhtsa';
+import type { NhtsaCampaign, StarRange } from './model-nhtsa';
 
 export interface OlderYear {
   year: number;
@@ -968,6 +973,11 @@ export interface OlderYear {
   early?: number;
   /** The part named in the most of those early ones, when there are ${ENOUGH_COMPLAINTS} or more and it leads outright. */
   earlyPart?: { part: string; count: number };
+  /** 5-Star Safety Ratings as in ./model-nhtsa.ts; missing when NHTSA rated no version, and always before ${FIRST_RATED_YEAR}. */
+  overall?: StarRange;
+  front?: StarRange;
+  side?: StarRange;
+  rollover?: StarRange;
 }
 
 export interface ModelOlder {

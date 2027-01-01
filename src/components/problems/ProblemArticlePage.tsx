@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
-import { getProblemPage } from '@/lib/problem-pages';
+import { getProblemPage, type ProblemPage } from '@/lib/problem-pages';
 import { SITE_URL, SITE_NAME, pageRevised } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
 import QuickAnswer from '@/components/QuickAnswer';
@@ -20,6 +20,16 @@ export function problemMetadata(slug: string): Metadata {
   if (!p) return { title: 'Not found' };
   return pageMetadata({ title: p.metaTitle, description: p.metaDescription, path: `/${p.slug}`, ogAlt: p.name, type: 'article' });
 }
+
+const SourceList = ({ list }: { list: ProblemPage['sources'] }) => (
+  <ul>
+    {list.map((s) => (
+      <li key={s.href}>
+        <a href={s.href} {...ext}>{s.label}</a>
+      </li>
+    ))}
+  </ul>
+);
 
 /** The frame of the pages in lib/problem-pages.ts: head, quick answer and VIN field above the article (`children`), sources, FAQ and links below it. */
 export function ProblemArticlePage({ slug, children }: { slug: string; children: ReactNode }) {
@@ -38,7 +48,7 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
       author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
       publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-      citation: p.sources.map((s) => s.href),
+      citation: [...p.sources, ...(p.tableSources?.list ?? [])].map((s) => s.href),
     },
     breadcrumbLd([
       { name: 'Home', url: SITE_URL },
@@ -79,13 +89,13 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
             <Link href="/data-sources">data sources</Link> for the full picture.
           </p>
           <h2>Sources</h2>
-          <ul>
-            {p.sources.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} {...ext}>{s.label}</a>
-              </li>
-            ))}
-          </ul>
+          <SourceList list={p.sources} />
+          {p.tableSources && (
+            <details>
+              <summary className="cursor-pointer font-semibold text-slate-700 hover:text-blue-700">{p.tableSources.title}</summary>
+              <div className="mt-3"><SourceList list={p.tableSources.list} /></div>
+            </details>
+          )}
         </div>
       </article>
 

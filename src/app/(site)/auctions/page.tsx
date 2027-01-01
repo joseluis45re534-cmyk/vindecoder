@@ -145,7 +145,10 @@ export default function AuctionsHub() {
               </li>
             ))}
             <li className="py-1">
-              <Link href="/most-totaled-cars" className="text-blue-600 hover:underline">Which cars get totaled, and when a state calls a car salvage</Link>
+              <Link href="/most-totaled-cars" className="text-blue-600 hover:underline">Which cars get totaled, and why the title can still be clean</Link>
+            </li>
+            <li className="py-1">
+              <Link href="/total-loss-threshold-by-state" className="text-blue-600 hover:underline">When a damaged car is a salvage vehicle, state by state</Link>
             </li>
           </ul>
 

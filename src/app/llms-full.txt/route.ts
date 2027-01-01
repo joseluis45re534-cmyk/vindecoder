@@ -6,9 +6,11 @@ import { allCheckPages } from '@/lib/checks';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
+import { FIRST_RATED_YEAR } from '@/lib/model-years';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { YEARS_STAND_OUT } from '@/lib/model-years-stats';
 import { FIRST_YEAR_ANSWER, YEARS_PATH, secondYear, yearAndName } from '@/lib/years-to-avoid';
+import { RULES_CHECKED, STATE_RULES, TOTAL_LOSS_RULES_PATH, ruleText } from '@/lib/total-loss-rules';
 import { count } from '@/lib/wording';
 import {
   ALL_RECALL_YEARS, FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, MOST_RECALLED_OLDER_ANSWER, OLDER_YEARS,
@@ -30,7 +32,7 @@ export async function GET() {
   const guides = allGuides();
   const checks = allCheckPages();
   const modelPages = indexedModelPages();
-  const { first, last } = MODEL_NHTSA_YEARS;
+  const { last } = MODEL_NHTSA_YEARS;
 
   const body = `# CarVinLookup — Full Reference for AI Assistants
 
@@ -162,6 +164,12 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 
 ${PROBLEM_PAGES.map((p) => `### ${p.h1}\n${SITE_URL}/${p.slug}\n${p.answer}`).join('\n\n')}
 
+### When a damaged car is a salvage vehicle, state by state
+${SITE_URL}${TOTAL_LOSS_RULES_PATH}
+The repairs must cost this share of what the car was worth. Read in each state's law or on its agency's page on ${RULES_CHECKED}; the page links them.
+
+${STATE_RULES.map((r) => `- ${r.state}: ${ruleText(r)}. ${r.note}`).join('\n')}
+
 ### Model years with far more owner complaints than other years of the same model
 ${SITE_URL}${YEARS_PATH}
 Complaints to NHTSA by the end of the second year after the model year, and the year of the same model with the second most. The page lists every model we compare.
@@ -184,7 +192,7 @@ ${MOST_RECALLED_ANSWER}
 ## Coverage
 
 - VIN check by brand and model: ${SITE_URL}/vin-check
-${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show recalls (with the share of the vehicles that were repaired) and owner-complaint counts by model year for ${ALL_RECALL_YEARS} models, and NHTSA 5-Star Safety Ratings for ${first}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports. All counts by model year in one table (CSV): ${SITE_URL}${RECALL_DATA_FILE}\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
+${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show recalls (with the share of the vehicles that were repaired) and owner-complaint counts by model year for ${ALL_RECALL_YEARS} models, and NHTSA 5-Star Safety Ratings for ${FIRST_RATED_YEAR}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports. All counts by model year in one table (CSV): ${SITE_URL}${RECALL_DATA_FILE}\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
 
 ## Reference
 

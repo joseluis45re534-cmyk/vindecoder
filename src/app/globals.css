@@ -398,11 +398,11 @@ body {
   font-weight: 700;
   color: #0f172a;
 }
-/* On a phone, four columns fit without scrolling when the cells are narrower */
+/* On a phone, four or five columns fit without scrolling when the cells are narrower */
 @media (max-width: 639px) {
   .prose-content th,
   .prose-content td {
-    padding: 0.5rem;
+    padding: 0.5rem 0.375rem;
   }
 }
 /* Blog illustrations (our own /blog-img/ files only — see src/lib/markdown.ts) */

@@ -24,6 +24,40 @@ export function Table({ caption, columns, children }: { caption: string; columns
   );
 }
 
+const stacked = 'grid grid-cols-[2fr_3fr] sm:table-row';
+
+/** A table of three columns whose last one holds a sentence: on a phone it stands below the other two and takes the full width.
+ *  The roles keep it a table for screen readers, because Safari forgets that once the layout is another one. */
+export function NoteTable({ caption, columns, rows }: {
+  caption: string;
+  columns: readonly [string, string, string];
+  rows: readonly { id: string; name: ReactNode; value: ReactNode; note: ReactNode }[];
+}) {
+  return (
+    <div className="my-6">
+      <table role="table" className="block sm:table w-full text-sm bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <caption className="sr-only">{caption}</caption>
+        <thead role="rowgroup" className="block sm:table-header-group bg-slate-100 text-slate-600 text-left">
+          <tr role="row" className={stacked}>
+            {columns.map((c, i) => (
+              <th key={c} role="columnheader" scope="col" className={`${head} ${i === 2 ? 'max-sm:sr-only' : ''}`}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className="block sm:table-row-group">
+          {rows.map((r) => (
+            <tr key={r.id} id={r.id} role="row" className={`${stacked} scroll-mt-24 border-t border-slate-100 target:bg-blue-50`}>
+              <th role="rowheader" scope="row" className={rowHead}>{r.name}</th>
+              <td role="cell" className={cell}>{r.value}</td>
+              <td role="cell" className={`${cell} max-sm:col-span-2 max-sm:pt-0`}>{r.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** A number with a bar under it, in proportion to the largest one of its column. `prefix`: "about", "up to". */
 export function Bar({ value, max, prefix }: { value: number; max: number; prefix?: string }) {
   return (
