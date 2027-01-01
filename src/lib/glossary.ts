@@ -74,19 +74,19 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'Salvage title',
     definition:
       'A title brand a state applies when a vehicle is declared a total loss — usually because repair costs would exceed a set percentage of its value. A salvage-titled vehicle generally cannot be legally driven or registered until it’s repaired and passes a state inspection.',
-    related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
+    related: { label: 'Salvage title check', href: '/salvage-check' },
   },
   {
     term: 'Rebuilt / reconstructed title',
     definition:
       'The title a state issues when a salvage vehicle has been repaired and has met that state’s requirements, usually an inspection. What the inspection covers differs by state, and it isn’t a guarantee of the repairs. The brand discloses that the vehicle was once salvage, and it typically lowers resale value.',
-    related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
+    related: { label: 'What each state writes on the title', href: '/salvage-check#title-words' },
   },
   {
     term: 'Junk title',
     definition:
       'A title brand indicating a vehicle has been declared unfit for road use and is intended for parts or scrap. Junk-titled vehicles generally cannot be re-registered for road use.',
-    related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
+    related: { label: 'Salvage title check', href: '/salvage-check' },
   },
   {
     term: 'Flood / water damage title',
@@ -103,7 +103,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'Title washing',
     definition:
       'The illegal practice of re-registering a branded vehicle (salvage, flood, etc.) in a state with weaker title-brand rules to obtain a "clean" title that hides its history. Cross-state systems like NMVTIS exist specifically to make title washing harder to pull off.',
-    related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
+    related: { label: 'How a wreck gets a clean title', href: '/salvage-check#clean-title' },
   },
   {
     term: 'Odometer rollback',
@@ -181,7 +181,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'Branded title',
     definition:
       'An umbrella term for any title marked with a note about the vehicle’s past, such as salvage, rebuilt, junk, flood, or lemon-law buyback. A state puts the brand on the title. The federal NMVTIS record keeps it permanently, even when a later title from another state leaves it out.',
-    related: { label: 'Salvage vs. rebuilt title', href: '/salvage-check' },
+    related: { label: 'Salvage title check', href: '/salvage-check' },
   },
   {
     term: 'DMV (Department of Motor Vehicles)',

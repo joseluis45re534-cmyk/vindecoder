@@ -14,7 +14,9 @@
 import { FLOOD_TITLES } from '@/lib/flood-titles';
 import { MILEAGE_LOOKUP_SOURCES } from '@/lib/mileage-lookups';
 import { AIR_BAG_DEATHS, REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
+import { CAR_MARKS } from '@/lib/rebuilt-titles';
 import { SRC } from '@/lib/sources';
+import { statesText } from '@/lib/state-rules';
 
 export type CheckIconKey =
   | 'salvage'
@@ -61,15 +63,15 @@ export const CHECK_PAGES: CheckPage[] = [
   {
     slug: 'salvage-check',
     name: 'Salvage title check',
-    h1: 'Salvage Title Check',
-    metaTitle: 'Salvage Title Check by VIN — Free Preview',
+    h1: 'Salvage Title Check by VIN',
+    metaTitle: 'Salvage and Rebuilt Title Check by VIN, State by State',
     metaDescription:
-      'Run a salvage title check by VIN. See if a car was ever branded salvage, rebuilt, or junk in any state, using NMVTIS data. Free preview, then the full report.',
+      'Check a car for a salvage or rebuilt title by VIN. See what each state writes on the title, which states mark the car itself, and which lookups are free.',
     icon: 'salvage',
     intro:
-      'Find out whether a car was ever declared a total loss and branded salvage — in any state, not just the one on the title.',
+      'Find out whether a car was ever written off as a total loss, in any state, and what the words on its title mean.',
     whatItIs:
-      'A salvage title check looks for a salvage, rebuilt, or junk brand on a vehicle title. Each state sets its own rules: most brand a title salvage when an insurer declares the car a total loss or when damage exceeds a state-set share of its value, and some states exempt older vehicles. Because sellers sometimes move a car across state lines to wash the brand off the paperwork, a multi-state check via NMVTIS is what actually catches it.',
+      'A salvage title check looks for the marks that states put on the title of a wrecked car. A salvage title usually means that the car was written off and isn’t repaired yet. A rebuilt title means that it was repaired and may be driven again. A junk title is for parts or scrap. Every state has its own rules and its own words, and a mark can get lost when the car moves, so the check has to cover all states.',
     reportShows: [
       'Salvage, rebuilt, reconstructed, and junk title brands',
       'The state and, where available, the date a brand was applied',
@@ -77,32 +79,24 @@ export const CHECK_PAGES: CheckPage[] = [
       'Flood and other damage brands recorded on the title',
     ],
     steps: [
-      { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Confirm the vehicle', text: 'Check the free preview so you know you are pulling the right car.' },
-      { name: 'Review the title section', text: 'Unlock the report and read the title/brand section for any salvage history across all 50 states.' },
+      { name: 'Run the VIN', text: 'Type the 17 characters into the search box, and confirm the year, make, and model in the free preview.' },
+      { name: 'Read the title brands', text: 'Unlock the report and look for salvage, rebuilt, reconstructed, or junk, in every state where the car had a title.' },
+      { name: 'Compare the paper title', text: 'Look at the front and the back. The word is easy to miss: in Georgia it is printed no larger than normal text. The table above shows what each state writes.' },
+      { name: 'Open the driver’s door', text: `In ${statesText(CAR_MARKS)}, the car itself is marked, mostly on the frame around that door.` },
+      { name: 'Have the car inspected', text: 'Ask a mechanic or a body shop you choose to check the frame and the air bags before you pay.' },
     ],
     faq: [
-      { q: 'Is a salvage check free?', a: 'The identity preview is free. The full salvage and title history is part of the paid report. It checks brands recorded in any state via NMVTIS.' },
-      { q: 'Can a salvage title be hidden?', a: 'Sellers sometimes retitle a car in another state to drop the brand — called title washing. A multi-state NMVTIS check is designed to surface it anyway.' },
+      { q: 'Is a salvage title check free?', a: 'Partly. NICB’s VINCheck is free and shows cars that its member insurers reported as a total loss or salvage. Ohio and Florida show the brands on their own titles for free. Our preview of the car is free, too. The title brands from all states are part of the paid report.' },
+      { q: 'Is a rebuilt title the same as a salvage title?', a: 'No. A salvage title usually belongs to a wreck that hasn’t been repaired. A rebuilt title means that it was repaired afterwards and may be driven again. The car stays a former salvage car either way, and that stays in its records.' },
+      { q: 'Can a salvage title be removed?', a: 'Not by repairing the car. Nevada’s motor vehicle agency says that the brand cannot be removed, and Utah never takes one off. A brand can get lost when the car gets a title in another state, but NMVTIS, the national title database, keeps it.' },
+      { q: 'Can you drive a car with a salvage title?', a: 'In most states not before it has been repaired and has its new title. The words can mislead you, though: in New Mexico you may drive a car with a salvage title, but not one with a salvage certificate. Ask the motor vehicle agency before you drive it home.' },
+      { q: 'Does a clean title mean that the car was never totaled?', a: 'No. In some states the salvage rule stops at a certain age, so an older car can be totaled and keep its clean title. Damage that no insurer heard of leaves no brand either. So have the car inspected, whatever the title says.' },
+      { q: 'How can you see on the car that it had a salvage title?', a: `Open the driver’s door and look at the frame around it. In ${statesText(CAR_MARKS)}, a repaired salvage car gets a decal, a stamp, or a marker, mostly in that place. Colorado stamps “Rebuilt from salvage” into the metal. A missing mark proves nothing, because the car may come from a state without such a rule.` },
     ],
     related: ['flood-damage-check', 'accident-check', 'lien-check'],
     answer:
-      "To check whether a car has a salvage title, run its 17-character VIN through a history check that searches NMVTIS. NMVTIS collects title brands from state titling agencies plus total-loss and salvage reports from insurers and salvage yards, so a salvage, rebuilt, or junk brand is designed to show up even if the car was later retitled in another state.",
+      `To check a car for a salvage title, search its 17-character VIN in NMVTIS, the national title database. It keeps a brand even after the car got a new title in another state. Then read the title: after a repair it says “Rebuilt”, “Reconstructed”, or “Prior salvage”, depending on the state. In ${statesText(CAR_MARKS)}, the car itself is marked as well. A clean title is no proof.`,
     sections: [
-      {
-        h2: "Salvage vs. rebuilt vs. junk titles",
-        body: [
-          "A salvage brand means an insurer or owner declared the car a total loss. In most states a salvage-titled car can't be registered for road use until it is repaired and passes a state inspection.",
-          "Once it passes, the state issues a rebuilt (or reconstructed) title: the car is road-legal again, but the brand stays on its record for good. A junk or non-repairable title means the car may only be sold for parts or scrap. Exact brand names and rules vary by state.",
-        ],
-      },
-      {
-        h2: "What to do if the report shows a salvage brand",
-        body: [
-          "Don't walk away automatically, but do change how you buy. Ask for repair records and photos, and have an independent mechanic or body shop check the frame, airbags, and electrical systems before you pay.",
-          "Price it accordingly: branded-title cars sell for substantially less than comparable clean-title cars, can be harder to finance, and some insurers limit coverage on them. If the seller told you the title was clean, treat the brand as a serious red flag.",
-        ],
-      },
       {
         h2: "Why the air bags of a repaired car need a check",
         body: [
@@ -111,10 +105,10 @@ export const CHECK_PAGES: CheckPage[] = [
         ],
       },
     ],
-    sources: [SRC.nmvtis, SRC.nmvtisTips, SRC.ftcDealer, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
+    sources: [SRC.nmvtis, SRC.nmvtisTips, SRC.nicb, SRC.ftcDealer, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
     guides: ['check-title-status', 'read-vin-report'],
-    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/total-loss-threshold-by-state", label: "Total loss threshold by state" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/glossary", label: "Salvage, rebuilt & junk titles defined" }, { href: "/auctions", label: "Salvage auction guide" }],
-    reviewed: '2026-12-31',
+    resources: [{ href: '/total-loss-threshold-by-state', label: 'Total loss threshold by state' }, { href: '/vin-inspection-by-state', label: 'VIN inspection by state' }, { href: '/most-totaled-cars', label: 'Which cars get totaled, and when' }, { href: '/worst-cars-to-buy#air-bags', label: 'Banned replacement air bags' }, { href: '/glossary', label: 'Salvage, rebuilt & junk titles defined' }, { href: '/auctions', label: 'Salvage auction guide' }],
+    reviewed: '2027-01-01',
   },
   {
     slug: 'flood-damage-check',

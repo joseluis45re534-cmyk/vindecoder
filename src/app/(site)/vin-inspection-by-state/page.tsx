@@ -109,8 +109,9 @@ export default function Page() {
             <Link href="/blog/pre-purchase-inspection">pre-purchase inspection</Link> by a mechanic you choose.
           </li>
           <li>
-            <strong>Its history.</strong> Title brands from other states, total losses, and odometer readings are in the records, not on the
-            car. A <Link href="/vin-check">VIN check</Link> looks them up.
+            <strong>Its history.</strong> Title brands from other states, total losses, and odometer readings are in the records. A{' '}
+            <Link href="/vin-check">VIN check</Link> looks them up. Some states also{' '}
+            <Link href="/salvage-check#car-marks">mark a repaired salvage car</Link> at the door.
           </li>
           <li>
             <strong>A warning in time.</strong> It usually comes when you apply for the title, after you have paid. So compare the VIN on the

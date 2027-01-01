@@ -5,6 +5,7 @@ import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
 import { FLOOD_TITLES, FLOOD_TITLES_CHECKED } from '@/lib/flood-titles';
 import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
+import { CAR_MARKS, REBUILT_TITLES_CHECKED, TITLE_WORDS } from '@/lib/rebuilt-titles';
 import { CYCLE, FIRST_YEAR, YEAR_CODES } from '@/lib/vin-read';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
@@ -152,6 +153,18 @@ ${SITE_URL}/vin-decoder#year-chart
 Each code stands for two years. On cars, and on SUVs and trucks up to 10,000 lb, a digit as the 7th character means the first one, a letter the second (49 CFR 565.15).
 
 ${[...YEAR_CODES].map((code, i) => `${code} = ${FIRST_YEAR + i} or ${FIRST_YEAR + i + CYCLE}`).join(', ')}
+
+### What each state writes on the title of a repaired salvage car
+${SITE_URL}/salvage-check#title-words
+Read in each state's law or on its agency's page on ${REBUILT_TITLES_CHECKED}; the page links them. The same word can mean something else in the next state.
+
+${TITLE_WORDS.map((g) => `- ${g.words}: ${g.states.map((s) => s.state + (s.words ? ` (${s.words})` : '')).join(', ')}`).join('\n')}
+
+### Where ${CAR_MARKS.length} states mark a repaired salvage car itself
+${SITE_URL}/salvage-check#car-marks
+A missing mark proves nothing.
+
+${CAR_MARKS.map((r) => `- ${r.state}: ${r.where}. ${r.mark}`).join('\n')}
 
 ### When a flood goes on a car's title, in ${FLOOD_TITLES.length} states
 ${SITE_URL}/flood-damage-check#title-rules

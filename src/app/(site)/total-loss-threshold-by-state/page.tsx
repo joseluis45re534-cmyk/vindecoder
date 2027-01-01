@@ -122,7 +122,8 @@ export default function Page() {
         <ul>
           <li>
             <strong>The title depends on the state.</strong> When the repairs cost 72% of a newer car&apos;s value, it is a salvage vehicle
-            in Nevada or Oklahoma. In Alabama, Missouri, or Texas the same damage is below the line.
+            in Nevada or Oklahoma. In Alabama, Missouri, or Texas the same damage is below the line. What the title says after the repair
+            differs, too: here are <Link href="/salvage-check#title-words">the words of every state</Link>.
           </li>
           <li>
             <strong>Older cars fall through.</strong> In {RULES_WITH_AGE.length} states the rule stops at a certain age, for all cars or for
