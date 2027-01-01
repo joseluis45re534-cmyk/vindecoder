@@ -40,6 +40,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { modelMakes } from './model-list.mjs';
+import { ENOUGH_COMPLAINTS } from '../src/lib/model-years.ts'; // Node 22.18 or newer reads the types away
 import { complaintPart, recallPart, unknownParts } from './nhtsa-parts.mjs';
 
 const API = 'https://api.nhtsa.gov';
@@ -566,6 +567,11 @@ function normalCase(text) {
 const MAX_FAULT = 260; // letters; longer texts end after the last whole sentence that fits
 const MANY = 30; // complaints in the years around one without any, which make that zero doubtful
 const MIN_YEAR_PART = 3; // complaints a part needs before we say that it leads in one model year
+/** The part named in the most complaints, when it leads outright. */
+const leadingPart = (parts) => {
+  const [lead, second] = [...parts].sort((a, b) => b[1] - a[1]);
+  return lead && lead[1] >= MIN_YEAR_PART && lead[1] > (second?.[1] ?? 0) ? { part: lead[0], count: lead[1] } : null;
+};
 // Some texts first describe the part ("These vehicles are equipped with certain air bag inflators assembled as…").
 // When there is no room for both, the sentence that says what goes wrong counts.
 const GOES_WRONG =
@@ -783,6 +789,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed, { told, ever
     if (!yr.asked) continue;
     const yearOdi = new Map();
     const yearParts = new Map();
+    const earlyParts = new Map();
     yr.early = 0;
     for (const c of told.get(yr.year).values()) {
       const name = ownName(c, yr.year);
@@ -791,12 +798,14 @@ async function modelData(mk, model, yearLists, siblingNames, filed, { told, ever
       const parts = uniq(complaintComponents(c.comp).filter((x) => !/^(UNKNOWN OR OTHER|OTHER\/UNKNOWN|OTHER\/I AM NOT SURE|NONE)$/i.test(x)).map(complaintPart));
       for (const part of parts) yearParts.set(part, (yearParts.get(part) || 0) + 1);
       yearOdi.set(c.odi, parts);
-      if (filedEarly(c, yr.year)) yr.early++;
+      if (!filedEarly(c, yr.year)) continue;
+      yr.early++;
+      for (const part of parts) earlyParts.set(part, (earlyParts.get(part) || 0) + 1);
     }
     filedIn.set(yr.year, yearOdi);
     yr.complaints = yr.complaintKnown || yearOdi.size ? yearOdi.size : null;
-    const [lead, second] = [...yearParts].sort((a, b) => b[1] - a[1]);
-    yr.complaintPart = lead && lead[1] >= MIN_YEAR_PART && lead[1] > (second?.[1] ?? 0) ? { part: lead[0], count: lead[1] } : null;
+    yr.complaintPart = leadingPart(yearParts);
+    yr.earlyPart = yr.early >= ENOUGH_COMPLAINTS ? leadingPart(earlyParts) : null;
   }
 
   // Campaigns the search by name found on top (filed by other companies): read
@@ -853,7 +862,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed, { told, ever
       year: y.year, overall: y.overall, front: y.front, side: y.side, rollover: y.rollover,
       versions: y.versions, recalls: y.recalls, complaints: y.complaints,
       ...(y.complaintPart ? { complaintPart: y.complaintPart } : {}),
-      ...(y.complaints !== null && earlyKnown(y.year) ? { early: y.early } : {}),
+      ...(y.complaints !== null && earlyKnown(y.year) ? { early: y.early, ...(y.earlyPart && { earlyPart: y.earlyPart }) } : {}),
     })),
     campaigns: list,
     complaintsTotal: seenOdi.size,
@@ -919,7 +928,7 @@ function olderModel(d) {
   const named = (ask.length ? ask : ranked).slice(0, Math.max(OLDER_NAMED, ranked.filter(warned).length));
   return {
     names: d.names,
-    years: years.map(({ year, recalls, complaints, complaintPart, early }) => ({ year, recalls, complaints, ...(complaintPart && { complaintPart }), ...(early !== undefined && { early }) })),
+    years: years.map(({ year, recalls, complaints, complaintPart, early, earlyPart }) => ({ year, recalls, complaints, ...(complaintPart && { complaintPart }), ...(early !== undefined && { early }), ...(earlyPart && { earlyPart }) })),
     recalls: d.campaigns.length,
     complaints: d.complaintsTotal,
     complaintAreas: d.complaintAreas,
@@ -957,6 +966,8 @@ export interface OlderYear {
   complaintPart?: { part: string; count: number };
   /** Of the complaints, those filed by the end of the second year after the model year: cars of the same age, old or new. */
   early?: number;
+  /** The part named in the most of those early ones, when there are ${ENOUGH_COMPLAINTS} or more and it leads outright. */
+  earlyPart?: { part: string; count: number };
 }
 
 export interface ModelOlder {
@@ -1029,6 +1040,8 @@ export interface NhtsaYear {
   /** Of the complaints, those filed by the end of the second year after the model year: cars of the same age, old or new.
    *  Missing until those three years are over. */
   early?: number;
+  /** The part named in the most of those early ones, when there are ${ENOUGH_COMPLAINTS} or more and it leads outright. */
+  earlyPart?: { part: string; count: number };
 }
 
 export interface NhtsaCampaign {

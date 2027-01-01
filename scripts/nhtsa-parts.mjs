@@ -34,6 +34,8 @@ const COMPLAINTS = {
   'FUEL SYSTEM, DIESEL': 'Fuel or propulsion system', 'FUEL SYSTEM, OTHER': 'Fuel or propulsion system',
   EQUIPMENT: 'Equipment and accessories',
   COMMUNICATION: 'Communication systems', COMMUNICATIONS: 'Communication systems',
+  // Owners file every window here: 385 of the 399 such complaints about the 2023 Honda HR-V are about its rear window.
+  VISIBILITY: 'Windshield, windows and wipers', 'VISIBILITY/WIPER': 'Windshield, windows and wipers',
   FIRERELATED: 'Fire', ROLLOVER: 'Rollover',
   'CHILD SEAT': 'Child seats',
 };

@@ -478,7 +478,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.nhtsaRecalls, SRC.recallFree, SRC.recallRates],
     guides: ['check-vin-number', 'read-vin-report'],
-    resources: [{ href: "/most-recalled-cars", label: "Most recalled cars, 2010–2024" }, { href: "/glossary", label: "What a recall is" }],
+    resources: [{ href: "/most-recalled-cars", label: "Most recalled cars, 2010–2024" }, { href: "/years-to-avoid", label: "Car years to avoid, by model" }, { href: "/glossary", label: "What a recall is" }],
     reviewed: '2026-12-31',
   },
   {
@@ -528,7 +528,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.vpic, SRC.cfr565],
     guides: ['check-vin-number', 'decode-wmi', 'find-motorcycle-vin'],
-    resources: [{ href: "/glossary", label: "VIN, WMI, and check digit defined" }, { href: "/vin-check", label: "VIN check by brand" }],
+    resources: [{ href: "/glossary", label: "VIN, WMI, and check digit defined" }, { href: "/vin-check", label: "VIN check by brand" }, { href: "/years-to-avoid", label: "Car years to avoid, by model" }],
     reviewed: '2026-12-27',
   },
   {

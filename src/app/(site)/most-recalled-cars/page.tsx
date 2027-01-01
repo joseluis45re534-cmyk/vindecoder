@@ -56,7 +56,7 @@ const ALL_MODELS = Object.entries(RECALLS_BY_BRAND)
     name: getBrand(brand)?.name ?? brand,
     models: models.map((m) => ({ ...m, name: getModel(brand, m.model)?.model.name ?? m.model })),
   }))
-  .sort((a, b) => (a.name < b.name ? -1 : 1));
+  .sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
 
 const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recallRates, SRC.recallFree];
 

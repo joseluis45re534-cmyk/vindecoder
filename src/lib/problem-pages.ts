@@ -1,12 +1,15 @@
-// The texts around the articles on /most-totaled-cars, /most-flooded-cars and /worst-cars-to-buy: title, quick
-// answer, FAQ and sources. The articles themselves are in the three page.tsx files, their figures in
-// ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model, so these pages say so and
-// give what is on record instead (age, state, storm, warnings): never add a made-up list of models. The other two
+// The texts around the articles on /most-totaled-cars, /most-flooded-cars, /worst-cars-to-buy and /years-to-avoid: title,
+// quick answer, FAQ and sources. The articles themselves are in the four page.tsx files, their figures in
+// ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model, so the first three say so and
+// give what is on record instead (age, state, storm, warnings): never add a made-up list of models. /years-to-avoid
+// compares the years of one model, never two models (./years-to-avoid.ts, generated figures). The other two
 // lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
 
 import { AIR_BAG_DEATHS, FLOOD_STATES, TOTAL_LOSS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
 import { count } from '@/lib/wording';
+import { YEARS_COMPARED, YEARS_COMPARED_BUILT, YEARS_STAND_OUT } from '@/lib/model-years-stats';
+import { MISSING_YEARS_ANSWER, ONE_YEAR_ANSWER, YEARS_ANSWER, YEARS_PATH, YEAR_PARTS_ANSWER, timesSecond, yearAndName } from '@/lib/years-to-avoid';
 
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
 export const MOST_STOLEN_REVIEWED = '2026-12-13';
@@ -18,6 +21,7 @@ export const PROBLEM_LISTS: { href: string; title: string; desc: string }[] = [
   { href: '/most-totaled-cars', title: 'Most totaled cars', desc: 'How often insurers write cars off, where states draw the line, and how to find a total loss.' },
   { href: '/most-flooded-cars', title: 'Most flooded cars', desc: 'The states and storms with the most flooded cars, and how to spot one.' },
   { href: '/worst-cars-to-buy', title: 'Worst cars to buy', desc: 'Nine red flags that make any used car a bad buy, and how to check each one.' },
+  { href: YEARS_PATH, title: 'Car years to avoid', desc: 'The model year owners complained about most, model by model, and what to check on it.' },
 ];
 
 type Source = { readonly label: string; readonly href: string };
@@ -38,9 +42,12 @@ export interface ProblemPage {
   /** Every page the article cites, for the list at its end. */
   sources: readonly Source[];
   cta: { href: string; label: string };
+  /** YYYY-MM-DD the page last changed, when that is the day its figures were generated; else the date comes from pageRevised(). */
+  revised?: string;
 }
 
 const [flood1, flood2, flood3] = FLOOD_STATES;
+const [stands1, stands2] = YEARS_STAND_OUT;
 
 export const PROBLEM_PAGES: ProblemPage[] = [
   {
@@ -161,11 +168,6 @@ export const PROBLEM_PAGES: ProblemPage[] = [
         a: "Avoid any car with a title brand, a total loss, flood damage, an unpaid loan or a mileage gap that the seller can't explain, and any car you aren't allowed to have inspected. The model matters less than the past of the one car you are looking at.",
       },
       {
-        q: 'Which model years should you avoid?',
-        a: "No public record names years to avoid. NHTSA's owner complaints show which years of one model owners complained about most, and the fair way is to compare them at the same age, because old cars have had more time to collect complaints. Such a year is a reason to look more closely, not to walk away: the condition and the history of the one car matter more.",
-        sources: [SRC.nhtsaApis],
-      },
-      {
         q: 'What is the biggest red flag when buying a used car?',
         a: "A serious problem the seller knew about and didn't mention, above all a salvage, flood or junk brand. It affects safety, insurance, financing and resale at once, and it makes everything else the seller says doubtful.",
       },
@@ -190,6 +192,34 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     ],
     cta: { href: '/salvage-check', label: 'Run a title & salvage check' },
   },
+  {
+    slug: YEARS_PATH.slice(1),
+    name: 'Car years to avoid',
+    h1: 'Which car model years should you avoid?',
+    metaTitle: `Car Years to Avoid: ${YEARS_COMPARED.models} Models by Owner Complaints`,
+    metaDescription:
+      `The ${yearAndName(stands1)} and ${yearAndName(stands2)} drew far more owner complaints than other years of the same model. See the year to check for ${YEARS_COMPARED.models} models (NHTSA data).`,
+    intro: `The model year owners complained about most, for ${YEARS_COMPARED.models} cars, SUVs, trucks and vans, and what to check before you buy one.`,
+    answer: YEARS_ANSWER,
+    from: "owners' complaints to NHTSA",
+    revised: YEARS_COMPARED_BUILT,
+    faq: [
+      {
+        q: 'Does NHTSA say which car years to avoid?',
+        a: "No. It publishes owners' complaints, recalls and crash-test ratings by model year, and for some recalls it warns owners not to drive the car until it is repaired. We count its complaints for each model year and compare the years at the same age.",
+        sources: [SRC.nhtsaApis, SRC.nhtsaRecalls],
+      },
+      {
+        q: 'Is a car from one of these years a bad buy?',
+        a: "Not for that reason alone. The counts don't say how many cars were sold, and many faults are repaired under a recall or the warranty. Find out which part owners name most for that year, have a mechanic check it, and look up the car's open recalls and its history by VIN before you pay.",
+      },
+      { q: 'Is there one model year to avoid for all cars?', a: ONE_YEAR_ANSWER },
+      { q: 'What do owners complain about in these years?', a: YEAR_PARTS_ANSWER },
+      { q: 'Why is a model or a year missing from the list?', a: MISSING_YEARS_ANSWER },
+    ],
+    sources: [SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.vpic],
+    cta: { href: '/vin-check', label: 'Run a VIN check for your make and model' },
+  },
 ];
 
 /** One figure for each card on /problems, with its source. The recall figure comes from the generated ranking (see the page). */
@@ -198,6 +228,7 @@ export const PROBLEM_FACTS: Record<string, string> = {
   '/most-totaled-cars': `${TOTAL_LOSS.sevenPlus} of totaled cars are seven years or older (CCC, first half of 2026)`,
   '/most-flooded-cars': `${flood1.state}: about ${count(flood1.cars)} flooded cars on the road (CARFAX, October 2026)`,
   '/worst-cars-to-buy': `${AIR_BAG_DEATHS} deaths linked to one banned replacement air bag part (NHTSA, September 2026)`,
+  [YEARS_PATH]: `${yearAndName(stands1)}: ${timesSecond(stands1)} times as many complaints as the year with the second most (NHTSA)`,
 };
 
 export function getProblemPage(slug: string): ProblemPage | undefined {

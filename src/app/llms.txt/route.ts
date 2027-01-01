@@ -10,6 +10,8 @@ import { allCheckPages } from '@/lib/checks';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { ALL_RECALL_YEARS, RECALL_RANKING_PATH } from '@/lib/recall-facts';
+import { YEARS_COMPARED } from '@/lib/model-years-stats';
+import { YEARS_PATH } from '@/lib/years-to-avoid';
 import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 import { FEED_PATH } from '@/lib/seo';
 
@@ -102,6 +104,7 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 ## Reference
 
 - Most recalled cars (${ALL_RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
+- Car years to avoid (the model year owners complained about most, compared at the same age, for ${YEARS_COMPARED.models} models; NHTSA data): ${SITE_URL}${YEARS_PATH}
 - Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
 - Most totaled cars (share of insurance claims, age of totaled cars, salvage rules of five states): ${SITE_URL}/most-totaled-cars
 - Flood-damaged cars by state and hurricane: ${SITE_URL}/most-flooded-cars

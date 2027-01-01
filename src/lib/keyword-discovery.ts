@@ -133,6 +133,7 @@ function pageCoveredTerms(): Set<string> {
     'car history report', 'license plate lookup', 'window sticker lookup', 'window sticker',
     'most stolen cars', 'worst cars to buy', // /most-stolen-cars, /worst-cars-to-buy
     'most recalled cars', 'cars with the most recalls', 'cars with most recalls', 'car brands with most recalls', // /most-recalled-cars
+    'cars to avoid', 'cars to avoid buying', 'model years to avoid', // /worst-cars-to-buy, /years-to-avoid
     // /vin-decoder explains each position (model year, plant, WMI) and decodes via NHTSA's vPIC
     'vin year', 'vin year chart', 'model year by vin', 'nhtsa vin decoder', 'vin specs', 'vin plant code',
     // guides merged into check pages (Dec 2026); their old searches stay with the page

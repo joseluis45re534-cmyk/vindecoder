@@ -6,7 +6,7 @@
 import { MODEL_NHTSA_JSON, type ModelNhtsa, type NhtsaCampaign, type NhtsaYear, type StarRange } from '@/lib/model-nhtsa';
 import { MODEL_OLDER_JSON, type ModelOlder } from '@/lib/model-older';
 import { qualifies } from '@/lib/model-index';
-import { comparableYears, thinYears } from '@/lib/model-years';
+import { comparableYears, leadingYears, thinYears } from '@/lib/model-years';
 import { FEW_REPAIRED, REPAIRS_BEFORE, STILL_NEEDED_VEHICLES } from '@/lib/recall-ranking';
 import { count, listText, monthText, partsText, percent, plural, thePart, yearsText } from '@/lib/wording';
 
@@ -112,7 +112,7 @@ export function repairsSentence(d: ModelNhtsa): string {
 export const stillNeeded = (d: Pick<ModelNhtsa, 'campaigns'>) =>
   judged(d).filter((c) => fewRepaired(c) && (c.vehicles ?? 0) >= STILL_NEEDED_VEHICLES);
 
-type YearCounts = { years: readonly Pick<NhtsaYear, 'year' | 'recalls' | 'complaints' | 'complaintPart' | 'early'>[] };
+type YearCounts = { years: readonly Pick<NhtsaYear, 'year' | 'recalls' | 'complaints' | 'complaintPart' | 'early' | 'earlyPart'>[] };
 
 /** Every model year we have counts for, older cars first. */
 export const everyYear = (d: ModelNhtsa | null, older: ModelOlder | null): YearCounts => ({ years: [...(older?.years ?? []), ...(d?.years ?? [])] });
@@ -121,9 +121,9 @@ export const everyYear = (d: ModelNhtsa | null, older: ModelOlder | null): YearC
  *  with the same figure); null when no year stands out. */
 export function topYears(d: YearCounts, figure: 'recalls' | 'complaints' | 'early', next = 4): { years: number[]; most: number; rest: string } | null {
   const years = d.years.filter((y) => y[figure] != null).sort((a, b) => b[figure]! - a[figure]! || a.year - b.year);
-  const most = years[0]?.[figure] ?? 0;
-  const top = years.filter((y) => y[figure] === most);
-  if (!most || top.length > 2 || top.length === years.length) return null;
+  const lead = leadingYears(years, (y) => y[figure]!);
+  if (!lead) return null;
+  const { top, most } = lead;
   const after = years.slice(top.length);
   const tie = after[next]?.[figure] === after[next - 1]?.[figure] ? after.findIndex((y) => y[figure] === after[next]?.[figure]) : next;
   const rest = tie === 0
@@ -136,18 +136,24 @@ export function topYears(d: YearCounts, figure: 'recalls' | 'complaints' | 'earl
 export const thinNote = (years: readonly number[]) =>
   years.length ? `NHTSA's data has far fewer complaints for ${yearsText(years)} than for the years around ${years.length > 1 ? 'them' : 'it'}: few of these cars were sold, or the data is incomplete.` : '';
 
+const CLOSE = 0.9;
 /** The model years compared at the same age: the complaints filed by the end of the second year after each. Null when there is too little. */
 export function yearsAtOneAge(d: YearCounts) {
   const years = comparableYears(d.years);
   const top = years && topYears({ years }, 'early');
   if (!top) return null;
   const last = years[years.length - 1].year;
-  const lead = top.years.length === 1 ? d.years.find((y) => y.year === top.years[0]) : undefined;
+  const lead = top.years.length === 1 ? years.find((y) => y.year === top.years[0]) : undefined;
+  const close = years.filter((y) => y.early >= CLOSE * top.most).map((y) => y.year);
   return {
     years, top,
     thin: thinYears(d.years),
-    /** The part owners name most on the leading model year, over all its complaints. */
-    part: lead?.complaintPart && { ...lead.complaintPart, of: lead.complaints ?? 0 },
+    /** The leading years together with those nearly as high: "2010 and 2011" for the Ford Fusion (559 and 557). */
+    lead: close.length <= 3 ? close : top.years,
+    /** The part owners named most in the early complaints of the leading year. */
+    part: lead?.earlyPart,
+    /** The part they name most in all its complaints so far, when that is another one: some faults show up late. */
+    partSoFar: lead?.complaintPart && lead.complaintPart.part !== lead.earlyPart?.part ? { ...lead.complaintPart, of: lead.complaints ?? 0 } : undefined,
     tooNew: d.years.filter((y) => y.year > last && y.complaints !== null).map((y) => y.year),
   };
 }
@@ -163,12 +169,13 @@ export function partsByYear(d: YearCounts): string {
   return `By model year, the part named most is ${listText([...groups].map(([part, ys]) => `${thePart(part)} (${yearsText(ys)})`))}.`;
 }
 
-/** Meta title (brand suffix is added or dropped by pageMetadata). */
+/** Meta title (brand suffix is added or dropped by pageMetadata), ≤60 characters. People search for "… years to avoid": where the page
+ *  compares the model years, the title says so. */
 export function modelTitle(label: string, d: ModelNhtsa | null, older: ModelOlder | null): string {
   if (!isIndexed(d, older)) return `${label} VIN Check & History Report`;
-  if (!d?.years.some(isRatedYear)) return `${label} VIN Check, Recalls & Complaints`;
-  const full = `${label} VIN Check, Recalls & Safety Ratings`;
-  return full.length <= 60 ? full : `${label} VIN Check, Recalls & Ratings`; // Mitsubishi Outlander Sport
+  const last = yearsAtOneAge(everyYear(d, older)) ? 'Years to Avoid' : d?.years.some(isRatedYear) ? 'Safety Ratings' : 'Complaints';
+  const full = `${label} VIN Check, Recalls & ${last}`;
+  return full.length <= 60 ? full : `${label} VIN Check & ${last}`; // Mitsubishi Outlander Sport
 }
 
 /** Meta description, ≤160 characters: the longest variant that fits. */
@@ -182,11 +189,19 @@ export function modelDescription(label: string, d: ModelNhtsa | null, older: Mod
   const years = yearsText(everyYear(d, older).years.filter((y) => y.recalls !== null || y.complaints !== null).map((y) => y.year));
   const rated = d.years.some(isRatedYear) ? ', plus crash-test star ratings' : '';
   const facts = `${plural(recalls, 'recall')} and ${plural(complaints, 'owner complaint')}`;
-  const options = [
-    `${label} VIN check with NHTSA data by model year (${years}): ${facts}${rated}. Free VIN preview.`,
-    `${label} VIN check with NHTSA data by model year (${years}): ${facts}${rated}.`,
-    `${label} VIN check with NHTSA data (${years}): ${facts}${rated}.`,
-    `${label} VIN check with NHTSA data: ${facts}${rated}.`,
-  ];
+  const compared = yearsAtOneAge(everyYear(d, older));
+  const avoid = compared && `${label} years to avoid: at the same age, owners complained most about the ${listText(compared.lead.map(String))} models.`;
+  const options = avoid
+    ? [
+        `${avoid} See ${facts} by model year (NHTSA, ${years}).`,
+        `${avoid} ${plural(recalls, 'recall')}, ${plural(complaints, 'complaint')} (NHTSA, ${years}).`,
+        `${avoid} ${plural(recalls, 'recall')}, ${plural(complaints, 'complaint')} (NHTSA).`,
+      ]
+    : [
+        `${label} VIN check with NHTSA data by model year (${years}): ${facts}${rated}. Free VIN preview.`,
+        `${label} VIN check with NHTSA data by model year (${years}): ${facts}${rated}.`,
+        `${label} VIN check with NHTSA data (${years}): ${facts}${rated}.`,
+        `${label} VIN check with NHTSA data: ${facts}${rated}.`,
+      ];
   return options.find((o) => o.length <= 160) ?? options[options.length - 1];
 }

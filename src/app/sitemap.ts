@@ -11,6 +11,8 @@ import { CALCULATORS } from "@/lib/calculators";
 import { indexedModelPages, modelPageUpdated } from "@/lib/model-index";
 import { RECALL_RANKING_BUILT } from "@/lib/recall-ranking";
 import { RECALL_RANKING_PATH } from "@/lib/recall-facts";
+import { YEARS_COMPARED_BUILT } from "@/lib/model-years-stats";
+import { YEARS_PATH } from "@/lib/years-to-avoid";
 import { SAMPLE_REPORTS } from "@/lib/sample-reports";
 
 export const runtime = "edge";
@@ -39,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { ...page("/problems"), changeFrequency: "monthly", priority: 0.6 },
     { ...page("/most-stolen-cars", MOST_STOLEN_REVIEWED), changeFrequency: "monthly", priority: 0.6 },
     { ...page(RECALL_RANKING_PATH, RECALL_RANKING_BUILT), changeFrequency: "monthly", priority: 0.7 },
+    { ...page(YEARS_PATH, YEARS_COMPARED_BUILT), changeFrequency: "monthly", priority: 0.7 },
     { ...page("/most-totaled-cars"), changeFrequency: "monthly", priority: 0.6 },
     { ...page("/most-flooded-cars"), changeFrequency: "monthly", priority: 0.6 },
     { ...page("/worst-cars-to-buy"), changeFrequency: "monthly", priority: 0.6 },

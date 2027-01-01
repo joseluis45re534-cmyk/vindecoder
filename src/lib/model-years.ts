@@ -1,5 +1,5 @@
 // Which model years of one model can be compared by owner complaints. No imports here: scripts/build-recall-ranking.mjs uses this file too,
-// so that /worst-cars-to-buy and the model pages (model-pages.ts) never name different years.
+// so that /years-to-avoid, /worst-cars-to-buy and the model pages (model-pages.ts) never name different years.
 
 export interface YearCount {
   year: number;
@@ -20,12 +20,19 @@ export const thinYears = (years: readonly YearCount[]): number[] =>
   }).map((y) => y.year);
 
 /** Years a comparison needs, and complaints its leading year needs: below that, the order is chance. */
-const ENOUGH_YEARS = 4;
-const ENOUGH_COMPLAINTS = 20;
+export const ENOUGH_YEARS = 4;
+export const ENOUGH_COMPLAINTS = 20;
 
 /** The model years that can be compared at the same age, oldest first; null when they are too few. */
 export function comparableYears<Y extends YearCount>(all: readonly Y[]): (Y & { early: number })[] | null {
   const thin = thinYears(all);
   const years = all.filter((y): y is Y & { early: number } => y.early !== undefined && !thin.includes(y.year));
   return years.length >= ENOUGH_YEARS && Math.max(...years.map((y) => y.early)) >= ENOUGH_COMPLAINTS ? years : null;
+}
+
+/** The model year with the highest count, or the two that share it; null when no year stands out. */
+export function leadingYears<Y>(years: readonly Y[], countOf: (y: Y) => number): { top: Y[]; most: number } | null {
+  const most = Math.max(0, ...years.map(countOf));
+  const top = years.filter((y) => countOf(y) === most);
+  return most > 0 && top.length <= 2 && top.length < years.length ? { top, most } : null;
 }

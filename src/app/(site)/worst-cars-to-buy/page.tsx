@@ -1,15 +1,24 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
-import { cell, ext, head, Table, Unbroken } from '@/components/problems/Table';
+import { cell, ext, head, rowHead, Table, Unbroken } from '@/components/problems/Table';
 import { AIR_BAG_DEATHS } from '@/lib/problem-figures';
 import { ALL_RECALL_YEARS, RECALL_RANKING_PATH, recallModelName, recallModelPath } from '@/lib/recall-facts';
-import { DO_NOT_DRIVE, DO_NOT_DRIVE_OLDER, MODEL_YEARS_COMPARED, RECALL_SUMMARY, type RecallModel } from '@/lib/recall-ranking';
+import { MODEL_YEARS_COMPARED } from '@/lib/model-years-compared';
+import { YEARS_COMPARED } from '@/lib/model-years-stats';
+import { DO_NOT_DRIVE, DO_NOT_DRIVE_OLDER, RECALL_SUMMARY, type RecallModel } from '@/lib/recall-ranking';
 import { SRC } from '@/lib/sources';
 import { count, yearsText } from '@/lib/wording';
+import { YEARS_PATH, secondYear } from '@/lib/years-to-avoid';
 
 export const runtime = 'edge';
 export const metadata = problemMetadata('worst-cars-to-buy');
+
+/** The models with the most owner complaints in all, by name; /years-to-avoid lists every model. */
+const POPULAR = MODEL_YEARS_COMPARED.filter((m) => m.years.length === 1)
+  .sort((a, b) => b.total - a.total)
+  .slice(0, 20)
+  .sort((a, b) => MODEL_YEARS_COMPARED.indexOf(a) - MODEL_YEARS_COMPARED.indexOf(b));
 
 const FLAGS: { flag: string; why: ReactNode; check: ReactNode }[] = [
   {
@@ -203,39 +212,39 @@ export default function Page() {
 
         <h2 id="model-years" className="scroll-mt-24">Which model years do owners complain about most?</h2>
         <p>
-          Years of one model are easier to compare. For the {MODEL_YEARS_COMPARED.length} models with the most owner complaints in our
-          list, the table names the model year that had the most by the end of the second year after it. That way old and new cars are
-          compared at the same age. Choose a model to see all its years.
+          Years of one model are easier to compare. For the {POPULAR.length} models with the most owner complaints in our list, the table
+          names the model year that had the most by the end of the second year after it. That way old and new cars are compared at the same
+          age. The <Link href={YEARS_PATH}>car years to avoid</Link> page has the year to check for all {YEARS_COMPARED.models} models.
         </p>
       </div>
       <Table
-        caption={`The model year with the most early owner complaints for ${MODEL_YEARS_COMPARED.length} popular models`}
+        caption={`The model year with the most early owner complaints for ${POPULAR.length} popular models`}
         columns={
           <>
             <th scope="col" className={head}>Model</th>
             <th scope="col" className={head}>Year with the most</th>
             <th scope="col" className={head}>Complaints</th>
-            <th scope="col" className={head}>Next</th>
+            <th scope="col" className={head}>Second most</th>
           </>
         }
       >
-        {MODEL_YEARS_COMPARED.map((m) => (
+        {POPULAR.map((m) => (
           <tr key={recallModelPath(m)} className="border-t border-slate-100">
-            <th scope="row" className="px-3 py-2.5 text-left align-top font-semibold">
+            <th scope="row" className={rowHead}>
               <Link href={`${recallModelPath(m)}#years-compared`} prefetch={false} className="text-blue-700 underline underline-offset-2">
-                <Unbroken text={recallModelName(m)} />
+                <Unbroken text={m.name} />
               </Link>
             </th>
-            <td className={cell}>{m.year}</td>
+            <td className={cell}>{m.years[0]}</td>
             <td className={cell}>{count(m.complaints)}</td>
-            <td className={cell}>{m.next.year} ({count(m.next.complaints)})</td>
+            <td className={cell}>{secondYear(m)}</td>
           </tr>
         ))}
       </Table>
       <div className="prose-content">
         <p className="text-sm text-slate-500">
           Don&apos;t compare the models with each other: one that sells well gets more complaints, and so does a year that sold more cars.
-          Model years {Math.min(...MODEL_YEARS_COMPARED.map((m) => m.from))}–{Math.max(...MODEL_YEARS_COMPARED.map((m) => m.to))};
+          Model years {YEARS_COMPARED.from}–{YEARS_COMPARED.to};
           newer cars are too new for this comparison. NHTSA hasn&apos;t confirmed the reports.
         </p>
 

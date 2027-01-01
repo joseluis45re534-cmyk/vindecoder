@@ -10,7 +10,7 @@ const TIPS: Record<string, string> = {
   Steering: 'The wheel should turn smoothly and without noise, and the car should run straight on a flat road.',
   'Body and structure': 'Look for uneven gaps, different shades of paint, rust, and water in the trunk or under the carpets.',
   'Air bags': 'The air bag light should come on with the ignition and go out after a few seconds.',
-  'Windshield, wipers and mirrors': 'Look for cracks and chips in the glass, and try the wipers, the washers and the mirrors.',
+  'Windshield, windows and wipers': 'Look for cracks and chips in the windshield and all windows, and try the wipers, the washers and the mirrors.',
   'Accelerator and cruise control': 'Speed up, slow down and use the cruise control: the car should do only what you ask of it.',
   'Rearview camera': 'Shift into reverse several times: the picture should come up at once, and clearly, each time.',
   Lights: 'Switch on every light, walk around the car, and have someone press the brake pedal.',

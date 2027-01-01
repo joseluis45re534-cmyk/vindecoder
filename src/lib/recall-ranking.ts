@@ -117,32 +117,6 @@ export const MOST_RECALLED_YEARS: (RecallModel & { year: number; recalls: number
   {"brand":"ford","model":"escape","year":2020,"recalls":26},
 ];
 
-/** The 20 models with the most owner complaints in all, by name: the model year with the most complaints filed by the end of the second
- *  year after it, and the next one (`from`–`to`: the years compared). The same rule as on the model pages (./model-years.ts). */
-export interface ComparedModel extends RecallModel { year: number; complaints: number; next: { year: number; complaints: number }; from: number; to: number }
-export const MODEL_YEARS_COMPARED: ComparedModel[] = [
-  {"brand":"chevrolet","model":"malibu","year":2018,"complaints":220,"next":{"year":2017,"complaints":212},"from":2010,"to":2023},
-  {"brand":"chevrolet","model":"silverado-1500","year":2019,"complaints":338,"next":{"year":2023,"complaints":240},"from":2010,"to":2023},
-  {"brand":"ford","model":"edge","year":2013,"complaints":439,"next":{"year":2012,"complaints":182},"from":2010,"to":2023},
-  {"brand":"ford","model":"escape","year":2011,"complaints":451,"next":{"year":2013,"complaints":389},"from":2010,"to":2023},
-  {"brand":"ford","model":"explorer","year":2016,"complaints":659,"next":{"year":2015,"complaints":443},"from":2010,"to":2023},
-  {"brand":"ford","model":"f-150","year":2018,"complaints":501,"next":{"year":2016,"complaints":496},"from":2010,"to":2023},
-  {"brand":"ford","model":"focus","year":2014,"complaints":748,"next":{"year":2013,"complaints":662},"from":2010,"to":2018},
-  {"brand":"ford","model":"fusion","year":2010,"complaints":559,"next":{"year":2011,"complaints":557},"from":2010,"to":2020},
-  {"brand":"honda","model":"accord","year":2018,"complaints":456,"next":{"year":2013,"complaints":363},"from":2010,"to":2023},
-  {"brand":"honda","model":"civic","year":2022,"complaints":874,"next":{"year":2023,"complaints":303},"from":2010,"to":2023},
-  {"brand":"honda","model":"cr-v","year":2017,"complaints":835,"next":{"year":2018,"complaints":697},"from":2010,"to":2023},
-  {"brand":"honda","model":"pilot","year":2020,"complaints":206,"next":{"year":2016,"complaints":186},"from":2010,"to":2023},
-  {"brand":"hyundai","model":"sonata","year":2011,"complaints":624,"next":{"year":2013,"complaints":238},"from":2010,"to":2023},
-  {"brand":"jeep","model":"cherokee","year":2014,"complaints":999,"next":{"year":2015,"complaints":726},"from":2014,"to":2023},
-  {"brand":"jeep","model":"grand-cherokee","year":2014,"complaints":829,"next":{"year":2023,"complaints":430},"from":2010,"to":2023},
-  {"brand":"jeep","model":"wrangler","year":2018,"complaints":1152,"next":{"year":2021,"complaints":432},"from":2010,"to":2023},
-  {"brand":"kia","model":"sorento","year":2011,"complaints":281,"next":{"year":2013,"complaints":143},"from":2011,"to":2023},
-  {"brand":"nissan","model":"altima","year":2013,"complaints":556,"next":{"year":2014,"complaints":248},"from":2010,"to":2023},
-  {"brand":"ram","model":"1500","year":2019,"complaints":470,"next":{"year":2021,"complaints":347},"from":2010,"to":2023},
-  {"brand":"subaru","model":"outback","year":2020,"complaints":720,"next":{"year":2019,"complaints":553},"from":2010,"to":2023},
-];
-
 /** Models NHTSA lists for every year with at most 1 campaign. */
 export const FEWEST_RECALLS: (RecallModel & { recalls: number })[] = [
   {"brand":"lexus","model":"ux","recalls":0},

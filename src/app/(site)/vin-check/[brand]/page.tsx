@@ -14,6 +14,8 @@ import { BRAND_RECALL_LISTS_JSON, type BrandRecall, type BrandRecallLists } from
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import { ALL_RECALL_YEARS, OLDER_YEARS, RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
 import { REPAIRS_BEFORE } from '@/lib/recall-ranking';
+import { MODEL_YEARS_COMPARED } from '@/lib/model-years-compared';
+import { YEARS_PATH } from '@/lib/years-to-avoid';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import { reportPriceLine } from '@/lib/pricing';
 import { testDriveTips } from '@/lib/test-drive';
@@ -490,6 +492,12 @@ export default async function BrandPage({
               ))}
             </ul>
           </>
+        )}
+        {MODEL_YEARS_COMPARED.some((m) => m.brand === brand.slug) && (
+          <p>
+            The model year matters too: on some, owners filed far more complaints than on others. See the{' '}
+            <Link href={`${YEARS_PATH}#${brand.slug}`} prefetch={false}>{brand.name} years to avoid</Link>, model by model.
+          </p>
         )}
         <p>
           {tips.length > 0 ? 'Then check' : 'Check'} what a test drive doesn&apos;t show: a <Link href="/salvage-check">salvage</Link> or{' '}

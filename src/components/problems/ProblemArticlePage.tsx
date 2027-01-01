@@ -21,13 +21,13 @@ export function problemMetadata(slug: string): Metadata {
   return pageMetadata({ title: p.metaTitle, description: p.metaDescription, path: `/${p.slug}`, ogAlt: p.name, type: 'article' });
 }
 
-/** The frame of the three problem pages: head, quick answer and VIN field above the article (`children`), sources, FAQ and links below it. */
+/** The frame of the pages in lib/problem-pages.ts: head, quick answer and VIN field above the article (`children`), sources, FAQ and links below it. */
 export function ProblemArticlePage({ slug, children }: { slug: string; children: ReactNode }) {
   const p = getProblemPage(slug);
   if (!p) notFound();
 
   const url = `${SITE_URL}/${p.slug}`;
-  const revised = pageRevised(`/${p.slug}`);
+  const revised = p.revised ?? pageRevised(`/${p.slug}`);
   const schema = [
     {
       '@context': 'https://schema.org',

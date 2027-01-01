@@ -7,6 +7,9 @@ import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/li
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
+import { YEARS_STAND_OUT } from '@/lib/model-years-stats';
+import { FIRST_YEAR_ANSWER, YEARS_PATH, secondYear, yearAndName } from '@/lib/years-to-avoid';
+import { count } from '@/lib/wording';
 import {
   ALL_RECALL_YEARS, FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, MOST_RECALLED_OLDER_ANSWER, OLDER_YEARS,
   RECALL_RANKING_PATH, REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER,
@@ -158,6 +161,14 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 ## Totaled, flooded and risky used cars — quick answers
 
 ${PROBLEM_PAGES.map((p) => `### ${p.h1}\n${SITE_URL}/${p.slug}\n${p.answer}`).join('\n\n')}
+
+### Model years with far more owner complaints than other years of the same model
+${SITE_URL}${YEARS_PATH}
+Complaints to NHTSA by the end of the second year after the model year, and the year of the same model with the second most. The page lists every model we compare.
+
+${YEARS_STAND_OUT.map((m) => `- ${yearAndName(m)}: ${count(m.complaints)} complaints; second most: ${secondYear(m)}${m.part ? `; part named most: ${m.part.part}` : ''}`).join('\n')}
+
+Should you avoid the first year of a new model? ${FIRST_YEAR_ANSWER}
 
 ## Recalls — which cars have the most?
 

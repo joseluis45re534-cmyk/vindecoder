@@ -42,7 +42,7 @@ export const CONTENT_REVISED = '2026-11-24';
  */
 const PAGE_REVISED: Record<string, string> = {
   '/': '2026-12-31',
-  '/vin-check': '2026-12-31',
+  '/vin-check': '2027-01-01',
   '/vin-check/[brand]': '2027-01-01',
   '/pricing': '2026-12-27',
   '/how-to': '2026-12-31',
@@ -51,7 +51,7 @@ const PAGE_REVISED: Record<string, string> = {
   '/auto-loan-calculator': '2026-12-31',
   '/lease-calculator': '2026-12-31',
   '/depreciation-calculator': '2026-12-31',
-  '/problems': '2026-12-31',
+  '/problems': '2027-01-01',
   '/most-totaled-cars': '2026-12-31',
   '/most-flooded-cars': '2026-12-31',
   '/worst-cars-to-buy': '2027-01-01',

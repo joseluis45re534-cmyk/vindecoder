@@ -339,11 +339,21 @@ export default async function ModelVinCheckPage({
     }
     const worst = topYears(years, 'complaints');
     const allComplaints = years.years.reduce((n, y) => n + (y.complaints ?? 0), 0);
-    if (older && worst && allComplaints >= 50) {
+    if (compared) {
+      const { top, part } = compared;
+      const two = top.years.length > 1;
+      const total = worst && worst.years.join() !== top.years.join()
+        ? ` Counting every complaint so far, ${listText(worst.years.map(String))} ${worst.years.length > 1 ? 'have' : 'has'} the most (${fmt(worst.most)}${worst.years.length > 1 ? ' each' : ''}), but older cars have had more time to collect them.`
+        : '';
+      faq.unshift({
+        q: `Which ${label} years should you avoid?`,
+        a: `Compared at the same age, owners complained most about the ${listText(top.years.map(String))} models: ${fmt(top.most)} complaints${two ? ' each' : ''} to NHTSA by the end of the second year after the model year, ahead of ${top.rest}.${part ? ` They named ${thePart(part.part)} most.` : ''}${total} NHTSA names no years to avoid, and a year that sold more cars collects more complaints. So take this as a reason to look closer, and judge the one car by its condition and its records.`,
+      });
+    } else if (older && worst && allComplaints >= 50) {
       const lead = years.years.find((y) => y.year === worst.years[0])?.complaintPart;
       faq.push({
         q: `Which ${label} model years have the most complaints?`,
-        a: `${worst.years.length > 1 ? `${listText(worst.years.map(String))}, with ${fmt(worst.most)} owner complaints each` : `${worst.years[0]}, with ${fmt(worst.most)} owner complaints`} on file with NHTSA, ahead of ${worst.rest}.${lead && worst.years.length === 1 ? ` The part named most for ${worst.years[0]} is ${thePart(lead.part)} (${plural(lead.count, 'complaint')}).` : ''} A year that sold more cars, or has been on the road longer, collects more complaints, so these counts are not rates.${compared ? ` Compared at the same age, by the end of the second year after the model year, ${listText(compared.top.years.map(String))} ${compared.top.years.join() === worst.years.join() ? 'also leads' : compared.top.years.length > 1 ? 'lead' : 'leads'}, with ${fmt(compared.top.most)}${compared.top.years.length > 1 ? ' each' : ''}.` : ''}`,
+        a: `${worst.years.length > 1 ? `${listText(worst.years.map(String))}, with ${fmt(worst.most)} owner complaints each` : `${worst.years[0]}, with ${fmt(worst.most)} owner complaints`} on file with NHTSA, ahead of ${worst.rest}.${lead && worst.years.length === 1 ? ` The part named most for ${worst.years[0]} is ${thePart(lead.part)} (${plural(lead.count, 'complaint')}).` : ''} A year that sold more cars, or has been on the road longer, collects more complaints, so these counts are not rates.`,
       });
     }
     const stop = everyRecall.filter((c) => c.doNotDrive);

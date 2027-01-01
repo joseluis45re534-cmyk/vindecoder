@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { count } from '@/lib/wording';
 
 /** The lists of used-car problems share this plain table: its numbers must stay readable without a chart. */
-export const cell = 'px-3 py-2.5 align-top text-slate-700';
-export const head = 'px-3 py-2.5 font-semibold';
+export const cell = 'px-2 sm:px-3 py-2.5 align-top text-slate-700';
+export const head = 'px-2 sm:px-3 py-2.5 font-semibold';
+/** The first cell of a row, when it names the row. */
+export const rowHead = 'px-2 sm:px-3 py-2.5 text-left align-top font-semibold text-slate-900';
 
 /** For links to other sites. */
 export const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;

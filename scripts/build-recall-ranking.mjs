@@ -1,9 +1,11 @@
 // Generates src/lib/recall-ranking.ts, the figures on /most-recalled-cars, and for the brand pages
 // src/lib/brand-model-recalls.ts (their recall tables) and src/lib/brand-recall-lists.ts (each brand's
 // newest recalls, the older ones that many cars still need, and its do-not-drive and park-outside warnings).
-// It also writes the table people can download there: public/data/nhtsa-recalls-complaints-by-model-year.csv.
+// For /years-to-avoid it compares the model years of each model by owner complaints: src/lib/model-years-compared.ts
+// and its summary src/lib/model-years-stats.ts.
+// It also writes the table people can download: public/data/nhtsa-recalls-complaints-by-model-year.csv.
 //
-//   node scripts/build-recall-ranking.mjs          writes the four files (about 5 seconds)
+//   node scripts/build-recall-ranking.mjs          writes the six files (about 5 seconds)
 //   PRINT=1 node scripts/build-recall-ranking.mjs  prints the figures, writes nothing
 //
 // Run it right after scripts/fetch-model-nhtsa.mjs (and its SPAN=older run), which fetches the recalls of
@@ -20,7 +22,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { comparableYears } from '../src/lib/model-years.ts'; // Node 22.18 or newer reads the types away
+import { comparableYears, leadingYears } from '../src/lib/model-years.ts'; // Node 22.18 or newer reads the types away
 import { modelMakes } from './model-list.mjs';
 
 const PRINT = process.env.PRINT === '1';
@@ -38,7 +40,7 @@ const FEW = 75; // "many cars still need it": fewer than this percent repaired
 const OPEN_ON_BRAND = 5; // such recalls listed on a brand page, and the vehicles one must cover to get there
 const OPEN_MIN_VEHICLES = 1000;
 const OPEN_IN_RANKING = 10; // such recalls on /most-recalled-cars, by number of vehicles
-const YEARS_COMPARED = 20; // models on /worst-cars-to-buy whose model years are compared by owner complaints
+const STANDS_OUT = { complaints: 100, times: 2 }; // a model year stands out with this many early complaints, and this many times those of any other year
 const MAKERS_FROM = 2020; // the company table counts campaigns filed since January 1 of this year
 
 // ---------------------------------------------------------------------------
@@ -298,31 +300,61 @@ const summary = {
   older: { models: olderRanked.length, campaigns: new Set(Object.values(OLDER).flatMap((d) => olderCampaigns(d).map((c) => c.id))).size },
 };
 
-// The model year owners complained about most, at the same age, for the models with the most complaints in all: as on their own pages.
-const compared = [...new Set([...keys, ...Object.keys(OLDER)])]
-  .map((key) => ({ key, years: [...(OLDER[key]?.years ?? []), ...(DATA[key]?.years ?? [])] }))
-  .sort((a, b) => b.years.reduce((n, y) => n + (y.complaints ?? 0), 0) - a.years.reduce((n, y) => n + (y.complaints ?? 0), 0))
-  .flatMap(({ key, years }) => {
-    const list = comparableYears(years);
-    if (!list) return [];
-    const order = [...list].sort((a, b) => b.early - a.early || a.year - b.year);
-    const first = order.filter((y) => y.early === order[0].early);
-    if (first.length > 1) return []; // no year stands out
-    return [{ ...split(key), year: first[0].year, complaints: first[0].early, next: { year: order[1].year, complaints: order[1].early }, from: list[0].year, to: list.at(-1).year }];
-  })
-  .slice(0, YEARS_COMPARED)
-  .sort((a, b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model, 'en', { numeric: true }));
-
-// The table to download: one row per model and model year, the same counts as on the model pages.
-const CSV = path.join(process.cwd(), 'public', 'data', 'nhtsa-recalls-complaints-by-model-year.csv');
 const makes = modelMakes();
 const names = new Map(makes.flatMap((m) => m.models.map((x) => [`${m.slug}/${x.slug}`, x.name])));
 const brandNames = new Map(makes.map((m) => [m.slug, m.name]));
+const everyModel = [...new Set([...keys, ...Object.keys(OLDER)])];
+for (const key of everyModel) if (!names.has(key) || !brandNames.has(split(key).brand)) throw new Error(`No name for ${key} (no file written)`);
+
+// The model year owners complained about most, at the same age: as on the model's own page (model-years.ts decides which models can be compared).
+const yearsCompared = everyModel
+  .flatMap((key) => {
+    const all = [...(OLDER[key]?.years ?? []), ...(DATA[key]?.years ?? [])];
+    const years = comparableYears(all);
+    const lead = years && leadingYears(years, (y) => y.early);
+    if (!lead) return [];
+    const after = years.filter((y) => y.early < lead.most);
+    const next = Math.max(...after.map((y) => y.early));
+    const [first] = lead.top;
+    const row = {
+      ...split(key), name: `${brandNames.get(split(key).brand)} ${names.get(key)}`,
+      years: lead.top.map((y) => y.year), complaints: lead.most,
+      next: { years: after.filter((y) => y.early === next).map((y) => y.year), complaints: next },
+      part: lead.top.length === 1 && first.earlyPart ? first.earlyPart : null,
+      total: all.reduce((n, y) => n + (y.complaints ?? 0), 0),
+    };
+    return [{ row, years, began: all.find((y) => y.recalls !== null || y.complaints !== null).year }];
+  })
+  .sort((a, b) => a.row.name.localeCompare(b.row.name, 'en', { numeric: true }));
+const times = ({ row }) => row.complaints / Math.max(1, row.next.complaints);
+const standOut = yearsCompared
+  .filter((m) => m.row.years.length === 1 && m.row.complaints >= STANDS_OUT.complaints && times(m) >= STANDS_OUT.times)
+  .sort((a, b) => times(b) - times(a));
+const spanCompared = (() => {
+  const years = yearsCompared.flatMap((m) => m.years.map((y) => y.year));
+  return { from: Math.min(...years), to: Math.max(...years) };
+})();
+// Models NHTSA has for the first time after the first year of our data: how often does their first model year lead, and how often would it by chance?
+const newModels = yearsCompared.filter((m) => m.began > OLDER_FIRST && m.years[0].year === m.began);
+const leadsAt = (i) => newModels.filter((m) => m.row.years.includes(m.years[i].year)).length;
+// Models with a count for every one of the years: whether cars of some years collect more complaints than others.
+const everyYear = yearsCompared.filter((m) => m.years.length === spanCompared.to - spanCompared.from + 1);
+const byYear = Array.from({ length: spanCompared.to - spanCompared.from + 1 }, (_, i) => ({
+  year: spanCompared.from + i, complaints: everyYear.reduce((n, m) => n + m.years[i].early, 0),
+})).sort((a, b) => b.complaints - a.complaints);
+const yearsSummary = {
+  models: yearsCompared.length, brands: new Set(yearsCompared.map((m) => m.row.brand)).size, ...spanCompared, standOut: STANDS_OUT,
+  newModels: { models: newModels.length, first: leadsAt(0), second: leadsAt(1), chance: Math.round(newModels.reduce((n, m) => n + 1 / m.years.length, 0)) },
+  everyYear: { models: everyYear.length, most: byYear[0], fewest: byYear.at(-1) },
+  parts: tally(yearsCompared.flatMap((m) => (m.row.part ? [m.row.part.part] : []))).slice(0, 3).map(([part, n]) => ({ part, models: n })),
+};
+
+// The table to download: one row per model and model year, the same counts as on the model pages.
+const CSV = path.join(process.cwd(), 'public', 'data', 'nhtsa-recalls-complaints-by-model-year.csv');
 const field = (v) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
-const rows = [...new Set([...keys, ...Object.keys(OLDER)])]
+const rows = everyModel
   .flatMap((key) => {
     const { brand } = split(key);
-    if (!names.has(key) || !brandNames.has(brand)) throw new Error(`No name for ${key} (no file written)`);
     const row = (day) => (y) => [brandNames.get(brand), names.get(key), y.year, y.recalls, y.complaints, y.early, y.complaintPart?.part, day];
     return [...(OLDER[key]?.years ?? []).map(row(OLDER_RETRIEVED)), ...(DATA[key]?.years ?? []).map(row(RETRIEVED))].filter((r) => r[3] !== null || r[4] !== null);
   })
@@ -340,7 +372,8 @@ if (PRINT) {
   for (const r of topOlder) console.log(String(r.rank).padStart(3), car(r).padEnd(28), String(r.recalls).padStart(3), '| most:', r.peak.years.join('/'), r.peak.recalls, '| part:', r.part ? `${r.part.name} ${r.part.recalls}` : '-');
   console.log(`table to download: ${rows.length} rows, ${Math.round(csv.length / 1024)} KB`);
   console.log('model years:', topYears.map((y) => `${y.year} ${car(y)} ${y.recalls}`).join(', '));
-  console.log('model years compared:', compared.map((m) => `${car(m)} ${m.year} ${m.complaints} (${m.next.year} ${m.next.complaints}; ${m.from}-${m.to})`).join(', '));
+  console.log('model years compared:', JSON.stringify(yearsSummary));
+  for (const m of standOut) console.log('  ', m.row.years.join('/'), m.row.name.padEnd(26), String(m.row.complaints).padStart(5), `${times(m).toFixed(1)}x`, m.row.next.years.join('/'), m.row.next.complaints, '|', m.row.part?.part);
   console.log('fewest:', fewest.map((r) => `${car(r)} ${r.recalls}`).join(', '));
   console.log('parts:', parts.map((p) => p.join(' ')).join(', '));
   console.log('do not drive:', doNotDrive.length, '| park outside:', parkOutside.length, `| ${OLDER_FIRST}–${OLDER_LAST}:`, doNotDriveOlder.length, parkOutsideOlder.length);
@@ -422,13 +455,6 @@ export const MOST_RECALLED_YEARS: (RecallModel & { year: number; recalls: number
 ${lines(topYears)}
 ];
 
-/** The ${YEARS_COMPARED} models with the most owner complaints in all, by name: the model year with the most complaints filed by the end of the second
- *  year after it, and the next one (\`from\`–\`to\`: the years compared). The same rule as on the model pages (./model-years.ts). */
-export interface ComparedModel extends RecallModel { year: number; complaints: number; next: { year: number; complaints: number }; from: number; to: number }
-export const MODEL_YEARS_COMPARED: ComparedModel[] = [
-${lines(compared)}
-];
-
 /** Models NHTSA lists for every year with at most ${FEWEST_MAX} campaign. */
 export const FEWEST_RECALLS: (RecallModel & { recalls: number })[] = [
 ${lines(short(fewest, ['brand', 'model', 'recalls']))}
@@ -477,6 +503,50 @@ export const RECALL_COMPANIES_SINCE = ${MAKERS_FROM};
 export const RECALL_COMPANIES_THROUGH = '${through}';
 export const RECALL_COMPANIES: RecallCompany[] = [
 ${lines(makers)}
+];
+`;
+const yearsNote = `// GENERATED by scripts/build-recall-ranking.mjs on ${today} — do not edit by hand.
+// Owners' complaints to NHTSA in ./model-nhtsa.ts (retrieved ${RETRIEVED}) and ./model-older.ts (retrieved ${OLDER_RETRIEVED}), by model year.
+// The years of one model are compared at the same age: the complaints filed by the end of the second year after the model year.
+// Which models and years can be compared: ./model-years.ts. Counts are not rates.
+`;
+const yearsTs = `${yearsNote}
+import type { ComparedModel } from '@/lib/model-years-stats';
+
+/** Every model whose years can be compared, by name. */
+export const MODEL_YEARS_COMPARED: ComparedModel[] = [
+${lines(yearsCompared.map((m) => m.row))}
+];
+`;
+const yearsStatsTs = `${yearsNote}// A small file, for the pages and texts that need only the summary; all models are in ./model-years-compared.ts.
+
+export interface ComparedModel {
+  brand: string;
+  model: string;
+  /** "Toyota Prius". */
+  name: string;
+  /** The model year with the most early complaints, now and then two with the same number. */
+  years: number[];
+  complaints: number;
+  /** The model year or years that come next. */
+  next: { years: number[]; complaints: number };
+  /** The part named in the most of those early complaints, when one leads outright. */
+  part: { part: string; count: number } | null;
+  /** All complaints about the model, over all its model years in our data. */
+  total: number;
+}
+
+/** The day this file was made. */
+export const YEARS_COMPARED_BUILT = '${today}';
+
+/** \`from\`–\`to\`: the model years compared. \`newModels\`: models NHTSA has for the first time after ${OLDER_FIRST}; in how many of them the first or the second
+ *  model year leads, and in how many the first one would by chance. \`everyYear\`: models with a count for every year, and the years with the
+ *  most and the fewest complaints over all of them. \`parts\`: the parts named most on the leading years. */
+export const YEARS_COMPARED = ${JSON.stringify(yearsSummary)};
+
+/** Model years with at least ${STANDS_OUT.complaints} early complaints and at least ${STANDS_OUT.times} times those of any other year of the model, the largest lead first. */
+export const YEARS_STAND_OUT: ComparedModel[] = [
+${lines(standOut.map((m) => m.row))}
 ];
 `;
 const brandTs = `// GENERATED by scripts/build-recall-ranking.mjs on ${today} — do not edit by hand.
@@ -554,6 +624,8 @@ ${Object.entries(brandLists).map(([brand, b]) => `  '${brand}': '${JSON.stringif
 fs.writeFileSync(lib('recall-ranking.ts'), ts);
 fs.writeFileSync(lib('brand-model-recalls.ts'), brandTs);
 fs.writeFileSync(lib('brand-recall-lists.ts'), listTs);
+fs.writeFileSync(lib('model-years-compared.ts'), yearsTs);
+fs.writeFileSync(lib('model-years-stats.ts'), yearsStatsTs);
 fs.mkdirSync(path.dirname(CSV), { recursive: true });
 fs.writeFileSync(CSV, csv);
 console.error(`wrote brand-model-recalls.ts and brand-recall-lists.ts (${Object.keys(byBrand).length} brands) and ${lib('recall-ranking.ts')} (${top.length} models, ${doNotDrive.length} do-not-drive and ${parkOutside.length} park-outside campaigns, ${makers.length} companies)`);
