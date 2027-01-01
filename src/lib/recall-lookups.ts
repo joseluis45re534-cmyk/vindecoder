@@ -176,6 +176,39 @@ export const RECALL_LOOKUPS: readonly RecallLookup[] = [
   { id: 'lookup-volvo', brands: [['Volvo', 'volvo']], href: 'https://www.volvocars.com/us/l/recall/', site: 'volvocars.com', shows: 'recalls since August 1999', from: 1999 },
 ];
 
+/** The truck makers' lookups by VIN, for /how-to/semi-truck-vin. The federal rule doesn't cover heavy trucks, so not every maker
+ *  has one. Hino, Mitsubishi Fuso, and Autocar: none found for the United States. Isuzu: its page (isuzucv.com/app/recalls)
+ *  refused us, so it isn't listed. */
+export const TRUCK_RECALL_LOOKUPS: readonly Omit<RecallLookup, 'id'>[] = [
+  {
+    brands: [['Freightliner'], ['Western Star']],
+    href: 'https://dtna-dlrinfo.prd.freightliner.com:48518/VinLookup/vin-module/getVinLookupPage',
+    site: 'Daimler Truck',
+    shows: 'recalls in the United States and Canada since January 1, 2005',
+    from: 2005,
+  },
+  {
+    brands: [['International']],
+    href: 'https://www.international.com/products/recalls',
+    site: 'international.com',
+    shows: 'safety recalls in the United States and Canada, also for IC Bus',
+    also: 'By phone: 1-800-448-7825.',
+  },
+  { brands: [['Mack']], href: 'https://www.macktrucks.com/recalls/', site: 'macktrucks.com', shows: 'safety and emission recalls' },
+  {
+    brands: [['Volvo Trucks']],
+    href: 'https://www.volvotrucks.us/recalls/',
+    site: 'volvotrucks.us',
+    shows: 'safety and emission recalls, also for Prevost and Nova Bus',
+  },
+];
+
+/** These two publish only the notices, without a search by VIN. */
+export const TRUCK_RECALL_NOTICES: readonly { brand: string; href: string; site: string }[] = [
+  { brand: 'Kenworth', href: 'https://www.kenworth.com/recalls', site: 'kenworth.com' },
+  { brand: 'Peterbilt', href: 'https://www.peterbilt.com/recalls', site: 'peterbilt.com' },
+];
+
 /** How many car brands the lookups cover. */
 export const RECALL_LOOKUP_BRANDS = RECALL_LOOKUPS.reduce((n, l) => n + l.brands.length, 0);
 

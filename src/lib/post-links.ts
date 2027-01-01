@@ -70,6 +70,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'how-to-check-a-motorcycle-vin', 'decode-harley-vin-number', 'decode-yamaha-vin-number', 'kawasaki-vin-decoder',
     'how-to-check-a-dirt-bike-vin', 'atv-vin-number', 'polaris-vin-lookup', 'can-am-vin-decoder',
   ],
+  '/how-to/semi-truck-vin': ['freightliner-vin-breakdown', 'peterbilt-vin-number', 'trailer-vin-number-location'],
   '/how-to/check-title-status': [
     'types-of-car-titles', 'branded-title-mean', 'what-is-a-bonded-title', 'electronic-car-title',
     'is-the-title-number-the-same-as-the-vin', 'names-on-car-title-and-vs-or', 'how-to-fix-a-mistake-on-a-car-title',
@@ -159,6 +160,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
 /** The page for a post that no list above names, by the words in its address. First match wins; no match, no page. */
 const PAGE_BY_WORDS: readonly [slug: RegExp, path: string][] = [
   [/motorcycle|harley|yamaha|kawasaki|suzuki|ducati|dirt-bike|\batv\b|polaris|can-am|scooter/, '/how-to/find-motorcycle-vin'],
+  [/freightliner|peterbilt|kenworth|\bmack\b|western-star|\bhino\b|semi-truck|big-rig/, '/how-to/semi-truck-vin'],
   [/recall/, '/recalls'],
   [/stolen|theft|cloned|cloning|tampered|etching/, '/stolen-vehicle-check'],
   [/odometer|mileage|rollback/, '/odometer-check'],

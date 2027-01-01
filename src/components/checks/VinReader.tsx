@@ -3,7 +3,8 @@
 import { useId, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, TriangleAlert } from 'lucide-react';
-import { EXAMPLE_VIN, checkDigit, likelySlips, modelYears, vinCountry, vinMakers } from '@/lib/vin-read';
+import { EXAMPLE_VIN, bigMakers, checkDigit, likelySlips, modelYears, vinCountry, vinMakers } from '@/lib/vin-read';
+import { listText } from '@/lib/wording';
 
 const PARTS = [
   { name: 'Maker', from: 1, to: 3, tint: 'bg-blue-100 text-blue-950' },
@@ -21,10 +22,13 @@ const strong = 'font-semibold text-slate-900';
 const withThe = (country: string) => (/^(United|Netherlands|Czech|Dominican)/.test(country) ? `the ${country}` : country);
 /** A 9 in third place: a maker of fewer than 1,000 vehicles of the type a year, whose code goes on in positions 12 to 14. */
 const isSmallMaker = (vin: string) => vin[2] === '9';
+/** The lists of codes that no car brand uses. */
+const GUIDES = { motorcycle: '/how-to/find-motorcycle-vin#motorcycle-codes', truck: '/how-to/semi-truck-vin#truck-codes' } as const;
 
 function Maker({ vin }: { vin: string }) {
   const country = vinCountry(vin);
   const makers = vinMakers(vin);
+  const big = bigMakers(vin);
   return (
     <>
       {country && <>The code is registered in <strong className={strong}>{withThe(country)}</strong>. </>}
@@ -40,6 +44,12 @@ function Maker({ vin }: { vin: string }) {
             </span>
           ))}
           .
+        </>
+      ) : big ? (
+        <>
+          NHTSA lists it for {listText(big.names.map((name) => name.replace(/ Trucks$/, '')))}{' '}
+          <Link href={GUIDES[big.kind]} prefetch={false} className={link}>{big.kind}s</Link>
+          {big.chassis && ', as a chassis that another company finishes'}.
         </>
       ) : (
         'It isn’t among the codes of the makes we list.'
@@ -79,6 +89,18 @@ function ModelYear({ vin }: { vin: string }) {
   const years = modelYears(vin);
   if (!years) return <><strong className={strong}>{vin[9]} isn&apos;t a year code.</strong> Look at this character on the car again.</>;
   const latest = new Date().getFullYear() + 1; // next year's cars are on sale before the year begins
+  const big = bigMakers(vin);
+  if (big) {
+    const [newer, older] = [years.car, years.other].sort((a, b) => b - a);
+    return newer > latest ? (
+      <><strong className={strong}>{older}</strong>. The same code comes back in {newer}.</>
+    ) : (
+      <>
+        <strong className={strong}>{newer} or {older}</strong>. The code comes back every 30 years. On a car, the 7th character tells which year it is, but
+        not on {big.kind === 'motorcycle' ? 'a motorcycle' : 'a truck over 10,000 lb'}. Look at the title.
+      </>
+    );
+  }
   const letter = /[A-Z]/.test(vin[6]);
   if (years.car > latest) {
     return (
@@ -96,14 +118,21 @@ function ModelYear({ vin }: { vin: string }) {
   );
 }
 
+/** What the federal rule asks for in characters 4 to 8. */
+const DESCRIBED = {
+  car: 'Line, body, engine, and air bags, in the maker’s own code. The free preview decodes the model and the engine.',
+  motorcycle: 'The type of motorcycle, the line, the engine, and the horsepower, in the maker’s own code.',
+  truck: 'The model, chassis, cab, engine, brakes, and weight class, in the maker’s own code.',
+} as const;
+
 const explain: Record<(typeof PARTS)[number]['name'], (vin: string) => ReactNode> = {
   Maker: (vin) => <Maker vin={vin} />,
-  'The car': () => 'Line, body, engine, and air bags, in the maker’s own code. The free preview decodes the model and the engine.',
+  'The car': (vin) => DESCRIBED[bigMakers(vin)?.kind ?? 'car'],
   'Check digit': (vin) => <CheckDigit vin={vin} />,
   'Model year': (vin) => <ModelYear vin={vin} />,
-  Plant: () => 'The factory that put the VIN on the car. Each maker has its own list of codes for its plants.',
+  Plant: () => 'The factory that put the VIN on the vehicle. Each maker has its own list of codes for its plants.',
   'Serial number': (vin) =>
-    isSmallMaker(vin) ? 'The last three are the serial number. The three before them belong to the maker’s code.' : 'The cars are numbered one after another.',
+    isSmallMaker(vin) ? 'The last three are the serial number. The three before them belong to the maker’s code.' : 'The maker numbers its vehicles one after another.',
 };
 
 /** Reads a VIN by the federal rule (src/lib/vin-read.ts) while it is typed. It works in the browser: nothing is sent, and there is no
@@ -116,6 +145,7 @@ export default function VinReader() {
   const neverUsed = /[IOQ]/.test(clean);
   const complete = clean.length === LENGTH && !neverUsed;
   const fits = complete && checkDigit(vin) === vin[8];
+  const big = bigMakers(vin);
 
   const status = !clean
     ? 'This is an example, from the federal rule itself.'
@@ -196,9 +226,11 @@ export default function VinReader() {
             prefetch={false}
             className={`inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-bold transition-colors ${fits ? 'bg-orange-600 text-white hover:bg-orange-500' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`}
           >
-            {fits ? 'See this car’s free preview' : 'Look it up anyway'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            {!fits ? 'Look it up anyway' : big ? 'See the free preview' : 'See this car’s free preview'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <p className="text-sm text-slate-600">Shows the model, the engine, and how many records are on file.</p>
+          <p className="text-sm text-slate-600">
+            {big ? `Shows how many records are on file. For a ${big.kind}, that can be few or none.` : 'Shows the model, the engine, and how many records are on file.'}
+          </p>
         </div>
       )}
     </section>

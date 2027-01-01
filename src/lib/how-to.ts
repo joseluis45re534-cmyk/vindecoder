@@ -18,6 +18,9 @@ export interface HowToStep {
   text: string;
 }
 
+/** The tables that src/app/(site)/how-to/[slug]/tables.tsx can draw. The name is the section's address too: …#truck-codes. */
+export type GuideTableName = 'motorcycle-codes' | 'truck-places' | 'truck-codes' | 'truck-key' | 'truck-recalls';
+
 export interface HowToGuide {
   slug: string;
   title: string; // H1 + <title>
@@ -37,8 +40,9 @@ export interface HowToGuide {
   sources?: (keyof typeof SRC)[];
   /** YYYY-MM-DD this guide was last re-reviewed (defaults to CONTENT_REVISED). */
   reviewed?: `${number}-${number}-${number}`;
-  /** Explainer sections under the steps, same shape as check pages. Verified facts only. */
-  sections?: { h2: string; body: string[] }[];
+  /** Explainer sections under the steps, same shape as check pages. Verified facts only. A table stands below `body`, and
+   *  `after` below the table. */
+  sections?: { h2: string; body: string[]; table?: GuideTableName; after?: string[] }[];
   /** Other pages on this site to read next (checks, blog posts, glossary). Link only to
    *  published pages; a blog post folded elsewhere keeps working through its 308. */
   resources?: { label: string; href: string }[];
@@ -244,7 +248,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       {
         h2: 'Why does one brand have several codes?',
         body: [
-          "Makers use different codes for different countries and types of vehicle. In NHTSA's list, Ford has 1FA for cars, 1FM for SUVs, and 1FT for trucks registered in the United States, and codes starting with 2F for Canada and 3F for Mexico. Our brand pages list the codes of each make.",
+          "Makers use different codes for different countries and types of vehicle. In NHTSA's list, Ford has 1FA for cars, 1FM for SUVs, and 1FT for trucks registered in the United States, and codes starting with 2F for Canada and 3F for Mexico. Our brand pages list the codes of each car brand. Motorcycle brands and truck makers have lists of their own, linked below.",
         ],
       },
       {
@@ -262,7 +266,9 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       },
     ],
     resources: [
-      { label: 'What each brand’s VINs start with', href: '/vin-check' },
+      { label: 'What each car brand’s VINs start with', href: '/vin-check' },
+      { label: 'What each motorcycle brand’s VIN starts with', href: '/how-to/find-motorcycle-vin#motorcycle-codes' },
+      { label: 'What each truck maker’s VIN starts with', href: '/how-to/semi-truck-vin#truck-codes' },
       { label: 'Free VIN decoder', href: '/vin-decoder' },
       { label: 'VIN year chart, 1980 to 2039', href: '/vin-decoder#year-chart' },
       { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
@@ -463,18 +469,19 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
   },
   {
     slug: 'find-motorcycle-vin',
-    title: 'How to Find a Motorcycle VIN',
+    title: 'How to Find and Read a Motorcycle VIN',
     description:
-      "Where a motorcycle's VIN is (the steering head, the label near the handlebars, the title), how to read its 17 characters, and what to do if they don't match.",
+      "Where a motorcycle's VIN is, what the VINs of 24 brands start with, how to read all 17 characters, and what to do if the numbers don't match.",
     keyword: 'find motorcycle VIN',
     category: 'VIN basics',
-    readingMinutes: 6,
+    readingMinutes: 8,
     totalTime: 'PT10M',
     intro:
       "A road motorcycle has the same 17-character VIN as a car, but not in the same places: there is no windshield to read it through. Here is where to look, how to read it, and what to do when the numbers don't line up.",
     takeaways: [
       'Road motorcycles built since the 1981 model year use the same 17-character VIN standard as cars.',
       'Look at the steering head first, then the certification label near the handlebars, then the title and registration. Every copy must match.',
+      'The first three characters name the maker: 1HD is Harley-Davidson, JH2 is Honda, and JYA is Yamaha.',
       'On a motorcycle, VIN positions 4–8 describe the make, type of motorcycle, line, engine type and horsepower.',
       'A ground-down, restamped or mismatched VIN is a reason to walk away. Off-road-only bikes may carry a frame serial number in a different format.',
     ],
@@ -507,6 +514,17 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
         ],
       },
       {
+        h2: "What does each motorcycle brand's VIN start with?",
+        body: [
+          "With three characters that stand for the company that made the bike. This table shows the codes that NHTSA's vPIC database lists for 24 brands, with the country where each code is registered.",
+        ],
+        table: 'motorcycle-codes',
+        after: [
+          'The country belongs to the code. It is not proof of where the bike was built: position 11 names the plant.',
+          'Brands of one company can share a code. 5VP stands for Indian, Victory, and Polaris, and VBK for KTM and Husqvarna. No list has every code ever used, so a start that is missing here is a reason to decode the whole VIN, not proof of a fake.',
+        ],
+      },
+      {
         h2: 'Dirt bikes and other off-road machines',
         body: [
           'Federal VIN rules cover motorcycles, but only motor vehicles: ones made mainly for use on public roads. A machine built only for off-road use, such as a motocross bike, falls outside them. Makers usually still stamp a serial number on the frame, but its format can differ, and a VIN decoder may not recognize it.',
@@ -524,13 +542,14 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     ],
     faq: [
       { q: 'Are motorcycle VINs 17 characters?', a: 'Yes, for road motorcycles built since the 1981 model year. Some older motorcycles used shorter, non-standard numbers, as pre-1981 cars did, and off-road-only machines may carry a frame serial number in a different format.' },
+      { q: 'What does a motorcycle VIN start with?', a: "With a code of three characters for the maker. NHTSA lists 1HD and 5HD for Harley-Davidson, 1HF and JH2 for Honda, JYA for Yamaha, JKA and JKB for Kawasaki, JS1 for Suzuki, and WB1 for BMW. Most brands have more than one code, often from different countries." },
       { q: 'Is the engine number the VIN?', a: 'No. The engine number is separate. The frame VIN, usually stamped on the steering head and printed on the certification label near the handlebars, is the identifier used for titles and history reports.' },
       { q: "Why isn't a motorcycle's VIN on the windshield like a car's?", a: "Federal rules require a VIN readable through the windshield only on cars, SUVs and trucks up to 10,000 lb GVWR. A motorcycle's VIN has to be on a part not designed to be removed, or on a permanently fixed plate or label, and on the certification label near the handlebars." },
       { q: "How do I tell a motorcycle's model year from its VIN?", a: 'Position 10 holds the year code: L is 2020 and M is 2021, for example. The codes repeat every 30 years, and the position-7 rule that cars use to tell the cycles apart does not cover motorcycles, so confirm the year with the title or a decoder.' },
       { q: 'What if the VIN has been ground off or restamped?', a: "Don't buy the bike. Knowingly removing or altering a VIN is a federal crime, and a vehicle carrying another vehicle's VIN can be confiscated and returned to its owner or insurer, so the buyer loses it." },
       { q: 'Does a motorcycle VIN decode like a car VIN?', a: "Yes, for a road motorcycle built since the 1981 model year: it follows the same 17-character federal standard, with positions 4–8 describing motorcycle details, and manufacturers must file their VIN codes with NHTSA. An off-road-only bike's frame serial number may not follow the standard, so a decoder may not recognize it." },
     ],
-    related: ['check-vin-number', 'decode-wmi', 'read-vin-report'],
+    related: ['check-vin-number', 'decode-wmi', 'semi-truck-vin', 'read-vin-report'],
     resources: [
       { label: 'How to check a motorcycle VIN before you buy', href: '/blog/how-to-check-a-motorcycle-vin' },
       { label: 'How to check a dirt bike VIN', href: '/blog/how-to-check-a-dirt-bike-vin' },
@@ -541,8 +560,129 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     ],
     answer:
       "On a road motorcycle, the 17-character VIN is usually stamped into the frame at the steering head (you may need to turn the handlebars to see it). It's also on the federal certification label, which must sit as close as practicable to where the steering post meets the handlebars, and on the title and registration. All of them should match.",
-    sources: ['vinApplies', 'motorVehicle', 'vinPlacement', 'certLabel', 'vinContent', 'vinReporting', 'vpic', 'vinTamper', 'nicbBuying', 'usaDmv'],
-    reviewed: '2026-12-13',
+    sources: ['vinApplies', 'motorVehicle', 'vinPlacement', 'certLabel', 'vinContent', 'vinReporting', 'vpic', 'vinKeys', 'vinTamper', 'nicbBuying', 'usaDmv'],
+    reviewed: '2027-01-01',
+  },
+  {
+    slug: 'semi-truck-vin',
+    title: 'Semi Truck VIN: How to Find, Read, and Check It',
+    description:
+      "Where a semi truck's VIN is, what each maker's VIN starts with, how to read the axles, engine, and year, and which free recall lookup takes it.",
+    keyword: 'semi truck VIN number',
+    category: 'VIN basics',
+    readingMinutes: 8,
+    totalTime: 'PT15M',
+    intro:
+      "A heavy truck has a 17-character VIN like a car. But it doesn't have to show behind the windshield, the year is harder to read, and title records say less. Here is where to look, what each part means, and what to check before you buy.",
+    takeaways: [
+      "Open the driver's door: the VIN is on the certification label there. The rule about the windshield ends at 10,000 lb.",
+      'The last six characters are the chassis number. Many trucks have it on the frame or the back of the cab too, so you can compare.',
+      'The first three characters name the maker. A chassis that another company finishes often has a code of its own.',
+      "On a truck over 10,000 lb, the 7th character doesn't tell you whether the year code means 1986 or 2016. The title does.",
+      'Title records have gaps, because federal law asks for reports only on vehicles under 10,000 lb. Ask for the maintenance file and the last yearly inspection as well.',
+    ],
+    steps: [
+      { name: "Open the driver's door", text: 'Look at the edge of the door, the post it latches to, and the post it hangs on. The certification label there shows the VIN, the weight ratings, and the month and year when the truck was made.' },
+      { name: 'Find the number on the truck itself', text: 'Many trucks carry the VIN, or its last six characters, on the frame rail or the back of the cab as well. The first table below shows the places for four makers. Take a photo of each one.' },
+      { name: 'Copy all 17 characters', text: 'A VIN never has an I, an O, or a Q. If you think you see one, it is a 1 or a 0.' },
+      { name: 'Compare the maker', text: 'Look up the first three characters in the second table. They should belong to the name on the hood. If they belong to another maker, ask the seller why.' },
+      { name: 'Decode the rest', text: "NHTSA's free vPIC decoder shows the model, the weight class, the driven axles, the engine, the brakes, and the plant. All of it should fit the truck in front of you." },
+      { name: 'Compare the papers', text: "The label, the frame, the title, and the registration must show the same VIN. The USDOT number on the door isn't the VIN: it belongs to the trucking company." },
+      { name: 'Look up recalls', text: "Enter the VIN in the free lookup of the truck's maker. The last table has the links. For a Kenworth or a Peterbilt, ask a dealer." },
+      { name: 'Check the past', text: "Search the VIN for title, theft, and lien records, and read them together with the truck's maintenance file. On a heavy truck, no record doesn't mean that nothing happened." },
+    ],
+    sections: [
+      {
+        h2: 'Where is the VIN on a semi truck?',
+        body: [
+          "Federal law requires a certification label on every truck, and the VIN is part of it. The label goes on the post that the driver's door hangs on, the post it latches to, or the edge of the door. If none of them works, it goes on the left side of the dashboard, and if that doesn't work either, on the inside of the door.",
+          "You don't have to find a VIN behind the windshield. That rule covers trucks only up to 10,000 lb. On a heavy truck, the makers put the number on the frame or the cab instead. These are the places in their own manuals:",
+        ],
+        table: 'truck-places',
+        after: [
+          "The last six characters are also called the chassis number. Peterbilt's manual says that the dealer asks for it when the truck comes in for service. To look up a truck, use all 17 characters, because the last six alone can belong to more than one.",
+          "Don't confuse the VIN with the USDOT number on the door. That one identifies the trucking company, and all its trucks carry the same number.",
+        ],
+      },
+      {
+        h2: "What does each truck maker's VIN start with?",
+        body: [
+          'With three characters that stand for the company. Many makers use one code for a complete truck, such as a highway tractor, and another one for a chassis that a second company finishes, for example as a dump truck.',
+        ],
+        table: 'truck-codes',
+        after: [
+          'Codes that start with 1, 4, 5, or 7 are registered in the United States, 2 in Canada, 3 in Mexico, and J in Japan. That is no proof of where the truck was built: position 11 names the plant. Makers of one company can share a code, such as Freightliner and Western Star.',
+          'No list has every code ever used. A start that is missing here is a reason to decode the whole VIN, not proof of a fake.',
+        ],
+      },
+      {
+        h2: 'How do you read the rest of a truck VIN?',
+        body: [
+          "Characters 4 to 8 describe the truck. Federal rules ask for its model, chassis, cab, engine, brakes, and weight rating, and each maker writes them in its own code. Here are two samples from the makers' own manuals: 1FUJGBDV4GLZZ9999 on a Freightliner Cascadia and 1M2GR4GC9JM001001 on a Mack Granite.",
+        ],
+        table: 'truck-key',
+        after: [
+          "So the same place means different things. The 7th character belongs to the engine on the Freightliner and stands for the axles on the Mack. Class 8 is the heaviest class, with a weight rating of 33,001 lb or more. Both numbers are samples, not real trucks, so their check digits don't add up.",
+          'The VIN describes the truck as it left the factory. If somebody replaced the engine later, it still names the old one. You find the keys of other makers in NHTSA\'s Manufacturer Information Database: search for the maker and tick "Part 565".',
+        ],
+      },
+      {
+        h2: 'How do you tell the year of a semi truck from its VIN?',
+        body: [
+          'The 10th character is the model year, in a code that comes back after 30 years: G is 1986 or 2016. On a car, the 7th character tells the two apart, but that rule ends at 10,000 lb. Mack\'s sample for a 2015 truck, 1M2AW02Y9FM043291, has a digit in 7th place, which would mean 1985 on a car. So go by the title, and by the month and year on the certification label.',
+          "The model year isn't the year when the truck was built, either. The label in Freightliner's manual shows a 2016 model that was made in July 2015.",
+          "A glider is a special case. That is a new cab and frame that somebody finished with a used or rebuilt engine, so its year says nothing about the engine. On a Freightliner, an X in 4th place stands for a glider.",
+        ],
+      },
+      {
+        h2: "Which recall lookup takes a truck's VIN?",
+        body: [
+          "Heavy trucks are recalled too. For the 2020 Freightliner Cascadia alone, NHTSA lists 21 recalls (January 2027). The law requires a free lookup by VIN only from large makers of cars, light trucks, and motorcycles, but several truck makers offer one anyway:",
+        ],
+        table: 'truck-recalls',
+        after: [
+          "For any other make, ask a dealer, with the VIN at hand. NHTSA's website also lists the recalls of heavy trucks by make, model, and year. The maker has to repair a safety recall for free, unless the truck was first sold more than 15 years before the recall.",
+        ],
+      },
+      {
+        h2: 'What do title records show for a semi truck?',
+        body: [
+          'Less than for a car. States, insurers, and salvage yards have to report automobiles to NMVTIS, the federal title database, and under that law an automobile is rated at less than 10,000 lb. Some states report heavy equipment too. So a salvage record on a semi is a clear warning, but no record proves nothing.',
+          "The seller doesn't have to certify the mileage under federal law either: that rule ends at 16,000 lb. But a truck has papers that a car doesn't have. A trucking company must keep a file on each truck with its inspections, repairs, and maintenance. And each of its trucks has to pass an inspection at least once in 12 months, with the proof on board. Ask for both.",
+          'Our preview is free and shows how many records we find for a VIN before you pay. For a heavy truck, that can be none.',
+        ],
+      },
+      {
+        h2: "What if the numbers don't match?",
+        body: [
+          "Don't pay before you know why. The reason can be harmless, such as a cab from another truck, which brings its own label along. But it can also be a stolen truck with a false identity. Mack tells the companies that build on its trucks to check that the VIN is the same in every place.",
+          'Knowingly removing or altering a VIN is a federal crime. So let the state motor vehicle agency or the police look at the truck first.',
+        ],
+      },
+    ],
+    faq: [
+      { q: "How many characters does a semi truck's VIN have?", a: "17, like a car's, on trucks built since the 1981 model year. Older trucks usually have shorter numbers, because there was no common format yet. The chassis number, which a dealer may ask for, is only the last six characters." },
+      { q: 'Is the USDOT number the same as the VIN?', a: "No. The USDOT number on the door identifies the trucking company, and all its trucks carry the same one. The VIN identifies one truck. It is on the label by the driver's door, on the title, and on the registration." },
+      { q: "Can you tell the engine from a semi truck's VIN?", a: 'Yes, the one it was built with. Freightliner has a code for the engine and the brakes in places 7 and 8, and Mack one for the engine in place 6. A new engine doesn\'t change the VIN, so compare it with the plate on the engine itself.' },
+      { q: 'What does "incomplete vehicle" mean on a truck\'s label?', a: "That the truck left its maker as a chassis, and another company built the rest, such as a dump body or a box. The truck then has two labels, one from each company. The VIN is the one of the chassis and doesn't change." },
+      { q: 'Does a trailer have the same VIN as the truck?', a: "No. A trailer has a VIN of its own, and behind a commercial truck it needs its own yearly inspection. Its certification label is on the front half of the left side, where you can read it from outside." },
+      { q: 'Does the seller have to tell me the mileage of a semi truck?', a: 'Not under federal law: the rule about the odometer statement ends at 16,000 lb. State law can ask for more. Ask for the maintenance file, and compare the readings in it with the odometer.' },
+      { q: "Can you check a semi truck's VIN for free?", a: "Partly. NHTSA's vPIC decodes the VIN, and Freightliner, Western Star, International, Mack, and Volvo have free recall lookups. NICB's VINCheck shows thefts and salvage that its member insurers reported. Our preview shows for free how many records there are for a VIN, and only the full report costs money." },
+    ],
+    related: ['find-motorcycle-vin', 'decode-wmi', 'check-vin-number', 'check-title-status'],
+    resources: [
+      { label: 'Free VIN decoder', href: '/vin-decoder' },
+      { label: 'Free recall lookups by car brand', href: '/recalls' },
+      { label: 'Stolen vehicle check: every free lookup', href: '/stolen-vehicle-check' },
+      { label: 'Lien check', href: '/lien-check' },
+    ],
+    answer:
+      "On a semi truck, the 17-character VIN is on the certification label by the driver's door: on the edge of the door, the post it latches to, or the post it hangs on. Many trucks have the last six characters, the chassis number, on the frame or the back of the cab too. The first three name the maker: 1FU is Freightliner, 1XK Kenworth, and 1XP Peterbilt.",
+    sources: [
+      'certLabel', 'stageLabel', 'vinPlacement', 'vinContent', 'vpic', 'vinKeys', 'freightlinerKey', 'cascadiaManual', 'kenworthManual', 'mackManual', 'peterbiltManual',
+      'gliderDef', 'usdotMarking', 'recallLookupRule', 'recallFree', 'nmvtis', 'nmvtisInsurers', 'automobileDef', 'odoExempt', 'truckRecords', 'truckInspection', 'vinTamper', 'nicb',
+    ],
+    reviewed: '2027-01-01',
   },
   {
     slug: 'check-title-status',

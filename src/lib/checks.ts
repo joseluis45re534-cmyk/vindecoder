@@ -475,7 +475,7 @@ export const CHECK_PAGES: CheckPage[] = [
       'A VIN decoder translates the 17 characters of a VIN into what the factory built. Characters 1 to 3 name the maker, 4 to 8 describe the model, body, and engine, 9 is a check digit, 10 is the model year, 11 is the plant, and 12 to 17 are the serial number.',
     sections: [],
     sources: [SRC.vinContent, SRC.vinPlacement, SRC.vinDefs, SRC.cfr565, SRC.vpic, SRC.vpicAbout],
-    guides: ['check-vin-number', 'decode-wmi', 'find-motorcycle-vin'],
+    guides: ['check-vin-number', 'decode-wmi', 'find-motorcycle-vin', 'semi-truck-vin'],
     resources: [{ href: "/glossary", label: "VIN, WMI, and check digit defined" }, { href: "/vin-check", label: "VIN check by brand" }, { href: "/years-to-avoid", label: "Car years to avoid, by model" }],
     reviewed: '2027-01-01',
   },

@@ -1,6 +1,7 @@
 // Reads a VIN by the federal rule alone (49 CFR 565.15, SRC.vinContent), for the reader on /vin-decoder. It runs in the
 // visitor's browser and asks nobody. Positions 4 to 8 are each maker's own code: the free preview decodes those.
 
+import { MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
 import { VIN_MAKERS } from '@/lib/vin-makers';
 import REGIONS from '@/lib/wmi-regions.json';
 
@@ -42,12 +43,45 @@ export function vinCountry(vin: string): string | undefined {
   return REGIONS.find(([first, from, to]) => first === vin[0] && at >= ORDER.indexOf(from) && at <= ORDER.indexOf(to))?.[3];
 }
 
-/** The makes that NHTSA lists under the first three characters; first those whose own company registered the code. */
-export function vinMakers(vin: string): string[] {
+/** The makers of one list whose VINs start like this one; first those whose own company registered the code. */
+function listed(makers: Record<string, string>, vin: string): string[] {
   const wmi = vin.slice(0, 3);
-  const listed = Object.keys(VIN_MAKERS).filter((name) => VIN_MAKERS[name].includes(wmi));
-  const foreign = (name: string) => Number(VIN_MAKERS[name].includes(`${wmi}*`));
-  return wmi.length < 3 ? [] : listed.sort((a, b) => foreign(a) - foreign(b));
+  const borrowed = (name: string) => Number(makers[name].includes(`${wmi}*`));
+  return wmi.length < 3 ? [] : Object.keys(makers).filter((name) => makers[name].includes(wmi)).sort((a, b) => borrowed(a) - borrowed(b));
+}
+
+/** The car brands that NHTSA lists under the first three characters. */
+export const vinMakers = (vin: string): string[] => listed(VIN_MAKERS, vin);
+
+/** "1HD 5HD 932" → [["United States", ["1HD", "5HD"]], ["Brazil", ["932"]]], the United States first. */
+export function codesByCountry(codes: string): [country: string, codes: string[]][] {
+  const groups = new Map<string, string[]>();
+  for (const c of codes.split(' ')) {
+    const country = vinCountry(c) ?? 'country unknown';
+    groups.set(country, [...(groups.get(country) ?? []), c]);
+  }
+  const abroad = (country: string) => Number(country !== 'United States');
+  return [...groups].sort(([a], [b]) => abroad(a) - abroad(b));
+}
+
+/** The same as text: "1HD, 5HD (United States); 932 (Brazil)". */
+export const codesText = (codes: string) => codesByCountry(codes).map(([country, list]) => `${list.join(', ')} (${country})`).join('; ');
+
+export interface BigMakers {
+  kind: 'motorcycle' | 'truck';
+  names: string[];
+  /** A truck's code for a chassis that another company finishes. */
+  chassis: boolean;
+}
+
+/** The same for motorcycles and heavy trucks. No car brand uses their codes, and position 7 doesn't decide their year. */
+export function bigMakers(vin: string): BigMakers | undefined {
+  const bikes = listed(MOTORCYCLE_MAKERS, vin);
+  const names = bikes.length ? bikes : listed(TRUCK_MAKERS, vin);
+  if (!names.length) return undefined;
+  return bikes.length
+    ? { kind: 'motorcycle', names, chassis: false }
+    : { kind: 'truck', names, chassis: new RegExp(`${vin.slice(0, 3)}\\*?\\+`).test(TRUCK_MAKERS[names[0]]) };
 }
 
 /** Characters that are easily read or typed for one another. */

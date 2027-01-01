@@ -16,10 +16,16 @@ import { REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { GLOSSARY } from '@/lib/glossary';
 import { BRANDS } from '@/lib/brands';
+import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
+import { pagesForPost } from '@/lib/post-links';
+import { codesText } from '@/lib/vin-read';
 
 export const FACTS_CHECKED = '2027-01-01';
 
 export type SourceKey = keyof typeof SRC;
+
+/** "Aprilia: ZD4 (Italy). BMW: WB1, WB3, WB4 (Germany)", with the signs of ./maker-wmis.ts. */
+const listOf = (makers: Record<string, string>) => Object.entries(makers).map(([name, codes]) => `${name}: ${codesText(codes)}`).join('. ');
 
 /**
  * Verified facts, grouped. "(src:key)" names the page each one was checked on.
@@ -43,10 +49,35 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'For a motorcycle, positions 4-8 identify the make, type of motorcycle, line, engine type and net brake horsepower; for a trailer, the make, type of trailer, body type, length and axle configuration. (src:vinContent)',
       'A low-volume manufacturer is identified by positions 1-3 together with positions 12-14; a 9 in position 3 means the manufacturer identifier is six characters. (src:vinContent)',
       'Position 10 codes: 2010 A, 2011 B, 2012 C, 2013 D, 2014 E, 2015 F, 2016 G, 2017 H, 2018 J, 2019 K, 2020 L, 2021 M, 2022 N, 2023 P, 2024 R, 2025 S, 2026 T, 2027 V. The codes repeat every 30 years; on cars and light SUVs/trucks a number in position 7 means 1980-2009 and a letter means 2010-2039. (src:vinContent)',
-      'That position-7 rule is written only for passenger cars and for MPVs/SUVs and trucks of 10,000 lb GVWR or less, so it does not settle the model year of a motorcycle or trailer: use the title or a decoder. (src:vinContent)',
+      'That position-7 rule is written only for passenger cars and for MPVs/SUVs and trucks of 10,000 lb GVWR or less, so it does not settle the model year of a motorcycle, a trailer, or a heavier truck: use the title or a decoder. (src:vinContent)',
       'Knowingly removing, altering or tampering with a VIN is a federal crime: a fine, up to 5 years in prison, or both. The law exempts scrap processors and demolishers who follow state law, work reasonably necessary for a repair, and restoring or replacing a VIN under state law, unless the person knows the vehicle or part is stolen. (src:vinTamper)',
       'NHTSA decodes a VIN for free with vPIC. A decode says what the manufacturer built, not what happened to the car since. (src:vpic)',
       'Manufacturers must file the information needed to decipher their VINs with NHTSA at least 60 days before offering the first vehicle that uses it. (src:vinReporting)',
+    ],
+  },
+  {
+    title: 'What the VINs of motorcycles start with',
+    when: /motorcycle|\bbikes?\b|harley|yamaha|kawasaki|suzuki|ducati|triumph|polaris|can.?am|\batv\b|\butv\b|scooter|vespa|\bktm\b|husqvarna|royal enfield|moto guzzi|aprilia/i,
+    facts: [
+      `Positions 1-3 by brand, with the country where each code is registered, from NHTSA's vPIC database (${MAKER_WMIS_RETRIEVED}; * = another company registered the code, but NHTSA lists the brand under it): ${listOf(MOTORCYCLE_MAKERS)}. (src:vpic)`,
+      'The list is not complete, and the country of a code does not prove where the bike was built: position 11 names the plant. Brands of one company can share a code. (src:vinContent)',
+    ],
+  },
+  {
+    title: 'Heavy trucks and trailers',
+    when: /semi.?truck|big.?rig|18.?wheeler|tractor.?trailer|heavy.?(duty|truck)|box truck|commercial (truck|vehicle)|glider|freightliner|peterbilt|kenworth|\bmack\b|western star|\bhino\b|\bfuso\b|autocar|international truck|volvo (truck|semi|vnl)|\btrailers?\b|\bvnl\b/i,
+    facts: [
+      `Positions 1-3 by truck maker, from NHTSA's vPIC database (${MAKER_WMIS_RETRIEVED}; + = a chassis that another company finishes, * = registered by another company; not a complete list): ${listOf(TRUCK_MAKERS)}. (src:vpic)`,
+      'The VIN behind the windshield is required on trucks only up to 10,000 lb GVWR. (src:vinPlacement) On a heavier truck the VIN is on the certification label: on the post that the driver\'s door hangs on, the post it latches to, or the edge of the door; if none of these works, on the left side of the dashboard, and only then on the inside of the door. On a trailer the label is on the front half of the left side. (src:certLabel)',
+      'Freightliner Cascadia: certification label on the post behind the driver\'s door; the component label on the passenger\'s door also shows the VIN, the engine, the transmission and the axles. (src:cascadiaManual) Kenworth T680 and T880: label on the edge or frame of the driver\'s door; last six characters on a plate on the left of the back wall of the cab or sleeper. (src:kenworthManual) Mack heavy trucks: label in the cab; the VIN is also stamped into the right-hand frame rail between the brackets of the front spring. (src:mackManual) Peterbilt conventional models: label on the edge or frame of the driver\'s door; last six characters on top of the right-hand frame rail about 3 feet from the front end, and low on the left of the back of the cab. (src:peterbiltManual)',
+      'The chassis number is the last six characters of the VIN; a Peterbilt dealer asks for it when the truck comes in for service. (src:peterbiltManual) The last six alone can belong to more than one truck.',
+      'Positions 4-8 of a truck identify its make, model or line, series, chassis, cab type, engine type, brake system and weight class, in the maker\'s own code. (src:vinContent) Freightliner puts the axles in position 4 and the engine and brakes in 7-8 (src:freightlinerKey); Mack puts the engine in 6, the axles in 7 and the class and brakes in 8 (src:mackManual). Never state the meaning of a code that is not in this list: send readers to vPIC or to the makers\' keys in NHTSA\'s Manufacturer Information Database. (src:vinKeys)',
+      'The VIN names the engine the truck was built with; a later engine swap does not change it. A glider is a new cab and frame finished with a used or rebuilt engine. (src:gliderDef) Freightliner marks gliders with an X in position 4. (src:freightlinerKey)',
+      'The USDOT number on the door identifies the trucking company, not the truck. (src:usdotMarking)',
+      'Federal law requires insurers and salvage yards to report only automobiles to NMVTIS, and an automobile is rated under 10,000 lb. (src:automobileDef) Some states also report heavy equipment. (src:nmvtis) So for a heavy truck "no record" proves nothing. Never say that our report covers heavy trucks: the free preview shows how many records there are, and that can be none.',
+      'No federal odometer statement is needed for a vehicle over 16,000 lb GVWR. (src:odoExempt)',
+      'A trucking company must keep a maintenance file for each vehicle it controls (src:truckRecords), and every truck and every trailer must pass an inspection at least once every 12 months, with the proof on the vehicle (src:truckInspection). A buyer can ask for both.',
+      'The federal rule that makes car makers run a free recall lookup by VIN does not cover heavy trucks. (src:recallLookupRule) Freightliner, Western Star, International, Mack and Volvo Trucks have one anyway; Kenworth and Peterbilt publish only the notices, so ask a dealer.',
     ],
   },
   {
@@ -300,8 +331,16 @@ function rank<T>(items: T[], text: (t: T) => string, topic: string, max: number)
 }
 
 const topChecks = (topic: string) => rank(CHECK_PAGES, (c) => `${c.slug} ${c.name}`, topic, 2).filter((c) => c.slug !== 'license-plate-lookup');
-const topGuides = (topic: string) =>
-  rank(HOW_TO_GUIDES.filter((g) => !/carfax|license-plate/.test(g.slug)), (g) => `${g.slug} ${g.title} ${g.keyword}`, topic, 2);
+
+/** The guides that the finished post will stand under (post-links.ts). "Kenworth VIN" doesn't say "truck", but belongs to the truck guide. */
+const guidesOf = (topic: string) => {
+  const pages = pagesForPost(topic.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'));
+  return HOW_TO_GUIDES.filter((g) => pages.includes(`/how-to/${g.slug}`));
+};
+const topGuides = (topic: string) => {
+  const ranked = rank(HOW_TO_GUIDES.filter((g) => !/carfax|license-plate/.test(g.slug)), (g) => `${g.slug} ${g.title} ${g.keyword}`, topic, 2);
+  return [...new Set([...guidesOf(topic), ...ranked])].slice(0, 2);
+};
 
 /** Our pages closest to a topic: every article on it must link to them. */
 export function relatedPages(topic: string): string[] {

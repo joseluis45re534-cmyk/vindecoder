@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { CheckLandingPage, checkMetadata } from '@/components/checks/CheckLandingPage';
 import VinReader from '@/components/checks/VinReader';
 import { NoteTable, Table, cell, ext, head, rowHead, tableLink } from '@/components/problems/Table';
+import { MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
 import { SRC } from '@/lib/sources';
 import { CYCLE, EXAMPLE_VIN, FIRST_YEAR, LETTER_VALUES, WEIGHTS, YEAR_CODES, vinSum } from '@/lib/vin-read';
 
@@ -50,7 +51,9 @@ export default function Page() {
         <p>
           A first character of 1, 4, 5, or 7 stands for the United States, 2 for Canada, 3 mostly for Mexico, J for Japan, and W for Germany.
           That is where the maker&apos;s code is registered, not always where the car was built. Our guide shows{' '}
-          <Link href="/how-to/decode-wmi">how to read the first three characters</Link>.
+          <Link href="/how-to/decode-wmi">how to read the first three characters</Link>. There are also lists for{' '}
+          <Link href="/how-to/find-motorcycle-vin#motorcycle-codes">{Object.keys(MOTORCYCLE_MAKERS).length} motorcycle brands</Link> and{' '}
+          <Link href="/how-to/semi-truck-vin#truck-codes">{Object.keys(TRUCK_MAKERS).length} truck makers</Link>.
         </p>
 
         <h2 id="year-chart" className="scroll-mt-24">VIN year chart, {FIRST_YEAR} to {FIRST_YEAR + 2 * CYCLE - 1}</h2>

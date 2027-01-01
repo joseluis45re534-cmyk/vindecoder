@@ -50,6 +50,27 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: { label: 'How to read the first three characters', href: '/how-to/decode-wmi' },
   },
   {
+    term: 'Certification label',
+    definition:
+      'The permanent label that shows who built a vehicle, in which month and year, its weight ratings, and its VIN. On cars and trucks it is by the driver’s door, on motorcycles near the handlebars, and on trailers on the front half of the left side.',
+    related: { label: 'Where to find the VIN and how to check it', href: '/how-to/check-vin-number' },
+    source: SRC.certLabel,
+  },
+  {
+    term: 'GVWR (gross vehicle weight rating)',
+    definition:
+      'The weight of the fully loaded vehicle, as its maker specifies it. It is on the certification label. Some VIN rules end at 10,000 lb: a heavier truck doesn’t need a VIN behind the windshield, and the 7th character of its VIN doesn’t tell you the decade.',
+    related: { label: 'How to read a semi truck’s VIN', href: '/how-to/semi-truck-vin' },
+    source: SRC.gvwrDef,
+  },
+  {
+    term: 'Incomplete vehicle',
+    definition:
+      'A chassis that leaves its maker unfinished, so that another company can build the rest, such as the box of a delivery truck or the body of an ambulance. The finished vehicle keeps the VIN from the maker of the chassis and has a label from each company.',
+    related: { label: 'What each truck maker’s VIN starts with', href: '/how-to/semi-truck-vin#truck-codes' },
+    source: SRC.stageLabel,
+  },
+  {
     term: 'NMVTIS (National Motor Vehicle Title Information System)',
     definition:
       'A national database, overseen by the U.S. Department of Justice, that lets states, law enforcement, and consumers verify a vehicle’s title status, most recent odometer reading, and brand history — designed to prevent title fraud and stop stolen vehicles from being resold.',

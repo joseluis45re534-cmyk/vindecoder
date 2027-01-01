@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Car } from 'lucide-react';
 import { BRANDS } from '@/lib/brands';
 import { BRAND_WMIS_RETRIEVED } from '@/lib/brand-wmis';
+import { MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
 import { vinStarts } from '@/lib/vin-starts';
 import { SITE_URL, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
@@ -105,6 +106,11 @@ export default function VinCheckHub() {
           <p>
             A start that doesn&apos;t fit the brand on the car is no proof of a fake: makers use many codes, and sister brands share
             them. Run the whole VIN. If it returns another make or model than the car in front of you, walk away.
+          </p>
+          <p>
+            Motorcycles and heavy trucks have codes of their own. We list them for{' '}
+            <Link href="/how-to/find-motorcycle-vin#motorcycle-codes">{Object.keys(MOTORCYCLE_MAKERS).length} motorcycle brands</Link> and{' '}
+            <Link href="/how-to/semi-truck-vin#truck-codes">{Object.keys(TRUCK_MAKERS).length} truck makers</Link>.
           </p>
           <h2>Why check by brand?</h2>
           <p>

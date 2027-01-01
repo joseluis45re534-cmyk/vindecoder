@@ -6,7 +6,8 @@ import { allCheckPages } from '@/lib/checks';
 import { FLOOD_TITLES, FLOOD_TITLES_CHECKED } from '@/lib/flood-titles';
 import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
 import { CAR_MARKS, REBUILT_TITLES_CHECKED, TITLE_WORDS } from '@/lib/rebuilt-titles';
-import { CYCLE, FIRST_YEAR, YEAR_CODES } from '@/lib/vin-read';
+import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
+import { CYCLE, FIRST_YEAR, YEAR_CODES, codesText } from '@/lib/vin-read';
 import { THEFT_LOOKUPS, THEFT_LOOKUPS_CHECKED } from '@/lib/theft-lookups';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
@@ -145,6 +146,14 @@ ${prices}
 ## How-to guides — quick answers
 
 ${guides.map((g) => `### ${g.title}\n${SITE_URL}/how-to/${g.slug}${g.answer ? `\n${g.answer}` : ''}`).join('\n\n')}
+
+### What the VIN starts with, by motorcycle brand and by truck maker
+${SITE_URL}/how-to/find-motorcycle-vin#motorcycle-codes
+${SITE_URL}/how-to/semi-truck-vin#truck-codes
+The first three characters, from NHTSA's vPIC database, ${MAKER_WMIS_RETRIEVED}, with the country where each code is registered (not always where the vehicle was built). Not every code ever used. * = another company registered the code. + = a chassis that another company finishes.
+
+${Object.entries(MOTORCYCLE_MAKERS).map(([name, codes]) => `- ${name}${/ motorcycles?$/i.test(name) ? '' : ' motorcycles'}: ${codesText(codes)}`).join('\n')}
+${Object.entries(TRUCK_MAKERS).map(([name, codes]) => `- ${name.replace(/ Trucks$/, '')} trucks: ${codesText(codes)}`).join('\n')}
 
 ## Specialty checks (by VIN) — quick answers
 

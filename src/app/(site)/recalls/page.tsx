@@ -85,6 +85,10 @@ export default function Page() {
           We checked these pages on {formatRevised(RECALL_LOOKUPS_CHECKED)}. The last column repeats what each page says about its search.
         </p>
         <p>
+          Checking a heavy truck? Here are <Link href="/how-to/semi-truck-vin#truck-recalls">the lookups of Freightliner, Mack, and other
+          truck makers</Link>.
+        </p>
+        <p>
           Makers that sell 25,000 or more cars and light trucks a year in the US have to run such a lookup.{' '}
           <a href={SRC.recallLookupRule.href} {...ext}>The federal rule</a> also says how:
         </p>

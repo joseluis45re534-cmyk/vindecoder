@@ -11,8 +11,11 @@ import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { howToLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
+import { GuideTable } from './tables';
 
 export const runtime = 'edge';
+
+const paragraphs = (texts: string[] = []) => texts.map((para) => <p key={para.slice(0, 40)}>{para}</p>);
 
 export async function generateMetadata({
   params,
@@ -135,15 +138,21 @@ export default async function HowToGuidePage({
           ))}
         </ol>
 
-        {/* Explainer sections — same shape and styling as the check pages */}
+        {/* Explainer sections, styled like those of the check pages. A table stands outside .prose-content, which has its own. */}
         {guide.sections && guide.sections.length > 0 && (
-          <div className="prose-content mb-12">
+          <div className="mb-12">
             {guide.sections.map((sec) => (
-              <section key={sec.h2}>
-                <h2>{sec.h2}</h2>
-                {sec.body.map((para) => (
-                  <p key={para.slice(0, 40)}>{para}</p>
-                ))}
+              <section key={sec.h2} id={sec.table} className="scroll-mt-24">
+                <div className="prose-content">
+                  <h2>{sec.h2}</h2>
+                  {paragraphs(sec.body)}
+                </div>
+                {sec.table && (
+                  <>
+                    <GuideTable name={sec.table} />
+                    <div className="prose-content">{paragraphs(sec.after)}</div>
+                  </>
+                )}
               </section>
             ))}
           </div>
