@@ -8,6 +8,7 @@ import ReportTabs from '@/components/home/ReportTabs';
 import WhatIsVinCheck, { VIN_CHECK_ANSWER } from '@/components/home/WhatIsVinCheck';
 import SupportBand from '@/components/home/SupportBand';
 import ProblemBlock from '@/components/home/ProblemBlock';
+import Guides from '@/components/home/Guides';
 import { BRANDS } from '@/lib/brands';
 import { SAMPLE_REPORTS } from '@/lib/sample-reports';
 import { PACK_NOTE, reportPriceLine, singlePrice } from '@/lib/pricing';
@@ -204,6 +205,8 @@ export default function Home() {
           <PaymentCalculator />
         </div>
       </section>
+
+      <Guides />
 
       {/* ===== Why CarVinLookup — value band ===== */}
       <section className="py-16 sm:py-24 bg-slate-900 px-4 sm:px-6 lg:px-8" aria-labelledby="why-heading">

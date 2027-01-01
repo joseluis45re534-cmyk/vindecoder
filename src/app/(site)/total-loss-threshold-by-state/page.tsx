@@ -1,28 +1,16 @@
 import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
-import { NoteTable, Table, cell, ext, head, rowHead } from '@/components/problems/Table';
+import { NoteTable, StateLinks, Table, cell, ext, head, rowHead } from '@/components/problems/Table';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
+import { stateAnchor } from '@/lib/state-rules';
 import {
   HAIL_TEXT, RULES_BY_LINE, RULES_CHECKED, RULES_DECIDED, RULES_NO_INSURER, RULES_SUM, RULES_WITH_AGE, STATE_RULES, SUM_TEXT, lineText,
-  ruleAnchor, ruleOf, type StateRule,
+  ruleOf,
 } from '@/lib/total-loss-rules';
 
 export const runtime = 'edge';
 export const metadata = problemMetadata('total-loss-threshold-by-state');
-
-/** Links that lead to the states' rows in the long table: "Iowa, Oklahoma, Wisconsin". */
-const States = ({ rules, withLine }: { rules: readonly StateRule[]; withLine?: boolean }) => (
-  <>
-    {rules.map((r, i) => (
-      <span key={r.state}>
-        {i > 0 && ', '}
-        <a href={`#${ruleAnchor(r)}`} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">{r.state}</a>
-        {withLine && ` (${r.line}%)`}
-      </span>
-    ))}
-  </>
-);
 
 const virginia = ruleOf('Virginia').source;
 
@@ -48,20 +36,20 @@ export default function Page() {
         {RULES_BY_LINE.map((g) => (
           <tr key={g.line} className="border-t border-slate-100">
             <th scope="row" className={rowHead}>{g.line}% of the value</th>
-            <td className={cell}><States rules={g.rules} /></td>
+            <td className={cell}><StateLinks rules={g.rules} /></td>
           </tr>
         ))}
         <tr className="border-t border-slate-100">
           <th scope="row" className={rowHead}>A percentage only when no insurer pays</th>
-          <td className={cell}><States rules={RULES_NO_INSURER} withLine /></td>
+          <td className={cell}><StateLinks rules={RULES_NO_INSURER} extra={(r) => `${r.line}%`} /></td>
         </tr>
         <tr className="border-t border-slate-100">
           <th scope="row" className={rowHead}>{SUM_TEXT}</th>
-          <td className={cell}><States rules={RULES_SUM} /></td>
+          <td className={cell}><StateLinks rules={RULES_SUM} /></td>
         </tr>
         <tr className="border-t border-slate-100">
           <th scope="row" className={rowHead}>No percentage: the insurer or the owner decides</th>
-          <td className={cell}><States rules={RULES_DECIDED} /></td>
+          <td className={cell}><StateLinks rules={RULES_DECIDED} /></td>
         </tr>
       </Table>
       <div className="prose-content">
@@ -81,7 +69,7 @@ export default function Page() {
         caption="When a damaged car is a salvage vehicle, for all 50 states and DC"
         columns={['State', 'Repairs cost', 'Good to know']}
         rows={STATE_RULES.map((r) => ({
-          id: ruleAnchor(r),
+          id: stateAnchor(r),
           name: <a href={r.source.href} {...ext} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">{r.state}</a>,
           value: (
             <>

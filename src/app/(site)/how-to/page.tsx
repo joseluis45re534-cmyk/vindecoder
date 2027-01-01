@@ -6,6 +6,7 @@ import { SITE_URL, pageRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import QuickAnswer from '@/components/QuickAnswer';
+import { RelatedPosts } from '@/components/RelatedPosts';
 import { ext } from '@/components/problems/Table';
 import { breadcrumbLd } from '@/lib/structured-data';
 
@@ -124,19 +125,27 @@ export default function HowToHub() {
             </li>
             <li>
               <strong>Look for hidden damage.</strong> Mud under the seats, uneven paint or new carpet in an old car tells a story.{' '}
-              <Link href="/worst-cars-to-buy">Nine red flags and how to check them</Link>
+              <Link href="/worst-cars-to-buy">Nine red flags and how to check them</Link>, and a{' '}
+              <Link href="/blog/used-car-inspection-checklist">checklist for the walk-around</Link>
             </li>
             <li>
               <strong>Have a mechanic you choose inspect it.</strong> The <a href={SRC.ftcDealer.href} {...ext}>FTC recommends</a> an
-              independent inspection even when a dealer calls the car certified.
+              independent inspection even when a dealer calls the car certified.{' '}
+              <Link href="/blog/pre-purchase-inspection">What a pre-purchase inspection covers</Link>
             </li>
             <li>
               <strong>Negotiate, then pay.</strong> Use the market value, the report and the inspection as your reasons, and pay only when any
               loan is cleared and the title can be signed over to you.{' '}
-              <Link href="/how-to/negotiate-used-car-price">How to negotiate the price</Link>
+              <Link href="/how-to/negotiate-used-car-price">How to negotiate the price</Link> and{' '}
+              <Link href="/blog/safest-way-to-pay-for-a-used-car">the safest ways to pay</Link>
+            </li>
+            <li>
+              <strong>Put the title in your name.</strong> If the car comes from another state, yours may want somebody to look at its VIN
+              first. <Link href="/vin-inspection-by-state">Who does it, and what it costs, by state</Link>
             </li>
           </ol>
         </div>
+        <RelatedPosts path="/how-to" title="More step-by-step articles" className="max-w-3xl mx-auto pt-10" />
       </section>
     </main>
   );

@@ -41,11 +41,11 @@ export const CONTENT_REVISED = '2026-11-24';
  * leave it alone for layout and code.
  */
 const PAGE_REVISED: Record<string, string> = {
-  '/': '2026-12-31',
+  '/': '2027-01-01',
   '/vin-check': '2027-01-01',
   '/vin-check/[brand]': '2027-01-01',
   '/pricing': '2026-12-27',
-  '/how-to': '2026-12-31',
+  '/how-to': '2027-01-01',
   '/window-sticker': '2026-12-31',
   '/auctions': '2026-12-31',
   '/auto-loan-calculator': '2026-12-31',

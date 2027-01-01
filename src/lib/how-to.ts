@@ -116,6 +116,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { label: 'Salvage title check', href: '/salvage-check' },
       { label: 'Lien check', href: '/lien-check' },
       { label: 'What each brand’s VINs start with', href: '/vin-check' },
+      { label: 'VIN inspection by state', href: '/vin-inspection-by-state' },
     ],
     faq: [
       { q: 'Is a VIN check free?', a: 'The identity preview — year, make, model, and VIN validation — is free. The full history report (title brands, theft, liens, odometer) is a paid unlock.' },
@@ -604,6 +605,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { label: 'Lien check', href: '/lien-check' },
       { label: 'Flood damage check', href: '/flood-damage-check' },
       { label: 'Total loss threshold by state', href: '/total-loss-threshold-by-state' },
+      { label: 'VIN inspection by state', href: '/vin-inspection-by-state' },
       { label: 'VIN & title glossary', href: '/glossary' },
     ],
     faq: [

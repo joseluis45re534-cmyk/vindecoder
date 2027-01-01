@@ -115,7 +115,10 @@ export default function YearsToAvoidPage() {
             Enter the VIN in <a href={SRC.nhtsaRecalls.href} {...ext}>NHTSA&apos;s recall search</a>. It is free and shows the recalls
             that are still open on that one car.
           </li>
-          <li>Ask the seller for repair bills for the part owners name most, and have a mechanic you choose check it.</li>
+          <li>
+            Ask the seller for repair bills for the part owners name most, and have a mechanic you choose check it. Here is{' '}
+            <Link href="/blog/pre-purchase-inspection">what a pre-purchase inspection covers</Link>.
+          </li>
           <li>
             Look up the car&apos;s past too: <Link href="/salvage-check">title brands and total losses</Link>,{' '}
             <Link href="/odometer-check">mileage</Link>, <Link href="/stolen-vehicle-check">theft</Link> and{' '}

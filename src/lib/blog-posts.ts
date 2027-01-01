@@ -128,27 +128,6 @@ export async function postsForPage(path: string): Promise<{ slug: string; title:
   }
 }
 
-const COMMON = new Set('the and for with from that this what when where which how can you your its are was car cars vehicle used buy buying check get does guide every'.split(' '));
-const topicWords = (p: Pick<BlogSummary, 'title' | 'keyword'>) =>
-  new Set(
-    `${p.keyword || ''} ${p.title}`
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length > 2 && !COMMON.has(w))
-      .map((w) => w.replace(/s$/, '')),
-  );
-
-/** The posts closest in topic to this one; the newest fill up what is missing. */
-export function relatedPosts(post: BlogSummary, list: BlogSummary[], max = 3): BlogSummary[] {
-  const want = topicWords(post);
-  return list
-    .filter((p) => p.slug !== post.slug)
-    .map((p, n) => ({ p, n, score: [...topicWords(p)].filter((w) => want.has(w)).length }))
-    .sort((a, b) => b.score - a.score || a.n - b.n)
-    .slice(0, max)
-    .map((x) => x.p);
-}
-
 /** One live post by slug; null if it doesn't exist or isn't published. Throws if D1 is unreachable. */
 export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
   const env = await getEnv();

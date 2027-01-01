@@ -11,6 +11,7 @@ import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { YEARS_STAND_OUT } from '@/lib/model-years-stats';
 import { FIRST_YEAR_ANSWER, YEARS_PATH, secondYear, yearAndName } from '@/lib/years-to-avoid';
 import { RULES_CHECKED, STATE_RULES, TOTAL_LOSS_RULES_PATH, ruleText } from '@/lib/total-loss-rules';
+import { INSPECTIONS_CHECKED, INSPECTION_ANSWER, VIN_INSPECTION_PATH, VIN_RULES, vinRuleText } from '@/lib/vin-inspections';
 import { count } from '@/lib/wording';
 import {
   ALL_RECALL_YEARS, FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, MOST_RECALLED_OLDER_ANSWER, OLDER_YEARS,
@@ -162,7 +163,7 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 
 ## Totaled, flooded and risky used cars — quick answers
 
-${PROBLEM_PAGES.map((p) => `### ${p.h1}\n${SITE_URL}/${p.slug}\n${p.answer}`).join('\n\n')}
+${PROBLEM_PAGES.filter((p) => !p.hub).map((p) => `### ${p.h1}\n${SITE_URL}/${p.slug}\n${p.answer}`).join('\n\n')}
 
 ### When a damaged car is a salvage vehicle, state by state
 ${SITE_URL}${TOTAL_LOSS_RULES_PATH}
@@ -177,6 +178,15 @@ Complaints to NHTSA by the end of the second year after the model year, and the 
 ${YEARS_STAND_OUT.map((m) => `- ${yearAndName(m)}: ${count(m.complaints)} complaints; second most: ${secondYear(m)}${m.part ? `; part named most: ${m.part.part}` : ''}`).join('\n')}
 
 Should you avoid the first year of a new model? ${FIRST_YEAR_ANSWER}
+
+## VIN inspection by state
+
+${SITE_URL}${VIN_INSPECTION_PATH}
+${INSPECTION_ANSWER}
+
+For a used passenger car with a valid, clean title from another state. Read in each state's law or on its agency's page on ${INSPECTIONS_CHECKED}; the page links them.
+
+${VIN_RULES.map((r) => `- ${r.state}: ${vinRuleText(r)}`).join('\n')}
 
 ## Recalls — which cars have the most?
 

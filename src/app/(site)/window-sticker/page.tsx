@@ -7,6 +7,7 @@ import { SITE_URL, pageRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
 import QuickAnswer from '@/components/QuickAnswer';
+import { RelatedPosts } from '@/components/RelatedPosts';
 import { ext } from '@/components/problems/Table';
 import { breadcrumbLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
@@ -145,6 +146,8 @@ export default function WindowStickerHub() {
           ))}
         </ul>
       </article>
+
+      <RelatedPosts path="/window-sticker" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
 
       <section className="bg-gradient-to-br from-blue-700 to-blue-900 py-14 px-4 text-center">
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Check the VIN while you wait</h2>

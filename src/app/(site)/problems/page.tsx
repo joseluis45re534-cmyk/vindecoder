@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
+import { RelatedPosts } from '@/components/RelatedPosts';
 import { breadcrumbLd } from '@/lib/structured-data';
 import { PROBLEM_FACTS, PROBLEM_LISTS } from '@/lib/problem-pages';
 import { RECALL_RANKING_PATH, RECALL_YEARS, recallModelName } from '@/lib/recall-facts';
@@ -121,10 +122,12 @@ export default function ProblemsHub() {
             <p>
               Two free checks fill some of the gaps. <a href={SRC.nhtsaRecalls.href} {...ext}>NHTSA&apos;s recall search</a> shows the recalls
               that are still open on one car, and <a href={SRC.nicb.href} {...ext}>NICB&apos;s VINCheck</a> the thefts and salvage cars that
-              member insurers reported. For everything else, have a mechanic you choose inspect the car before you pay. Our{' '}
+              member insurers reported. For everything else, have{' '}
+              <Link href="/blog/pre-purchase-inspection">a mechanic you choose inspect the car</Link> before you pay. Our{' '}
               <Link href="/how-to">how-to guides</Link> walk through each step.
             </p>
           </div>
+          <RelatedPosts path="/problems" className="mt-12" />
         </div>
       </section>
     </main>

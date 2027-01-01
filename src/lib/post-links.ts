@@ -34,6 +34,11 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'bought-a-car-with-a-rolled-back-odometer',
   ],
   '/recalls': ['vin-number-check-recalls', 'pre-purchase-inspection', 'buying-a-used-electric-car'],
+  '/license-plate-lookup': [
+    'where-to-find-car-vin-number', 'is-it-safe-to-give-out-your-vin-number', 'car-title-vs-registration',
+    'registered-owner-vs-legal-owner',
+  ],
+  '/window-sticker': ['how-to-find-trim-level-by-vin', 'vin-decoder-paint-code', 'mopar-vin-decoder', 'matching-numbers-car-meaning'],
   '/vin-decoder': [
     'vin-code-decoding-how-to-read-every-part-of-a-vin', 'how-to-find-trim-level-by-vin', 'where-to-find-car-vin-number',
     'classic-car-vin-lookup-before-1981', 'trailer-vin-number-location', 'rv-vin-check', 'matching-numbers-car-meaning',
@@ -63,12 +68,17 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
   '/how-to/read-carfax-report': ['clean-title', 'how-to-correct-a-vehicle-history-report', 'vehicle-history-report-scam'],
   '/how-to/find-motorcycle-vin': [
     'how-to-check-a-motorcycle-vin', 'decode-harley-vin-number', 'decode-yamaha-vin-number', 'kawasaki-vin-decoder',
-    'how-to-check-a-dirt-bike-vin', 'atv-vin-number', 'polaris-vin-lookup', 'what-is-vin-verification',
+    'how-to-check-a-dirt-bike-vin', 'atv-vin-number', 'polaris-vin-lookup', 'can-am-vin-decoder', 'what-is-vin-verification',
   ],
   '/how-to/check-title-status': [
     'types-of-car-titles', 'branded-title-mean', 'what-is-a-bonded-title', 'electronic-car-title',
     'is-the-title-number-the-same-as-the-vin', 'names-on-car-title-and-vs-or', 'how-to-fix-a-mistake-on-a-car-title',
-    'buying-a-car-without-a-title', 'not-actual-mileage-title', 'registered-owner-vs-legal-owner',
+    'buying-a-car-without-a-title', 'can-you-sell-a-car-without-a-title', 'how-to-replace-a-lost-car-title', 'not-actual-mileage-title',
+    'registered-owner-vs-legal-owner',
+  ],
+  '/vin-inspection-by-state': [
+    'what-is-vin-verification', 'vin-on-title-does-not-match-car', 'where-to-find-car-vin-number', 'how-to-sign-over-a-car-title',
+    'buying-a-car-without-a-title', 'what-is-a-bonded-title', 'how-to-get-a-rebuilt-title', 'how-to-tell-if-a-vin-has-been-tampered-with',
   ],
   '/how-to/negotiate-used-car-price': [
     'pre-purchase-inspection', 'questions-to-ask-when-buying-a-used-car', 'what-is-a-doc-fee', 'bill-of-sale-for-a-car',
@@ -79,6 +89,24 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'check-vin-for-free', 'vin-number-check-nicb', 'vehicle-history-report-scam',
     'how-long-does-it-take-for-an-accident-to-show-on-a-vehicle-history', 'how-to-correct-a-vehicle-history-report',
     'check-salvage-title-free',
+  ],
+
+  // Hubs: posts of every kind, so read-next.ts leaves these lists out. Put a post on the list of its own subject too.
+  '/vin-check': [
+    'where-to-find-car-vin-number', 'vin-code-decoding-how-to-read-every-part-of-a-vin', 'check-vin-for-free',
+    'vin-on-title-does-not-match-car', 'vin-number-check-recalls', 'is-it-safe-to-give-out-your-vin-number',
+    'how-to-find-trim-level-by-vin', 'what-is-vin-verification',
+  ],
+  '/how-to': [
+    'how-to-buy-a-car-from-a-private-seller', 'used-car-inspection-checklist', 'how-to-buy-a-car-with-a-lien',
+    'how-to-sell-a-car-with-a-loan', 'how-to-sign-over-a-car-title', 'how-to-replace-a-lost-car-title',
+    'how-to-fix-a-mistake-on-a-car-title', 'how-to-get-a-rebuilt-title', 'how-to-correct-a-vehicle-history-report',
+    'how-to-tell-if-a-car-has-been-repainted', 'how-to-tell-if-a-vin-has-been-tampered-with', 'how-to-check-a-motorcycle-vin',
+  ],
+  '/problems': [
+    'pre-purchase-inspection', 'questions-to-ask-when-buying-a-used-car', 'frame-damage-on-a-car', 'title-washing',
+    'what-is-vin-cloning', 'bought-a-car-with-a-rolled-back-odometer', 'facebook-marketplace-car-scams', 'as-is-used-car',
+    'can-you-return-a-used-car', 'lemon-law-buyback-title',
   ],
 
   // Problem pages, glossary, auctions
@@ -130,7 +158,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
 
 /** The page for a post that no list above names, by the words in its address. First match wins; no match, no page. */
 const PAGE_BY_WORDS: readonly [slug: RegExp, path: string][] = [
-  [/motorcycle|harley|yamaha|kawasaki|suzuki|ducati|dirt-bike|\batv\b|polaris|scooter/, '/how-to/find-motorcycle-vin'],
+  [/motorcycle|harley|yamaha|kawasaki|suzuki|ducati|dirt-bike|\batv\b|polaris|can-am|scooter/, '/how-to/find-motorcycle-vin'],
   [/recall/, '/recalls'],
   [/stolen|theft|cloned|cloning|tampered|etching/, '/stolen-vehicle-check'],
   [/odometer|mileage|rollback/, '/odometer-check'],

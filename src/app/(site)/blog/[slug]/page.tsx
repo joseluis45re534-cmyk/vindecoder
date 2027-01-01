@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, ShieldCheck, Search, Calculator } from 'lucide-rea
 import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
 import VinBox from '@/components/VinBox';
-import { getPublishedPost, listPublishedPosts, relatedPosts, type BlogPost } from '@/lib/blog-posts';
+import { getPublishedPost, listPublishedPosts, type BlogPost } from '@/lib/blog-posts';
 import { blogRedirect } from '@/lib/retired-blog-slugs';
 import { faqItems, linkLivePosts, renderMarkdown } from '@/lib/markdown';
 import { FAQ_HEADING } from '@/lib/article-quality';
@@ -15,6 +15,7 @@ import { pageMetadata } from '@/lib/seo';
 import { CHECK_PAGES } from '@/lib/checks';
 import { HOW_TO_GUIDES } from '@/lib/how-to';
 import { pagesForPost } from '@/lib/post-links';
+import { readNext } from '@/lib/read-next';
 import { PROBLEM_LISTS } from '@/lib/problem-pages';
 import { SITE_URL } from '@/lib/site';
 import { IMAGE_HEIGHT, IMAGE_WIDTH } from '@/lib/blog-images';
@@ -82,6 +83,7 @@ const TOOLS = [
 const GUIDES = new Map<string, string>([
   ...PROBLEM_LISTS.map((l): [string, string] => [l.href, l.title]),
   ...HOW_TO_GUIDES.map((g): [string, string] => [`/how-to/${g.slug}`, g.title.split(/[:(]/)[0].trim()]),
+  ['/vin-inspection-by-state', 'VIN inspection by state'],
   ['/compare', 'VIN check sites compared'],
   ['/glossary', 'VIN & title glossary'],
   ['/auctions', 'Salvage auction guide'],
@@ -174,7 +176,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const sections = headings.filter((h) => h.level === 2);
   const contents = sections.length >= 5 ? sections : headings;
   const faq = faqItems(a.body, FAQ_HEADING);
-  const related = relatedPosts(a, live);
+  const related = readNext(a, live);
   const guides = pagesForPost(a.slug).filter((path) => GUIDES.has(path));
   const updated = a.updatedAt.slice(0, 10) !== a.publishedAt.slice(0, 10);
 
@@ -274,7 +276,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </div>
 
         {/* A part of its own: Chrome looks up every form field soon after loading and lays out the whole part around it. */}
-        <div className="render-later [--later:79rem] md:[--later:54rem] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="render-later [--later:105rem] md:[--later:63rem] -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {/* Conversion CTA */}
           <div className="mt-12 -mx-4 sm:mx-0 sm:rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-4 py-8 sm:p-8 text-center">
             <ShieldCheck className="w-8 h-8 text-blue-200 mx-auto mb-3" aria-hidden="true" />
@@ -333,6 +335,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   <Link
                     key={r.slug}
                     href={`/blog/${r.slug}`}
+                    prefetch={false}
                     className="block rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white p-4"
                   >
                     <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-3">{r.title}</p>

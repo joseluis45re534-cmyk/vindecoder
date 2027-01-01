@@ -37,6 +37,7 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
   if (!p) notFound();
 
   const url = `${SITE_URL}/${p.slug}`;
+  const hub = p.hub ?? { name: 'Problems', path: '/problems' };
   const revised = p.revised ?? pageRevised(`/${p.slug}`);
   const schema = [
     {
@@ -52,7 +53,7 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
     },
     breadcrumbLd([
       { name: 'Home', url: SITE_URL },
-      { name: 'Problems', url: `${SITE_URL}/problems` },
+      { name: hub.name, url: `${SITE_URL}${hub.path}` },
       { name: p.name, url },
     ]),
     faqPageLd(p.faq),
@@ -69,7 +70,7 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
             <ol className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-blue-200/70">
               <li><Link href="/" className="hover:text-white">Home</Link></li>
               <li aria-hidden="true">/</li>
-              <li><Link href="/problems" className="hover:text-white">Problems</Link></li>
+              <li><Link href={hub.path} className="hover:text-white">{hub.name}</Link></li>
               <li aria-hidden="true">/</li>
               <li className="text-blue-100 font-medium">{p.name}</li>
             </ol>
@@ -100,7 +101,7 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
       </article>
 
       <RelatedPosts path={`/${p.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
-      <MoreLists current={`/${p.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />
+      {!p.hub && <MoreLists current={`/${p.slug}`} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-14" />}
 
       <section className="bg-white border-y border-slate-100 py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">

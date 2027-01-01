@@ -14,6 +14,7 @@ import { ALL_RECALL_YEARS, RECALL_RANKING_PATH } from '@/lib/recall-facts';
 import { YEARS_COMPARED } from '@/lib/model-years-stats';
 import { YEARS_PATH } from '@/lib/years-to-avoid';
 import { RULES_CHECKED, TOTAL_LOSS_RULES_PATH } from '@/lib/total-loss-rules';
+import { INSPECTIONS_CHECKED, VIN_INSPECTION_PATH } from '@/lib/vin-inspections';
 import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 import { FEED_PATH } from '@/lib/seo';
 
@@ -110,6 +111,7 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 - Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
 - Most totaled cars (share of insurance claims, age of totaled cars): ${SITE_URL}/most-totaled-cars
 - Total loss threshold by state (when a damaged car is a salvage vehicle, for all 50 states and DC, each with its law or agency; checked ${RULES_CHECKED}): ${SITE_URL}${TOTAL_LOSS_RULES_PATH}
+- VIN inspection by state (who must check the VIN on a used car from another state before it gets a title, and the fee, for all 50 states and DC, each with its law or agency; checked ${INSPECTIONS_CHECKED}): ${SITE_URL}${VIN_INSPECTION_PATH}
 - Flood-damaged cars by state and hurricane: ${SITE_URL}/most-flooded-cars
 - Red flags in used cars (banned replacement air bag part, models with a do-not-drive recall): ${SITE_URL}/worst-cars-to-buy
 ${CALCULATORS.map((c) => `- ${c.name} (${c.gives}): ${SITE_URL}${c.path}`).join('\n')}

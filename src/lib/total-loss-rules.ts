@@ -7,7 +7,7 @@
 // are the law's own words, so keep them apart. Every sentence with a number in it is counted from this list.
 
 import { SRC } from '@/lib/sources';
-import { listText } from '@/lib/wording';
+import { stateNames, statesText } from '@/lib/state-rules';
 
 export const TOTAL_LOSS_RULES_PATH = '/total-loss-threshold-by-state';
 export const RULES_CHECKED = '2027-01-01';
@@ -296,25 +296,12 @@ export const STATE_RULES: readonly StateRule[] = [
 ];
 
 export const ruleOf = (state: string): StateRule => STATE_RULES.find((r) => r.state === state)!;
-/** "New York" → "new-york": the row's anchor on the page. */
-export const ruleAnchor = (r: StateRule) => r.state.toLowerCase().replace(/ /g, '-');
-
 /** "More than 65%", "75% or more"; undefined without a percentage. */
 export const lineText = (r: StateRule) => r.line && (r.orMore ? `${r.line}% or more` : `More than ${r.line}%`);
 export const SUM_TEXT = 'More than the value minus what the wreck still brings';
 /** The whole rule: "75% or more", "More than 75%, only when no insurer pays", "No percentage". */
 export const ruleText = (r: StateRule) =>
   `${lineText(r) ?? (r.sum ? SUM_TEXT : 'No percentage')}${r.noInsurer ? ', only when no insurer pays' : ''}`;
-
-const DC = 'District of Columbia';
-const isState = (r: StateRule) => r.state !== DC;
-const names = (rules: readonly StateRule[]) => rules.map((r) => (isState(r) ? r.state : 'Washington, DC'));
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-/** "14 states and Washington, DC", "six states". */
-export const statesText = (rules: readonly StateRule[]) => {
-  const n = rules.filter(isState).length;
-  return `${WORDS[n] ?? n} ${n === 1 ? 'state' : 'states'}${rules.every(isState) ? '' : ' and Washington, DC'}`;
-};
 
 /** States where the line counts whoever pays for the damage. */
 export const STATES_WITH_LINE = STATE_RULES.filter((r) => r.line && !r.noInsurer);
@@ -337,19 +324,19 @@ export const COMMONEST_LINE = commonest.line;
 
 export const RULES_ANSWER =
   `It depends on the state. In ${statesText(STATES_WITH_LINE)}, a damaged car becomes a salvage vehicle once the repairs cost a set share of its ` +
-  `value, most often ${commonest.line}%. The lowest line is ${listText(names(lowest.rules))}'s ${lowest.line}%, and in ${statesText(highest.rules)} the ` +
+  `value, most often ${commonest.line}%. The lowest line is ${stateNames(lowest.rules)}'s ${lowest.line}%, and in ${statesText(highest.rules)} the ` +
   `repairs must cost at least as much as the car was worth. In ${statesText(RULES_DECIDED)} no percentage applies: the insurer or the owner decides.`;
 
 export const COMMONEST_LINE_ANSWER =
   `Most often ${commonest.line}% of its value, in ${statesText(commonest.rules)}. The line is ` +
-  `${RULES_BY_LINE.filter((g) => g !== commonest).map((g) => `${g.line}% in ${listText(names(g.rules))}`).join('; ')}. ` +
+  `${RULES_BY_LINE.filter((g) => g !== commonest).map((g) => `${g.line}% in ${stateNames(g.rules)}`).join('; ')}. ` +
   'The other states have no percentage, or one that only counts when no insurer pays for the damage.';
 
 export const NO_LINE_ANSWER =
-  `${listText(names(RULES_DECIDED))} name no percentage. There a car is salvage when the insurer, or in some of them the owner, decides that a ` +
-  `repair isn't worth it. Georgia also counts how many major parts must be replaced. ${listText(names(RULES_SUM))} uses a sum instead: the repairs must cost more than the car's value minus what the wreck still brings.`;
+  `${stateNames(RULES_DECIDED)} name no percentage. There a car is salvage when the insurer, or in some of them the owner, decides that a ` +
+  `repair isn't worth it. Georgia also counts how many major parts must be replaced. ${stateNames(RULES_SUM)} uses a sum instead: the repairs must cost more than the car's value minus what the wreck still brings.`;
 
-const hailIn = (how: StateRule['hail']) => listText(names(STATE_RULES.filter((r) => r.hail === how)));
+const hailIn = (how: StateRule['hail']) => stateNames(STATE_RULES.filter((r) => r.hail === how));
 export const HAIL_TEXT =
   `${hailIn('out')} leave hail damage out. ${hailIn('looks')} leaves it out when only the looks of the car suffered. ${hailIn('note')} put a hail note on the title instead.`;
 export const HAIL_ANSWER =

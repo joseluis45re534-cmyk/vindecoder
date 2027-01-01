@@ -6,6 +6,7 @@ import MobileMenu from "@/components/MobileMenu";
 import AccountNav from "@/components/account/AccountNav";
 import PreferredSourceButton from "@/components/PreferredSourceButton";
 import { BRANDS } from "@/lib/brands";
+import { FOOTER_GUIDES } from "@/lib/key-guides";
 
 const FOOTER_BRANDS = [
   "ford", "chevrolet", "toyota", "honda", "nissan", "bmw", "jeep",
@@ -59,7 +60,7 @@ export function SiteFooter() {
   return (
     // Browsers keep something on the screen in place while the content above it changes. That must never be the
     // footer: the vehicle page swaps all of its content, and visitors were carried along to its very bottom.
-    <footer className="render-later [--later:104rem] sm:[--later:85rem] lg:[--later:50rem] bg-slate-900 text-slate-400 [overflow-anchor:none]">
+    <footer className="render-later [--later:115rem] sm:[--later:95rem] lg:[--later:50rem] bg-slate-900 text-slate-400 [overflow-anchor:none]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
           {/* Brand blurb */}
@@ -148,9 +149,12 @@ export function SiteFooter() {
             <h2 className="text-white text-sm font-semibold mb-4 uppercase tracking-wider">Guides</h2>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/blog" className="hover:text-white transition-colors">Blog</Link></li>
-              <li><Link href="/how-to/read-vin-report" className="hover:text-white transition-colors">How to read a VIN</Link></li>
-              <li><Link href="/salvage-check" className="hover:text-white transition-colors">Salvage vs. rebuilt</Link></li>
-              <li><Link href="/flood-damage-check" className="hover:text-white transition-colors">Flood damage guide</Link></li>
+              <li><Link href="/how-to" className="hover:text-white transition-colors">How-to guides</Link></li>
+              {FOOTER_GUIDES.map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} prefetch={false} className="hover:text-white transition-colors">{g.label}</Link>
+                </li>
+              ))}
               <li><Link href="/auctions" className="hover:text-white transition-colors">Salvage auction guide</Link></li>
               <li><Link href="/problems" className="hover:text-white transition-colors">Used-car problems</Link></li>
               <li><Link href="/glossary" className="hover:text-white transition-colors">VIN &amp; title glossary</Link></li>

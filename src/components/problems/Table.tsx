@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { stateAnchor } from '@/lib/state-rules';
 import { count } from '@/lib/wording';
 
 /** The lists of used-car problems share this plain table: its numbers must stay readable without a chart. */
@@ -77,3 +78,18 @@ export const Unbroken = ({ text }: { text: string }) => (
     )}
   </>
 );
+
+/** Links to the states' rows in the table on the same page: "Iowa, Oklahoma, Wisconsin". `extra` stands in brackets after the name. */
+export function StateLinks<T extends { state: string }>({ rules, extra }: { rules: readonly T[]; extra?: (r: T) => string }) {
+  return (
+    <>
+      {rules.map((r, i) => (
+        <span key={r.state}>
+          {i > 0 && ', '}
+          <a href={`#${stateAnchor(r)}`} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">{r.state}</a>
+          {extra && ` (${extra(r)})`}
+        </span>
+      ))}
+    </>
+  );
+}

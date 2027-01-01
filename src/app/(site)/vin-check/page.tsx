@@ -8,6 +8,7 @@ import { vinStarts } from '@/lib/vin-starts';
 import { SITE_URL, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
+import { RelatedPosts } from '@/components/RelatedPosts';
 import VinBox from '@/components/VinBox';
 import { topLevelBreadcrumbLd } from '@/lib/structured-data';
 
@@ -125,6 +126,7 @@ export default function VinCheckHub() {
             <Link href="/lien-check">lien check</Link>, or our <Link href="/vin-decoder">free VIN decoder</Link>.
           </p>
         </div>
+        <RelatedPosts path="/vin-check" title="More about the VIN" className="max-w-3xl mx-auto pt-10" />
       </section>
     </main>
   );

@@ -14,6 +14,7 @@ import { RECALL_RANKING_PATH } from "@/lib/recall-facts";
 import { YEARS_COMPARED_BUILT } from "@/lib/model-years-stats";
 import { YEARS_PATH } from "@/lib/years-to-avoid";
 import { RULES_CHECKED, TOTAL_LOSS_RULES_PATH } from "@/lib/total-loss-rules";
+import { INSPECTIONS_CHECKED, VIN_INSPECTION_PATH } from "@/lib/vin-inspections";
 import { SAMPLE_REPORTS } from "@/lib/sample-reports";
 
 export const runtime = "edge";
@@ -35,6 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { ...page("/vin-check"), changeFrequency: "weekly", priority: 0.9 },
     { ...page("/pricing"), changeFrequency: "monthly", priority: 0.8 },
     { ...page("/how-to"), changeFrequency: "weekly", priority: 0.7 },
+    { ...page(VIN_INSPECTION_PATH, INSPECTIONS_CHECKED), changeFrequency: "monthly", priority: 0.7 },
     { ...page("/window-sticker"), changeFrequency: "weekly", priority: 0.7 },
     { ...page("/auctions"), changeFrequency: "monthly", priority: 0.6 },
     { ...page("/compare", PROVIDERS_CHECKED), changeFrequency: "monthly", priority: 0.7 },

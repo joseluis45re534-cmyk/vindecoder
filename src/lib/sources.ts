@@ -40,6 +40,7 @@ export const SRC = {
   ftcServiceContract: { label: 'FTC — auto warranties and service contracts', href: 'https://consumer.ftc.gov/articles/auto-warranties-and-auto-service-contracts' },
   cfpbGap: { label: 'CFPB — what GAP insurance covers', href: 'https://www.consumerfinance.gov/ask-cfpb/what-is-guaranteed-asset-protection-gap-insurance-en-797/' },
   usaDmv: { label: 'USA.gov — find your state motor vehicle agency', href: 'https://www.usa.gov/state-motor-vehicle-services' },
+  aamvaVin: { label: 'AAMVA — VIN inspections (association of the state motor vehicle agencies)', href: 'https://aamva.org/policy/policy-positions/vin-inspection' },
   usaConsumer: { label: 'USA.gov — state consumer protection offices', href: 'https://www.usa.gov/state-consumer' },
   usaAg: { label: 'USA.gov — state attorneys general', href: 'https://www.usa.gov/state-attorney-general' },
   usaCarComplaints: { label: 'USA.gov — complaints about cars and dealers', href: 'https://www.usa.gov/car-complaints' },

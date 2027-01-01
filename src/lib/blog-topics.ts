@@ -5,7 +5,7 @@
 // themselves. What matches nothing stands under "More guides".
 
 const TOPICS: readonly [title: string, slug: RegExp][] = [
-  ['Motorcycles, trucks and trailers', /motorcycle|harley|yamaha|kawasaki|dirt-bike|\batv\b|polaris|trailer|\brv\b|freightliner/],
+  ['Motorcycles, trucks and trailers', /motorcycle|harley|yamaha|kawasaki|dirt-bike|\batv\b|polaris|can-am|trailer|\brv\b|freightliner/],
   ['Theft and VIN fraud', /stolen|theft|cloning|etching|tampered|nicb|scam|safe-to-give-out|does-not-match/],
   ['Loans and liens', /lien|loan|owe-money|equity|legal-owner/],
   ['Mileage', /odometer|mileage/],
@@ -16,6 +16,9 @@ const TOPICS: readonly [title: string, slug: RegExp][] = [
   ['Buying a used car', /buy|used-car|inspection|doc-fee/],
 ];
 const REST = 'More guides';
+
+/** The topic a post stands under; undefined when its address matches none. */
+export const topicOf = (slug: string): string | undefined => TOPICS.find(([, words]) => words.test(slug))?.[0];
 
 /** The posts under their topics, the topic with the most posts first; within a topic in the order given. */
 export function postsByTopic<T extends { slug: string }>(posts: readonly T[]): { title: string; posts: T[] }[] {
