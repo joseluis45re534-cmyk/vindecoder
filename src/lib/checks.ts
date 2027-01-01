@@ -11,7 +11,7 @@
 // VINCheck tool.
 // No feature is promised that the product does not deliver.
 
-import { AIR_BAG_DEATHS } from '@/lib/problem-figures';
+import { AIR_BAG_DEATHS, REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
 
 export type CheckIconKey =
@@ -446,6 +446,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     faq: [
       { q: 'Are recall repairs free?', a: 'Usually. Manufacturers must provide the safety-recall remedy free of charge, except for vehicles first sold more than 15 years before the recall notice. The risk with a used car is an open recall that was never taken care of.' },
+      { q: 'How many recalled cars get repaired?', a: `It depends on the age of the car. ${REPAIRED_BY_AGE_TEXT} The figures come from a report NHTSA published in January 2025.` },
       { q: 'Does the report show which recalls are still open?', a: "No. It lists recalls for the make, model, and year, and it can miss some, for example newer ones or ones NHTSA files under another model name. To see which recalls haven't been repaired on one car, enter its VIN at nhtsa.gov/recalls. It's free." },
       { q: 'Where does recall data come from?', a: 'Safety recall information originates with the National Highway Traffic Safety Administration (NHTSA), which tracks manufacturer recalls.' },
     ],
@@ -462,16 +463,23 @@ export const CHECK_PAGES: CheckPage[] = [
         ],
       },
       {
+        h2: 'How many recalled cars are never repaired?',
+        body: [
+          `Many, above all older ones. ${REPAIRED_BY_AGE_TEXT}`,
+          "As cars age, they change owners and go to the maker's dealers less often, NHTSA says. So before you buy a used car, take the minute the free VIN search needs. Our pages on single models show, recall by recall, how many of the vehicles were repaired.",
+        ],
+      },
+      {
         h2: "Recalls vs. vehicle history",
         body: [
           "A recall is about a design or manufacturing defect shared by many cars. It says nothing about how this particular car was treated. That is what the rest of the report is for: title brands, total losses, damage listed at salvage auctions, theft records, liens, and odometer readings, when they are on record.",
         ],
       },
     ],
-    sources: [SRC.nhtsaRecalls, SRC.recallFree],
+    sources: [SRC.nhtsaRecalls, SRC.recallFree, SRC.recallRates],
     guides: ['check-vin-number', 'read-vin-report'],
     resources: [{ href: "/most-recalled-cars", label: "Most recalled cars, 2020–2024" }, { href: "/glossary", label: "What a recall is" }],
-    reviewed: '2026-12-27',
+    reviewed: '2026-12-31',
   },
   {
     slug: 'vin-decoder',

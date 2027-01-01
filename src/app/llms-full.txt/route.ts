@@ -7,7 +7,9 @@ import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/li
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
-import { FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_RANKING_PATH } from '@/lib/recall-facts';
+import {
+  FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_RANKING_PATH, REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER,
+} from '@/lib/recall-facts';
 
 export const runtime = 'edge';
 
@@ -162,12 +164,13 @@ ${MOST_RECALLED_ANSWER}
 
 - By car company: ${MOST_RECALLED_COMPANY_ANSWER}
 - Fewest recalls: ${FEWEST_RECALLS_ANSWER}
+- How many recalled cars get repaired: ${REPAIRED_BY_AGE_ANSWER} ${REPAIRED_HERE_ANSWER}
 - Which recalls are still open on one car is shown only by a search with its VIN at https://www.nhtsa.gov/recalls (free).
 
 ## Coverage
 
 - VIN check by brand and model: ${SITE_URL}/vin-check
-${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show NHTSA 5-Star Safety Ratings by model year, recall campaigns and owner-complaint counts for ${first}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports.\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
+${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show NHTSA 5-Star Safety Ratings by model year, recall campaigns (with the share of the vehicles that were repaired) and owner-complaint counts for ${first}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports.\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
 
 ## Reference
 

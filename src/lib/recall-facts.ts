@@ -4,10 +4,12 @@
 import { getBrand } from '@/lib/brands';
 import { getStickerModel } from '@/lib/window-stickers';
 import { formatRevised } from '@/lib/site';
-import { count, listText } from '@/lib/wording';
+import { REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
+import { count, listText, monthText, percent } from '@/lib/wording';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_STATS, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import {
-  FEWEST_RECALLS, MOST_RECALLED, RECALL_COMPANIES, RECALL_COMPANIES_SINCE, RECALL_COMPANIES_THROUGH, RECALL_SUMMARY,
+  FEWEST_RECALLS, MOST_RECALLED, RECALL_COMPANIES, RECALL_COMPANIES_SINCE, RECALL_COMPANIES_THROUGH, RECALL_REPAIRS,
+  RECALL_SUMMARY, REPAIRS_BEFORE,
   type RecallModel,
 } from '@/lib/recall-ranking';
 
@@ -46,6 +48,14 @@ export const FEWEST_RECALLS_ANSWER = [
   none.length ? `As of ${asOf}, NHTSA lists no recall for the ${RECALL_YEARS} ${listText(none)}.` : '',
   one.length ? `The ${listText(one)} ${one.length === 1 ? 'has' : 'have'} one each.`.replace(/has one each/, 'has one') : '',
 ].filter(Boolean).join(' ');
+
+/** NHTSA's study of all light vehicles: the older the car, the less likely the repair. */
+export const REPAIRED_BY_AGE_ANSWER = `It depends on the age of the car. ${REPAIRED_BY_AGE_TEXT}`;
+/** The models we track, from the makers' latest reports. NHTSA warns against comparing makers by these shares: don't. */
+export const REPAIRED_HERE_ANSWER =
+  `Of the vehicles in recalls of ${RECALL_YEARS} models, ${percent(RECALL_REPAIRS.share)} were repaired, by the makers' latest reports to NHTSA. ` +
+  `That covers the ${count(RECALL_REPAIRS.recalls)} recalls reported before ${monthText(REPAIRS_BEFORE)} that have a figure. In ${count(RECALL_REPAIRS.few)} of them, ` +
+  `fewer than three in four vehicles were repaired.`;
 
 /** Where a model stands: how many of the models we track have more recalls than `recalls`. */
 export const modelsWithMoreRecalls = (recalls: number) =>

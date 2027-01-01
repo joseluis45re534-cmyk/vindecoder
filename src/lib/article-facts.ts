@@ -12,6 +12,7 @@
 import { SRC } from '@/lib/sources';
 import { CHECK_PAGES } from '@/lib/checks';
 import { HOW_TO_GUIDES } from '@/lib/how-to';
+import { REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { GLOSSARY } from '@/lib/glossary';
 import { BRANDS } from '@/lib/brands';
@@ -117,6 +118,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'Look up open recalls free by VIN at NHTSA. (src:nhtsaRecalls) The tool shows recalls that have not been repaired; a very new recall may not be listed by VIN yet, and it leaves out repaired ones, most over 15 years old, and some small manufacturers.',
       "The manufacturer must fix a safety recall free of charge; that duty does not apply if the first buyer bought the vehicle more than 15 calendar years before the recall notice. (src:recallFree)",
       'Dealers may not deliver a NEW vehicle with an unrepaired recall, and large rental companies (fleets of 35 or more) may not rent or sell one until it is fixed. (src:recallFree) No federal law generally stops a dealer or private seller from selling a USED car with an open recall; state law may add duties.',
+      `Many recalled cars are never repaired, above all older ones. ${REPAIRED_BY_AGE_TEXT} NHTSA says that as cars age, they change owners and go to franchised dealers less often. (src:recallRates) Never compare car makers by repair rates: NHTSA says the figures don't support that.`,
       'Recalls do not depend on who owns the car: a second or third owner gets the free repair at a dealer of that brand. A technical service bulletin (TSB) is repair guidance to dealers, not a recall, and is not automatically free.',
     ],
   },
@@ -217,7 +219,7 @@ export const INTERNAL_PAGES: { path: string; about: string }[] = [
   ...HOW_TO_GUIDES.filter((g) => !/carfax|license-plate/.test(g.slug)).map((g) => ({ path: `/how-to/${g.slug}`, about: g.title })),
   ...PROBLEM_PAGES.map((p) => ({ path: `/${p.slug}`, about: p.name })),
   { path: '/most-stolen-cars', about: 'Most stolen cars (NICB data)' },
-  { path: '/most-recalled-cars', about: 'Most recalled 2020–2024 models, do-not-drive recalls and recalls by car company (NHTSA data)' },
+  { path: '/most-recalled-cars', about: 'Most recalled 2020–2024 models, do-not-drive recalls, how many recalled cars were repaired, and recalls by car company (NHTSA data)' },
   { path: '/glossary', about: 'Glossary of VIN and title terms' },
   { path: '/data-sources', about: 'Where our report data comes from and its limits' },
   { path: '/auctions', about: 'Salvage auctions explained' },

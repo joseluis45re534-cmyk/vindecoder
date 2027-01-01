@@ -13,10 +13,11 @@ import { BRAND_COMPLAINTS } from '@/lib/brand-complaints';
 import { BRAND_RECALL_LISTS_JSON, type BrandRecall, type BrandRecallLists } from '@/lib/brand-recall-lists';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
+import { REPAIRS_BEFORE } from '@/lib/recall-ranking';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import { reportPriceLine } from '@/lib/pricing';
 import { testDriveTips } from '@/lib/test-drive';
-import { count, listText, partsText, plural, shortDate, thePart, yearsText } from '@/lib/wording';
+import { count, listText, monthText, partsText, plural, shortDate, thePart, yearsText } from '@/lib/wording';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
 import JsonLd from '@/components/JsonLd';
@@ -406,10 +407,22 @@ export default async function BrandPage({
           <>
             <h3>The newest {brand.name} recalls</h3>
             <p>
-              The descriptions are NHTSA&apos;s own words. A recall covers only some of the cars built in the years shown, and the
-              number of vehicles is for the whole recall, which can include other model years and brands.
+              The descriptions are NHTSA&apos;s own words. A recall covers only some of the cars built in the years shown. The number
+              of vehicles and the share repaired are for the whole recall, which can include other model years and brands. A new
+              recall starts with a low share, because the repairs have just begun.
             </p>
             <ul>{lists.newest.map(recallItem)}</ul>
+          </>
+        )}
+        {lists && lists.open.length > 0 && (
+          <>
+            <h3>{brand.name} recalls that many cars still need</h3>
+            <p>
+              {lists.open.length === 1 ? 'This recall was' : 'These recalls were'} reported before {monthText(REPAIRS_BEFORE)}, and by
+              the maker&apos;s latest report to NHTSA, fewer than three in four vehicles were repaired. Ask about{' '}
+              {lists.open.length === 1 ? 'it' : 'them'} first when you look at a used {brand.name}.
+            </p>
+            <ul>{lists.open.map(recallItem)}</ul>
           </>
         )}
         {lists && lists.warned.length > 0 && (

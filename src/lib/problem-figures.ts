@@ -7,6 +7,7 @@
 // pages), and set the pages' dates in ./site.ts.
 
 import { SRC } from '@/lib/sources';
+import { percent } from '@/lib/wording';
 
 type Source = { readonly label: string; readonly href: string };
 
@@ -81,6 +82,17 @@ export const FLOOD_STORMS: { storm: string; year: number; cars: number; prefix?:
   { storm: 'Helene', year: 2024, cars: 138000, prefix: 'about', counted: 'Estimate of flooded cars in six states (CARFAX)', source: SRC.floodHelene },
   { storm: 'Milton', year: 2024, cars: 120000, prefix: 'about', counted: 'Estimate of flooded cars in Florida (CARFAX)', source: SRC.floodMilton },
 ];
+
+/**
+ * Share of the recalled vehicles that were repaired, by the age of the oldest vehicle in the recall: recalls of light
+ * vehicles from 2018 to 2022, after five quarterly reports (recallRates, table 2; NHTSA, January 2025, read 2026-12-31).
+ */
+const REPAIRED_BY_AGE = { upTo3: 84.1, from4To9: 62.6, from10: 34.2 } as const;
+/** The three figures in one sentence, for /recalls, /most-recalled-cars, llms-full.txt and the blog writer. */
+export const REPAIRED_BY_AGE_TEXT =
+  `In the recalls from 2018 to 2022 that NHTSA studied, ${percent(REPAIRED_BY_AGE.upTo3)} of the vehicles were repaired when the oldest car ` +
+  `in the recall was up to 3 years old, ${percent(REPAIRED_BY_AGE.from4To9)} when it was 4 to 9 years old, and ` +
+  `${percent(REPAIRED_BY_AGE.from10)} when it was 10 years or older.`;
 
 /** Deaths NHTSA links to the banned DTN60DB air bag inflator, as of its alert of September 3, 2026 (nhtsaAirBagAlert). */
 export const AIR_BAG_DEATHS = 11;

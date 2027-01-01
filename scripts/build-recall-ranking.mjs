@@ -1,6 +1,6 @@
 // Generates src/lib/recall-ranking.ts, the figures on /most-recalled-cars, and for the brand pages
 // src/lib/brand-model-recalls.ts (their recall tables) and src/lib/brand-recall-lists.ts (each brand's
-// newest recalls and its do-not-drive and park-outside warnings):
+// newest recalls, the older ones that many cars still need, and its do-not-drive and park-outside warnings):
 //
 //   node scripts/build-recall-ranking.mjs          writes the three files (about 5 seconds)
 //   PRINT=1 node scripts/build-recall-ranking.mjs  prints the figures, writes nothing
@@ -29,6 +29,11 @@ const TOP = 25; // models in the main table (ties with the last place are added)
 const TOP_YEARS = 10; // single model years
 const FEWEST_MAX = 1; // "fewest recalls" lists models with at most this many campaigns
 const NEWEST = 6; // recalls listed on a brand page
+const MATURE_MONTHS = 18; // a recall must be this old before its share of repaired cars says anything: repairs take time
+const FEW = 75; // "many cars still need it": fewer than this percent repaired
+const OPEN_ON_BRAND = 5; // such recalls listed on a brand page, and the vehicles one must cover to get there
+const OPEN_MIN_VEHICLES = 1000;
+const OPEN_IN_RANKING = 10; // such recalls on /most-recalled-cars, by number of vehicles
 const MAKERS_FROM = 2020; // the company table counts campaigns filed since January 1 of this year
 
 // ---------------------------------------------------------------------------
@@ -45,6 +50,11 @@ const [, FIRST, LAST] = (stats.match(/MODEL_NHTSA_YEARS = \{ first: (\d{4}), las
 const keys = Object.keys(DATA);
 if (keys.length < 150 || !RETRIEVED || !FIRST || !LAST) throw new Error(`Read ${keys.length} models from model-nhtsa.ts — has its format changed?`);
 const split = (key) => { const [brand, model] = key.split('/'); return { brand, model }; };
+/** Recalls reported before this day are at least MATURE_MONTHS old: the first of the month, so the pages can name it. */
+const MATURE_BEFORE = (() => {
+  const [y, m] = RETRIEVED.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1 - MATURE_MONTHS, 1)).toISOString().slice(0, 10);
+})();
 
 const tally = (list) => [...list.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
@@ -84,7 +94,7 @@ const fewest = ranked.filter((r) => r.soldAllYears && r.recalls <= FEWEST_MAX).s
 // Unique campaigns over all models, with the models and years each covers.
 const campaigns = new Map();
 for (const key of keys) for (const c of DATA[key].campaigns) {
-  const e = campaigns.get(c.id) || { id: c.id, date: c.date, part: c.part, fault: c.fault, vehicles: c.vehicles, by: c.by, doNotDrive: false, parkOutside: false, overTheAir: false, cars: [] };
+  const e = campaigns.get(c.id) || { id: c.id, date: c.date, part: c.part, fault: c.fault, vehicles: c.vehicles, repaired: c.repaired, by: c.by, doNotDrive: false, parkOutside: false, overTheAir: false, cars: [] };
   e.doNotDrive ||= !!c.doNotDrive;
   e.parkOutside ||= !!c.parkOutside;
   e.overTheAir ||= !!c.overTheAir;
@@ -93,10 +103,25 @@ for (const key of keys) for (const c of DATA[key].campaigns) {
 }
 const newestFirst = (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
 const warned = (test) => [...campaigns.values()].filter(test).sort(newestFirst)
-  .map((c) => ({ id: c.id, date: c.date, part: c.part, fault: c.fault, cars: c.cars }));
+  .map((c) => ({ id: c.id, date: c.date, part: c.part, fault: c.fault, repaired: c.repaired, cars: c.cars }));
 const doNotDrive = warned((c) => c.doNotDrive);
 const parkOutside = warned((c) => c.parkOutside && !c.doNotDrive);
 const parts = tally([...campaigns.values()].map((c) => c.part).filter(Boolean)).slice(0, 10);
+
+// How many of the recalled vehicles were repaired, by the makers' latest reports. NHTSA warns against ranking makers by it
+// (parts can come late, old cars rarely see a dealer), so this only names recalls that many cars still need.
+const mature = [...campaigns.values()].filter((c) => c.repaired !== undefined && c.date < MATURE_BEFORE);
+const fewRepaired = (c) => Math.round(c.repaired) < FEW; // the pages print whole percents: no "75%" under "fewer than three in four"
+const sized = mature.filter((c) => c.vehicles);
+const repairs = {
+  recalls: mature.length,
+  few: mature.filter(fewRepaired).length,
+  share: Math.round((10 * sized.reduce((n, c) => n + c.repaired * c.vehicles, 0)) / sized.reduce((n, c) => n + c.vehicles, 0)) / 10,
+};
+const stillNeeded = sized.filter(fewRepaired);
+const openRecalls = [...stillNeeded].sort((a, b) => b.vehicles - a.vehicles).slice(0, OPEN_IN_RANKING)
+  .map(({ id, date, part, fault, vehicles, repaired, cars }) => ({ id, date, part, fault, vehicles, repaired, cars }));
+const notRepaired = (c) => c.vehicles * (100 - c.repaired);
 
 // What a brand page says about the brand as a whole. Each recall counts once, however many of the brand's models it covers.
 const brandLists = Object.fromEntries(Object.keys(byBrand).map((brand) => {
@@ -106,10 +131,15 @@ const brandLists = Object.fromEntries(Object.keys(byBrand).map((brand) => {
     ...(doNotDrive && { doNotDrive }), ...(parkOutside && { parkOutside }), ...(overTheAir && { overTheAir }),
   });
   const most = tally(own.map((c) => c.part).filter(Boolean)).filter(([, n]) => n > 1);
+  const newest = own.slice(0, NEWEST);
+  const open = stillNeeded
+    .filter((c) => own.includes(c) && c.vehicles >= OPEN_MIN_VEHICLES && !newest.includes(c) && !c.doNotDrive && !c.parkOutside)
+    .sort((a, b) => notRepaired(b) - notRepaired(a)).slice(0, OPEN_ON_BRAND);
   return [brand, {
     recalls: own.length,
     parts: most.slice(0, 3).filter(([, n]) => n > (most[3]?.[1] ?? 0)).map(([part, recalls]) => ({ part, recalls })),
-    newest: own.slice(0, NEWEST).map(item),
+    newest: newest.map(item),
+    open: open.map(item),
     warned: [...own.filter((c) => c.doNotDrive), ...own.filter((c) => c.parkOutside && !c.doNotDrive)].map(item),
   }];
 }));
@@ -191,6 +221,8 @@ if (PRINT) {
   console.log('fewest:', fewest.map((r) => `${car(r)} ${r.recalls}`).join(', '));
   console.log('parts:', parts.map((p) => p.join(' ')).join(', '));
   console.log('do not drive:', doNotDrive.length, '| park outside:', parkOutside.length);
+  console.log(`repaired, recalls before ${MATURE_BEFORE}:`, JSON.stringify(repairs));
+  for (const c of openRecalls) console.log('  ', c.id, String(c.vehicles).padStart(8), String(c.repaired).padStart(5), c.part, '|', c.cars.map((x) => `${x.brand}/${x.model}`).join(' '));
   console.log(`companies since ${MAKERS_FROM}, through ${through}:`); for (const m of makers) console.log('  ', m.name.padEnd(20), String(m.recalls).padStart(4), `${(m.vehicles / 1e6).toFixed(1)}M`.padStart(7), m.peak.year, m.peak.recalls);
   console.log(JSON.stringify(summary));
   for (const [brand, b] of Object.entries(brandLists)) console.log('  ', brand.padEnd(14), String(b.recalls).padStart(4), 'recalls | newest', b.newest[0]?.date, '| warnings', b.warned.length, '|', b.parts.map((p) => `${p.part} ${p.recalls}`).join(', '));
@@ -223,7 +255,15 @@ export interface WarnedCampaign {
   part: string;
   /** What is wrong, in NHTSA's words. */
   fault: string;
+  /** Percent of the vehicles repaired, as the maker last reported it. */
+  repaired?: number;
   cars: (RecallModel & { years: number[] })[];
+}
+
+/** A recall that many cars still need. */
+export interface OpenRecall extends WarnedCampaign {
+  vehicles: number;
+  repaired: number;
 }
 
 export interface RecallCompany {
@@ -270,6 +310,19 @@ export const PARK_OUTSIDE: WarnedCampaign[] = [
 ${lines(parkOutside)}
 ];
 
+/** Recalls reported before this day are at least ${MATURE_MONTHS} months old, so most repairs that will happen have happened. */
+export const REPAIRS_BEFORE = '${MATURE_BEFORE}';
+/** Those recalls: how many have a share of repaired vehicles, in how many it is under ${FEW} percent, and the share over all
+ *  their vehicles (weighted by size, as NHTSA does it). */
+export const RECALL_REPAIRS = ${JSON.stringify(repairs)};
+export const FEW_REPAIRED = ${FEW};
+/** A recall that many cars still need covers at least this many: a share of a handful of cars says little. */
+export const STILL_NEEDED_VEHICLES = ${OPEN_MIN_VEHICLES};
+/** The largest of those under ${FEW} percent. */
+export const STILL_NEEDED: OpenRecall[] = [
+${lines(openRecalls)}
+];
+
 /** Vehicle recalls filed since January 1, ${MAKERS_FROM}, by company. */
 export const RECALL_COMPANIES_SINCE = ${MAKERS_FROM};
 export const RECALL_COMPANIES_THROUGH = '${through}';
@@ -313,6 +366,8 @@ export interface BrandRecall {
   fault: string;
   /** Vehicles in the whole recall, over all its models and years. */
   vehicles?: number;
+  /** Percent of them repaired, as the maker last reported it to NHTSA. */
+  repaired?: number;
   /** Filed by a company other than the maker. */
   by?: string;
   /** The brand's models in it, with their model years. */
@@ -328,6 +383,9 @@ export interface BrandRecallLists {
   /** The parts named in the most of them: up to three, only those that lead outright. */
   parts: { part: string; recalls: number }[];
   newest: BrandRecall[];
+  /** Up to ${OPEN_ON_BRAND} older recalls with fewer than ${FEW} percent repaired, those with the most cars left first; none that stands in
+   *  the other two lists. */
+  open: BrandRecall[];
   /** Every recall with a do-not-drive warning, then those with a park-outside warning, newest first. */
   warned: BrandRecall[];
 }

@@ -72,6 +72,8 @@ export const SRC = {
   nhtsaRatings: { label: 'NHTSA — 5-Star Safety Ratings', href: 'https://www.nhtsa.gov/ratings' },
   // NHTSA's list of every recall campaign, behind the count by company on /most-recalled-cars. Verified live 2026-12-31.
   nhtsaRecallList: { label: 'NHTSA — Recalls Data, the list of all recall campaigns', href: 'https://data.transportation.gov/Automobiles/Recalls-Data/6axg-epim' },
+  // NHTSA's report DOT HS 813 687 in the National Transportation Library, read in full 2026-12-31.
+  recallRates: { label: 'NHTSA — Vehicle Safety Recall Completion Rates, January 2025 (National Transportation Library)', href: 'https://rosap.ntl.bts.gov/view/dot/79374' },
   nhtsaApis: { label: 'NHTSA — datasets and APIs (ratings, recalls, complaints)', href: 'https://www.nhtsa.gov/nhtsa-datasets-and-apis' },
   nhtsaComplaints: { label: 'NHTSA — report a vehicle safety problem', href: 'https://www.nhtsa.gov/report-a-safety-problem' },
 

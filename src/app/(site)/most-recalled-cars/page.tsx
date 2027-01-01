@@ -6,16 +6,16 @@ import { getStickerModel } from '@/lib/window-stickers';
 import { pageMetadata } from '@/lib/seo';
 import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
-import { count, plural, shortDate, yearsText } from '@/lib/wording';
+import { count, percent, plural, shortDate, yearsText } from '@/lib/wording';
 import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import {
   DO_NOT_DRIVE, MOST_RECALLED, MOST_RECALLED_YEARS, PARK_OUTSIDE, RECALL_COMPANIES, RECALL_COMPANIES_SINCE,
-  RECALL_COMPANIES_THROUGH, RECALL_PARTS, RECALL_RANKING_BUILT, RECALL_SUMMARY, type RecallModel, type WarnedCampaign,
+  RECALL_COMPANIES_THROUGH, RECALL_PARTS, RECALL_RANKING_BUILT, RECALL_SUMMARY, STILL_NEEDED, type RecallModel, type WarnedCampaign,
 } from '@/lib/recall-ranking';
 import {
   FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_BRANDS, RECALL_RANKING_PATH, RECALL_YEARS,
-  millions, recallModelName, recallModelPath,
+  REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER, millions, recallModelName, recallModelPath,
 } from '@/lib/recall-facts';
 import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
@@ -54,7 +54,7 @@ const ALL_MODELS = Object.entries(RECALLS_BY_BRAND)
   }))
   .sort((a, b) => (a.name < b.name ? -1 : 1));
 
-const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recallFree];
+const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recallRates, SRC.recallFree];
 
 const faq = [
   { q: 'What car has the most recalls?', a: MOST_RECALLED_ANSWER },
@@ -63,6 +63,7 @@ const faq = [
     q: 'Which cars have the fewest recalls?',
     a: `${FEWEST_RECALLS_ANSWER} We only compare models NHTSA lists for all five model years. No recall doesn't mean no problems, and new recalls can be added at any time.`,
   },
+  { q: 'How many recalled cars get repaired?', a: `${REPAIRED_BY_AGE_ANSWER} ${REPAIRED_HERE_ANSWER}` },
   {
     q: 'Should I avoid a car with many recalls?',
     a: "Not because of the number alone. What counts is whether the recalls on the car in front of you were repaired. Enter its VIN at nhtsa.gov/recalls, which is free, and ask the seller for the repair paperwork.",
@@ -83,6 +84,28 @@ const ModelLink = ({ m }: { m: RecallModel }) => (
   </Link>
 );
 
+const NhtsaNumber = ({ id }: { id: string }) => (
+  <a
+    href={`https://www.nhtsa.gov/recalls?nhtsaId=${id}`}
+    {...ext}
+    className="block py-1 font-mono text-xs text-blue-700 underline underline-offset-2 hover:text-blue-900"
+  >
+    {id}
+  </a>
+);
+
+/** The cars of one recall, one per line. */
+const Cars = ({ cars, max = cars.length }: { cars: WarnedCampaign['cars']; max?: number }) => (
+  <ul className="space-y-1">
+    {cars.slice(0, max).map((m) => (
+      <li key={recallModelPath(m)}>
+        <ModelLink m={m} /> <span className="whitespace-nowrap">{yearsText(m.years)}</span>
+      </li>
+    ))}
+    {cars.length > max && <li className="text-slate-600">and {plural(cars.length - max, 'more model')}</li>}
+  </ul>
+);
+
 function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: string }) {
   return (
     <Table
@@ -98,13 +121,7 @@ function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: stri
       {list.map((c) => (
         <tr key={c.id} className="border-t border-slate-100">
           <td className={cell}>
-            <ul className="space-y-1">
-              {c.cars.map((m) => (
-                <li key={recallModelPath(m)}>
-                  <ModelLink m={m} /> <span className="whitespace-nowrap">{yearsText(m.years)}</span>
-                </li>
-              ))}
-            </ul>
+            <Cars cars={c.cars} />
           </td>
           <td className={cell}>
             <span className="font-semibold text-slate-900">{c.part}</span>
@@ -112,13 +129,8 @@ function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: stri
           </td>
           <td className={cell}>
             <time dateTime={c.date} className="whitespace-nowrap">{shortDate(c.date)}</time>
-            <a
-              href={`https://www.nhtsa.gov/recalls?nhtsaId=${c.id}`}
-              {...ext}
-              className="block py-1 font-mono text-xs text-blue-700 underline underline-offset-2 hover:text-blue-900"
-            >
-              {c.id}
-            </a>
+            <NhtsaNumber id={c.id} />
+            {c.repaired !== undefined && <span className="whitespace-nowrap text-xs">{percent(c.repaired)} repaired</span>}
           </td>
         </tr>
       ))}
@@ -292,7 +304,8 @@ export default function MostRecalledCarsPage() {
           <p>
             {DO_NOT_DRIVE.length} of the recalls in our data come with a special warning: park the car and don&apos;t drive it until
             it is repaired. If you are looking at one of these, check the VIN before you drive it home. A recall often covers only
-            some of the cars built in those years. Each number links to the recall on NHTSA&apos;s site.
+            some of the cars built in those years. Each number links to the recall on NHTSA&apos;s site, and below it stands how many
+            of the vehicles were repaired, as far as the maker has reported it.
           </p>
         </div>
         <WarningTable list={DO_NOT_DRIVE} caption={`Recalls of ${RECALL_YEARS} models with a do-not-drive warning, newest first`} />
@@ -308,6 +321,44 @@ export default function MostRecalledCarsPage() {
             <WarningTable list={PARK_OUTSIDE} caption={`Recalls of ${RECALL_YEARS} models with a park-outside warning, newest first`} />
           </div>
         </details>
+
+        <div className="prose-content">
+          <h2 id="repaired">How many recalled cars were repaired?</h2>
+          <p>
+            {REPAIRED_BY_AGE_ANSWER} As cars age, they change owners and go to the maker&apos;s dealers less often, says{' '}
+            <a href={SRC.recallRates.href} {...ext}>NHTSA&apos;s report</a>.
+          </p>
+          <p>The cars on this page are newer, and more of them were repaired. {REPAIRED_HERE_ANSWER} These are the largest of them:</p>
+        </div>
+        <Table
+          caption={`The largest recalls of ${RECALL_YEARS} models with fewer than three in four vehicles repaired`}
+          columns={
+            <>
+              <th scope="col" className={head}>Cars</th>
+              <th scope="col" className={head}>Repaired</th>
+              <th scope="col" className={head}>What is wrong</th>
+            </>
+          }
+        >
+          {STILL_NEEDED.map((c) => (
+            <tr key={c.id} className="border-t border-slate-100">
+              <td className={cell}><Cars cars={c.cars} max={3} /></td>
+              <td className={cell}>
+                <strong className="text-slate-900">{percent(c.repaired)}</strong>
+                <span className="block text-xs">of {plural(c.vehicles, 'vehicle')}</span>
+                <NhtsaNumber id={c.id} />
+              </td>
+              <td className={cell}>
+                <span className="font-semibold text-slate-900">{c.part}</span>
+                <span className="mt-0.5 block min-w-48">{c.fault}</span>
+              </td>
+            </tr>
+          ))}
+        </Table>
+        <p className="text-sm text-slate-500 mb-8">
+          The share is for the whole recall, with every model in it, as the maker last reported it to NHTSA. Don&apos;t compare car
+          makers by it: NHTSA says that late parts and causes it can&apos;t measure play a role.
+        </p>
 
         <div className="prose-content">
           <h2>Which car company has the most recalls?</h2>

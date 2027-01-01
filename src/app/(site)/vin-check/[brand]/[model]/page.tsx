@@ -11,11 +11,11 @@ import type { ModelNhtsa, NhtsaCampaign, StarRange } from '@/lib/model-nhtsa';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import {
   modelNhtsa, hasNhtsaContent, isRatedYear, overallSummary, shownYears, starsText, yearsText, plural,
-  modelTitle, modelDescription, partsByYear, partsSentence, starsOver, thePart, topYears,
+  modelTitle, modelDescription, partsByYear, partsSentence, repairsSentence, starsOver, stillNeeded, thePart, topYears,
 } from '@/lib/model-pages';
 import { testDriveTips } from '@/lib/test-drive';
 import { reportPriceLine } from '@/lib/pricing';
-import { listText } from '@/lib/wording';
+import { listText, percent } from '@/lib/wording';
 import { RECALL_RANKING_PATH, modelsWithMoreRecalls } from '@/lib/recall-facts';
 import { RECALL_SUMMARY } from '@/lib/recall-ranking';
 import { sampleForVehicle } from '@/lib/sample-reports';
@@ -67,6 +67,7 @@ const recallItem = (c: NhtsaCampaign) => (
 
 /** NHTSA crash-test ratings, recalls and complaints for the model — server-rendered for crawlers. */
 function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
+  const repairs = repairsSentence(d);
   const { first, last } = MODEL_NHTSA_YEARS;
   const rows = shownYears(d);
   const overall = overallSummary(d);
@@ -177,10 +178,13 @@ function NhtsaSection({ label, d }: { label: string; d: ModelNhtsa }) {
           <p>
             {partsSentence(d)}{' '}
             {updates > 0 && `${updates} of the ${plural(d.campaigns.length, 'recall')} ${updates === 1 ? 'is' : 'are'} fixed by an over-the-air software update. `}
-            Each recall covers only some of the cars of those years. The repair is free (
+            Each recall covers only some of the cars of those years. The descriptions are NHTSA&apos;s own words; the number of
+            vehicles and the share repaired are for the whole recall, other models and model years included.
+          </p>
+          <p>
+            The repair is free (
             <a href={SRC.recallFree.href} {...ext}>49 U.S.C. § 30120</a>), but <Link href="/recalls">a used car can be sold
-            without it</Link>. The descriptions are NHTSA&apos;s own words; the number of vehicles is for the whole recall, other
-            models and model years included.
+            without it</Link>. {repairs}
           </p>
           {warned.length > 0 && (
             <div className="not-prose my-6 rounded-xl border border-red-200 bg-red-50/60 px-5 py-4">
@@ -267,6 +271,7 @@ export default async function ModelVinCheckPage({
   // Any figure at all is shown; whether the page is indexed is decided in generateMetadata().
   const hasData = !!d && (d.campaigns.length > 0 || d.complaintsTotal > 0 || d.years.some(isRatedYear));
   const peak = d && d.campaigns.length > 2 ? topYears(d, 'recalls') : null;
+  const needed = d ? stillNeeded(d) : [];
 
   // FAQ answers come from the same data the page shows (and feed FAQPage JSON-LD).
   const faq: { q: string; a: string }[] = [];
@@ -284,6 +289,15 @@ export default async function ModelVinCheckPage({
       faq.push({
         q: `Which ${label} model year has the most recalls?`,
         a: `${two ? `${listText(peak.years.map(String))}, with ${peak.most} recalls each` : `${peak.years[0]}, with ${plural(peak.most, 'recall')}`}, ahead of ${peak.rest}. For one car, what counts is whether its own recalls were repaired.`,
+      });
+    }
+    if (needed.length) {
+      faq.push({
+        q: `Which ${label} recalls are often left unrepaired?`,
+        a: `${needed.length > 2 ? `${needed.length} stand out, for example: ` : ''}${needed
+          .slice(0, 2)
+          .map((c) => `Recall ${c.id} (${yearsText(c.years)} models), with ${percent(c.repaired)} of its ${plural(c.vehicles ?? 0, 'vehicle')} repaired by the maker's latest report to NHTSA${c.fault ? `: “${c.fault}”` : '.'}`)
+          .join(' ')} ${needed.length > 1 ? 'Each share is' : 'The share is'} for the whole recall, which can include other models. To see whether one car still needs a repair, enter its VIN at nhtsa.gov/recalls.`,
       });
     }
     const stop = d.campaigns.filter((c) => c.doNotDrive);
@@ -413,6 +427,8 @@ export default async function ModelVinCheckPage({
             {peak ? `The ${listText(peak.years.map(String))} models have up to ${plural(peak.most, 'recall')}. ` : ''}
             NHTSA&apos;s <a href={SRC.nhtsaRecalls.href} {...ext}>free VIN search</a> shows the ones still open on the car in front
             of you. Ask the seller to have them repaired before you buy.
+            {needed.length > 0 &&
+              ` Many cars still need the ${needed.length === 1 ? 'repair for recall' : 'repairs for recalls'} ${listText(needed.slice(0, 3).map((c) => `${c.id} (${thePart(c.part).slice(4)}, ${percent(c.repaired)} repaired)`))}.`}
           </li>
           {d && testDriveTips(d.complaintAreas).map((a) => (
             <li key={a.part}>

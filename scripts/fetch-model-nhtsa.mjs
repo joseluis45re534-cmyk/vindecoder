@@ -23,8 +23,9 @@
 // a name is missing, so a search by name alone put at least 14 models too low until 31
 // Dec 2026: the Mercedes GLE, GLS and EQS pages even said "no recall campaigns".
 // The Department of Transportation's list of all campaigns names the company
-// that filed each one, so we read the vehicle list of EVERY campaign the maker
-// filed (campaignsBy()). The search by name still follows, because it finds what
+// that filed each one (and says what is wrong, how many vehicles it covers and
+// how many percent of them were repaired), so we read the vehicle list of EVERY
+// campaign the maker filed (campaignsBy()). The search by name still follows, because it finds what
 // other companies filed for the model (van converters, equipment makers).
 //
 // Politeness (same rules as fetch-brand-recalls.mjs): at most CONCURRENCY
@@ -319,8 +320,8 @@ const campaign = (id) =>
 async function allCampaigns() {
   const where = `report_received_date >= '${FIRST_YEAR - 1}-01-01T00:00:00'`;
   const all = await getJson(
-    `${ALL_CAMPAIGNS}?$select=nhtsa_id,manufacturer,defect_summary,potentially_affected&$where=${enc(where)}&$order=nhtsa_id&$limit=${CAMPAIGN_LIMIT}`,
-    (j) => (Array.isArray(j) ? j.map((r) => ({ id: r.nhtsa_id || '', maker: r.manufacturer || '', text: r.defect_summary || '', size: Number(r.potentially_affected) || 0 })) : []),
+    `${ALL_CAMPAIGNS}?$select=nhtsa_id,manufacturer,defect_summary,potentially_affected,completion_rate&$where=${enc(where)}&$order=nhtsa_id&$limit=${CAMPAIGN_LIMIT}`,
+    (j) => (Array.isArray(j) ? j.map((r) => ({ id: r.nhtsa_id || '', maker: r.manufacturer || '', text: r.defect_summary || '', size: Number(r.potentially_affected) || 0, ...(r.completion_rate !== undefined && { rate: Number(r.completion_rate) }) })) : []),
   );
   if (!all || all.length < 5000 || all.length >= CAMPAIGN_LIMIT) throw new Error(`The list of all campaigns has ${all?.length ?? 0} rows — is it still complete? (no file written)`);
   return all;
@@ -418,14 +419,14 @@ function whatIsWrong(text) {
   return out.replace(/ (?=[,;.](?: |$))/g, ''); // NHTSA's "(ESC) , traction control"
 }
 
-/** What the list of all campaigns adds to one: the fault, and how many vehicles (of all its models) it covers. */
+/** What the list of all campaigns adds to one: the fault, how many vehicles (of all its models) it covers and, in percent, how many of them were repaired. */
 let campaignTexts;
 function faultAndSize(id) {
   campaignTexts ??= new Map(everyCampaign.map((r) => [r.id, r]));
   const r = campaignTexts.get(id);
   const fault = whatIsWrong(r?.text || '');
   if (!fault) warnings.push(`${id}: no text in the list of all campaigns`);
-  return { fault, ...(r?.size ? { vehicles: r.size } : {}) };
+  return { fault, ...(r?.size ? { vehicles: r.size } : {}), ...(r?.rate >= 0 && r.rate <= 100 ? { repaired: Math.round(r.rate * 10) / 10 } : {}) };
 }
 
 const ODI = Symbol('complaints'); // a symbol, so that JSON.stringify leaves it out of the data file
@@ -687,6 +688,8 @@ export interface NhtsaCampaign {
   fault: string;
   /** Vehicles the campaign covers, over all its models and years. */
   vehicles?: number;
+  /** Percent of them repaired, as the maker last reported it to NHTSA; missing when it hasn't reported. */
+  repaired?: number;
   /** Filed by a company other than the maker (a converter or equipment maker). */
   by?: string;
   /** NHTSA's "park it" (do not drive) and "park outside" advisories. */

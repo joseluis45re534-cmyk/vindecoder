@@ -1,5 +1,5 @@
 import { formatRevised } from '@/lib/site';
-import { plural } from '@/lib/wording';
+import { percent, plural } from '@/lib/wording';
 
 /** One NHTSA recall, as the model and brand pages show it (NhtsaCampaign and BrandRecall both fit). */
 export interface RecallFacts {
@@ -11,6 +11,8 @@ export interface RecallFacts {
   fault: string;
   /** Vehicles in the whole recall, over all its models and years. */
   vehicles?: number;
+  /** Percent of them repaired, as the maker last reported it to NHTSA. */
+  repaired?: number;
   /** Filed by a company other than the maker. */
   by?: string;
   doNotDrive?: boolean;
@@ -28,6 +30,7 @@ export default function RecallItem({ c, cars }: { c: RecallFacts; cars: string }
       <span className="block pt-0.5 pb-2 text-sm text-slate-600">
         {cars}
         {c.vehicles ? ` · ${plural(c.vehicles, 'vehicle')}` : ''}
+        {c.repaired !== undefined && `${c.vehicles ? ', ' : ' · '}${percent(c.repaired)} repaired`}
         {c.date && ` · reported ${formatRevised(c.date)}`} · NHTSA number{' '}
         <a
           href={`https://www.nhtsa.gov/recalls?nhtsaId=${c.id}`}

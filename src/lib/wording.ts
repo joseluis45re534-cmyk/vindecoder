@@ -23,6 +23,13 @@ export function partsText(parts: readonly { part: string; recalls: number }[], t
   return `The parts recalled most often are ${named}.`;
 }
 
+/** 33.1 → "33%". A share that only rounds to all or nothing says so. */
+export const percent = (n: number) => (n > 99 && n < 100 ? 'over 99%' : n > 0 && n < 1 ? 'under 1%' : `${Math.round(n)}%`);
+
+/** "2025-06-01" → "June 2025". */
+export const monthText = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+
 /** "2026-10-16" → "Oct 16, 2026", for tables; running text uses formatRevised() from ./site.ts. */
 export const shortDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
