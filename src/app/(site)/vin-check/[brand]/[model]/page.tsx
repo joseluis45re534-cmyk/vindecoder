@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { getBrand, an } from '@/lib/brands';
-import { getStickerMake, getStickerModel } from '@/lib/window-stickers';
+import { STICKER_MAKES, getStickerMake, getStickerModel } from '@/lib/window-stickers';
 import { SITE_URL, formatRevised } from '@/lib/site';
 import { pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
@@ -24,7 +24,11 @@ import RecallItem from '@/components/RecallItem';
 import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import SearchForm from '@/components/SearchForm';
 
-export const runtime = 'edge';
+// Written at build time and served as files, unlike the pages that ask the database. The figures take over 1 MB, and
+// Cloudflare's Free plan allows 3 MB (compressed) for all the code that runs on its servers.
+export const dynamicParams = false;
+export const generateStaticParams = () =>
+  STICKER_MAKES.filter((m) => getBrand(m.slug)).flatMap((m) => m.models.map((model) => ({ brand: m.slug, model: model.slug })));
 
 // Model-level VIN history pages nest under /vin-check/[brand]. They exist only
 // where the parent brand page (BRANDS) AND the model (STICKER_MAKES catalog)

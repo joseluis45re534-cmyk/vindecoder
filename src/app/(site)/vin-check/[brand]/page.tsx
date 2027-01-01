@@ -25,7 +25,9 @@ import QuickAnswer from '@/components/QuickAnswer';
 import RecallItem from '@/components/RecallItem';
 import SearchForm from '@/components/SearchForm';
 
-export const runtime = 'edge';
+// Written at build time and served as files (why: see the model page below this one).
+export const dynamicParams = false;
+export const generateStaticParams = () => BRANDS.map((b) => ({ brand: b.slug }));
 
 /** The brand's recalls over all its models; null for a brand without model pages (none today). */
 const recallLists = (slug: string): BrandRecallLists | null =>
