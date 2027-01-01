@@ -132,6 +132,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: p.description,
     path: `/blog/${p.slug}`,
     type: 'article',
+    feed: true,
     ogAlt: p.title,
     image: p.coverImage ? { url: p.coverImage, width: IMAGE_WIDTH, height: IMAGE_HEIGHT } : null,
   });

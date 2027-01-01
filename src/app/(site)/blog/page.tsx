@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
+import { FEED_PATH, pageMetadata, NOINDEX_FOLLOW } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { listPublishedPosts } from '@/lib/blog-posts';
@@ -27,6 +27,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     description:
       'Practical guides on VIN checks, salvage and flood titles, odometer fraud, and buying a used car safely in the United States.',
     path: page > 1 ? `/blog?page=${page}` : '/blog',
+    feed: true,
     ...(ok && articles.length === 0 ? { robots: NOINDEX_FOLLOW } : {}),
   });
 }
@@ -58,6 +59,11 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
           <p className="text-lg text-slate-500 max-w-2xl mx-auto">
             Honest, practical guides to VIN checks, title brands, and avoiding expensive used-car mistakes.
           </p>
+          {ok && all.length > 0 && (
+            <p className="mt-4 text-sm text-slate-500">
+              New guides in your feed reader: <a href={FEED_PATH} className="font-semibold text-blue-700 hover:underline">RSS feed</a>
+            </p>
+          )}
         </div>
       </section>
 

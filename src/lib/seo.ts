@@ -8,6 +8,10 @@ import { SITE_URL, SITE_NAME } from '@/lib/site';
 
 export const OG_IMAGE = { url: '/opengraph-image.png', width: 1200, height: 630 } as const;
 
+/** The blog as RSS (src/app/feed.xml/route.ts). */
+export const FEED_PATH = '/feed.xml';
+export const FEED_TITLE = `${SITE_NAME} Blog`;
+
 export function pageMetadata(opts: {
   /** Page title WITHOUT the brand — the root template appends " | CarVinLookup". */
   title: string;
@@ -22,6 +26,8 @@ export function pageMetadata(opts: {
   image?: { url: string; width: number; height: number } | null;
   type?: 'website' | 'article';
   robots?: Metadata['robots'];
+  /** The blog and its posts: name the feed in <head>, where feed readers look for it. */
+  feed?: boolean;
 }): Metadata {
   const { title, description, path, ogAlt, type = 'website', robots } = opts;
   const og = opts.image || OG_IMAGE;
@@ -33,7 +39,7 @@ export function pageMetadata(opts: {
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(opts.feed ? { types: { 'application/rss+xml': [{ url: FEED_PATH, title: FEED_TITLE }] } } : {}) },
     openGraph: {
       type,
       siteName: SITE_NAME,

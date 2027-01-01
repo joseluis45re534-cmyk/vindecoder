@@ -10,6 +10,7 @@ import { allCheckPages } from '@/lib/checks';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
+import { FEED_PATH } from '@/lib/seo';
 
 export const runtime = 'edge';
 
@@ -109,7 +110,7 @@ ${CALCULATORS.map((c) => `- ${c.name} (${c.gives}): ${SITE_URL}${c.path}`).join(
 - Data sources & methodology: ${SITE_URL}/data-sources
 - Sample reports: ${SITE_URL}/#examples
 
-${posts.length ? `## Blog posts\n\n${posts.map((p) => `- ${p.title}: ${SITE_URL}/blog/${p.slug}`).join('\n')}\n\n` : ''}## Full content
+${posts.length ? `## Blog posts\n\nNewest posts as RSS: ${SITE_URL}${FEED_PATH}\n\n${posts.map((p) => `- ${p.title}: ${SITE_URL}/blog/${p.slug}`).join('\n')}\n\n` : ''}## Full content
 
 - ${SITE_URL}/llms-full.txt
 `;
