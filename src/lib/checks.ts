@@ -18,6 +18,7 @@ import { CAR_MARKS } from '@/lib/rebuilt-titles';
 import { RECALL_LOOKUP_BRANDS } from '@/lib/recall-lookups';
 import { SRC } from '@/lib/sources';
 import { statesText } from '@/lib/state-rules';
+import { FREE_PLATE_THEFT_PLACES, FREE_THEFT_PLACES, PLATE_THEFT_PLACES } from '@/lib/theft-lookups';
 
 export type CheckIconKey =
   | 'salvage'
@@ -301,14 +302,14 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'stolen-vehicle-check',
     name: 'Stolen vehicle check',
     h1: 'Stolen Vehicle Check',
-    metaTitle: 'Stolen Vehicle Check by VIN — Free Preview',
+    metaTitle: 'Stolen Vehicle Check: Free Lookups by VIN or Plate',
     metaDescription:
-      'Run a stolen vehicle check by VIN. Screen for theft records so you do not buy a stolen car and lose both the vehicle and your money. Free preview, full report.',
+      'Check if a car is stolen: the free official lookups by VIN or license plate, what the police can check for you, and the signs on the car itself.',
     icon: 'stolen',
     intro:
-      'Buying a stolen car can cost you both the car and the money you paid. A quick theft check protects you.',
+      'Buying a stolen car can cost you both the car and the money you paid. Look it up before you pay.',
     whatItIs:
-      'A stolen vehicle check screens a VIN against theft records. If you unknowingly buy a stolen car, it can be seized and you may lose your payment. Checking theft records and confirming the VIN plates match the title is how buyers avoid that.',
+      "A stolen vehicle check compares a car's VIN, and in some lookups its license plate, with lists of reported thefts. It finds a car only when the theft was reported and went into that list under the same number. So a good check has two parts: looking up the number, and making sure that it really belongs to the car.",
     reportShows: [
       'Theft records, and impound records (the car was towed and held), from the National Vehicle Service (NVS), when on file',
       'Whether a theft record is still active, with its state and date',
@@ -316,46 +317,28 @@ export const CHECK_PAGES: CheckPage[] = [
       "Title history (state and date of each title record) to compare with the seller's paperwork",
     ],
     steps: [
-      { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
-      { name: 'Check theft records', text: 'Unlock the report and review the theft section, and confirm every VIN location matches the title.' },
-      { name: 'Match the seller to the title', text: "The seller's photo ID should match the name on the title. Be wary of a rushed, cash-only sale with no paperwork." },
+      { name: 'Look up the VIN', text: 'Use NICB VINCheck first, then the lookups of the places where the car was registered. They are free, apart from the one in Arkansas.' },
+      { name: 'Compare the numbers', text: "The VIN on the dashboard, at the driver's door, on the title, and on the registration has to be the same, and it has to describe the car in front of you." },
+      { name: 'Check the seller', text: "The seller's photo ID should match the name on the title. Be wary of a rushed, cash-only sale with no paperwork." },
+      { name: 'Read the history', text: 'Enter the VIN at the top of this page for a free preview. The full report adds theft and impound records, earlier titles, and salvage records, when they are on file.' },
+      { name: 'Ask the police when something is odd', text: "Don't confront the seller. Give the police the VIN, the plate, and the place where the car is." },
     ],
     faq: [
-      { q: 'Is there a free stolen-car check?', a: 'Yes. The National Insurance Crime Bureau (NICB) runs a free VINCheck that screens for unrecovered theft and salvage reports from participating insurers. A full CarVinLookup report is a separate product: it has its own theft and impound records, plus title brands, total losses, liens, and odometer readings.' },
-      { q: 'What is VIN cloning?', a: 'Cloning copies a real VIN onto a stolen car. Matching the windshield, door-jamb, and title VINs is how you catch it.' },
-      { q: 'What should I do if I think a car is stolen?', a: "Don't buy it, and report the suspected stolen vehicle to local police. If your own car is stolen, NICB advises filing a police report right away, with the make, model, color, plate, and VIN ready, and then telling your insurer." },
+      { q: 'Is there a free stolen vehicle check?', a: `Yes. NICB VINCheck is free for the whole country. It shows thefts of the last five years that insurers reported, if the car wasn't found. ${FREE_THEFT_PLACES} have free lookups of police reports for cars stolen there, and so do Canada and Mexico. None of them shows every stolen car.` },
+      { q: 'Can I check by license plate if a car is stolen?', a: `In some places. ${PLATE_THEFT_PLACES} have a lookup that takes a license plate, for cars stolen there. NICB VINCheck needs the VIN. Plates are easy to swap, so check the VIN in any case.` },
+      { q: 'Is there a national database of stolen cars?', a: "Yes, but not for the public. The FBI's National Crime Information Center (NCIC) has the records of police agencies nationwide, and only criminal justice agencies can search it. Ask your local police department or sheriff's office to check the VIN for you. NICB VINCheck is the nationwide lookup that anybody can use, with reports from insurers." },
+      { q: 'How soon does a stolen car show up in a lookup?', a: 'Only after the owner has reported the theft, and then at the pace of each list. Chicago updates its lookup every hour, Arizona twice a day, and Alaska every night. So a car that was stolen this morning can still come up clean.' },
+      { q: 'Does a clean title mean that a car is not stolen?', a: 'No. NICB warns of stolen cars that carry the VIN of a similar car, along with fake plates and papers. So compare the VIN on the car with the one on the title, and look the number up.' },
+      { q: 'What should I do if I think a car is stolen?', a: "Don't buy it, and don't confront the seller. Call the police and tell them the VIN, the plate, and where the car is. If your own car was stolen, file a police report right away, and then tell your insurer." },
     ],
-    related: ['lien-check', 'salvage-check', 'accident-check'],
+    related: ['vin-decoder', 'license-plate-lookup', 'lien-check', 'salvage-check'],
     answer:
-      "To check if a car is stolen, run its VIN through a history report's theft check and the free NICB VINCheck, which screens for unrecovered theft reports from participating insurers. Then confirm that the VIN on the dashboard, the driver-side door jamb, and the title all match. If anything looks off, walk away and contact local police.",
-    sections: [
-      {
-        h2: "Watch for VIN cloning",
-        body: [
-          "Thieves sometimes copy the VIN from a legally registered car of the same model onto a stolen one, so the paperwork appears to check out. Compare the VIN everywhere it appears — dashboard plate, door-jamb label, title, registration, and the history report — and look for tampered rivets, scratched labels, or stickers that look newer than the car.",
-          "The stakes are high: NICB warns that when a cloned car is discovered, it is confiscated and returned to its owner or to the insurer that paid the theft claim, so the buyer loses the car. Federal rules also bar two vehicles from sharing a VIN for 60 years starting with model year 1980, so two cars showing the same VIN means an error or a clone.",
-        ],
-      },
-      {
-        h2: "What the free NICB VINCheck covers — and what it misses",
-        body: [
-          "NICB's VINCheck is free. It covers vehicles that participating insurers reported stolen in the past five years and that were not recovered, plus vehicles they reported as salvage. NICB says it is not complete: many stolen, salvage, and total-loss vehicles are not in it, and NICB does not verify the data. You can run up to five checks per 24 hours from one IP address.",
-          "A clean result isn't proof that a car was never stolen. VINCheck and our report use different records (ours come from the National Vehicle Service, not NICB), and either can miss a theft, especially a recent one. Use both, then match the VIN on the car to the title.",
-        ],
-      },
-      {
-        h2: "Red flags in the deal",
-        body: [
-          "Be wary of a price far below market, a seller who won't meet at their home, can't produce a title in their own name, or insists on cash. A recovered-theft car can be sold legitimately, but it may be missing parts or hide damage, so inspect it carefully.",
-          "If something doesn't line up, don't buy the car, and report a suspected stolen vehicle to local police.",
-        ],
-      },
-    ],
-    sources: [SRC.nicb, SRC.nicbTerms, SRC.nicbBuying, SRC.nicbTheft, SRC.vinPlacement, SRC.ftcUsed],
+      `To check if a car is stolen, run its VIN through NICB VINCheck, which is free and covers theft reports from insurers. ${FREE_THEFT_PLACES} also have a free lookup of police reports. No public lookup shows every theft, so ask a police officer to check the VIN as well, and compare the number on the dashboard with the door label and the title.`,
+    sections: [],
+    sources: [SRC.nicb, SRC.nicbTerms, SRC.nicbBuying, SRC.ncic, SRC.wspStolen, SRC.khpUsed, SRC.austinUsed, SRC.rcmpUsed, SRC.cpicAbout, SRC.sdCloned, SRC.nmvtis, SRC.uccGoodTitle],
     guides: ['avoid-curbstoner', 'check-vin-number'],
-    reviewed: '2026-12-27',
-    resources: [{ href: "/most-stolen-cars", label: "Most stolen cars in the U.S." }, { href: "/glossary", label: "VIN cloning defined" }],
+    reviewed: '2027-01-01',
+    resources: [{ href: "/vin-inspection-by-state", label: "VIN inspection rules by state" }, { href: "/most-stolen-cars", label: "Most stolen cars in the U.S." }, { href: "/glossary#vin-cloning", label: "VIN cloning defined" }],
   },
   {
     slug: 'odometer-check',
@@ -522,7 +505,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     faq: [
       { q: 'Can I get the owner name from a plate?', a: 'No. The Driver Privacy Protection Act restricts personal information. A lookup identifies the vehicle and resolves the VIN, not the owner personal details.' },
-      { q: 'What can I check with a license plate for free?', a: "Open safety recalls. NHTSA's search at nhtsa.gov/recalls takes the plate and its state, and so does Check To Protect, a service of the National Safety Council. They show the recalls that haven't been repaired on the car, not its owner and not its title history." },
+      { q: 'What can I check with a license plate for free?', a: `Open safety recalls, and in some places thefts. NHTSA's search at nhtsa.gov/recalls takes the plate and its state, and so does Check To Protect, a service of the National Safety Council. ${FREE_PLATE_THEFT_PLACES} have free lookups of cars that were reported stolen there. None of them shows the owner or the title history.` },
       { q: 'When will plate lookup be available?', a: 'Plate-to-VIN search is launching soon for all 50 states. Until then, the VIN gives you exactly the same report — and it is printed on the car itself.' },
     ],
     related: ['vin-decoder', 'stolen-vehicle-check', 'salvage-check'],
@@ -539,6 +522,7 @@ export const CHECK_PAGES: CheckPage[] = [
         h2: "What you can check with the plate today",
         body: [
           "Recalls. NHTSA's recall search takes a license plate and its state, free and without an account. The result shows the safety recalls that haven't been repaired on that car. The plate data come from the state motor vehicle agencies and can be out of date, so compare the car in the result with the one in the listing. Our recall check lists more free lookups, such as the ones of the car makers.",
+          `Thefts. ${PLATE_THEFT_PLACES} have official lookups that take a plate and show whether the car was reported stolen there. Arkansas charges for it, the others are free. Plates are easy to swap, so look up the VIN as well before you buy. Our stolen vehicle check links all of them.`,
         ],
       },
       {
@@ -552,7 +536,7 @@ export const CHECK_PAGES: CheckPage[] = [
     sources: [SRC.dppa, SRC.nhtsaRecalls, SRC.checkToProtect, SRC.vinPlacement],
     guides: ['check-vin-number', 'read-vin-report'],
     reviewed: '2027-01-01',
-    resources: [{ href: "/recalls#lookups", label: "Free recall lookups by plate or VIN" }, { href: "/vin-decoder", label: "Free VIN decoder" }],
+    resources: [{ href: "/recalls#lookups", label: "Free recall lookups by plate or VIN" }, { href: "/stolen-vehicle-check#lookups", label: "Stolen-car lookups by plate or VIN" }, { href: "/vin-decoder", label: "Free VIN decoder" }],
   },
 ];
 

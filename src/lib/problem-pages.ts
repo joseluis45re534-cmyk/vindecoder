@@ -22,7 +22,7 @@ import {
 import { MISSING_YEARS_ANSWER, ONE_YEAR_ANSWER, YEARS_ANSWER, YEARS_PATH, YEAR_PARTS_ANSWER, timesSecond, yearAndName } from '@/lib/years-to-avoid';
 
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
-export const MOST_STOLEN_REVIEWED = '2026-12-13';
+export const MOST_STOLEN_REVIEWED = '2027-01-01';
 
 /** All lists of used-car problems, in the order of the cards on /problems; each list links to the others. */
 export const PROBLEM_LISTS: { href: string; title: string; desc: string }[] = [

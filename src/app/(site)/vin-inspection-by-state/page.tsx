@@ -115,7 +115,8 @@ export default function Page() {
           </li>
           <li>
             <strong>A warning in time.</strong> It usually comes when you apply for the title, after you have paid. So compare the VIN on the
-            dashboard, on the driver&apos;s door, and on the title yourself before you buy. Here is{' '}
+            dashboard, on the driver&apos;s door, and on the title yourself before you buy, and{' '}
+            <Link href="/stolen-vehicle-check#lookups">look it up in the lists of stolen cars</Link>. Here is{' '}
             <Link href="/how-to/check-vin-number">how to check a VIN</Link>, and what to do when{' '}
             <Link href="/blog/vin-on-title-does-not-match-car">the VIN and the title differ</Link>.
           </li>

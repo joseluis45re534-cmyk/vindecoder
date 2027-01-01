@@ -85,6 +85,20 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     ],
   },
   {
+    title: 'Who can see whether a car is reported stolen',
+    when: /stolen|theft|thie|clon|police|marketplace|privately|without a title/i,
+    facts: [
+      'NICB VINCheck is not the only free lookup: some states, one city, Canada and Mexico have official ones that show police theft reports, a few also by license plate. Each shows only thefts reported there. Our page /stolen-vehicle-check links all of them: point to it instead of naming or counting them.',
+      "The FBI's National Crime Information Center (NCIC) holds records that criminal justice agencies nationwide enter and search, stolen vehicles among them. The public cannot search it, and a match still has to be confirmed by the agency. (src:ncic)",
+      "The Washington State Patrol says that any commissioned police officer can check whether a car is recorded as stolen, and sends people to their local police department or county sheriff's office. (src:wspStolen)",
+      "Signs of a tampered VIN, according to Canada's police: loose or mismatched rivets, screws in place of rivets, scratched numbers, and tape, glue or paint over the VIN. (src:rcmpUsed)",
+      "Austin police: the VIN on the dash must match the registration, the title and the label on the driver's door. New plates on an old vehicle, a very loose ignition switch, only remade keys for a newer model and fresh paint on a newer vehicle are reasons for caution. (src:austinUsed)",
+      'South Dakota warns of cloned vehicles whose VIN on an OBD2 scanner differs from the VIN on the vehicle. (src:sdCloned)',
+      'If a search shows a stolen car: take no action of your own, and give law enforcement the information. (src:khpUsed)',
+      'A buyer gets only the title that the seller had or had power to transfer, so a thief cannot pass on ownership. (src:uccGoodTitle)',
+    ],
+  },
+  {
     title: 'NICB VINCheck (a separate free tool; NOT part of our report)',
     when: /stolen|theft|thie|clon|flood|nicb|for free|marketplace|privately|safest|etch|motorcycle|bike|trailer|fake|online|without a title/i,
     facts: [

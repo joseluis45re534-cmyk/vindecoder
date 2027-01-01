@@ -64,6 +64,13 @@ export const GLOSSARY: GlossaryTerm[] = [
     source: SRC.nicb,
   },
   {
+    term: 'NCIC (National Crime Information Center)',
+    definition:
+      'The FBI’s database of crime records, with stolen vehicles among them. Police agencies nationwide fill it and search it, but the public can’t. To have a VIN checked there, ask a police officer.',
+    related: { label: 'What the police can check for you', href: '/stolen-vehicle-check#police' },
+    source: SRC.ncic,
+  },
+  {
     term: 'NHTSA (National Highway Traffic Safety Administration)',
     definition:
       'The U.S. Department of Transportation agency that sets vehicle safety standards and maintains the federal database of manufacturer safety recalls, searchable by VIN.',
@@ -164,6 +171,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'VIN cloning',
     definition:
       'Copying a legitimate VIN from another vehicle — often the same make, model, and year — onto a stolen vehicle to disguise its true identity and give it a clean-looking paper trail.',
+    related: { label: 'How to spot a stolen car yourself', href: '/stolen-vehicle-check#signs' },
   },
   {
     term: 'Curbstoning',

@@ -7,6 +7,7 @@ import { FLOOD_TITLES, FLOOD_TITLES_CHECKED } from '@/lib/flood-titles';
 import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
 import { CAR_MARKS, REBUILT_TITLES_CHECKED, TITLE_WORDS } from '@/lib/rebuilt-titles';
 import { CYCLE, FIRST_YEAR, YEAR_CODES } from '@/lib/vin-read';
+import { THEFT_LOOKUPS, THEFT_LOOKUPS_CHECKED } from '@/lib/theft-lookups';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
@@ -178,6 +179,12 @@ ${SITE_URL}/odometer-check#free-lookups
 No free lookup covers the whole country. Checked on ${MILEAGE_LOOKUPS_CHECKED}.
 
 ${MILEAGE_LOOKUPS.map((r) => `- ${r.state} (${r.cost}): ${r.shows} ${r.href}`).join('\n')}
+
+### Official lookups of stolen cars
+${SITE_URL}/stolen-vehicle-check#lookups
+NICB VINCheck (https://www.nicb.org/vincheck) covers the whole country by VIN, but only what insurers reported. The lookups below show police reports, each one only those of its own state, city, or country. The FBI's national database (NCIC) is open to criminal justice agencies only, so ask a police officer to check a VIN there. Checked on ${THEFT_LOOKUPS_CHECKED}.
+
+${THEFT_LOOKUPS.map((l) => `- ${l.place} (${l.by}), by ${l.enter}: ${l.shows} ${l.href}`).join('\n')}
 
 ## Window sticker lookup
 

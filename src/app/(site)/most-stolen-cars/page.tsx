@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import { SITE_URL, SITE_NAME, formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
+import { FREE_THEFT_PLACES } from '@/lib/theft-lookups';
 import { MOST_STOLEN_REVIEWED } from '@/lib/problem-pages';
 import { MODEL_MAKES } from '@/lib/model-catalogue';
 import JsonLd from '@/components/JsonLd';
@@ -66,7 +67,7 @@ const faq = [
   { q: 'Is there a most-stolen list for my state or city?', a: "This page covers NICB's national list. Theft patterns differ from place to place, and we only publish rankings we can cite, so we don't list state or city rankings. Wherever you buy, check the car itself: run its VIN through a theft check and the free NICB VINCheck, and match the VIN on the car to the title." },
   { q: 'Does being on the list mean a car was stolen?', a: "No. The list counts thefts of each model nationwide; it says nothing about any one car. Only that car's VIN can show a theft record." },
   { q: 'Why are Hyundai and Kia models targeted?', a: 'A widely reported security vulnerability made certain Hyundai and Kia models easier to steal. The manufacturers have since issued software updates, and NICB has reported thefts of these models declining as a result.' },
-  { q: 'How do I check if a used car was stolen?', a: 'Run the VIN through a history report and the free NICB VINCheck, which screens for unrecovered theft reports from participating insurers. Also confirm the VIN plates on the dashboard and door jamb match the title. See our stolen-vehicle check.' },
+  { q: 'How do I check if a used car was stolen?', a: `Run the VIN through the free NICB VINCheck, which screens for unrecovered theft reports from participating insurers, and through a history report. ${FREE_THEFT_PLACES} also have free lookups of police reports for cars stolen there. Then confirm that the VIN on the dashboard and the door jamb matches the title. Our stolen vehicle check links all of them.` },
 ];
 
 export default function MostStolenCarsPage() {
@@ -184,7 +185,8 @@ export default function MostStolenCarsPage() {
           </p>
           <ol>
             <li>
-              Run a <Link href="/stolen-vehicle-check">stolen vehicle check</Link> on the VIN.
+              Run a <Link href="/stolen-vehicle-check">stolen vehicle check</Link> on the VIN. {FREE_THEFT_PLACES} have{' '}
+              <Link href="/stolen-vehicle-check#lookups">free lookups of police reports</Link> for cars stolen there.
             </li>
             <li>
               Run the free{' '}

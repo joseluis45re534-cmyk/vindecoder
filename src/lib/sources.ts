@@ -163,5 +163,14 @@ export const SRC = {
   nicbFloodSigns: { label: 'NICB — where to look for flood damage', href: 'https://www.nicb.org/news/news-releases/after-hurricane-ian-floodwaters-receded-flood-damaged-vehicles-hit-resell-market' },
   txWater: { label: 'Texas DMV — how to spot a water-damaged vehicle', href: 'https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle/title-check-look-before-you-buy/water-damage' },
   flFlood: { label: 'Florida Highway Safety and Motor Vehicles — flooded vehicles', href: 'https://www.flhsmv.gov/safety-center/consumer-education/consumer-advisory-flooded-vehicles/' },
+  // For /stolen-vehicle-check; the lookups themselves are in ./theft-lookups.ts. Read 2027-01-01.
+  ncic: { label: 'FBI — National Crime Information Center (NCIC), the police database', href: 'https://le.fbi.gov/informational-tools/ncic' },
+  wspStolen: { label: 'Washington State Patrol — who can check whether a car is recorded as stolen', href: 'https://wsp.wa.gov/driver/schedule-a-vin/' },
+  khpUsed: { label: 'Kansas Highway Patrol — researching a used car', href: 'https://kansashighwaypatrol.gov/get-a-vin-inspection/researching-a-used-car/' },
+  austinUsed: { label: 'Austin Police Department — buying a used vehicle', href: 'https://www.austintexas.gov/police/buying-used-vehicle' },
+  rcmpUsed: { label: 'Royal Canadian Mounted Police — signs of a tampered VIN', href: 'https://www.rcmp.ca/en/bc/safety-tips/theft-and-vandalism/buying-pre-owned-vehicle' },
+  cpicAbout: { label: 'Canadian Police Information Centre — questions about the stolen vehicle search', href: 'https://cpic-cipc.ca/about-apropos-eng.htm' },
+  sdCloned: { label: 'South Dakota Department of Revenue — cloned vehicles', href: 'https://dor.sd.gov/newsroom/beware-of-the-cloned-vehicle-scams-when-purchasing-a-vehicle/' },
+  uccGoodTitle: { label: 'UCC § 2-403 — which rights a buyer gets from the seller (Cornell LII)', href: 'https://www.law.cornell.edu/ucc/2/2-403' },
   nhtsaAirBagBan: { label: 'NHTSA — ban on the sale and import of these inflators (April 2026)', href: 'https://www.nhtsa.gov/press-releases/banning-sale-import-deadly-air-bag-inflators' },
 } as const;

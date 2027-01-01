@@ -11,6 +11,7 @@
 
 import { SRC } from '@/lib/sources';
 import { SAMPLE_REPORTS } from '@/lib/sample-reports';
+import { FREE_THEFT_PLACES } from '@/lib/theft-lookups';
 
 export interface HowToStep {
   name: string;
@@ -73,7 +74,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
         body: [
           'There are four, and each answers a different question. A VIN decoder reads the number itself: year, make, model, engine, and plant. It says what the factory built, not what has happened to the car since. NHTSA has a free one, and so do we.',
           "A recall search shows the safety recalls still open on that one car. NHTSA runs it, and it's free.",
-          "A theft screen looks for theft reports. NICB's VINCheck is free. It covers vehicles that participating insurers reported stolen in the past five years and that were not recovered, plus vehicles they reported as salvage. It doesn't search police records.",
+          `A theft screen looks for theft reports. NICB's VINCheck is free. It covers vehicles that participating insurers reported stolen in the past five years and that were not recovered, plus vehicles they reported as salvage. It doesn't search police records. ${FREE_THEFT_PLACES} have free lookups that do, for cars stolen there.`,
           'A history report collects what states, insurers, and salvage yards recorded about the car: title brands, total losses, and mileage readings. Ours adds salvage-auction sales, lien records, and theft records when they are on file. This is the one that costs money. For a car you want to buy, use all four.',
         ],
       },
@@ -113,7 +114,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { label: 'Free VIN decoder', href: '/vin-decoder' },
       { label: 'VIN year chart, 1980 to 2039', href: '/vin-decoder#year-chart' },
       { label: 'Recall check by VIN', href: '/recalls' },
-      { label: 'Stolen vehicle check', href: '/stolen-vehicle-check' },
+      { label: 'Free lookups of stolen cars', href: '/stolen-vehicle-check#lookups' },
       { label: 'Salvage title check', href: '/salvage-check' },
       { label: 'Lien check', href: '/lien-check' },
       { label: 'What each brand’s VINs start with', href: '/vin-check' },
