@@ -5,7 +5,7 @@ export const SRC = {
   nmvtis: { label: 'NMVTIS — consumer information (U.S. Department of Justice)', href: 'https://vehiclehistory.bja.ojp.gov/nmvtis_consumers' },
   nmvtisTips: { label: 'NMVTIS — tips for buying a used vehicle', href: 'https://vehiclehistory.bja.ojp.gov/nmvtis_buyingtips' },
   nicb: { label: 'NICB VINCheck — free theft and salvage screen', href: 'https://www.nicb.org/vincheck' },
-  nhtsaRecalls: { label: 'NHTSA — check for recalls by VIN', href: 'https://www.nhtsa.gov/recalls' },
+  nhtsaRecalls: { label: 'NHTSA — check for recalls by VIN or license plate', href: 'https://www.nhtsa.gov/recalls' },
   nhtsaOdometer: { label: 'NHTSA — odometer fraud', href: 'https://www.nhtsa.gov/vehicle-safety/odometer-fraud' },
   vpic: { label: 'NHTSA vPIC — public VIN decoder', href: 'https://vpic.nhtsa.dot.gov/decoder/' },
   vpicAbout: { label: 'NHTSA vPIC — what the decoder covers', href: 'https://vpic.nhtsa.dot.gov/About' },
@@ -78,6 +78,16 @@ export const SRC = {
   nhtsaRecallList: { label: 'NHTSA — Recalls Data, the list of all recall campaigns', href: 'https://data.transportation.gov/Automobiles/Recalls-Data/6axg-epim' },
   // NHTSA's report DOT HS 813 687 in the National Transportation Library, read in full 2026-12-31.
   recallRates: { label: 'NHTSA — Vehicle Safety Recall Completion Rates, January 2025 (National Transportation Library)', href: 'https://rosap.ntl.bts.gov/view/dot/79374' },
+  // Recall lookups and the buyer's rights, for /recalls. Cornell's pages and Check To Protect read in full 2027-01-01, NHTSA's
+  // through the search index.
+  recallLookupRule: { label: '49 CFR 573.15 — free recall lookups that car makers must offer (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/573.15' },
+  recallRefund: { label: '49 CFR 573.13 — refunds for repairs paid before a recall (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/573.13' },
+  recallLetters: { label: '49 CFR 577.7 — when and to whom recall letters go (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/577.7' },
+  checkToProtect: { label: 'Check To Protect — recalls by license plate or VIN (National Safety Council)', href: 'https://www.checktoprotect.org/' },
+  checkToProtectFaq: { label: 'Check To Protect — questions about recalls', href: 'https://www.checktoprotect.org/faqs/' },
+  recallClocks: { label: 'NHTSA — look up recalls when the clocks change', href: 'https://www.nhtsa.gov/press-releases/consumer-alert-change-your-clocks-check-safety-recalls' },
+  fordRecallFaq: { label: "Ford — recalls don't expire, customer satisfaction programs often do", href: 'https://www.ford.com/support/recalls-details/' },
+  saferCarApp: { label: 'NHTSA — SaferCar app with recall alerts', href: 'https://www.nhtsa.gov/campaign/safercar-app' },
   nhtsaApis: { label: 'NHTSA — datasets and APIs (ratings, recalls, complaints)', href: 'https://www.nhtsa.gov/nhtsa-datasets-and-apis' },
   nhtsaComplaints: { label: 'NHTSA — report a vehicle safety problem', href: 'https://www.nhtsa.gov/report-a-safety-problem' },
 

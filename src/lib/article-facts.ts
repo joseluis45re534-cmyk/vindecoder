@@ -17,7 +17,7 @@ import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { GLOSSARY } from '@/lib/glossary';
 import { BRANDS } from '@/lib/brands';
 
-export const FACTS_CHECKED = '2026-12-31';
+export const FACTS_CHECKED = '2027-01-01';
 
 export type SourceKey = keyof typeof SRC;
 
@@ -115,8 +115,11 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     title: 'Recalls',
     when: /recall|bulletin|\btsb\b|after buying|electric|\brv\b|for free/i,
     facts: [
-      'Look up open recalls free by VIN at NHTSA. (src:nhtsaRecalls) The tool shows recalls that have not been repaired; a very new recall may not be listed by VIN yet, and it leaves out repaired ones, most over 15 years old, and some small manufacturers.',
+      'Look up open recalls free at NHTSA, by VIN or by license plate and state. (src:nhtsaRecalls) The tool shows recalls that have not been repaired; a very new recall may not be listed by VIN yet, and it leaves out repaired ones, most over 15 years old, and some small manufacturers.',
       "The manufacturer must fix a safety recall free of charge; that duty does not apply if the first buyer bought the vehicle more than 15 calendar years before the recall notice. (src:recallFree)",
+      "Car makers that sell 25,000 or more light vehicles a year must run a free recall lookup by VIN on their own US website: no registration, no advertising, updated at least every seven days, at least 15 calendar years back. (src:recallLookupRule) Many go back to the 1990s, and some also show service campaigns, which are not safety recalls. Our page /recalls links the lookups of all common brands.",
+      'If a recalled car is not repaired properly within 60 days after it was brought in, that is taken as too long, and the maker must replace it or refund its price less depreciation; the days do not count before the date the recall letter names. (src:recallFree) The maker also needs a plan to refund owners who paid for the same repair before the recall. (src:recallRefund)',
+      'The maker mails the recall letter to the owner registered with the state, within 60 days after it reports the recall to NHTSA. (src:recallLetters) After a sale it can reach the owner before, so a buyer should look up the VIN.',
       'Dealers may not deliver a NEW vehicle with an unrepaired recall, and large rental companies (fleets of 35 or more) may not rent or sell one until it is fixed. (src:recallFree) No federal law generally stops a dealer or private seller from selling a USED car with an open recall; state law may add duties.',
       `Many recalled cars are never repaired, above all older ones. ${REPAIRED_BY_AGE_TEXT} NHTSA says that as cars age, they change owners and go to franchised dealers less often. (src:recallRates) Never compare car makers by repair rates: NHTSA says the figures don't support that.`,
       'Recalls do not depend on who owns the car: a second or third owner gets the free repair at a dealer of that brand. A technical service bulletin (TSB) is repair guidance to dealers, not a recall, and is not automatically free.',
@@ -140,7 +143,7 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     facts: [
       'For a car from a dealer, the FTC advises a vehicle history report and a paid inspection by an independent mechanic, even if the car is "certified" or has a warranty; a history report does not replace the inspection. The page does not advise a test drive or a recall search: never cite it for those. (src:ftcDealer)',
       'The Justice Department strongly encourages buyers to get an independent inspection and an NMVTIS report, and to consult other sources, before buying. Its checklist adds a test drive on hills, on highways and in stop-and-go traffic, an inspection checklist, and the maintenance records. (src:nmvtisTips)',
-      'Open recalls are free to look up by VIN at NHTSA. (src:nhtsaRecalls) NICB VINCheck is a free screen for some theft and salvage records. (src:nicb)',
+      'Open recalls are free to look up at NHTSA, by VIN or license plate. (src:nhtsaRecalls) NICB VINCheck is a free screen for some theft and salvage records. (src:nicb)',
       'NHTSA advises comparing the odometer with the title, maintenance and inspection records, and with the wear on the pedals and tires. (src:nhtsaOdometer)',
       'NICB flood signs: water stains, mildew, sand or silt under carpets, behind the dashboard and in seatbelt retractors; rust on screws where water does not normally settle. (src:nicbBuying)',
     ],

@@ -21,6 +21,7 @@ import {
   ALL_RECALL_YEARS, FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, MOST_RECALLED_OLDER_ANSWER, OLDER_YEARS,
   RECALL_RANKING_PATH, REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER,
 } from '@/lib/recall-facts';
+import { NHTSA_RECALL_YEARS, RECALL_LOOKUPS, RECALL_LOOKUPS_CHECKED, RECALL_LOOKUP_BRANDS, lookupText } from '@/lib/recall-lookups';
 import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 
 export const runtime = 'edge';
@@ -112,7 +113,7 @@ cannot transfer a clear title until the loan is paid.
   insurers. CarVinLookup reports do NOT include NICB data.
 - NHTSA (National Highway Traffic Safety Administration, nhtsa.gov/recalls)
   provides the safety recall campaigns for a make, model and year. Which ones
-  are still open on a vehicle is shown there for its VIN.
+  are still open on a vehicle is shown there for its VIN or license plate.
 - The National Vehicle Service (NVS) collects theft, impound and lien records
   from law enforcement agencies and lienholders.
 - State titling agencies report title and brand data into NMVTIS.
@@ -231,7 +232,13 @@ ${MOST_RECALLED_ANSWER}
 - By car company: ${MOST_RECALLED_COMPANY_ANSWER}
 - Fewest recalls: ${FEWEST_RECALLS_ANSWER}
 - How many recalled cars get repaired: ${REPAIRED_BY_AGE_ANSWER} ${REPAIRED_HERE_ANSWER}
-- Which recalls are still open on one car is shown only by a search with its VIN at https://www.nhtsa.gov/recalls (free).
+- Which recalls are still open on one car: free at https://www.nhtsa.gov/recalls, by VIN or by license plate and state, but most recalls over ${NHTSA_RECALL_YEARS} years old are missing there. Many of the car makers' own lookups below go back to the 1990s.
+
+### The free recall lookups of ${RECALL_LOOKUP_BRANDS} car brands
+${SITE_URL}/recalls#makers
+Each takes a VIN. What it shows is what the maker's page says, checked on ${RECALL_LOOKUPS_CHECKED}.
+
+${RECALL_LOOKUPS.map((l) => `- ${l.brands.map(([name]) => name).join(', ')}: ${l.href} ${lookupText(l)}`).join('\n')}
 
 ## Coverage
 

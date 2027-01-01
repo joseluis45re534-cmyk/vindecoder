@@ -20,6 +20,7 @@ import {
 import { FIRST_RATED_YEAR, thinYears } from '@/lib/model-years';
 import { modelPageUpdated } from '@/lib/model-index';
 import ComplaintAreas from './ComplaintAreas';
+import LookupLinks from './LookupLinks';
 import OlderModels from './OlderModels';
 import SafetyRatings from './SafetyRatings';
 import YearsCompared from './YearsCompared';
@@ -101,7 +102,7 @@ function Comparisons({ label, compared, rated, before }: { label: string; compar
 }
 
 /** NHTSA's recalls and complaints for the newer model years — server-rendered for crawlers. */
-function NhtsaSection({ label, d, olderYears, thin, children }: { label: string; d: ModelNhtsa; olderYears: string; thin: number[]; children: ReactNode }) {
+function NhtsaSection({ brand, label, d, olderYears, thin, children }: { brand: string; label: string; d: ModelNhtsa; olderYears: string; thin: number[]; children: ReactNode }) {
   const repairs = repairsSentence(d);
   const span = newerYears(d);
   const rows = shownYears(d);
@@ -148,8 +149,7 @@ function NhtsaSection({ label, d, olderYears, thin, children }: { label: string;
         {top && (
           <>Owners complain most about <strong>{thePart(top.part)}</strong> ({plural(top.count, 'complaint')}).</>
         )}{' '}
-        To see whether one car still has an open recall, enter its VIN at{' '}
-        <a href={SRC.nhtsaRecalls.href} {...ext}>nhtsa.gov/recalls</a>.
+        To see whether one car still has an open recall, enter its VIN at <LookupLinks brand={brand} />.
         {olderYears && <> For an older car, see the <a href="#older-models">{olderYears} models</a>.</>}
         {children}
       </p>
@@ -437,8 +437,8 @@ export default async function ModelVinCheckPage({
       </section>
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose-content">
-        {d && hasData && <NhtsaSection label={label} d={d} olderYears={olderYears} thin={thin}>{comparisons}</NhtsaSection>}
-        {older && <OlderModels label={label} o={older} alone={!hasData} thin={thin}>{!hasData && comparisons}</OlderModels>}
+        {d && hasData && <NhtsaSection brand={brand} label={label} d={d} olderYears={olderYears} thin={thin}>{comparisons}</NhtsaSection>}
+        {older && <OlderModels brand={brand} label={label} o={older} alone={!hasData} thin={thin}>{!hasData && comparisons}</OlderModels>}
         {compared && <YearsCompared label={label} compared={compared} />}
         {rated.length > 0 && <SafetyRatings label={label} years={rated} before={before} />}
 

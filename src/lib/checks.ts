@@ -15,6 +15,7 @@ import { FLOOD_TITLES } from '@/lib/flood-titles';
 import { MILEAGE_LOOKUP_SOURCES } from '@/lib/mileage-lookups';
 import { AIR_BAG_DEATHS, REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { CAR_MARKS } from '@/lib/rebuilt-titles';
+import { RECALL_LOOKUP_BRANDS } from '@/lib/recall-lookups';
 import { SRC } from '@/lib/sources';
 import { statesText } from '@/lib/state-rules';
 
@@ -403,12 +404,12 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'recalls',
     name: 'Recall check',
     h1: 'Recall Check by VIN',
-    metaTitle: 'Recall Check by VIN: How to Find Open Recalls',
+    metaTitle: `Recall Check by VIN: Free Lookup for ${RECALL_LOOKUP_BRANDS} Car Brands`,
     metaDescription:
-      "Check a used car for safety recalls by VIN: how to see which ones are still open with NHTSA's free lookup, and what our report lists for the model and year.",
+      `Free recall lookups by VIN or license plate: NHTSA and the official pages of ${RECALL_LOOKUP_BRANDS} car brands, what each one shows, and your rights to a free repair.`,
     icon: 'recall',
     intro:
-      "Safety recalls are usually free to fix — but only if you know about them. See recalls for a car's make, model, and year, then check which ones are still open on that car.",
+      "Safety recalls are usually free to fix, but only if you know about them. See which free lookup shows the open recalls of a car, and what to do when it finds one.",
     whatItIs:
       "A recall check looks for safety recalls that apply to a vehicle. An unrepaired recall on a used car is a safety risk you inherit. The National Highway Traffic Safety Administration (NHTSA) gives every recall a campaign number, and our report lists campaigns for the car's make, model, and year. The list can miss some, and it doesn't say whether the work was done on one particular car. NHTSA's free VIN lookup does.",
     reportShows: [
@@ -418,29 +419,24 @@ export const CHECK_PAGES: CheckPage[] = [
       "The car's decoded details, such as trim and engine, to compare with each recall",
     ],
     steps: [
-      { name: 'Enter the VIN', text: 'Type the 17-character VIN into the search box.' },
-      { name: 'Preview the vehicle', text: "Confirm the car's identity in the free preview." },
-      { name: 'Read the recall section', text: 'Unlock the report and note the recalls listed for the make, model, and year. The list can miss some, so do the next step even when it is empty.' },
-      { name: 'See which ones are still open', text: 'Enter the same VIN at nhtsa.gov/recalls, free. If a recall is still open, ask the seller to have it repaired before you buy.' },
+      { name: 'Get the VIN or the license plate', text: "The VIN is at the lower left corner of the windshield and on the label in the driver's door opening." },
+      { name: 'Search at nhtsa.gov/recalls', text: 'Enter the VIN, or the plate and its state. The result shows the safety recalls that have not been repaired on that car.' },
+      { name: "Add the maker's own lookup", text: 'Do this above all for an older car: many makers go back to the 1990s. Some also list service campaigns.' },
+      { name: 'Have open recalls repaired', text: 'Any dealer of the brand does it, free in most cases. If you are buying the car, ask the seller to do it before you pay.' },
+      { name: 'Check the rest of the history', text: 'A recall lookup says nothing about title brands, liens, theft, or the odometer. Enter the VIN at the top of this page for that.' },
     ],
     faq: [
-      { q: 'Are recall repairs free?', a: 'Usually. Manufacturers must provide the safety-recall remedy free of charge, except for vehicles first sold more than 15 years before the recall notice. The risk with a used car is an open recall that was never taken care of.' },
+      { q: 'Can I check recalls by license plate?', a: "Yes. NHTSA's search at nhtsa.gov/recalls takes the license plate and its state, and so does Check To Protect, a free service of the National Safety Council. Toyota's own lookup does too, for Toyota, Lexus, and Scion. Plate records can be out of date, so if the result shows another car, search by VIN." },
+      { q: 'Are recall repairs free?', a: 'Usually. Manufacturers must provide the safety-recall remedy free of charge, except for vehicles first sold more than 15 years before the recall notice. It does not matter how many owners the car has had.' },
+      { q: 'Do recalls expire?', a: 'No. A safety recall stays open until the car is repaired. Service campaigns and customer satisfaction programs are not safety recalls, and they often end after some time or mileage.' },
+      { q: 'Can a dealer sell a used car with an open recall?', a: 'Yes. Federal law forbids it only for new cars and for the cars of rental companies with 35 or more vehicles. So look up the VIN yourself, and ask for the repair before you pay.' },
       { q: 'How many recalled cars get repaired?', a: `It depends on the age of the car. ${REPAIRED_BY_AGE_TEXT} The figures come from a report NHTSA published in January 2025.` },
       { q: 'Does the report show which recalls are still open?', a: "No. It lists recalls for the make, model, and year, and it can miss some, for example newer ones or ones NHTSA files under another model name. To see which recalls haven't been repaired on one car, enter its VIN at nhtsa.gov/recalls. It's free." },
-      { q: 'Where does recall data come from?', a: 'Safety recall information originates with the National Highway Traffic Safety Administration (NHTSA), which tracks manufacturer recalls.' },
     ],
     related: ['salvage-check', 'accident-check', 'vin-decoder'],
     answer:
-      "To check a car for open safety recalls, enter its 17-character VIN in NHTSA's free recall lookup at nhtsa.gov/recalls. It shows the recalls that haven't been repaired on that car. Our report lists recalls for the make, model, and year, but it can miss some. Repairs are free at an authorized dealer for most vehicles, but used-car sellers generally don't have to fix an open recall before a sale.",
+      "To check a car for open recalls, enter its VIN, or its license plate and state, at nhtsa.gov/recalls. It's free and shows the safety recalls that haven't been repaired on that car. For an older car, use the car maker's own lookup, too: many go back to the 1990s. Our report lists the recalls for the make, model, and year, but not which ones are still open.",
     sections: [
-      {
-        h2: "How recall repairs work",
-        body: [
-          "When a vehicle has a safety defect, the manufacturer must notify owners and provide a remedy, typically a free repair at an authorized dealer. You don't have to be the original owner: the remedy follows the vehicle, so a used car with an open recall can usually still be fixed at no cost.",
-          "NHTSA's VIN lookup covers recalls from the past 15 years and shows only recalls that haven't been repaired yet. Some very recent recalls may not have every VIN loaded, so check again close to purchase.",
-          "Federal law doesn't require used-car sellers to repair open recalls before a sale. The exception is rental companies with fleets of 35 or more vehicles, which must fix an open recall before renting or selling a car (Safe Rental Car Act).",
-        ],
-      },
       {
         h2: 'How many recalled cars are never repaired?',
         body: [
@@ -455,10 +451,10 @@ export const CHECK_PAGES: CheckPage[] = [
         ],
       },
     ],
-    sources: [SRC.nhtsaRecalls, SRC.recallFree, SRC.recallRates],
+    sources: [SRC.nhtsaRecalls, SRC.recallLookupRule, SRC.recallFree, SRC.recallRefund, SRC.recallLetters, SRC.checkToProtect, SRC.recallRates],
     guides: ['check-vin-number', 'read-vin-report'],
     resources: [{ href: "/most-recalled-cars", label: "Most recalled cars, 2010–2024" }, { href: "/years-to-avoid", label: "Car years to avoid, by model" }, { href: "/glossary", label: "What a recall is" }],
-    reviewed: '2026-12-31',
+    reviewed: '2027-01-01',
   },
   {
     slug: 'vin-decoder',
@@ -526,6 +522,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     faq: [
       { q: 'Can I get the owner name from a plate?', a: 'No. The Driver Privacy Protection Act restricts personal information. A lookup identifies the vehicle and resolves the VIN, not the owner personal details.' },
+      { q: 'What can I check with a license plate for free?', a: "Open safety recalls. NHTSA's search at nhtsa.gov/recalls takes the plate and its state, and so does Check To Protect, a service of the National Safety Council. They show the recalls that haven't been repaired on the car, not its owner and not its title history." },
       { q: 'When will plate lookup be available?', a: 'Plate-to-VIN search is launching soon for all 50 states. Until then, the VIN gives you exactly the same report — and it is printed on the car itself.' },
     ],
     related: ['vin-decoder', 'stolen-vehicle-check', 'salvage-check'],
@@ -539,6 +536,12 @@ export const CHECK_PAGES: CheckPage[] = [
         ],
       },
       {
+        h2: "What you can check with the plate today",
+        body: [
+          "Recalls. NHTSA's recall search takes a license plate and its state, free and without an account. The result shows the safety recalls that haven't been repaired on that car. The plate data come from the state motor vehicle agencies and can be out of date, so compare the car in the result with the one in the listing. Our recall check lists more free lookups, such as the ones of the car makers.",
+        ],
+      },
+      {
         h2: "When a listing shows only the plate",
         body: [
           "Write down the state as well as the plate number: plates are issued by each state, so the number alone doesn't pin down one car. Then ask the seller for the VIN. It's on the title and the registration, and an honest seller can share it before you travel to see the car.",
@@ -546,10 +549,10 @@ export const CHECK_PAGES: CheckPage[] = [
         ],
       },
     ],
-    sources: [SRC.dppa, SRC.vinPlacement],
+    sources: [SRC.dppa, SRC.nhtsaRecalls, SRC.checkToProtect, SRC.vinPlacement],
     guides: ['check-vin-number', 'read-vin-report'],
-    reviewed: '2026-12-13',
-    resources: [{ href: "/vin-decoder", label: "Free VIN decoder" }],
+    reviewed: '2027-01-01',
+    resources: [{ href: "/recalls#lookups", label: "Free recall lookups by plate or VIN" }, { href: "/vin-decoder", label: "Free VIN decoder" }],
   },
 ];
 

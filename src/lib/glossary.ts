@@ -132,8 +132,14 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Recall',
     definition:
-      'A manufacturer- or NHTSA-ordered correction for a safety defect or non-compliance issue, offered to owners at no cost. NHTSA gives each recall a campaign number, such as 24V128000, so a “recall campaign” is simply one recall. Open recalls are searchable by VIN at NHTSA.gov/Recalls.',
-    related: { label: 'Most recalled cars', href: '/most-recalled-cars' },
+      'A manufacturer- or NHTSA-ordered correction for a safety defect or non-compliance issue, offered to owners at no cost. NHTSA gives each recall a campaign number, such as 24V128000, so a “recall campaign” is simply one recall. Open recalls are searchable by VIN or license plate at NHTSA.gov/Recalls, and by VIN in the car maker’s own lookup.',
+    related: { label: 'Free recall lookups by car brand', href: '/recalls#makers' },
+  },
+  {
+    term: 'Service campaign (customer satisfaction program)',
+    definition:
+      'A free upgrade of a part, or a longer warranty for it, that a car maker offers for a problem that isn’t a safety defect. It isn’t a recall: NHTSA’s search leaves it out, and it often ends after some time or mileage. Some car makers show it in their own recall lookup.',
+    related: { label: 'What the result of a recall lookup means', href: '/recalls#results' },
   },
   {
     term: '5-Star Safety Ratings (NCAP)',

@@ -491,7 +491,8 @@ export default function MostRecalledCarsPage() {
             </li>
             <li>
               Know what the search leaves out: recalls that were repaired, most that are over 15 years old, and some small makers. A
-              very new recall may not be listed by VIN yet.
+              very new recall may not be listed by VIN yet. For an older car, use{' '}
+              <Link href="/recalls#makers">the car maker&apos;s own lookup</Link>, too.
             </li>
             <li>
               If a recall is open, ask the seller to have it repaired before you pay. A dealer of that brand does it{' '}

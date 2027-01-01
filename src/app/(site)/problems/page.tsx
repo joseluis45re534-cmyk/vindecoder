@@ -35,7 +35,7 @@ const COVERAGE: { problem: string; href: string; shows: string; misses: string }
   { problem: 'Flood damage', href: '/flood-damage-check', shows: 'Flood brands, and auction listings that name water as the damage', misses: 'A flood that nobody reported' },
   { problem: 'Odometer fraud', href: '/odometer-check', shows: 'Mileage readings over time', misses: 'A rollback on a car with few readings on record' },
   { problem: 'Unpaid loan', href: '/lien-check', shows: 'Lien records, with the lender and date when available', misses: 'Whether the loan was paid off since' },
-  { problem: 'Open recall', href: '/recalls', shows: 'The recalls for the make, model and year', misses: "Which of them are still open: only NHTSA's VIN search shows that" },
+  { problem: 'Open recall', href: '/recalls', shows: 'The recalls for the make, model and year', misses: 'Which of them are still open: the free lookups of NHTSA and the car makers show that' },
   { problem: 'Replaced air bag', href: '/worst-cars-to-buy#air-bags', shows: 'Nothing', misses: 'Everything: only an inspection finds a banned part' },
 ];
 

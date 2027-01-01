@@ -14,6 +14,7 @@ import { BRAND_RECALL_LISTS_JSON, type BrandRecall, type BrandRecallLists } from
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
 import { ALL_RECALL_YEARS, OLDER_YEARS, RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
 import { REPAIRS_BEFORE } from '@/lib/recall-ranking';
+import { NHTSA_RECALL_YEARS, goesBackFurther, lookupName, recallLookup } from '@/lib/recall-lookups';
 import { MODEL_YEARS_COMPARED } from '@/lib/model-years-compared';
 import { YEARS_PATH } from '@/lib/years-to-avoid';
 import { sampleForVehicle } from '@/lib/sample-reports';
@@ -168,6 +169,8 @@ export default async function BrandPage({
   const readRecalls =
     `That counts recalls, not cars. To see which ones are still open on one car, enter its VIN at nhtsa.gov/recalls.`;
   const lists = recallLists(brand.slug);
+  const lookup = recallLookup(brand.slug);
+  const [lookupLabel, lookupNote] = lookup ? lookupName(lookup, brand.slug) : ['', ''];
   const modelName = (model: string) => getModel(brand.slug, model)?.model.name ?? model;
   /** "2021–2022 F-150 and Expedition", or "F-150 (2021) and Expedition (2022)" when their years differ. */
   const carsText = (cars: BrandRecall['cars']) => {
@@ -364,9 +367,8 @@ export default async function BrandPage({
               ) : (
                 <>The table counts the recalls NHTSA lists for each model&apos;s {recallYears} model years.{' '}</>
               )}
-              The counts don&apos;t say how many cars had a problem, or whether one car was repaired: for that, enter its VIN free
-              at <a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">nhtsa.gov/recalls</a> (see our{' '}
-              <Link href="/recalls">recall check</Link>).
+              The counts don&apos;t say how many cars had a problem, or whether one car was repaired:{' '}
+              <a href="#recall-lookup">look up its VIN</a> for that.
             </p>
             <div className="not-prose overflow-x-auto my-6">
               <table className="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
@@ -418,6 +420,24 @@ export default async function BrandPage({
                   {' '}To compare with other brands, see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>.
                 </>
               )}
+            </p>
+            <h3 id="recall-lookup" className="scroll-mt-24">How do you look up {brand.name} recalls by VIN?</h3>
+            <p>Two free lookups show which recalls are still open on one car. Neither asks for an account.</p>
+            <ul>
+              <li>
+                <strong><a href={SRC.nhtsaRecalls.href} target="_blank" rel="noopener noreferrer">NHTSA&apos;s search</a></strong> takes the
+                VIN, or the license plate and its state.
+              </li>
+              {lookup && (
+                <li>
+                  <strong><a href={lookup.href} target="_blank" rel="noopener noreferrer">{lookupLabel}</a></strong>
+                  {lookupNote} shows {lookup.shows}.{lookup.also && ` ${lookup.also}`}
+                  {goesBackFurther(lookup) && ` For an older car, use this one, too: most recalls over ${NHTSA_RECALL_YEARS} years old are missing in NHTSA's search.`}
+                </li>
+              )}
+            </ul>
+            <p>
+              Here is <Link href="/recalls#results">what the result means</Link>, and when <Link href="/recalls#free">the repair is free</Link>.
             </p>
           </>
         )}

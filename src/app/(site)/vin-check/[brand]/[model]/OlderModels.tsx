@@ -7,6 +7,7 @@ import { SRC } from '@/lib/sources';
 import { count, listText, percent, plural, shortDate, thePart, yearsText } from '@/lib/wording';
 import RecallItem from '@/components/RecallItem';
 import ComplaintAreas from './ComplaintAreas';
+import LookupLinks from './LookupLinks';
 import YearTable, { yearTableNote } from './YearTable';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -52,7 +53,7 @@ function chosen(o: ModelOlder, facts: { warned: boolean; waiting: boolean; these
 
 /** Recalls and owner complaints for the model years before the ones above it: most used cars for sale are that old.
  *  `alone`: the model is no longer sold and NHTSA has no newer year of it, so nothing stands above. `thin`: see thinYears(). */
-export default function OlderModels({ label, o, alone, thin, children }: { label: string; o: ModelOlder; alone: boolean; thin: number[]; children?: ReactNode }) {
+export default function OlderModels({ brand, label, o, alone, thin, children }: { brand: string; label: string; o: ModelOlder; alone: boolean; thin: number[]; children?: ReactNode }) {
   const span = yearsText(o.years.map((y) => y.year));
   const top = o.complaintAreas[0];
   const warned = o.named.some((c) => c.doNotDrive || c.parkOutside);
@@ -92,7 +93,7 @@ export default function OlderModels({ label, o, alone, thin, children }: { label
             {chosen(o, { warned, waiting: shares || tooNew.length > 0, these })}{' '}
             {shares && 'The number of vehicles and the share repaired are for the whole recall, other models included. '}
             {tooNew.length > 0 && `${tooNew.length === 1 ? `Recall ${tooNew[0].id} is` : `Recalls ${listText(tooNew.map((c) => c.id))} are`} too new for repair figures. `}
-            To see what one car still needs, enter its VIN at <a href={SRC.nhtsaRecalls.href} {...ext}>nhtsa.gov/recalls</a>.
+            To see what one car still needs, enter its VIN at <LookupLinks brand={brand} />.
           </p>
           <ul>
             {o.named.map((c) => (
