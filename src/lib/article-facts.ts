@@ -219,7 +219,7 @@ export const INTERNAL_PAGES: { path: string; about: string }[] = [
   ...HOW_TO_GUIDES.filter((g) => !/carfax|license-plate/.test(g.slug)).map((g) => ({ path: `/how-to/${g.slug}`, about: g.title })),
   ...PROBLEM_PAGES.map((p) => ({ path: `/${p.slug}`, about: p.name })),
   { path: '/most-stolen-cars', about: 'Most stolen cars (NICB data)' },
-  { path: '/most-recalled-cars', about: 'Most recalled 2020–2024 models, do-not-drive recalls, how many recalled cars were repaired, and recalls by car company (NHTSA data)' },
+  { path: '/most-recalled-cars', about: 'Most recalled models of 2020–2024 and of 2010–2019, do-not-drive recalls, how many recalled cars were repaired, and recalls by car company (NHTSA data)' },
   { path: '/glossary', about: 'Glossary of VIN and title terms' },
   { path: '/data-sources', about: 'Where our report data comes from and its limits' },
   { path: '/auctions', about: 'Salvage auctions explained' },

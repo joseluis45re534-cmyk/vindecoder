@@ -8,8 +8,7 @@ import { COMPETITORS, comparisonSlug, PROVIDERS_CHECKED } from "@/lib/comparison
 import { allCheckPages } from "@/lib/checks";
 import { BRANDS } from "@/lib/brands";
 import { CALCULATORS } from "@/lib/calculators";
-import { indexedModelPages } from "@/lib/model-index";
-import { MODEL_NHTSA_RETRIEVED } from "@/lib/model-nhtsa-stats";
+import { indexedModelPages, modelPageUpdated } from "@/lib/model-index";
 import { RECALL_RANKING_BUILT } from "@/lib/recall-ranking";
 import { RECALL_RANKING_PATH } from "@/lib/recall-facts";
 import { SAMPLE_REPORTS } from "@/lib/sample-reports";
@@ -63,10 +62,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Model pages that carry NHTSA data (qualifies() in lib/model-index.ts;
   // the rest stay noindex). lastmod is the day the NHTSA data was retrieved.
-  const modelLastmod = day(MODEL_NHTSA_RETRIEVED);
   const modelPages: MetadataRoute.Sitemap = indexedModelPages().map((p) => ({
     url: `${SITE_URL}/vin-check/${p.brand}/${p.model}`,
-    lastModified: modelLastmod,
+    lastModified: day(modelPageUpdated(p.brand, p.model)),
     changeFrequency: "monthly",
     priority: 0.6,
   }));

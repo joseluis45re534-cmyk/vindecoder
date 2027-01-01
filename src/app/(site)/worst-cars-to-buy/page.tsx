@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ProblemArticlePage, problemMetadata } from '@/components/problems/ProblemArticlePage';
 import { ext } from '@/components/problems/Table';
 import { AIR_BAG_DEATHS } from '@/lib/problem-figures';
-import { RECALL_RANKING_PATH, RECALL_YEARS, recallModelName, recallModelPath } from '@/lib/recall-facts';
-import { DO_NOT_DRIVE, RECALL_SUMMARY, type RecallModel } from '@/lib/recall-ranking';
+import { ALL_RECALL_YEARS, RECALL_RANKING_PATH, recallModelName, recallModelPath } from '@/lib/recall-facts';
+import { DO_NOT_DRIVE, DO_NOT_DRIVE_OLDER, RECALL_SUMMARY, type RecallModel } from '@/lib/recall-ranking';
 import { SRC } from '@/lib/sources';
 import { yearsText } from '@/lib/wording';
 
@@ -125,8 +125,9 @@ const FLAGS: { flag: string; why: ReactNode; check: ReactNode }[] = [
 ];
 
 /** Every model with a do-not-drive recall and the model years concerned, by name. */
+const WARNINGS = new Set([...DO_NOT_DRIVE, ...DO_NOT_DRIVE_OLDER].map((c) => c.id)).size;
 const WARNED = [
-  ...DO_NOT_DRIVE.flatMap((c) => c.cars)
+  ...[...DO_NOT_DRIVE, ...DO_NOT_DRIVE_OLDER].flatMap((c) => c.cars)
     .reduce((all, { years, ...m }) => {
       const path = recallModelPath(m);
       return all.set(path, { m, years: [...(all.get(path)?.years ?? []), ...years] });
@@ -177,7 +178,7 @@ export default function Page() {
 
         <h2 id="do-not-drive" className="scroll-mt-24">Which models have a do-not-drive recall?</h2>
         <p>
-          We track the recalls of {RECALL_SUMMARY.models} popular models. For {RECALL_YEARS} model years, {DO_NOT_DRIVE.length} recalls come
+          We track the recalls of {RECALL_SUMMARY.models} popular models. For {ALL_RECALL_YEARS} model years, {WARNINGS} recalls come
           with NHTSA&apos;s warning not to drive the car until it is repaired. They concern these {WARNED.length} models:
         </p>
         <ul className="sm:columns-2">

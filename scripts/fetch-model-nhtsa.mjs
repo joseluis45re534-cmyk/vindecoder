@@ -8,6 +8,9 @@
 //   NAMES=1 node scripts/fetch-model-nhtsa.mjs             prints which NHTSA names each model
 //                                                          matched (cheap; run it after editing
 //                                                          ALIASES / NOT_VARIANT_OF)
+//   SPAN=older node scripts/fetch-model-nhtsa.mjs          the cars of 2010–2019: recalls and complaints,
+//                                                          written to src/lib/model-older.ts and
+//                                                          model-older-stats.ts (ONLY and NAMES work too)
 //
 // Names. NHTSA files one model under several names — body styles ("F-250 CREW
 // CAB"), trims ("RX 350", "RX 450H"), hybrids and EVs ("KONA ELECTRIC") — so an
@@ -39,8 +42,10 @@ import path from 'node:path';
 import { complaintPart, recallPart, unknownParts } from './nhtsa-parts.mjs';
 
 const API = 'https://api.nhtsa.gov';
-const FIRST_YEAR = 2020;
-const LAST_YEAR = 2024;
+// SPAN=older reads the cars of 2010–2019: recalls and complaints, no crash tests, written to ./model-older.ts.
+const OLDER = process.env.SPAN === 'older';
+const FIRST_YEAR = OLDER ? 2010 : 2020;
+const LAST_YEAR = OLDER ? 2019 : 2024;
 const YEARS = Array.from({ length: LAST_YEAR - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i);
 const OUT = path.join(process.cwd(), 'src', 'lib', 'model-nhtsa.ts');
 // Small companion file (retrieved date + per-model totals) for the sitemap and llms.txt, so
@@ -48,6 +53,8 @@ const OUT = path.join(process.cwd(), 'src', 'lib', 'model-nhtsa.ts');
 const OUT_STATS = path.join(process.cwd(), 'src', 'lib', 'model-nhtsa-stats.ts');
 // What owners complain about per brand, over all its models: the brand pages' "What to check" paragraph.
 const OUT_BRANDS = path.join(process.cwd(), 'src', 'lib', 'brand-complaints.ts');
+const OUT_OLDER = path.join(process.cwd(), 'src', 'lib', 'model-older.ts');
+const OUT_OLDER_STATS = path.join(process.cwd(), 'src', 'lib', 'model-older-stats.ts');
 const BRAND_PARTS = 5;
 // Generic client name — no site or personal details in requests to outside services.
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; model-data-refresh/1.0)' };
@@ -81,7 +88,17 @@ const uniq = (a) => [...new Set(a)];
 // Other NHTSA names for a model that it lists under a different spelling. A
 // one-letter Mercedes alias takes trims: "C 300", "C43", "E 450 4MATIC", "G63".
 const ALIASES = {
-  'mazda:MX-5 Miata': ['MX-5'],
+  // The older body, sold next to the new one in 2019.
+  'chevrolet:Silverado 1500': ['SILVERADO LD 1500'],
+  'gmc:Sierra 1500': ['SIERRA LIMITED 1500'],
+  'chevrolet:Silverado 2500': ['SILVERADO HD'],
+  'gmc:Sierra 2500': ['SIERRA HD'],
+  'bmw:3 Series': ['3-SERIES', 'ACTIVE HYBRID 3', 'ACTIVEHYBRID 3'],
+  'bmw:5 Series': ['5-SERIES', 'ACTIVE HYBRID 535I', 'ACTIVEHYBRID 5'],
+  'mazda:MX-5 Miata': ['MX-5', 'MX-5/ MIATA', '!MX-5'],
+  'mazda:Mazda3': ['MAZDASPEED3'],
+  'subaru:Crosstrek': ['XV CROSSTREK'],
+  'subaru:WRX': ['IMPREZA WRX'], // a version of the Impreza until 2014, then a model of its own
   'porsche:718 Cayman': ['CAYMAN', '718 GT4'],
   'porsche:718 Boxster': ['BOXSTER', '718 SPYDER'],
   'audi:RS6': ['RS 6'],
@@ -93,12 +110,14 @@ const ALIASES = {
   'mercedes-benz:Sprinter': ['ESPRINTER'],
   'volkswagen:ID.4': ['ID 4'],
   // NHTSA's catalogue says "GOLF GTI" and "JETTA GLI", its recall lists only "GTI" and "GLI".
-  'volkswagen:Golf': ['GTI'],
+  'volkswagen:Golf': ['GTI', 'E-GOLF', 'EGOLF', 'ALLTRACK'],
   'volkswagen:Jetta': ['GLI'],
   // The recall lists file the Hardtop and the Convertible as "COOPER", the ratings and complaints by body style.
   'mini:Cooper': ['HARDTOP', 'CONVERTIBLE', 'JCW', 'JOHN COOPER WORKS'],
-  'mini:Clubman': ['COOPER CLUBMAN', 'COOPER S CLUBMAN'],
-  'mini:Countryman': ['COOPER COUNTRYMAN', 'COOPER S COUNTRYMAN'],
+  'fiat:500e': ['500 BEV'],
+  'fiat:124 Spider': ['SPIDER'],
+  'mini:Clubman': ['COOPER CLUBMAN', 'COOPER S CLUBMAN', 'JCW CLUBMAN'],
+  'mini:Countryman': ['COOPER COUNTRYMAN', 'COOPER S COUNTRYMAN', 'JCW COUNTRYMAN'],
 };
 // Prefixes NHTSA sometimes puts before a model name ("RAM 1500 CREW CAB",
 // "AUDI Q5", "AMG C43", "NEW RANGE ROVER"); the make's own name is always stripped.
@@ -112,8 +131,11 @@ const EXCLUDE_ALL = ['POLICE', 'PURSUIT', 'INTERCEPT'];
 const NOT_VARIANT_OF = {
   'ford:Mustang': ['MACH'], // the recall data writes "MUSTANG MACH E"
   'ford:Bronco': ['BRONCO SPORT'],
+  'ford:Explorer': ['SPORT TRAC'], // a pickup, until 2010
   'nissan:Rogue': ['ROGUE SPORT'],
-  'toyota:Corolla': ['COROLLA CROSS'],
+  'toyota:Corolla': ['COROLLA CROSS', 'MATRIX'],
+  'honda:Accord': ['CROSSTOUR'],
+  'subaru:Impreza': ['WRX'],
   'toyota:Prius': ['PRIUS C', 'PRIUS V'],
   'hyundai:Ioniq': ['IONIQ 5', 'IONIQ 6'],
   'chevrolet:Equinox': ['EQUINOX EV'],
@@ -127,7 +149,26 @@ const NOT_VARIANT_OF = {
   'ram:2500': ['PROMASTER'],
   'ram:3500': ['PROMASTER'],
   'mercedes-benz:S-Class': ['MAYBACH'],
-  'mini:Cooper': ['CLUBMAN', 'COUNTRYMAN'],
+  'mini:Cooper': ['CLUBMAN', 'COUNTRYMAN', 'PACEMAN'],
+};
+
+// Until 2016 the recall lists call GM's pickups mostly "SILVERADO" and "SIERRA", until 2011 Dodge's "RAM": the size is missing.
+// The recall's text decides. If it names sizes, the recall counts for those; if not, for every size.
+const SHORT_NAMES = {
+  'chevrolet:Silverado 1500': ['SILVERADO', '1500'], 'chevrolet:Silverado 2500': ['SILVERADO', '2500'],
+  'gmc:Sierra 1500': ['SIERRA', '1500'], 'gmc:Sierra 2500': ['SIERRA', '2500'],
+  'ram:1500': ['RAM', '1500'], 'ram:2500': ['RAM', '2500'], 'ram:3500': ['RAM', '3500'],
+};
+const SIZES = [
+  ['1500', /\b1500|\bLD\b|\blight duty\b/i],
+  ['2500', /\b2500|\bHD\b|\bheavy duty\b|\bAllison\b/i], // the Allison transmission came only in the heavy trucks
+  ['3500', /\b3500|\bHD\b|\bheavy duty\b|\bAllison\b/i],
+  ['4500', /\b[45]500/],
+];
+const sizeFits = (id, size) => {
+  const text = campaignRow(id)?.text ?? '';
+  const sizes = SIZES.filter(([, re]) => re.test(text)).map(([s]) => s);
+  return !sizes.length || sizes.includes(size);
 };
 
 /** (nhtsaName) => whether NHTSA's name is a version of this model. */
@@ -164,7 +205,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CACHE_DIR = path.join(process.cwd(), 'node_modules', '.cache', 'fetch-model-nhtsa');
 // The day of the run (UTC). DAY=2026-12-31 goes on with that day's answers, for a run that lasts past midnight.
 const DAY = process.env.DAY || new Date().toISOString().slice(0, 10);
-const CACHE_FILE = path.join(CACHE_DIR, `${DAY}.jsonl`);
+const CACHE_FILE = path.join(CACHE_DIR, `${DAY}${OLDER ? '-older' : ''}.jsonl`);
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 const cache = new Map();
 if (fs.existsSync(CACHE_FILE)) {
@@ -226,8 +267,16 @@ const enc = encodeURIComponent;
 
 // ---------------------------------------------------------------------------
 // NHTSA name lists per make and year.
-const ratingModels = (make, y) =>
-  getJson(`${API}/SafetyRatings/modelyear/${y}/make/${enc(make)}`, (j) => uniq((j?.Results || []).map((r) => r.Model).filter(Boolean)))
+// Ram became a make of its own with model year 2011, for its 3500 with 2013: NHTSA files the trucks before that as
+// make "DODGE", model "RAM 1500" (or just "RAM", SHORT_NAMES).
+const makeIn = (mk, y, name) => (mk.slug === 'ram' && (y < 2011 || (y < 2013 && /^RAM( 3500\b|$)/i.test(name))) ? 'DODGE' : mk.make);
+const makesIn = (mk, y) => (mk.slug !== 'ram' || y > 2012 ? [mk.make] : y < 2011 ? ['DODGE'] : [mk.make, 'DODGE']);
+// Until 2019 NHTSA files Mercedes cars under two spellings of the make, and its searches take them for two makes: both are asked.
+// No other brand of ours has a second one (its lists of makes, model years 2010–2024, checked 1 January 2027).
+const SECOND_SPELLING = { 'mercedes-benz': ['MERCEDES BENZ'] };
+const secondMakes = (mk) => (OLDER && SECOND_SPELLING[mk.slug]) || [];
+const ratingModels = async (make, y) =>
+  OLDER ? [] : getJson(`${API}/SafetyRatings/modelyear/${y}/make/${enc(make)}`, (j) => uniq((j?.Results || []).map((r) => r.Model).filter(Boolean)))
     .then((x) => x || []);
 async function productNames(make, y, issueType) {
   const r = await getJson(
@@ -237,10 +286,14 @@ async function productNames(make, y, issueType) {
   if (r && r.rows >= 500) throw new Error(`Product catalogue may be truncated: ${make} ${y} issueType=${issueType} returned ${r.rows} rows (no file written)`);
   return r?.names || [];
 }
-const lists = (make) =>
+const lists = (mk) =>
   Promise.all(YEARS.map(async (y) => {
-    const [ratings, recalls, complaints] = await Promise.all([ratingModels(make, y), productNames(make, y, 'r'), productNames(make, y, 'c')]);
-    return { y, ratings, recalls, complaints };
+    const names = async (read) => uniq((await Promise.all(makesIn(mk, y).map(async (make) => (await read(make)).filter((n) => make === mk.make || /^RAM\b/i.test(n))))).flat());
+    const [ratings, recalls, complaints, second] = await Promise.all([
+      names((m) => ratingModels(m, y)), names((m) => productNames(m, y, 'r')), names((m) => productNames(m, y, 'c')),
+      Promise.all(secondMakes(mk).map(async (make) => ({ make, recalls: await productNames(make, y, 'r'), complaints: await productNames(make, y, 'c') }))),
+    ]);
+    return { y, ratings, recalls, complaints, second };
   }));
 
 // ---------------------------------------------------------------------------
@@ -292,8 +345,8 @@ const MAKER_TOKENS = {
   mitsubishi: ['MITSUBISHI'], mini: ['BMW'], genesis: ['HYUNDAI'], fiat: ['CHRYSLER', 'FCA', 'STELLANTIS'],
 };
 
-// A brand whose recalls NHTSA partly files under its parent: make "HYUNDAI", model "GENESIS G70".
-const FILED_UNDER = { genesis: 'HYUNDAI' };
+// A brand whose recalls NHTSA partly files under its parent: make "HYUNDAI", model "GENESIS G70"; make "DODGE", model "RAM 1500".
+const FILED_UNDER = { genesis: 'HYUNDAI', ram: 'DODGE' };
 
 const warnings = [];
 
@@ -320,8 +373,8 @@ const campaign = (id) =>
 async function allCampaigns() {
   const where = `report_received_date >= '${FIRST_YEAR - 1}-01-01T00:00:00'`;
   const all = await getJson(
-    `${ALL_CAMPAIGNS}?$select=nhtsa_id,manufacturer,defect_summary,potentially_affected,completion_rate&$where=${enc(where)}&$order=nhtsa_id&$limit=${CAMPAIGN_LIMIT}`,
-    (j) => (Array.isArray(j) ? j.map((r) => ({ id: r.nhtsa_id || '', maker: r.manufacturer || '', text: r.defect_summary || '', size: Number(r.potentially_affected) || 0, ...(r.completion_rate !== undefined && { rate: Number(r.completion_rate) }) })) : []),
+    `${ALL_CAMPAIGNS}?$select=nhtsa_id,manufacturer,subject,defect_summary,potentially_affected,completion_rate&$where=${enc(where)}&$order=nhtsa_id&$limit=${CAMPAIGN_LIMIT}`,
+    (j) => (Array.isArray(j) ? j.map((r) => ({ id: r.nhtsa_id || '', maker: r.manufacturer || '', title: r.subject || '', text: r.defect_summary || '', size: Number(r.potentially_affected) || 0, ...(r.completion_rate !== undefined && { rate: Number(r.completion_rate) }) })) : []),
   );
   if (!all || all.length < 5000 || all.length >= CAMPAIGN_LIMIT) throw new Error(`The list of all campaigns has ${all?.length ?? 0} rows — is it still complete? (no file written)`);
   return all;
@@ -354,7 +407,7 @@ function carsNamedIn(text) {
   marks.forEach((m, i) => {
     ours ||= Number(m[1]) <= LAST_YEAR && Number(m[2] || m[1]) >= FIRST_YEAR;
     const cars = s.slice(m.index + m[0].length, marks[i + 1]?.index ?? s.length)
-      .split(/,|;| and | or | vehicles?\b| equipped| with | built| manufactured/)
+      .split(/,|;| and | or | vehicles?\b| equipped| with | built| manufactured/i)
       .map((x) => x.replace(/^\s*(and|or|certain|model year)\b/i, '').trim()).filter((x) => /[A-Z0-9]/i.test(x) && !/^(and|or|certain)$/i.test(x));
     if (!cars.length) return;
     if (ours) out.push(...cars);
@@ -385,12 +438,14 @@ function compareWithTexts(all) {
 // What is wrong, in NHTSA's own words. A recall text says who recalls which cars, what can go wrong, and which
 // safety rule that breaks ("As such, these vehicles fail to comply with…"). The pages show the middle part:
 // whole sentences, word for word.
-const NO_END = /(?:\b(?:Inc|Corp|Co|Ltd|No|Nos|U\.S|U\.S\.A|N\.A|S\.p\.A|vs|approx|St|Mfg|Bros|etc)|(?:^|[\s(])[A-Z])\.$/;
+const NO_END = /(?:\b(?:Inc|Corp|Co|Ltd|No|Nos|U\.S|U\.S\.A|N\.A|S\.p\.A|vs|approx|St|Mfg|Bros|etc|INC|CORP|CO|LTD|NO|NOS)|(?:^|[\s(])[A-Z])\.$/;
+// Some texts still hold the quotation marks and dashes of an old Windows character set, which a browser doesn't show.
+const OLD_MARKS = { '\x91': '‘', '\x92': '’', '\x93': '“', '\x94': '”', '\x96': '–', '\x97': '—' };
 function sentencesOf(text) {
   const out = [];
-  for (const block of text.trim().split(/(?<=[.!?]["”)]?)\s{2,}|[\r\n]+/)) {
+  for (const block of text.replace(/[\x91-\x97]/g, (c) => OLD_MARKS[c] ?? '').trim().split(/(?<=[.!?]["”'’)]?)\s{2,}|[\r\n]+/)) {
     let cur = '';
-    for (const piece of block.replace(/\s+/g, ' ').split(/(?<=[.!?]["”)]?) (?=["“(]?[A-Z0-9])/)) {
+    for (const piece of block.replace(/\s+/g, ' ').split(/(?<=[.!?]["”'’)]?) (?=["“(]?[A-Z0-9])/)) {
       cur = cur ? `${cur} ${piece}` : piece;
       if (NO_END.test(cur)) continue;
       out.push(cur.trim());
@@ -401,44 +456,116 @@ function sentencesOf(text) {
   return out.filter(Boolean);
 }
 const NOT_THE_FAULT = [
-  /\b(?:is|are) (?:re-?)?(?:recalling|issuing|conducting|notifying)\b|\) recalled certain\b|\bexpanded (?:the|this) recall\b|\balso included\b|^On [A-Z][a-z]+ \d{1,2}, \d{4}, an additional\b/i, // who recalls what
+  /\b(?:is|are) (?:also |now )?(?:re-?)?(?:recalling|issuing|conducting|notifying)\b|\balso removed\b.*\brecall\b|\bha(?:s|ve) notified NHTSA (?:of|about) a defect\b|\) recalled certain\b|\balso included\b|^On [A-Z][a-z]+ \d{1,2}, \d{4}, an additional\b/i, // who recalls what
+  /\bnotified (?:NHTSA|the agency)\b.*\brecalling\b|\binformed the agency\b|\bfiled a defect report\b|\b(?:expand(?:ed|ing)|increased) (?:the|this) (?:recall|affected population)\b|\bthis recall (?:was expanded|expands)\b|\btotal number (?:of )?(?:vehicles|motorcycles) being recalled\b|^(?:Originally, )?in [A-Z][a-z]+ \d{4}, [A-Z][\w-]+ recalled\b|\badded\b.*\bto this recall\b|^Additionally included are\b|\b(?:is not included in|recall does not include)\b|\bpreviously recalled and unrepaired\b/i, // how the recall grew
+  /^This defect can affect the safe operation\b|^Until this recall is performed\b|^The key fob \(if\b|\bis requesting owners\b/i, // what owners should do
   /^As such\b|\b(?:comply|conform|meet)\b.*(?:Federal Motor Vehicle Safety Standard|FMVSS)/i, // the rule it breaks
-  /^(?:Please|For a (?:complete|full)|See|Refer to|Note)\b|\bnumber for this recall is\b|\bare not affected\.$/i, // where to read on
-  /^[^.]{0,50}\b(?:LLC|Inc|Corp|Ltd)\.$|^["“]?(?:[A-Z][\w-]*[ ,]*){1,5}\.["”]$/, // a company or the title of a rule, cut off
+  /^(?:Please|For a (?:complete|full)|See|Refer to|Note)\b|\bnumber for this recall is\b|\bare not (?:affected|subject to this (?:safety )?recall)\.$/i, // where to read on, which cars are fine
+  /^[^.]{0,50}\b(?:LLC|Inc|Corp|Ltd)\.$|^["“]?(?:[A-Z][\w-]*[ ,]*){1,5}\.["”]$/, // "Ford Motor Company, Inc." and a rule's name in quotation marks
 ];
+// Until 2012 the texts came in capitals. In those, a word becomes a small one when the later texts use it as one
+// ("vehicle", "escape"); else it gets the spelling it mostly has there ("Takata", "ABS"). One they never use stays in
+// capitals when it is an abbreviation (in brackets in the same text, or without a vowel) and becomes small otherwise.
+const inCapitals = (t) => (t.match(/[A-Z]/g) || []).length > 2 * (t.match(/[a-z]/g) || []).length;
+const WORD = /[A-Za-z][A-Za-z'’]*/g;
+const SMALL_ENOUGH = 5; // times a later text must use the small form
+// Names made of ordinary words, and the three that no later text spells out.
+const NAMES = [
+  /\bFederal Motor Vehicle Safety Standards?\b/gi, /\b(?:New (?:Hampshire|Jersey|York|Mexico|England)|(?:North|South) (?:Carolina|Dakota)|West Virginia|Rhode Island|Puerto Rico|District of Columbia)\b/gi,
+  /\b(?:Town (?:&|and) Country|General Motors|Gulf States)\b/gi, /\bNos?\.(?= ?\d)/gi, /\b(?:May|March)(?= \d)/gi, /\bStabiliTrak\b/gi, /\bGarmin\b/gi, /\bJCI\b/gi,
+];
+const SPELLED = ['Federal Motor Vehicle Safety Standard', 'StabiliTrak', 'Garmin', 'JCI'];
+// Ordinary words that the later texts know mostly from titles and names ("Theft Protection", "124 Spider"). The list is
+// complete for the makers we cover: nobody adds texts in capitals any more.
+const ORDINARY = new Set(('theft temp skid progressive oxidation catalyst life wiping washing development modular octane regular partition drawn ' +
+  'stone company cutaway harshness interaction crush pause knobs student retained windscreen eyes minute accent interface intelligent portable global ' +
+  'spider engineering country ultra bulk silicone yield trans automotive').split(' '));
+const capitalized = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+let spellings;
+function normalCase(text) {
+  if (!inCapitals(text)) return text;
+  if (!spellings) {
+    const seen = new Map();
+    for (const r of everyCampaign) {
+      if (inCapitals(r.text)) continue;
+      for (const s of sentencesOf(r.text.replace(/\S+\.(?:com|gov|org)\S*/gi, ' '))) for (const w of (s.match(WORD) || []).slice(1)) {
+        const forms = seen.get(w.toLowerCase()) || seen.set(w.toLowerCase(), new Map()).get(w.toLowerCase());
+        forms.set(w, (forms.get(w) || 0) + 1);
+      }
+    }
+    spellings = new Map([...seen].map(([k, forms]) => [k, (forms.get(k) || 0) >= SMALL_ENOUGH ? k : [...forms].sort((a, b) => b[1] - a[1])[0][0]]));
+  }
+  const shortForms = new Set([...text.matchAll(/\(([A-Z]{2,7})\)/g)].map((m) => m[1]));
+  const spelled = (w) => {
+    const k = w.toLowerCase();
+    if (k.length === 1) return k === 'a' ? k : w;
+    if (k === 'my') return w; // "MY 2009", the model year
+    if (ORDINARY.has(k)) return k;
+    if (spellings.has(k)) return spellings.get(k);
+    const owner = k.match(/^(.+)(['’]s?)$/); // "JAGUAR'S"
+    if (owner) return spelled(w.slice(0, owner[1].length)) + owner[2];
+    return shortForms.has(w) || !/[aeiouy]/.test(k) ? w : k;
+  };
+  const sentence = (s) => s
+    // "F-150", "E350" and "1ZZ-FE" stay as they are; in "17-INCH" only the number does.
+    .replace(/[A-Za-z0-9][A-Za-z0-9'’/-]*/g, (t) => (/\d/.test(t) ? t.replace(/(?<=\d[-/])[A-Z]{3,}$/, spelled) : t.replace(WORD, spelled).replace(/^a-/, 'A-'))) // "A-pillar"
+    .replace(/\((?:S|ES)\)/g, (x) => x.toLowerCase()).replace(/\bI\.E\./gi, 'i.e.').replace(/\bE\.G\./gi, 'e.g.')
+    .replace(/^[^A-Za-z]*[a-z]/, (x) => x.toUpperCase());
+  const named = (s) => NAMES.reduce((t, re) => t.replace(re, (x) => SPELLED.find((n) => n.toLowerCase() === x.toLowerCase()) ?? x.replace(/[A-Za-z]+/g, (w) => (/^(?:of|and)$/i.test(w) ? w.toLowerCase() : capitalized(w)))), s);
+  return sentencesOf(text).map((s) => named(sentence(s))).join(' ');
+}
 const MAX_FAULT = 260; // letters; longer texts end after the last whole sentence that fits
+const MANY = 30; // complaints in the years around one without any, which make that zero doubtful
 const MIN_YEAR_PART = 3; // complaints a part needs before we say that it leads in one model year
-function whatIsWrong(text) {
-  const all = sentencesOf(text);
+// Some texts first describe the part ("These vehicles are equipped with certain air bag inflators assembled as…").
+// When there is no room for both, the sentence that says what goes wrong counts.
+const GOES_WRONG =
+  /\b(?:may|might|could|will|would|cannot|not|no|never|without|missing|but|too|susceptible|fail(?:s|ed|ing|ures?)?|defects?|defective|(?:im|in)(?:proper|correct|accurate|sufficient|adequate|complete|operative)(?:ly)?|wrong(?:ly)?|loose|leak(?:s|ed|ing)?|cracks?|broken|breaks?|fractur(?:e|es|ed|ing)|damaged?|error|unintended|unexpected(?:ly)?|exceeds?|lacks?|causes?|causing|stick|stuck|overheats?|melt|stall|detach(?:es)?|separates?|ruptures?|corrodes?|loosen|deteriorates?)\b/i;
+const WITH_INTRO = 340; // letters for both
+// A few texts only say who recalls which cars. Then that sentence counts if it names the reason, else NHTSA's title.
+const REASON = /\b(?:because|due to|to (?:address|repair|replace|reposition)|for (?:failing|an?)|that (?:have|has|may|exceed))\b/i;
+function whatIsWrong(text, title = '') {
+  const all = [...new Set(sentencesOf(normalCase(text)))];
   const fault = all.filter((s) => !NOT_THE_FAULT.some((re) => re.test(s)));
+  if (!fault.length) fault.push(!title || REASON.test(all[0]) ? all[0] ?? '' : `${title}.`);
+  const first = fault.findIndex((s) => GOES_WRONG.test(s));
+  if (first > 0) {
+    const both = fault.slice(0, first + 1).join(' ');
+    fault.splice(0, both.length < WITH_INTRO ? first + 1 : first, ...(both.length < WITH_INTRO ? [both] : []));
+  }
   let out = '';
-  for (const s of fault.length ? fault : all.slice(0, 1)) {
+  for (const s of fault) {
     if (out && out.length + s.length >= MAX_FAULT) break;
     out = out ? `${out} ${s}` : s;
   }
   return out.replace(/ (?=[,;.](?: |$))/g, ''); // NHTSA's "(ESC) , traction control"
 }
+/** NHTSA's own title of a recall, without the number of the rule: "Engine may Stall in Cold Temperatures". */
+const titleOf = (subject) => normalCase(subject).split(/\s*\/?\s*FMVSS\b/)[0].replace(/\s+/g, ' ').replace(/^[a-z]/, (x) => x.toUpperCase()).trim();
 
 /** What the list of all campaigns adds to one: the fault, how many vehicles (of all its models) it covers and, in percent, how many of them were repaired. */
 let campaignTexts;
+/** The campaign in NHTSA's list of all of them: text, title, size, share repaired. */
+const campaignRow = (id) => (campaignTexts ??= new Map(everyCampaign.map((r) => [r.id, r]))).get(id);
 function faultAndSize(id) {
-  campaignTexts ??= new Map(everyCampaign.map((r) => [r.id, r]));
-  const r = campaignTexts.get(id);
-  const fault = whatIsWrong(r?.text || '');
+  const r = campaignRow(id);
+  const fault = whatIsWrong(r?.text || '', titleOf(r?.title || ''));
   if (!fault) warnings.push(`${id}: no text in the list of all campaigns`);
   return { fault, ...(r?.size ? { vehicles: r.size } : {}), ...(r?.rate >= 0 && r.rate <= 100 ? { repaired: Math.round(r.rate * 10) / 10 } : {}) };
 }
 
 const ODI = Symbol('complaints'); // a symbol, so that JSON.stringify leaves it out of the data file
+const LISTED = Symbol('listed'); // whether NHTSA's catalogue has the model for any of these years
 async function modelData(mk, model, yearLists, siblingNames, filed) {
   const match = matcher(mk.slug, mk.make, model.name, siblingNames);
   const makerTokens = MAKER_TOKENS[mk.slug] || [mk.make.toUpperCase()];
   const MAKE = norm(mk.make);
   const plain = plainNames(mk, model);
+  const [shortName, size] = SHORT_NAMES[`${mk.slug}:${model.name}`] || [];
   const names = new Set(); // NHTSA names that contributed a record
   const campaigns = new Map(); // id → campaign (years = model years it covers)
   const recallKnown = new Set(); // years in which the recalls API knew at least one of the names
-  const recallTried = new Set(); // "year|name" already queried
+  const recallTried = new Set(); // "make|year|name" already queried
   const seenOdi = new Map(); // ODI number → the parts it names
   const areas = new Map();
 
@@ -451,12 +578,13 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
     e.ota ||= c.ota;
     campaigns.set(c.id, e);
   };
-  /** Query the recalls API for these names in year y (each name once per year). */
-  const queryRecalls = async (y, list) => {
-    const todo = uniq(list).filter((n) => !recallTried.has(`${y}|${n}`));
-    todo.forEach((n) => recallTried.add(`${y}|${n}`));
+  /** Query the recalls API for these names in year y (each name once per year and make). */
+  const queryRecalls = async (y, list, make) => {
+    const key = (n) => `${make ?? ''}|${y}|${n}`;
+    const todo = uniq(list).filter((n) => !recallTried.has(key(n)));
+    todo.forEach((n) => recallTried.add(key(n)));
     const res = await Promise.all(todo.map((n) =>
-      getJson(`${API}/recalls/recallsByVehicle?make=${enc(mk.make)}&model=${enc(n)}&modelYear=${y}`, (j) => ({
+      getJson(`${API}/recalls/recallsByVehicle?make=${enc(make ?? makeIn(mk, y, n))}&model=${enc(n)}&modelYear=${y}`, (j) => ({
         count: typeof j?.Count === 'number' ? j.Count : null,
         items: (j?.results || []).map((r) => ({
           id: r.NHTSACampaignNumber, comp: r.Component || '', date: r.ReportReceivedDate || '', maker: r.Manufacturer || '',
@@ -468,35 +596,47 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
       if (!x) continue; // HTTP 400: the recalls data has no such name that year
       recallKnown.add(y);
       if (x.count !== null && x.count !== x.items.length) warnings.push(`${mk.make} ${n} ${y}: recalls Count ${x.count} but ${x.items.length} results`);
-      if (x.items.length) names.add(shown(n));
-      for (const c of x.items) addCampaign(c, y);
+      const items = n === shortName ? x.items.filter((c) => sizeFits(c.id, size)) : x.items;
+      if (items.length) names.add(shown(n));
+      for (const c of items) addCampaign(c, y);
     }
   };
 
   // What the maker filed for this model, and the names the recalls API knows it by.
   const spelled = new Set();
-  const isMake = (car) => norm(car.make) === MAKE || (norm(car.make) === FILED_UNDER[mk.slug] && norm(car.model).startsWith(`${MAKE} `));
+  const spelledSecond = new Map(secondMakes(mk).map((make) => [make, new Set()])); // the same for the make's second spelling
+  const isMake = (car) =>
+    norm(car.make) === MAKE || spelledSecond.has(norm(car.make)) || (norm(car.make) === FILED_UNDER[mk.slug] && /^(\S+)/.exec(norm(car.model))?.[1] === MAKE);
   const take = (c) => {
     for (const car of c.cars) {
-      if (!isMake(car) || !match(car.model)) continue;
+      const short = norm(car.model) === shortName;
+      if (!isMake(car) || !(short ? sizeFits(c.id, size) : match(car.model))) continue;
       addCampaign(c, car.y);
       recallKnown.add(car.y);
       names.add(shown(car.model));
-      spelled.add(car.model);
+      if (!short) (spelledSecond.get(norm(car.make)) ?? spelled).add(car.model);
     }
   };
   filed.forEach(take);
+
+  // NHTSA's catalogue leaves a model out in some years although owners filed complaints (BMW's X models of 2014 and 2015).
+  // Its search still knows the names of the years around it: "X5 XDRIVE35I" has 99 complaints for 2014.
+  const catalogued = yearLists.map((L) => ({ y: L.y, names: L.complaints.filter(match) })).filter((L) => L.names.length);
+  const around = (y) => [catalogued.filter((L) => L.y < y).at(-1), catalogued.find((L) => L.y > y)].filter(Boolean);
 
   const years = await Promise.all(yearLists.map(async (L) => {
     const y = L.y;
     const rNames = L.ratings.filter(match);
     const pNames = L.recalls.filter(match);
     const cMatched = L.complaints.filter(match);
-    const cNames = cMatched.length ? cMatched : plain;
+    const cNames = cMatched.length ? cMatched : uniq([...plain, ...around(y).flatMap((a) => a.names)]);
+    const also = L.second.map((s) => ({ make: s.make, recalls: s.recalls.filter(match), complaints: s.complaints.filter(match) }));
     // NHTSA lists the model this year. The recalls API answers HTTP 400 — not a
     // count of 0 — when a name has no recalls that year, so a listed model with
     // no answers has 0 recalls; an unlisted, unanswered year stays null.
-    const listed = rNames.length > 0 || pNames.length > 0 || cMatched.length > 0;
+    const listed = rNames.length > 0 || pNames.length > 0 || cMatched.length > 0 || also.some((s) => s.recalls.length > 0 || s.complaints.length > 0);
+    // Most older years that NHTSA doesn't list are years before the model existed: nothing to ask for.
+    if (OLDER && !listed && !recallKnown.has(y) && around(y).length < 2) return { year: y, overall: null, front: null, side: null, rollover: null, versions: 0, complaints: null, complaintPart: null, listed };
 
     const ids = uniq((await Promise.all(rNames.map((n) =>
       getJson(`${API}/SafetyRatings/modelyear/${y}/make/${enc(mk.make)}/model/${enc(n)}`, (j) => (j?.Results || []).map((r) => r.VehicleId).filter(Boolean)),
@@ -509,10 +649,12 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
     ))).filter(Boolean);
     if (rated.length) for (const n of rNames) names.add(shown(n));
 
-    await queryRecalls(y, [...plain, ...spelled, ...pNames, ...pNames.flatMap(recallNamesFor).filter(match)]);
+    await queryRecalls(y, [...plain, ...spelled, ...pNames, ...pNames.flatMap(recallNamesFor).filter(match), ...(shortName ? [shortName] : [])]);
+    for (const s of also) await queryRecalls(y, [...spelledSecond.get(s.make), ...s.recalls], s.make);
 
-    const complaintLists = await Promise.all(cNames.map((n) =>
-      getJson(`${API}/complaints/complaintsByVehicle?make=${enc(mk.make)}&model=${enc(n)}&modelYear=${y}`, (j) => ({
+    const asked = [...cNames.map((n) => ({ n, make: makeIn(mk, y, n) })), ...also.flatMap((s) => s.complaints.map((n) => ({ n, make: s.make })))];
+    const complaintLists = await Promise.all(asked.map(({ n, make }) =>
+      getJson(`${API}/complaints/complaintsByVehicle?make=${enc(make)}&model=${enc(n)}&modelYear=${y}`, (j) => ({
         count: typeof j?.count === 'number' ? j.count : null,
         items: (j?.results || []).map((r) => ({ odi: r.odiNumber, comp: r.components || '' })),
       })).then((x) => ({ n, x })),
@@ -527,7 +669,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
       if (x.items.length) names.add(shown(n));
       for (const c of x.items) {
         if (!c.odi) continue;
-        const parts = uniq(complaintComponents(c.comp).filter((x) => !/^(UNKNOWN OR OTHER|OTHER\/I AM NOT SURE|NONE)$/i.test(x)).map(complaintPart));
+        const parts = uniq(complaintComponents(c.comp).filter((x) => !/^(UNKNOWN OR OTHER|OTHER\/UNKNOWN|OTHER\/I AM NOT SURE|NONE)$/i.test(x)).map(complaintPart));
         if (!yearOdi.has(c.odi)) for (const part of parts) yearParts.set(part, (yearParts.get(part) || 0) + 1);
         yearOdi.add(c.odi);
         if (seenOdi.has(c.odi)) continue;
@@ -545,7 +687,8 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
       side: range(rated.map((r) => r.s)),
       rollover: range(rated.map((r) => r.r)),
       versions: ids.length,
-      complaints: complaintKnown || listed ? yearOdi.size : null,
+      // An older year nobody lists has a figure only when the names of the years around it found something.
+      complaints: (OLDER && !listed && !recallKnown.has(y) ? yearOdi.size > 0 : complaintKnown || listed) ? yearOdi.size : null,
       complaintPart: lead && lead[1] >= MIN_YEAR_PART && lead[1] > (second?.[1] ?? 0) ? { part: lead[0], count: lead[1] } : null,
       listed,
     };
@@ -564,8 +707,17 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
       if (!c) throw new Error(`Campaign ${ids[i]} lookup failed (aborting, no file written — re-run to resume from the cache)`);
       take(c);
     }
-    await Promise.all(YEARS.map((y) => queryRecalls(y, [...spelled])));
+    await Promise.all(YEARS.flatMap((y) => [queryRecalls(y, [...spelled]), ...[...spelledSecond].map(([make, list]) => queryRecalls(y, [...list], make))]));
   }
+
+  // No complaint at all between two years with many of them (Ram 3500, 2011 and 2012) is a hole in NHTSA's search, not a figure.
+  for (const yr of years) {
+    if (yr.complaints !== 0) continue;
+    const known = years.filter((o) => o.complaints > 0);
+    const [before, after] = [known.filter((o) => o.year < yr.year).at(-1), known.find((o) => o.year > yr.year)];
+    if (before?.complaints >= MANY && after?.complaints >= MANY) { yr.hole = true; warnings.push(`${mk.make} ${model.name} ${yr.year}: no complaints between ${before.complaints} (${before.year}) and ${after.complaints} (${after.year}), left open`); }
+  }
+  for (const yr of years) if (yr.hole) yr.complaints = null;
 
   for (const yr of years) {
     yr.recalls = recallKnown.has(yr.year) || yr.listed ? [...campaigns.values()].filter((c) => c.years.has(yr.year)).length : null;
@@ -596,6 +748,7 @@ async function modelData(mk, model, yearLists, siblingNames, filed) {
     campaigns: list,
     complaintsTotal: seenOdi.size,
     [ODI]: seenOdi,
+    [LISTED]: years.some((y) => y.listed),
     complaintAreas: [...areas.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, 6)
@@ -608,7 +761,7 @@ const started = Date.now();
 const data = {};
 const everyCampaign = await allCampaigns();
 for (const mk of MAKES) {
-  const yearLists = await lists(mk.make);
+  const yearLists = await lists(mk);
   const filed = await campaignsBy(mk, everyCampaign);
   const siblingNames = mk.models.map((m) => norm(m.name));
   if (NAMES_ONLY) {
@@ -637,7 +790,35 @@ for (const mk of MAKES) {
 if (unknownParts.size) warnings.push(`no plain name in nhtsa-parts.mjs for: ${[...unknownParts].join(', ')}`);
 if (warnings.length) console.error(`\nwarnings:\n  ${warnings.join('\n  ')}`);
 if (!NAMES_ONLY) compareWithTexts(everyCampaign);
+// The older cars, as the pages use them. A page names the recalls a buyer should ask about: those with a warning of
+// NHTSA's, then those with the most cars not yet repaired. The others stand in a table without their texts.
+const OLDER_NAMED = 6;
+// NHTSA has no share repaired for most recalls from before 2014, nor for the newest ones: on those, nearly all cars wait.
+const YEAR_BEFORE = `${Number(DAY.slice(0, 4)) - 1}${DAY.slice(4)}`;
+const notRepaired = (c) => (c.vehicles ?? 0) * (c.repaired !== undefined ? 1 - c.repaired / 100 : c.date > YEAR_BEFORE ? 1 : 0);
+function olderModel(d) {
+  const years = d.years.filter((y) => y.recalls !== null || y.complaints !== null);
+  // Three recalls name a 2019 Tesla Model Y, which was sold from 2020 on: no complaint and not in NHTSA's catalogue.
+  if (!d[LISTED] && !d.complaintsTotal) return null;
+  if (!years.length || !(d.campaigns.length || d.complaintsTotal)) return null;
+  const warned = (c) => (c.doNotDrive || c.parkOutside ? 1 : 0);
+  const ranked = [...d.campaigns].sort((a, b) => warned(b) - warned(a) || notRepaired(b) - notRepaired(a) || (b.vehicles ?? 0) - (a.vehicles ?? 0));
+  // Six or fewer are all named. Of more, only those with a warning or cars that wait; if NHTSA can't say, the largest.
+  const ask = ranked.length > OLDER_NAMED ? ranked.filter((c) => warned(c) || notRepaired(c) > 0) : [];
+  const named = (ask.length ? ask : ranked).slice(0, Math.max(OLDER_NAMED, ranked.filter(warned).length));
+  return {
+    names: d.names,
+    years: years.map(({ year, recalls, complaints, complaintPart }) => ({ year, recalls, complaints, ...(complaintPart && { complaintPart }) })),
+    recalls: d.campaigns.length,
+    complaints: d.complaintsTotal,
+    complaintAreas: d.complaintAreas,
+    named,
+    others: d.campaigns.filter((c) => !named.includes(c)).map(({ id, date, part, years: ys, vehicles, repaired }) => ({ id, date, title: titleOf(campaignRow(id)?.title || ''), part, years: ys, vehicles, repaired })),
+  };
+}
+const older = OLDER && !NAMES_ONLY ? Object.fromEntries(Object.entries(data).map(([k, d]) => [k, olderModel(d)]).filter(([, d]) => d)) : null;
 if (NAMES_ONLY || ONLY) {
+  if (older) console.log(JSON.stringify(older, null, 1));
   console.error(`\nDRY RUN — nothing written (${requests} requests).`);
   process.exit(0);
 }
@@ -648,6 +829,64 @@ const today = DAY;
 // Each model is one JSON text: a page reads only its own, which is about three times faster than one big object
 // (these pages mostly start cold, for crawlers, and the Free plan limits the computing time).
 const quoted = (s) => `'${s.replace(/[\\']/g, '\\$&')}'`;
+if (older) {
+  fs.writeFileSync(OUT_OLDER, `// GENERATED by SPAN=older scripts/fetch-model-nhtsa.mjs from NHTSA's public APIs on ${today} — do not edit by hand.
+// Recalls and owner complaints for model years ${FIRST_YEAR}–${LAST_YEAR}, read and counted exactly like ./model-nhtsa.ts
+// (every NHTSA name that is a version of the model, unique campaigns, one complaint per ODI number). No crash tests.
+// A model that NHTSA doesn't list for these years is missing. Dates and totals: ./model-older-stats.ts.
+
+import type { NhtsaCampaign } from './model-nhtsa';
+
+export interface OlderYear {
+  year: number;
+  /** null when NHTSA neither lists the model that year nor has a record for it (so for complaints). */
+  recalls: number | null;
+  complaints: number | null;
+  /** The part named in the most complaints, when one leads outright with ${MIN_YEAR_PART} or more. */
+  complaintPart?: { part: string; count: number };
+}
+
+export interface ModelOlder {
+  /** NHTSA names the figures cover. */
+  names: string[];
+  /** Only the years NHTSA has something for, oldest first. */
+  years: OlderYear[];
+  /** Unique recalls and owner complaints over all these years. */
+  recalls: number;
+  complaints: number;
+  complaintAreas: { part: string; count: number }[];
+  /** Recalls with a do-not-drive or park-outside warning, then those with the most vehicles not yet repaired. */
+  named: NhtsaCampaign[];
+  /** All other recalls, newest first, with NHTSA's short title instead of its text ('' when it has none). */
+  others: (Pick<NhtsaCampaign, 'id' | 'date' | 'part' | 'years' | 'vehicles' | 'repaired'> & { title: string })[];
+}
+
+/** One ModelOlder per page as JSON; read it with modelOlder() in ./model-pages.ts. */
+export const MODEL_OLDER_JSON: Record<string, string> = {
+${Object.entries(older).map(([k, v]) => `  '${k}': ${quoted(JSON.stringify(v))},`).join('\n')}
+};
+`);
+  fs.writeFileSync(OUT_OLDER_STATS, `// GENERATED by SPAN=older scripts/fetch-model-nhtsa.mjs on ${today} — do not edit by hand. Totals per model from
+// ./model-older.ts, for pages that run on the server and must stay small.
+
+export const MODEL_OLDER_RETRIEVED = '${today}';
+export const MODEL_OLDER_YEARS = { first: ${FIRST_YEAR}, last: ${LAST_YEAR} } as const;
+
+export interface ModelOlderStats {
+  /** First and last model year NHTSA has something for. */
+  first: number;
+  last: number;
+  recalls: number;
+  complaints: number;
+}
+
+export const MODEL_OLDER_STATS: Record<string, ModelOlderStats> = {
+${Object.entries(older).map(([k, d]) => `  ${JSON.stringify(k)}: { first: ${d.years[0].year}, last: ${d.years.at(-1).year}, recalls: ${d.recalls}, complaints: ${d.complaints} },`).join('\n')}
+};
+`);
+  console.error(`\nwrote ${OUT_OLDER} and ${OUT_OLDER_STATS} (${Object.keys(older).length} models, ${requests} requests, ${Math.round((Date.now() - started) / 60000)} min)`);
+  process.exit(0);
+}
 const body = Object.entries(data).map(([k, v]) => `  '${k}': ${quoted(JSON.stringify(v))},`).join('\n');
 const ts = `// GENERATED by scripts/fetch-model-nhtsa.mjs from NHTSA's public APIs on ${today} — do not edit by hand.
 // Sources (api.nhtsa.gov): 5-Star Safety Ratings (SafetyRatings), recalls (campaignNumber for every campaign

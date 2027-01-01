@@ -8,8 +8,10 @@ import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import {
-  FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_RANKING_PATH, REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER,
+  ALL_RECALL_YEARS, FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, MOST_RECALLED_OLDER_ANSWER, OLDER_YEARS,
+  RECALL_RANKING_PATH, REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER,
 } from '@/lib/recall-facts';
+import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 
 export const runtime = 'edge';
 
@@ -162,6 +164,7 @@ ${PROBLEM_PAGES.map((p) => `### ${p.h1}\n${SITE_URL}/${p.slug}\n${p.answer}`).jo
 ${SITE_URL}${RECALL_RANKING_PATH}
 ${MOST_RECALLED_ANSWER}
 
+- Cars of ${OLDER_YEARS}: ${MOST_RECALLED_OLDER_ANSWER}
 - By car company: ${MOST_RECALLED_COMPANY_ANSWER}
 - Fewest recalls: ${FEWEST_RECALLS_ANSWER}
 - How many recalled cars get repaired: ${REPAIRED_BY_AGE_ANSWER} ${REPAIRED_HERE_ANSWER}
@@ -170,7 +173,7 @@ ${MOST_RECALLED_ANSWER}
 ## Coverage
 
 - VIN check by brand and model: ${SITE_URL}/vin-check
-${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show NHTSA 5-Star Safety Ratings by model year, recall campaigns (with the share of the vehicles that were repaired) and owner-complaint counts for ${first}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports.\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
+${modelPages.length ? `- Model pages (${modelPages.length}, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) show recalls (with the share of the vehicles that were repaired) and owner-complaint counts by model year for ${ALL_RECALL_YEARS} models, and NHTSA 5-Star Safety Ratings for ${first}–${last} models, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. Complaints are unverified owner reports. All counts by model year in one table (CSV): ${SITE_URL}${RECALL_DATA_FILE}\n` : ''}- License plate lookup by state (plate-to-VIN search launching soon): ${SITE_URL}/license-plate-lookup
 
 ## Reference
 

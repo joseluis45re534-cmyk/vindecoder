@@ -225,6 +225,42 @@ export function itemListLd(input: { name: string; items: { name: string; url: st
   };
 }
 
+/**
+ * A table of ours that people can download (Google's Dataset Search reads this). `basedOn`: the sources it was counted
+ * from. No licence is named: choosing one is the owner's decision.
+ */
+export function datasetLd(input: {
+  name: string;
+  /** 50 to 5,000 characters. */
+  description: string;
+  /** The page that explains the table. */
+  url: string;
+  /** Address of the CSV file. */
+  file: string;
+  /** First and last model year, as "2010/2024". */
+  years: string;
+  columns: string[];
+  basedOn: string[];
+  modified: string;
+}): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${input.url}#dataset`,
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    creator: { '@id': ORG_ID },
+    isBasedOn: input.basedOn,
+    temporalCoverage: input.years,
+    spatialCoverage: 'United States',
+    variableMeasured: input.columns,
+    isAccessibleForFree: true,
+    dateModified: input.modified,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: input.file }],
+  };
+}
+
 /** BlogPosting for one of our own blog posts. Author and publisher are the Organization (no invented people). */
 export function blogPostingLd(post: {
   slug: string;

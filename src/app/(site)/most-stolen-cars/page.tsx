@@ -135,7 +135,7 @@ export default function MostStolenCarsPage() {
             {MOST_STOLEN.map(([make, model]) => {
               const href = modelHref(make, model);
               const name = `${make} ${model}`;
-              return <li key={name}>{href ? <Link href={href}>{name}</Link> : name}</li>;
+              return <li key={name}>{href ? <Link href={href} prefetch={false}>{name}</Link> : name}</li>;
             })}
           </ul>
           <p>

@@ -9,13 +9,16 @@ import { SRC } from '@/lib/sources';
 import { count, percent, plural, shortDate, yearsText } from '@/lib/wording';
 import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
+import { MODEL_OLDER_RETRIEVED, MODEL_OLDER_YEARS } from '@/lib/model-older-stats';
 import {
-  DO_NOT_DRIVE, MOST_RECALLED, MOST_RECALLED_YEARS, PARK_OUTSIDE, RECALL_COMPANIES, RECALL_COMPANIES_SINCE,
-  RECALL_COMPANIES_THROUGH, RECALL_PARTS, RECALL_RANKING_BUILT, RECALL_SUMMARY, STILL_NEEDED, type RecallModel, type WarnedCampaign,
+  DO_NOT_DRIVE, DO_NOT_DRIVE_OLDER, MOST_RECALLED, MOST_RECALLED_OLDER, MOST_RECALLED_YEARS, PARK_OUTSIDE, PARK_OUTSIDE_OLDER, RECALL_COMPANIES, RECALL_COMPANIES_SINCE,
+  RECALL_COMPANIES_THROUGH, RECALL_DATA_FILE, RECALL_PARTS, RECALL_RANKING_BUILT, RECALL_SUMMARY, STILL_NEEDED,
+  type RankedModel, type RecallModel, type WarnedCampaign,
 } from '@/lib/recall-ranking';
 import {
-  FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, RECALL_BRANDS, RECALL_RANKING_PATH, RECALL_YEARS,
-  REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER, millions, recallModelName, recallModelPath,
+  ALL_RECALL_YEARS, FEWEST_RECALLS_ANSWER, MOST_RECALLED_ANSWER, MOST_RECALLED_COMPANY_ANSWER, MOST_RECALLED_OLDER_ANSWER,
+  OLDER_YEARS, RECALL_BRANDS, RECALL_RANKING_PATH, RECALL_YEARS, REPAIRED_BY_AGE_ANSWER, REPAIRED_HERE_ANSWER, millions,
+  recallModelName, recallModelPath,
 } from '@/lib/recall-facts';
 import JsonLd from '@/components/JsonLd';
 import SearchForm from '@/components/SearchForm';
@@ -24,23 +27,24 @@ import VinBox from '@/components/VinBox';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { MoreLists } from '@/components/problems/MoreLists';
 import { Bar, Table, cell, ext, head } from '@/components/problems/Table';
-import { breadcrumbLd, faqPageLd, itemListLd } from '@/lib/structured-data';
+import { breadcrumbLd, datasetLd, faqPageLd, itemListLd } from '@/lib/structured-data';
 
 export const runtime = 'edge';
 
 // A ranking by number of recalls, from NHTSA's records. All figures are generated
 // (scripts/fetch-model-nhtsa.mjs, then scripts/build-recall-ranking.mjs), and the
-// texts take them from there. The count is no rate and no verdict on a car: keep
+// texts take them from there. The count is not a rate and no verdict on a car: keep
 // words like "worst", "unsafe" or "unreliable" out of this page.
 
 const PATH = `${SITE_URL}${RECALL_RANKING_PATH}`;
 const top = MOST_RECALLED[0];
 const topName = recallModelName(top);
 const year1 = MOST_RECALLED_YEARS[0];
+const sprinter = MOST_RECALLED_OLDER.some((m) => m.model === 'sprinter');
 
 export const metadata: Metadata = pageMetadata({
-  title: `Most Recalled Cars: ${RECALL_YEARS} Models Ranked`,
-  description: `The ${topName} leads with ${top.recalls} recalls. See the ${MOST_RECALLED.length} most recalled ${RECALL_YEARS} models, do-not-drive warnings and the count for each car company.`,
+  title: `Most Recalled Cars: ${ALL_RECALL_YEARS} Models Ranked`,
+  description: `The ${topName} leads with ${top.recalls} recalls for ${RECALL_YEARS} models. See the ranking, the cars of ${OLDER_YEARS}, do-not-drive warnings and the count by car company.`,
   path: RECALL_RANKING_PATH,
   type: 'article',
 });
@@ -58,6 +62,7 @@ const SOURCES = [SRC.nhtsaRecallList, SRC.nhtsaApis, SRC.nhtsaRecalls, SRC.recal
 
 const faq = [
   { q: 'What car has the most recalls?', a: MOST_RECALLED_ANSWER },
+  { q: `Which ${OLDER_YEARS} cars have the most recalls?`, a: `${MOST_RECALLED_OLDER_ANSWER} A model sold in all ten years has had more chances to be recalled than one that came out later.` },
   { q: 'Which car company has the most recalls?', a: `${MOST_RECALLED_COMPANY_ANSWER} These are counts of recalls, not of cars.` },
   {
     q: 'Which cars have the fewest recalls?',
@@ -79,7 +84,7 @@ const faq = [
 ];
 
 const ModelLink = ({ m }: { m: RecallModel }) => (
-  <Link href={recallModelPath(m)} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">
+  <Link href={recallModelPath(m)} prefetch={false} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">
     {recallModelName(m)}
   </Link>
 );
@@ -105,6 +110,40 @@ const Cars = ({ cars, max = cars.length }: { cars: WarnedCampaign['cars']; max?:
     {cars.length > max && <li className="text-slate-600">and {plural(cars.length - max, 'more model')}</li>}
   </ul>
 );
+
+/** Models by number of recalls, the first one with the full bar. */
+function RankingTable({ list, caption }: { list: RankedModel[]; caption: string }) {
+  return (
+    <Table
+      caption={caption}
+      columns={
+        <>
+          <th scope="col" className={`${head} pr-0`}><span aria-hidden="true">#</span><span className="sr-only">Place</span></th>
+          <th scope="col" className={head}>Model</th>
+          <th scope="col" className={head}>Recalls</th>
+          <th scope="col" className={head}>Peak year</th>
+          <th scope="col" className={`${head} hidden sm:table-cell`}>Part recalled most</th>
+        </>
+      }
+    >
+      {list.map((m) => (
+        <tr key={recallModelPath(m)} className="border-t border-slate-100">
+          <td className={`${cell} pr-0 text-slate-500 tabular-nums`}>{m.rank}</td>
+          <th scope="row" className={`${cell} text-left font-normal`}><ModelLink m={m} /></th>
+          <td className={`${cell} w-20 sm:w-32`}><Bar value={m.recalls} max={list[0].recalls} /></td>
+          <td className={cell}>
+            <span className="whitespace-nowrap">{yearsText(m.peak.years)}</span>
+            {m.peak.years.length > 1 ? ' ' : '\u00a0'}
+            <span className="whitespace-nowrap">({m.peak.recalls}{m.peak.years.length > 1 && ' each'})</span>
+          </td>
+          <td className={`${cell} hidden sm:table-cell`}>
+            {m.part ? `${m.part.name} (${m.part.recalls})` : <span className="text-slate-500">No part stands out</span>}
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
 
 function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: string }) {
   return (
@@ -139,7 +178,7 @@ function WarningTable({ list, caption }: { list: WarnedCampaign[]; caption: stri
 }
 
 export default function MostRecalledCarsPage() {
-  const h1 = `Most recalled cars: ${RECALL_YEARS} models`;
+  const h1 = `Most recalled cars: ${ALL_RECALL_YEARS} models`;
   const { smallest, middle, largest, names } = RECALL_SUMMARY.top;
   const { software } = RECALL_SUMMARY;
   const mostYears = MOST_RECALLED_YEARS[0].recalls;
@@ -161,7 +200,20 @@ export default function MostRecalledCarsPage() {
       { name: 'Problems', url: `${SITE_URL}/problems` },
       { name: 'Most recalled cars', url: PATH },
     ]),
-    itemListLd({ name: h1, items: MOST_RECALLED.map((m) => ({ name: recallModelName(m), url: `${SITE_URL}${recallModelPath(m)}` })) }),
+    itemListLd({ name: `The ${MOST_RECALLED.length} most recalled ${RECALL_YEARS} models`, items: MOST_RECALLED.map((m) => ({ name: recallModelName(m), url: `${SITE_URL}${recallModelPath(m)}` })) }),
+    datasetLd({
+      name: `NHTSA recalls and owner complaints by car model and model year, ${ALL_RECALL_YEARS}`,
+      description:
+        `How many recalls and owner complaints NHTSA lists for each model year of ${RECALL_SUMMARY.models} popular cars, SUVs, trucks and vans in the ` +
+        `United States, model years ${ALL_RECALL_YEARS}. Every version of a model counts with it. Counts are not rates: they don't take into account how ` +
+        `many cars were sold, and complaints are owners' reports that NHTSA has not confirmed.`,
+      url: PATH,
+      file: `${SITE_URL}${RECALL_DATA_FILE}`,
+      years: `${MODEL_OLDER_YEARS.first}/${lastYear}`,
+      columns: ['Recalls', 'Owner complaints', 'Part named most in complaints'],
+      basedOn: [SRC.nhtsaRecallList.href, SRC.nhtsaApis.href],
+      modified: RECALL_RANKING_BUILT,
+    }),
     faqPageLd(faq),
   ];
 
@@ -201,34 +253,7 @@ export default function MostRecalledCarsPage() {
             leads to the model&apos;s page, which lists every recall.
           </p>
         </div>
-        <Table
-          caption={`The ${MOST_RECALLED.length} models with the most NHTSA recalls for ${RECALL_YEARS} model years`}
-          columns={
-            <>
-              <th scope="col" className={`${head} pr-0`}><span aria-hidden="true">#</span><span className="sr-only">Place</span></th>
-              <th scope="col" className={head}>Model</th>
-              <th scope="col" className={head}>Recalls</th>
-              <th scope="col" className={head}>Peak year</th>
-              <th scope="col" className={`${head} hidden sm:table-cell`}>Part recalled most</th>
-            </>
-          }
-        >
-          {MOST_RECALLED.map((m) => (
-            <tr key={recallModelPath(m)} className="border-t border-slate-100">
-              <td className={`${cell} pr-0 text-slate-500 tabular-nums`}>{m.rank}</td>
-              <th scope="row" className={`${cell} text-left font-normal`}><ModelLink m={m} /></th>
-              <td className={`${cell} w-20 sm:w-32`}><Bar value={m.recalls} max={top.recalls} /></td>
-              <td className={cell}>
-                <span className="whitespace-nowrap">{yearsText(m.peak.years)}</span>
-                {m.peak.years.length > 1 ? ' ' : '\u00a0'}
-                <span className="whitespace-nowrap">({m.peak.recalls}{m.peak.years.length > 1 && ' each'})</span>
-              </td>
-              <td className={`${cell} hidden sm:table-cell`}>
-                {m.part ? `${m.part.name} (${m.part.recalls})` : <span className="text-slate-500">No part stands out</span>}
-              </td>
-            </tr>
-          ))}
-        </Table>
+        <RankingTable list={MOST_RECALLED} caption={`The ${MOST_RECALLED.length} models with the most NHTSA recalls for ${RECALL_YEARS} model years`} />
         <details className="my-6 bg-white border border-slate-200 rounded-xl">
           <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
             Your model isn&apos;t here? Show all {RECALL_SUMMARY.models} models by brand
@@ -276,6 +301,17 @@ export default function MostRecalledCarsPage() {
         </Table>
 
         <div className="prose-content">
+          <h2 id="older-cars" className="scroll-mt-24">Which older cars have the most recalls?</h2>
+          <p>
+            {MOST_RECALLED_OLDER_ANSWER} Don&apos;t compare these numbers with the first table: they cover ten model years instead
+            of five, and these cars have been on the road longer. A model that came out after {MODEL_OLDER_YEARS.first} has had
+            fewer years in which to be recalled.
+            {sprinter && " The Sprinter's number covers every size of the van, from the 1500 to the 4500, while pickups such as the Ford F-250 and F-350 count size by size."}
+          </p>
+        </div>
+        <RankingTable list={MOST_RECALLED_OLDER} caption={`The ${MOST_RECALLED_OLDER.length} models with the most NHTSA recalls for ${OLDER_YEARS} model years`} />
+
+        <div className="prose-content">
           <h2>What does a high number mean?</h2>
           <p>It means that the maker had to announce many repairs. It doesn&apos;t tell you that a car is bad:</p>
           <ul>
@@ -302,13 +338,23 @@ export default function MostRecalledCarsPage() {
 
           <h2>Cars NHTSA says not to drive until they are repaired</h2>
           <p>
-            {DO_NOT_DRIVE.length} of the recalls in our data come with a special warning: park the car and don&apos;t drive it until
+            {DO_NOT_DRIVE.length} of the recalls of {RECALL_YEARS} models come with a special warning: park the car and don&apos;t drive it until
             it is repaired. If you are looking at one of these, check the VIN before you drive it home. A recall often covers only
             some of the cars built in those years. Each number links to the recall on NHTSA&apos;s site, and below it stands how many
             of the vehicles were repaired, as far as the maker has reported it.
           </p>
         </div>
         <WarningTable list={DO_NOT_DRIVE} caption={`Recalls of ${RECALL_YEARS} models with a do-not-drive warning, newest first`} />
+        {DO_NOT_DRIVE_OLDER.length > 0 && (
+          <details className="my-6 bg-white border border-slate-200 rounded-xl">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
+              Show {plural(DO_NOT_DRIVE_OLDER.length, 'recall')} of {OLDER_YEARS} models with the same warning
+            </summary>
+            <div className="px-4">
+              <WarningTable list={DO_NOT_DRIVE_OLDER} caption={`Recalls of ${OLDER_YEARS} models with a do-not-drive warning, newest first`} />
+            </div>
+          </details>
+        )}
         <details className="my-6 bg-white border border-slate-200 rounded-xl">
           <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
             Show {plural(PARK_OUTSIDE.length, 'recall')} with a &ldquo;park outside&rdquo; warning (fire risk)
@@ -321,6 +367,16 @@ export default function MostRecalledCarsPage() {
             <WarningTable list={PARK_OUTSIDE} caption={`Recalls of ${RECALL_YEARS} models with a park-outside warning, newest first`} />
           </div>
         </details>
+        {PARK_OUTSIDE_OLDER.length > 0 && (
+          <details className="my-6 bg-white border border-slate-200 rounded-xl">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
+              Show {plural(PARK_OUTSIDE_OLDER.length, 'recall')} of {OLDER_YEARS} models with the same &ldquo;park outside&rdquo; warning
+            </summary>
+            <div className="px-4">
+              <WarningTable list={PARK_OUTSIDE_OLDER} caption={`Recalls of ${OLDER_YEARS} models with a park-outside warning, newest first`} />
+            </div>
+          </details>
+        )}
 
         <div className="prose-content">
           <h2 id="repaired">How many recalled cars were repaired?</h2>
@@ -399,7 +455,7 @@ export default function MostRecalledCarsPage() {
         <div className="prose-content">
           <h2>Which parts are recalled most?</h2>
           <p>
-            {count(RECALL_SUMMARY.campaigns)} different recalls cover the models we track. These parts are named most often:
+            {count(RECALL_SUMMARY.campaigns)} different recalls cover the {RECALL_YEARS} models we track. These parts are named most often:
           </p>
         </div>
         <Table
@@ -448,13 +504,26 @@ export default function MostRecalledCarsPage() {
 
           <h2>How we counted</h2>
           <p>
-            We read every recall that the makers of {RECALL_BRANDS} brands reported to NHTSA since January {Number(firstYear) - 1},
+            We read every recall that the makers of {RECALL_BRANDS} brands reported to NHTSA since January {MODEL_OLDER_YEARS.first - 1},
             and looked up which models and years each one covers. Body styles, trims, hybrids and electric
             versions count with their model. Models sold under a name of their own, such as the Mustang Mach-E or the Bronco Sport,
             don&apos;t. We track {RECALL_SUMMARY.models} popular models, not every car on sale, so a model that is missing here can
-            have more recalls. Figures are from {formatRevised(MODEL_NHTSA_RETRIEVED)}, and NHTSA can add a recall at any time.
+            have more recalls. Figures are from {formatRevised(MODEL_NHTSA_RETRIEVED)}
+            {String(MODEL_OLDER_RETRIEVED) !== MODEL_NHTSA_RETRIEVED && ` (${OLDER_YEARS} models: ${formatRevised(MODEL_OLDER_RETRIEVED)})`}, and NHTSA
+            can add a recall at any time.
           </p>
-          <p>You are welcome to quote these figures. Please link to this page, so that readers can see how they were counted.</p>
+
+          <h2 id="data" className="scroll-mt-24">Download the figures</h2>
+          <p>
+            <a href={RECALL_DATA_FILE} download>Recalls and owner complaints by model and model year, {ALL_RECALL_YEARS} (CSV)</a>:
+            one row for each model year, {count(RECALL_SUMMARY.rows)} in all. You can open it in Excel or Google Sheets. A recall
+            counts in every model year it covers, so don&apos;t add the years of a model together. Complaints are owners&apos; reports,
+            not confirmed defects, and a model that sells well collects more of them.
+          </p>
+          <p>
+            You are welcome to use and quote these figures. Please name CarVinLookup and link to this page, so that readers can see
+            how they were counted.
+          </p>
 
           <h2>Sources</h2>
           <ul>

@@ -1,0 +1,2600 @@
+make,model,model_year,recalls,owner_complaints,part_named_most_in_complaints,retrieved
+Acura,ILX,2013,7,68,Air bags,2027-01-01
+Acura,ILX,2014,5,31,Air bags,2027-01-01
+Acura,ILX,2015,4,19,Air bags,2027-01-01
+Acura,ILX,2016,6,54,Brakes,2027-01-01
+Acura,ILX,2017,4,20,Brakes,2027-01-01
+Acura,ILX,2018,4,24,Fuel or propulsion system,2027-01-01
+Acura,ILX,2019,5,36,Fuel or propulsion system,2027-01-01
+Acura,ILX,2020,2,10,"Windshield, wipers and mirrors",2026-12-31
+Acura,ILX,2021,0,11,Driver-assistance systems,2026-12-31
+Acura,ILX,2022,0,3,,2026-12-31
+Acura,Integra,2023,2,211,Steering,2026-12-31
+Acura,Integra,2024,3,64,Steering,2026-12-31
+Acura,MDX,2010,1,45,Engine and cooling system,2027-01-01
+Acura,MDX,2011,0,73,Engine and cooling system,2027-01-01
+Acura,MDX,2012,1,77,Engine and cooling system,2027-01-01
+Acura,MDX,2013,1,30,Engine and cooling system,2027-01-01
+Acura,MDX,2014,9,175,Steering,2027-01-01
+Acura,MDX,2015,8,72,Electrical system,2027-01-01
+Acura,MDX,2016,7,392,Engine and cooling system,2027-01-01
+Acura,MDX,2017,9,277,Engine and cooling system,2027-01-01
+Acura,MDX,2018,10,175,Engine and cooling system,2027-01-01
+Acura,MDX,2019,9,204,Engine and cooling system,2027-01-01
+Acura,MDX,2020,8,245,Engine and cooling system,2026-12-31
+Acura,MDX,2022,4,205,Powertrain,2026-12-31
+Acura,MDX,2023,4,58,Powertrain,2026-12-31
+Acura,MDX,2024,4,53,Electrical system,2026-12-31
+Acura,NSX,2017,3,6,,2027-01-01
+Acura,NSX,2018,3,0,,2027-01-01
+Acura,NSX,2019,2,1,,2027-01-01
+Acura,NSX,2020,1,0,,2026-12-31
+Acura,NSX,2021,0,1,,2026-12-31
+Acura,NSX,2022,0,0,,2026-12-31
+Acura,RDX,2010,2,22,Air bags,2027-01-01
+Acura,RDX,2011,2,16,Air bags,2027-01-01
+Acura,RDX,2012,2,15,Air bags,2027-01-01
+Acura,RDX,2013,4,166,Lights,2027-01-01
+Acura,RDX,2014,3,245,Lights,2027-01-01
+Acura,RDX,2015,3,423,Lights,2027-01-01
+Acura,RDX,2016,2,41,Powertrain,2027-01-01
+Acura,RDX,2017,1,81,Powertrain,2027-01-01
+Acura,RDX,2018,1,80,Fuel or propulsion system,2027-01-01
+Acura,RDX,2019,5,452,"Windshield, wipers and mirrors",2027-01-01
+Acura,RDX,2020,5,364,"Windshield, wipers and mirrors",2026-12-31
+Acura,RDX,2021,3,130,Engine and cooling system,2026-12-31
+Acura,RDX,2022,2,32,"Windshield, wipers and mirrors",2026-12-31
+Acura,RDX,2023,2,25,Electrical system,2026-12-31
+Acura,RDX,2024,2,13,Brakes,2026-12-31
+Acura,TLX,2012,0,1,,2027-01-01
+Acura,TLX,2015,6,346,Powertrain,2027-01-01
+Acura,TLX,2016,3,114,Engine and cooling system,2027-01-01
+Acura,TLX,2017,3,74,Engine and cooling system,2027-01-01
+Acura,TLX,2018,4,99,Engine and cooling system,2027-01-01
+Acura,TLX,2019,6,93,Engine and cooling system,2027-01-01
+Acura,TLX,2020,5,68,Engine and cooling system,2026-12-31
+Acura,TLX,2021,6,110,Powertrain,2026-12-31
+Acura,TLX,2022,5,38,Powertrain,2026-12-31
+Acura,TLX,2023,5,22,Powertrain,2026-12-31
+Acura,TLX,2024,3,5,,2026-12-31
+Audi,A4,2010,0,64,Engine and cooling system,2027-01-01
+Audi,A4,2011,0,42,Engine and cooling system,2027-01-01
+Audi,A4,2012,0,45,Engine and cooling system,2027-01-01
+Audi,A4,2013,4,111,Steering,2027-01-01
+Audi,A4,2014,4,76,Engine and cooling system,2027-01-01
+Audi,A4,2015,4,44,Engine and cooling system,2027-01-01
+Audi,A4,2016,3,26,Engine and cooling system,2027-01-01
+Audi,A4,2017,6,85,Air bags,2027-01-01
+Audi,A4,2018,4,52,Electrical system,2027-01-01
+Audi,A4,2019,1,8,Electrical system,2027-01-01
+Audi,A4,2020,3,158,Electrical system,2026-12-31
+Audi,A4,2021,4,14,Driver-assistance systems,2026-12-31
+Audi,A4,2022,3,10,,2026-12-31
+Audi,A4,2023,1,13,Electrical system,2026-12-31
+Audi,A4,2024,0,7,,2026-12-31
+Audi,A6,2010,3,17,Air bags,2027-01-01
+Audi,A6,2011,3,21,Air bags,2027-01-01
+Audi,A6,2012,8,60,,2027-01-01
+Audi,A6,2013,6,52,Air bags,2027-01-01
+Audi,A6,2014,4,41,,2027-01-01
+Audi,A6,2015,4,22,Engine and cooling system,2027-01-01
+Audi,A6,2016,3,51,Engine and cooling system,2027-01-01
+Audi,A6,2017,3,20,Air bags,2027-01-01
+Audi,A6,2018,2,2,,2027-01-01
+Audi,A6,2019,7,120,Electrical system,2027-01-01
+Audi,A6,2020,9,35,Electrical system,2026-12-31
+Audi,A6,2021,12,29,Electrical system,2026-12-31
+Audi,A6,2022,5,4,,2026-12-31
+Audi,A6,2023,1,5,,2026-12-31
+Audi,A6,2024,1,3,,2026-12-31
+Audi,A8,2010,1,1,,2027-01-01
+Audi,A8,2011,1,15,Engine and cooling system,2027-01-01
+Audi,A8,2012,1,11,Engine and cooling system,2027-01-01
+Audi,A8,2013,6,50,Engine and cooling system,2027-01-01
+Audi,A8,2014,5,18,Engine and cooling system,2027-01-01
+Audi,A8,2015,5,32,Engine and cooling system,2027-01-01
+Audi,A8,2016,4,11,Engine and cooling system,2027-01-01
+Audi,A8,2017,3,6,,2027-01-01
+Audi,A8,2018,2,0,,2027-01-01
+Audi,A8,2019,3,15,Electrical system,2027-01-01
+Audi,A8,2020,5,4,,2026-12-31
+Audi,A8,2021,10,6,,2026-12-31
+Audi,A8,2022,3,0,,2026-12-31
+Audi,A8,2023,2,0,,2026-12-31
+Audi,A8,2024,2,0,,2026-12-31
+Audi,e-tron,2019,5,87,Electrical system,2027-01-01
+Audi,e-tron,2020,5,4,Electrical system,2026-12-31
+Audi,e-tron,2021,10,41,Electrical system,2026-12-31
+Audi,e-tron,2022,6,48,Electrical system,2026-12-31
+Audi,e-tron,2023,3,7,,2026-12-31
+Audi,e-tron,2024,3,0,,2026-12-31
+Audi,Q3,2015,2,25,Engine and cooling system,2027-01-01
+Audi,Q3,2016,3,29,Electrical system,2027-01-01
+Audi,Q3,2017,3,8,,2027-01-01
+Audi,Q3,2018,1,26,Engine and cooling system,2027-01-01
+Audi,Q3,2019,4,12,Electrical system,2027-01-01
+Audi,Q3,2020,3,69,Electrical system,2026-12-31
+Audi,Q3,2021,3,16,Fuel or propulsion system,2026-12-31
+Audi,Q3,2022,5,34,,2026-12-31
+Audi,Q3,2023,1,2,,2026-12-31
+Audi,Q3,2024,2,19,,2026-12-31
+Audi,Q5,2010,4,102,Air bags,2027-01-01
+Audi,Q5,2011,5,143,Air bags,2027-01-01
+Audi,Q5,2012,6,6,Suspension,2027-01-01
+Audi,Q5,2013,5,94,Engine and cooling system,2027-01-01
+Audi,Q5,2014,5,110,Engine and cooling system,2027-01-01
+Audi,Q5,2015,6,102,Engine and cooling system,2027-01-01
+Audi,Q5,2016,5,78,Engine and cooling system,2027-01-01
+Audi,Q5,2017,5,45,Engine and cooling system,2027-01-01
+Audi,Q5,2018,6,213,Electrical system,2027-01-01
+Audi,Q5,2019,5,55,Electrical system,2027-01-01
+Audi,Q5,2020,6,38,Electrical system,2026-12-31
+Audi,Q5,2021,8,109,Electrical system,2026-12-31
+Audi,Q5,2022,8,52,Engine and cooling system,2026-12-31
+Audi,Q5,2023,6,54,Driver-assistance systems,2026-12-31
+Audi,Q5,2024,4,38,Driver-assistance systems,2026-12-31
+Audi,Q7,2010,3,29,Fuel or propulsion system,2027-01-01
+Audi,Q7,2011,4,23,"Windshield, wipers and mirrors",2027-01-01
+Audi,Q7,2012,4,29,Fuel or propulsion system,2027-01-01
+Audi,Q7,2013,3,44,Fuel or propulsion system,2027-01-01
+Audi,Q7,2014,2,48,Fuel or propulsion system,2027-01-01
+Audi,Q7,2015,2,48,Engine and cooling system,2027-01-01
+Audi,Q7,2016,1,2,,2027-01-01
+Audi,Q7,2017,7,328,Lights,2027-01-01
+Audi,Q7,2018,3,146,Engine and cooling system,2027-01-01
+Audi,Q7,2019,4,65,,2027-01-01
+Audi,Q7,2020,5,30,Electrical system,2026-12-31
+Audi,Q7,2021,9,78,Electrical system,2026-12-31
+Audi,Q7,2022,3,22,Engine and cooling system,2026-12-31
+Audi,Q7,2023,3,16,Driver-assistance systems,2026-12-31
+Audi,Q7,2024,3,2,,2026-12-31
+Audi,Q8,2019,5,114,Electrical system,2027-01-01
+Audi,Q8,2020,3,28,Engine and cooling system,2026-12-31
+Audi,Q8,2021,7,30,Electrical system,2026-12-31
+Audi,Q8,2022,3,2,,2026-12-31
+Audi,Q8,2023,2,3,,2026-12-31
+Audi,Q8,2024,3,27,Electrical system,2026-12-31
+Audi,RS6,2020,,0,,2026-12-31
+Audi,RS6,2021,12,4,Electrical system,2026-12-31
+Audi,RS6,2022,5,1,,2026-12-31
+Audi,RS6,2023,1,0,,2026-12-31
+Audi,RS6,2024,1,2,,2026-12-31
+Audi,S4,2010,0,60,Powertrain,2027-01-01
+Audi,S4,2011,1,26,Powertrain,2027-01-01
+Audi,S4,2012,1,22,Powertrain,2027-01-01
+Audi,S4,2013,1,33,Steering,2027-01-01
+Audi,S4,2014,1,17,Steering,2027-01-01
+Audi,S4,2015,1,1,,2027-01-01
+Audi,S4,2018,2,8,Engine and cooling system,2027-01-01
+Audi,S4,2019,1,2,,2027-01-01
+Audi,S4,2020,3,17,Electrical system,2026-12-31
+Audi,S4,2021,4,2,,2026-12-31
+Audi,S4,2022,1,1,,2026-12-31
+Audi,S4,2023,0,0,,2026-12-31
+Audi,S4,2024,0,0,,2026-12-31
+BMW,3 Series,2010,12,275,Engine and cooling system,2027-01-01
+BMW,3 Series,2011,14,899,Engine and cooling system,2027-01-01
+BMW,3 Series,2012,12,181,Engine and cooling system,2027-01-01
+BMW,3 Series,2013,10,395,Engine and cooling system,2027-01-01
+BMW,3 Series,2014,13,419,Engine and cooling system,2027-01-01
+BMW,3 Series,2015,9,222,Engine and cooling system,2027-01-01
+BMW,3 Series,2016,7,93,Engine and cooling system,2027-01-01
+BMW,3 Series,2017,4,77,Engine and cooling system,2027-01-01
+BMW,3 Series,2018,7,61,Engine and cooling system,2027-01-01
+BMW,3 Series,2019,9,43,Engine and cooling system,2027-01-01
+BMW,3 Series,2020,15,113,Engine and cooling system,2026-12-31
+BMW,3 Series,2021,10,48,Engine and cooling system,2026-12-31
+BMW,3 Series,2022,3,15,Tires and wheels,2026-12-31
+BMW,3 Series,2023,5,16,Electrical system,2026-12-31
+BMW,3 Series,2024,3,14,Engine and cooling system,2026-12-31
+BMW,5 Series,2010,12,180,Engine and cooling system,2027-01-01
+BMW,5 Series,2011,10,483,Engine and cooling system,2027-01-01
+BMW,5 Series,2012,7,266,Engine and cooling system,2027-01-01
+BMW,5 Series,2013,5,197,Engine and cooling system,2027-01-01
+BMW,5 Series,2014,7,155,Engine and cooling system,2027-01-01
+BMW,5 Series,2015,5,103,Engine and cooling system,2027-01-01
+BMW,5 Series,2016,8,86,Engine and cooling system,2027-01-01
+BMW,5 Series,2017,2,38,Air bags,2027-01-01
+BMW,5 Series,2018,8,107,Air bags,2027-01-01
+BMW,5 Series,2019,4,40,Electrical system,2027-01-01
+BMW,5 Series,2020,9,19,Electrical system,2026-12-31
+BMW,5 Series,2021,10,29,Electrical system,2026-12-31
+BMW,5 Series,2022,5,24,Powertrain,2026-12-31
+BMW,5 Series,2023,4,11,,2026-12-31
+BMW,5 Series,2024,7,18,Brakes,2026-12-31
+BMW,i4,2022,8,10,Electrical system,2026-12-31
+BMW,i4,2023,7,49,Electrical system,2026-12-31
+BMW,i4,2024,3,27,Powertrain,2026-12-31
+BMW,iX,2021,,0,,2026-12-31
+BMW,iX,2022,11,33,Electrical system,2026-12-31
+BMW,iX,2023,12,41,Air bags,2026-12-31
+BMW,iX,2024,4,37,Electrical system,2026-12-31
+BMW,M3,2010,4,15,Air bags,2027-01-01
+BMW,M3,2011,4,41,Engine and cooling system,2027-01-01
+BMW,M3,2012,3,6,Air bags,2027-01-01
+BMW,M3,2013,2,13,Air bags,2027-01-01
+BMW,M3,2014,1,0,,2027-01-01
+BMW,M3,2015,3,4,,2027-01-01
+BMW,M3,2016,3,5,Engine and cooling system,2027-01-01
+BMW,M3,2017,2,3,,2027-01-01
+BMW,M3,2018,0,10,Fuel or propulsion system,2027-01-01
+BMW,M3,2021,3,3,,2026-12-31
+BMW,M3,2022,0,1,,2026-12-31
+BMW,M3,2023,1,2,,2026-12-31
+BMW,M3,2024,0,0,,2026-12-31
+BMW,M5,2010,2,1,,2027-01-01
+BMW,M5,2013,2,10,Engine and cooling system,2027-01-01
+BMW,M5,2014,1,2,,2027-01-01
+BMW,M5,2015,1,3,,2027-01-01
+BMW,M5,2016,2,1,,2027-01-01
+BMW,M5,2018,3,4,,2027-01-01
+BMW,M5,2019,3,8,Engine and cooling system,2027-01-01
+BMW,M5,2020,3,2,,2026-12-31
+BMW,M5,2021,1,3,,2026-12-31
+BMW,M5,2022,0,1,,2026-12-31
+BMW,M5,2023,0,1,,2026-12-31
+BMW,X1,2012,2,0,,2027-01-01
+BMW,X1,2013,6,103,Engine and cooling system,2027-01-01
+BMW,X1,2014,7,114,Air bags,2027-01-01
+BMW,X1,2015,5,95,Engine and cooling system,2027-01-01
+BMW,X1,2016,4,165,Powertrain,2027-01-01
+BMW,X1,2017,4,164,Powertrain,2027-01-01
+BMW,X1,2018,4,60,Body and structure,2027-01-01
+BMW,X1,2019,3,13,Electrical system,2027-01-01
+BMW,X1,2020,1,13,Powertrain,2026-12-31
+BMW,X1,2021,1,11,Air bags,2026-12-31
+BMW,X1,2022,2,1,,2026-12-31
+BMW,X1,2023,6,71,Brakes,2026-12-31
+BMW,X1,2024,3,30,Brakes,2026-12-31
+BMW,X3,2010,7,85,Air bags,2027-01-01
+BMW,X3,2011,5,126,Engine and cooling system,2027-01-01
+BMW,X3,2012,2,48,Engine and cooling system,2027-01-01
+BMW,X3,2013,8,228,Engine and cooling system,2027-01-01
+BMW,X3,2014,7,87,Engine and cooling system,2027-01-01
+BMW,X3,2015,8,106,Engine and cooling system,2027-01-01
+BMW,X3,2016,6,84,Engine and cooling system,2027-01-01
+BMW,X3,2017,7,98,Engine and cooling system,2027-01-01
+BMW,X3,2018,11,77,Electrical system,2027-01-01
+BMW,X3,2019,10,175,Electrical system,2027-01-01
+BMW,X3,2020,16,112,Electrical system,2026-12-31
+BMW,X3,2021,11,126,Electrical system,2026-12-31
+BMW,X3,2022,8,90,Electrical system,2026-12-31
+BMW,X3,2023,4,20,Electrical system,2026-12-31
+BMW,X3,2024,4,49,Electrical system,2026-12-31
+BMW,X5,2010,19,150,Engine and cooling system,2027-01-01
+BMW,X5,2011,18,333,Engine and cooling system,2027-01-01
+BMW,X5,2012,14,296,Engine and cooling system,2027-01-01
+BMW,X5,2013,7,164,Engine and cooling system,2027-01-01
+BMW,X5,2014,8,99,Fuel or propulsion system,2027-01-01
+BMW,X5,2015,6,152,Engine and cooling system,2027-01-01
+BMW,X5,2016,6,79,Electrical system,2027-01-01
+BMW,X5,2017,7,77,Fuel or propulsion system,2027-01-01
+BMW,X5,2018,6,75,Engine and cooling system,2027-01-01
+BMW,X5,2019,13,202,Electrical system,2027-01-01
+BMW,X5,2020,11,123,Engine and cooling system,2026-12-31
+BMW,X5,2021,12,119,Electrical system,2026-12-31
+BMW,X5,2022,1,80,Powertrain,2026-12-31
+BMW,X5,2023,4,39,,2026-12-31
+BMW,X5,2024,8,150,Brakes,2026-12-31
+BMW,X7,2019,11,49,Electrical system,2027-01-01
+BMW,X7,2020,12,59,Powertrain,2026-12-31
+BMW,X7,2021,9,51,Engine and cooling system,2026-12-31
+BMW,X7,2022,2,21,Electrical system,2026-12-31
+BMW,X7,2023,8,46,Brakes,2026-12-31
+BMW,X7,2024,7,52,Brakes,2026-12-31
+BMW,Z4,2010,5,10,Engine and cooling system,2027-01-01
+BMW,Z4,2011,6,46,Engine and cooling system,2027-01-01
+BMW,Z4,2012,5,5,Engine and cooling system,2027-01-01
+BMW,Z4,2013,4,8,Electrical system,2027-01-01
+BMW,Z4,2014,4,7,Electrical system,2027-01-01
+BMW,Z4,2015,2,5,Engine and cooling system,2027-01-01
+BMW,Z4,2016,2,4,,2027-01-01
+BMW,Z4,2019,6,5,,2027-01-01
+BMW,Z4,2020,6,5,,2026-12-31
+BMW,Z4,2021,5,1,,2026-12-31
+BMW,Z4,2022,4,1,,2026-12-31
+BMW,Z4,2023,3,0,,2026-12-31
+BMW,Z4,2024,1,0,,2026-12-31
+Buick,Enclave,2010,6,275,Steering,2027-01-01
+Buick,Enclave,2011,6,213,Steering,2027-01-01
+Buick,Enclave,2012,6,133,,2027-01-01
+Buick,Enclave,2013,4,71,,2027-01-01
+Buick,Enclave,2014,7,292,Air bags,2027-01-01
+Buick,Enclave,2015,5,171,Air bags,2027-01-01
+Buick,Enclave,2016,4,143,Air bags,2027-01-01
+Buick,Enclave,2017,3,180,Air bags,2027-01-01
+Buick,Enclave,2018,1,67,Brakes,2027-01-01
+Buick,Enclave,2019,1,46,Powertrain,2027-01-01
+Buick,Enclave,2020,6,63,Engine and cooling system,2026-12-31
+Buick,Enclave,2021,2,28,Brakes,2026-12-31
+Buick,Enclave,2022,1,14,,2026-12-31
+Buick,Enclave,2023,0,22,Lights,2026-12-31
+Buick,Enclave,2024,0,7,,2026-12-31
+Buick,Encore,2013,6,52,Engine and cooling system,2027-01-01
+Buick,Encore,2014,4,60,Engine and cooling system,2027-01-01
+Buick,Encore,2015,4,125,Engine and cooling system,2027-01-01
+Buick,Encore,2016,2,84,Engine and cooling system,2027-01-01
+Buick,Encore,2017,2,90,Engine and cooling system,2027-01-01
+Buick,Encore,2018,0,75,Engine and cooling system,2027-01-01
+Buick,Encore,2019,2,92,Engine and cooling system,2027-01-01
+Buick,Encore,2020,2,19,Engine and cooling system,2026-12-31
+Buick,Encore,2021,0,9,,2026-12-31
+Buick,Encore,2022,0,0,,2026-12-31
+Buick,Encore GX,2020,2,73,Brakes,2026-12-31
+Buick,Encore GX,2021,2,57,Engine and cooling system,2026-12-31
+Buick,Encore GX,2022,1,42,Powertrain,2026-12-31
+Buick,Encore GX,2023,0,28,Engine and cooling system,2026-12-31
+Buick,Encore GX,2024,2,36,Electrical system,2026-12-31
+Buick,Envision,2016,5,19,,2027-01-01
+Buick,Envision,2017,4,82,Electrical system,2027-01-01
+Buick,Envision,2018,0,15,,2027-01-01
+Buick,Envision,2019,0,25,Brakes,2027-01-01
+Buick,Envision,2020,0,12,,2026-12-31
+Buick,Envision,2021,2,28,Fuel or propulsion system,2026-12-31
+Buick,Envision,2022,1,26,Electrical system,2026-12-31
+Buick,Envision,2023,1,27,Electrical system,2026-12-31
+Buick,Envision,2024,1,16,Brakes,2026-12-31
+Cadillac,CT4,2020,4,9,,2026-12-31
+Cadillac,CT4,2021,4,7,Engine and cooling system,2026-12-31
+Cadillac,CT4,2022,2,7,,2026-12-31
+Cadillac,CT4,2023,1,3,,2026-12-31
+Cadillac,CT4,2024,0,7,Engine and cooling system,2026-12-31
+Cadillac,CT5,2020,4,43,Powertrain,2026-12-31
+Cadillac,CT5,2021,4,35,Electrical system,2026-12-31
+Cadillac,CT5,2022,2,12,Body and structure,2026-12-31
+Cadillac,CT5,2023,1,13,Powertrain,2026-12-31
+Cadillac,CT5,2024,0,3,,2026-12-31
+Cadillac,Escalade,2010,3,43,Air bags,2027-01-01
+Cadillac,Escalade,2011,6,65,Air bags,2027-01-01
+Cadillac,Escalade,2012,3,26,Electrical system,2027-01-01
+Cadillac,Escalade,2013,4,22,,2027-01-01
+Cadillac,Escalade,2014,2,21,Electrical system,2027-01-01
+Cadillac,Escalade,2015,10,108,Engine and cooling system,2027-01-01
+Cadillac,Escalade,2016,5,105,Engine and cooling system,2027-01-01
+Cadillac,Escalade,2017,3,90,Engine and cooling system,2027-01-01
+Cadillac,Escalade,2018,3,37,Engine and cooling system,2027-01-01
+Cadillac,Escalade,2019,1,60,Engine and cooling system,2027-01-01
+Cadillac,Escalade,2020,2,37,Engine and cooling system,2026-12-31
+Cadillac,Escalade,2021,12,176,Engine and cooling system,2026-12-31
+Cadillac,Escalade,2022,4,153,Engine and cooling system,2026-12-31
+Cadillac,Escalade,2023,4,255,Engine and cooling system,2026-12-31
+Cadillac,Escalade,2024,2,83,Engine and cooling system,2026-12-31
+Cadillac,Lyriq,2023,8,24,Lights,2026-12-31
+Cadillac,Lyriq,2024,7,127,Driver-assistance systems,2026-12-31
+Cadillac,XT4,2019,3,25,Engine and cooling system,2027-01-01
+Cadillac,XT4,2020,5,19,Brakes,2026-12-31
+Cadillac,XT4,2021,1,13,Fuel or propulsion system,2026-12-31
+Cadillac,XT4,2022,1,4,,2026-12-31
+Cadillac,XT4,2023,0,12,,2026-12-31
+Cadillac,XT4,2024,1,34,,2026-12-31
+Cadillac,XT5,2017,1,126,Powertrain,2027-01-01
+Cadillac,XT5,2018,0,68,Engine and cooling system,2027-01-01
+Cadillac,XT5,2019,0,38,Steering,2027-01-01
+Cadillac,XT5,2020,5,26,Powertrain,2026-12-31
+Cadillac,XT5,2021,2,20,Electrical system,2026-12-31
+Cadillac,XT5,2022,3,12,,2026-12-31
+Cadillac,XT5,2023,4,17,Powertrain,2026-12-31
+Cadillac,XT5,2024,3,11,Powertrain,2026-12-31
+Cadillac,XT6,2020,4,41,Electrical system,2026-12-31
+Cadillac,XT6,2021,2,22,Engine and cooling system,2026-12-31
+Cadillac,XT6,2022,3,16,,2026-12-31
+Cadillac,XT6,2023,2,13,Powertrain,2026-12-31
+Cadillac,XT6,2024,2,16,Powertrain,2026-12-31
+Chevrolet,Camaro,2010,3,295,Engine and cooling system,2027-01-01
+Chevrolet,Camaro,2011,3,194,Air bags,2027-01-01
+Chevrolet,Camaro,2012,5,113,Electrical system,2027-01-01
+Chevrolet,Camaro,2013,4,187,Electrical system,2027-01-01
+Chevrolet,Camaro,2014,4,189,Electrical system,2027-01-01
+Chevrolet,Camaro,2015,2,209,Electrical system,2027-01-01
+Chevrolet,Camaro,2016,1,141,Powertrain,2027-01-01
+Chevrolet,Camaro,2017,3,195,Steering,2027-01-01
+Chevrolet,Camaro,2018,2,82,Electrical system,2027-01-01
+Chevrolet,Camaro,2019,1,54,Powertrain,2027-01-01
+Chevrolet,Camaro,2020,3,33,Powertrain,2026-12-31
+Chevrolet,Camaro,2021,4,21,Powertrain,2026-12-31
+Chevrolet,Camaro,2022,1,14,Engine and cooling system,2026-12-31
+Chevrolet,Camaro,2023,0,17,Engine and cooling system,2026-12-31
+Chevrolet,Camaro,2024,0,4,Engine and cooling system,2026-12-31
+Chevrolet,Colorado,2010,2,29,Electrical system,2027-01-01
+Chevrolet,Colorado,2011,5,42,Electrical system,2027-01-01
+Chevrolet,Colorado,2012,2,43,Engine and cooling system,2027-01-01
+Chevrolet,Colorado,2013,0,1,,2027-01-01
+Chevrolet,Colorado,2014,0,1,,2027-01-01
+Chevrolet,Colorado,2015,7,500,Steering,2027-01-01
+Chevrolet,Colorado,2016,4,719,Steering,2027-01-01
+Chevrolet,Colorado,2017,1,220,Powertrain,2027-01-01
+Chevrolet,Colorado,2018,1,184,Powertrain,2027-01-01
+Chevrolet,Colorado,2019,0,155,Powertrain,2027-01-01
+Chevrolet,Colorado,2020,0,90,Powertrain,2026-12-31
+Chevrolet,Colorado,2021,1,85,Engine and cooling system,2026-12-31
+Chevrolet,Colorado,2022,1,59,Electrical system,2026-12-31
+Chevrolet,Colorado,2023,3,153,Driver-assistance systems,2026-12-31
+Chevrolet,Colorado,2024,3,138,Electrical system,2026-12-31
+Chevrolet,Corvette,2010,0,84,Fuel or propulsion system,2027-01-01
+Chevrolet,Corvette,2011,1,85,Fuel or propulsion system,2027-01-01
+Chevrolet,Corvette,2012,1,56,Fuel or propulsion system,2027-01-01
+Chevrolet,Corvette,2013,0,83,Fuel or propulsion system,2027-01-01
+Chevrolet,Corvette,2014,5,64,Fuel or propulsion system,2027-01-01
+Chevrolet,Corvette,2015,5,65,Powertrain,2027-01-01
+Chevrolet,Corvette,2016,2,106,Tires and wheels,2027-01-01
+Chevrolet,Corvette,2017,4,257,Tires and wheels,2027-01-01
+Chevrolet,Corvette,2018,1,51,Tires and wheels,2027-01-01
+Chevrolet,Corvette,2019,1,148,Tires and wheels,2027-01-01
+Chevrolet,Corvette,2020,4,37,Body and structure,2026-12-31
+Chevrolet,Corvette,2021,2,16,Powertrain,2026-12-31
+Chevrolet,Corvette,2022,1,21,Electrical system,2026-12-31
+Chevrolet,Corvette,2023,1,27,Powertrain,2026-12-31
+Chevrolet,Corvette,2024,2,24,Fuel or propulsion system,2026-12-31
+Chevrolet,Equinox,2010,3,785,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2011,3,783,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2012,3,685,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2013,2,752,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2014,1,551,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2015,2,682,"Windshield, wipers and mirrors",2027-01-01
+Chevrolet,Equinox,2016,1,401,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2017,0,278,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2018,5,415,Brakes,2027-01-01
+Chevrolet,Equinox,2019,4,317,Engine and cooling system,2027-01-01
+Chevrolet,Equinox,2020,4,327,Brakes,2026-12-31
+Chevrolet,Equinox,2021,4,101,Fuel or propulsion system,2026-12-31
+Chevrolet,Equinox,2022,5,188,Fuel or propulsion system,2026-12-31
+Chevrolet,Equinox,2023,3,106,Fuel or propulsion system,2026-12-31
+Chevrolet,Equinox,2024,1,93,Fuel or propulsion system,2026-12-31
+Chevrolet,Malibu,2010,4,1366,Steering,2027-01-01
+Chevrolet,Malibu,2011,4,980,Electrical system,2027-01-01
+Chevrolet,Malibu,2012,3,908,Electrical system,2027-01-01
+Chevrolet,Malibu,2013,11,926,Electrical system,2027-01-01
+Chevrolet,Malibu,2014,6,363,Engine and cooling system,2027-01-01
+Chevrolet,Malibu,2015,3,271,Engine and cooling system,2027-01-01
+Chevrolet,Malibu,2016,10,869,Engine and cooling system,2027-01-01
+Chevrolet,Malibu,2017,4,727,Engine and cooling system,2027-01-01
+Chevrolet,Malibu,2018,6,714,Engine and cooling system,2027-01-01
+Chevrolet,Malibu,2019,1,198,Engine and cooling system,2027-01-01
+Chevrolet,Malibu,2020,1,207,Engine and cooling system,2026-12-31
+Chevrolet,Malibu,2021,2,91,Electrical system,2026-12-31
+Chevrolet,Malibu,2022,1,104,Engine and cooling system,2026-12-31
+Chevrolet,Malibu,2023,2,76,Engine and cooling system,2026-12-31
+Chevrolet,Malibu,2024,2,49,Electrical system,2026-12-31
+Chevrolet,Silverado 1500,2010,4,427,Air bags,2027-01-01
+Chevrolet,Silverado 1500,2011,6,640,Air bags,2027-01-01
+Chevrolet,Silverado 1500,2012,3,284,Air bags,2027-01-01
+Chevrolet,Silverado 1500,2013,3,367,Air bags,2027-01-01
+Chevrolet,Silverado 1500,2014,17,1568,Steering,2027-01-01
+Chevrolet,Silverado 1500,2015,18,1199,Brakes,2027-01-01
+Chevrolet,Silverado 1500,2016,14,807,Brakes,2027-01-01
+Chevrolet,Silverado 1500,2017,7,850,Powertrain,2027-01-01
+Chevrolet,Silverado 1500,2018,7,533,Powertrain,2027-01-01
+Chevrolet,Silverado 1500,2019,10,1135,Engine and cooling system,2027-01-01
+Chevrolet,Silverado 1500,2020,12,779,Engine and cooling system,2026-12-31
+Chevrolet,Silverado 1500,2021,8,897,Engine and cooling system,2026-12-31
+Chevrolet,Silverado 1500,2022,6,696,Engine and cooling system,2026-12-31
+Chevrolet,Silverado 1500,2023,3,429,Engine and cooling system,2026-12-31
+Chevrolet,Silverado 1500,2024,2,350,Engine and cooling system,2026-12-31
+Chevrolet,Silverado 2500,2010,6,83,Body and structure,2027-01-01
+Chevrolet,Silverado 2500,2011,6,179,Air bags,2027-01-01
+Chevrolet,Silverado 2500,2012,5,121,Air bags,2027-01-01
+Chevrolet,Silverado 2500,2013,6,115,,2027-01-01
+Chevrolet,Silverado 2500,2014,13,164,Powertrain,2027-01-01
+Chevrolet,Silverado 2500,2015,16,263,Electrical system,2027-01-01
+Chevrolet,Silverado 2500,2016,8,133,Steering,2027-01-01
+Chevrolet,Silverado 2500,2017,5,180,Powertrain,2027-01-01
+Chevrolet,Silverado 2500,2018,5,53,,2027-01-01
+Chevrolet,Silverado 2500,2019,7,75,Engine and cooling system,2027-01-01
+Chevrolet,Silverado 2500,2020,10,114,Powertrain,2026-12-31
+Chevrolet,Silverado 2500,2021,6,90,Powertrain,2026-12-31
+Chevrolet,Silverado 2500,2022,3,100,Electrical system,2026-12-31
+Chevrolet,Silverado 2500,2023,1,48,,2026-12-31
+Chevrolet,Silverado 2500,2024,4,149,Electrical system,2026-12-31
+Chevrolet,Suburban,2010,4,175,Air bags,2027-01-01
+Chevrolet,Suburban,2011,5,235,Air bags,2027-01-01
+Chevrolet,Suburban,2012,4,102,Air bags,2027-01-01
+Chevrolet,Suburban,2013,4,118,Air bags,2027-01-01
+Chevrolet,Suburban,2014,3,59,Air bags,2027-01-01
+Chevrolet,Suburban,2015,11,434,Brakes,2027-01-01
+Chevrolet,Suburban,2016,6,222,Brakes,2027-01-01
+Chevrolet,Suburban,2017,5,144,Brakes,2027-01-01
+Chevrolet,Suburban,2018,4,84,,2027-01-01
+Chevrolet,Suburban,2019,3,82,Powertrain,2027-01-01
+Chevrolet,Suburban,2020,4,47,Engine and cooling system,2026-12-31
+Chevrolet,Suburban,2021,12,216,Engine and cooling system,2026-12-31
+Chevrolet,Suburban,2022,4,131,Engine and cooling system,2026-12-31
+Chevrolet,Suburban,2023,4,162,Engine and cooling system,2026-12-31
+Chevrolet,Suburban,2024,2,56,Engine and cooling system,2026-12-31
+Chevrolet,Tahoe,2010,4,319,Air bags,2027-01-01
+Chevrolet,Tahoe,2011,5,457,Air bags,2027-01-01
+Chevrolet,Tahoe,2012,3,181,Air bags,2027-01-01
+Chevrolet,Tahoe,2013,4,233,Body and structure,2027-01-01
+Chevrolet,Tahoe,2014,3,93,Electrical system,2027-01-01
+Chevrolet,Tahoe,2015,14,664,Brakes,2027-01-01
+Chevrolet,Tahoe,2016,8,258,Brakes,2027-01-01
+Chevrolet,Tahoe,2017,4,177,Powertrain,2027-01-01
+Chevrolet,Tahoe,2018,3,108,Engine and cooling system,2027-01-01
+Chevrolet,Tahoe,2019,2,110,Powertrain,2027-01-01
+Chevrolet,Tahoe,2020,3,59,Engine and cooling system,2026-12-31
+Chevrolet,Tahoe,2021,16,487,Engine and cooling system,2026-12-31
+Chevrolet,Tahoe,2022,4,207,Engine and cooling system,2026-12-31
+Chevrolet,Tahoe,2023,5,253,Engine and cooling system,2026-12-31
+Chevrolet,Tahoe,2024,3,73,Engine and cooling system,2026-12-31
+Chevrolet,Trailblazer,2014,0,1,,2027-01-01
+Chevrolet,Trailblazer,2020,,0,,2026-12-31
+Chevrolet,Trailblazer,2021,4,207,Powertrain,2026-12-31
+Chevrolet,Trailblazer,2022,1,115,Powertrain,2026-12-31
+Chevrolet,Trailblazer,2023,0,81,Engine and cooling system,2026-12-31
+Chevrolet,Trailblazer,2024,1,36,Electrical system,2026-12-31
+Chevrolet,Traverse,2010,5,669,Steering,2027-01-01
+Chevrolet,Traverse,2011,5,608,Engine and cooling system,2027-01-01
+Chevrolet,Traverse,2012,5,354,Engine and cooling system,2027-01-01
+Chevrolet,Traverse,2013,4,162,Electrical system,2027-01-01
+Chevrolet,Traverse,2014,7,550,Air bags,2027-01-01
+Chevrolet,Traverse,2015,5,315,Air bags,2027-01-01
+Chevrolet,Traverse,2016,5,292,Air bags,2027-01-01
+Chevrolet,Traverse,2017,3,364,Air bags,2027-01-01
+Chevrolet,Traverse,2018,2,473,Powertrain,2027-01-01
+Chevrolet,Traverse,2019,3,415,Powertrain,2027-01-01
+Chevrolet,Traverse,2020,8,241,Engine and cooling system,2026-12-31
+Chevrolet,Traverse,2021,3,98,Electrical system,2026-12-31
+Chevrolet,Traverse,2022,1,108,Powertrain,2026-12-31
+Chevrolet,Traverse,2023,2,100,Powertrain,2026-12-31
+Chevrolet,Traverse,2024,0,160,Brakes,2026-12-31
+Chevrolet,Trax,2013,1,0,,2027-01-01
+Chevrolet,Trax,2014,2,0,,2027-01-01
+Chevrolet,Trax,2015,7,96,,2027-01-01
+Chevrolet,Trax,2016,5,122,Engine and cooling system,2027-01-01
+Chevrolet,Trax,2017,3,114,Engine and cooling system,2027-01-01
+Chevrolet,Trax,2018,2,102,Suspension,2027-01-01
+Chevrolet,Trax,2019,2,138,Engine and cooling system,2027-01-01
+Chevrolet,Trax,2020,0,99,Electrical system,2026-12-31
+Chevrolet,Trax,2021,0,27,Electrical system,2026-12-31
+Chevrolet,Trax,2022,0,9,Engine and cooling system,2026-12-31
+Chevrolet,Trax,2023,,0,,2026-12-31
+Chevrolet,Trax,2024,1,201,Electrical system,2026-12-31
+Chrysler,300,2010,7,137,Air bags,2027-01-01
+Chrysler,300,2011,7,225,Electrical system,2027-01-01
+Chrysler,300,2012,9,442,Electrical system,2027-01-01
+Chrysler,300,2013,6,341,Electrical system,2027-01-01
+Chrysler,300,2014,8,248,Electrical system,2027-01-01
+Chrysler,300,2015,5,111,Powertrain,2027-01-01
+Chrysler,300,2016,3,84,Electrical system,2027-01-01
+Chrysler,300,2017,2,86,Electrical system,2027-01-01
+Chrysler,300,2018,4,153,Electrical system,2027-01-01
+Chrysler,300,2019,2,61,,2027-01-01
+Chrysler,300,2020,2,10,Air bags,2026-12-31
+Chrysler,300,2021,2,21,Air bags,2026-12-31
+Chrysler,300,2022,2,6,,2026-12-31
+Chrysler,300,2023,1,6,Brakes,2026-12-31
+Chrysler,Pacifica,2016,0,2,,2027-01-01
+Chrysler,Pacifica,2017,17,1642,Engine and cooling system,2027-01-01
+Chrysler,Pacifica,2018,16,1142,Engine and cooling system,2027-01-01
+Chrysler,Pacifica,2019,9,366,Electrical system,2027-01-01
+Chrysler,Pacifica,2020,7,244,Electrical system,2026-12-31
+Chrysler,Pacifica,2021,8,420,Electrical system,2026-12-31
+Chrysler,Pacifica,2022,10,345,Powertrain,2026-12-31
+Chrysler,Pacifica,2023,14,204,Engine and cooling system,2026-12-31
+Chrysler,Pacifica,2024,11,82,Powertrain,2026-12-31
+Chrysler,Voyager,2020,1,14,Engine and cooling system,2026-12-31
+Chrysler,Voyager,2021,2,18,Electrical system,2026-12-31
+Chrysler,Voyager,2022,5,7,,2026-12-31
+Chrysler,Voyager,2023,7,1,,2026-12-31
+Chrysler,Voyager,2024,7,1,,2026-12-31
+Dodge,Challenger,2010,7,300,Engine and cooling system,2027-01-01
+Dodge,Challenger,2011,6,193,Electrical system,2027-01-01
+Dodge,Challenger,2012,6,253,Electrical system,2027-01-01
+Dodge,Challenger,2013,5,179,Electrical system,2027-01-01
+Dodge,Challenger,2014,5,150,Electrical system,2027-01-01
+Dodge,Challenger,2015,6,127,Powertrain,2027-01-01
+Dodge,Challenger,2016,2,78,Powertrain,2027-01-01
+Dodge,Challenger,2017,3,51,Electrical system,2027-01-01
+Dodge,Challenger,2018,4,75,Electrical system,2027-01-01
+Dodge,Challenger,2019,3,58,Electrical system,2027-01-01
+Dodge,Challenger,2020,1,21,Electrical system,2026-12-31
+Dodge,Challenger,2021,2,21,Air bags,2026-12-31
+Dodge,Challenger,2022,2,10,,2026-12-31
+Dodge,Challenger,2023,2,44,"Windshield, wipers and mirrors",2026-12-31
+Dodge,Charger,2010,6,238,Electrical system,2027-01-01
+Dodge,Charger,2011,11,698,Electrical system,2027-01-01
+Dodge,Charger,2012,14,648,Electrical system,2027-01-01
+Dodge,Charger,2013,8,360,Electrical system,2027-01-01
+Dodge,Charger,2014,10,343,Electrical system,2027-01-01
+Dodge,Charger,2015,8,137,Powertrain,2027-01-01
+Dodge,Charger,2016,6,183,Body and structure,2027-01-01
+Dodge,Charger,2017,4,129,Electrical system,2027-01-01
+Dodge,Charger,2018,6,124,Electrical system,2027-01-01
+Dodge,Charger,2019,5,120,Air bags,2027-01-01
+Dodge,Charger,2020,3,59,Air bags,2026-12-31
+Dodge,Charger,2021,2,35,Air bags,2026-12-31
+Dodge,Charger,2022,3,19,Electrical system,2026-12-31
+Dodge,Charger,2023,2,27,Electrical system,2026-12-31
+Dodge,Charger,2024,3,24,Electrical system,2026-12-31
+Dodge,Durango,2011,8,800,Electrical system,2027-01-01
+Dodge,Durango,2012,10,641,Electrical system,2027-01-01
+Dodge,Durango,2013,11,642,Electrical system,2027-01-01
+Dodge,Durango,2014,11,788,Lights,2027-01-01
+Dodge,Durango,2015,4,507,Lights,2027-01-01
+Dodge,Durango,2016,3,162,Lights,2027-01-01
+Dodge,Durango,2017,2,216,Lights,2027-01-01
+Dodge,Durango,2018,5,239,Electrical system,2027-01-01
+Dodge,Durango,2019,4,149,Lights,2027-01-01
+Dodge,Durango,2020,2,77,Lights,2026-12-31
+Dodge,Durango,2021,8,219,Lights,2026-12-31
+Dodge,Durango,2022,7,67,Lights,2026-12-31
+Dodge,Durango,2023,3,43,Lights,2026-12-31
+Dodge,Durango,2024,0,16,Electrical system,2026-12-31
+Dodge,Hornet,2023,5,27,Driver-assistance systems,2026-12-31
+Dodge,Hornet,2024,8,87,Electrical system,2026-12-31
+Fiat,124 Spider,2017,2,33,Air bags,2027-01-01
+Fiat,124 Spider,2018,2,16,Air bags,2027-01-01
+Fiat,124 Spider,2019,3,9,,2027-01-01
+Fiat,124 Spider,2020,1,8,Air bags,2026-12-31
+Fiat,500e,2013,4,16,Electrical system,2027-01-01
+Fiat,500e,2014,3,16,Electrical system,2027-01-01
+Fiat,500e,2015,2,11,Electrical system,2027-01-01
+Fiat,500e,2016,1,18,Powertrain,2027-01-01
+Fiat,500e,2017,0,13,Electrical system,2027-01-01
+Fiat,500e,2018,0,5,,2027-01-01
+Fiat,500e,2024,2,5,,2026-12-31
+Fiat,500X,2016,1,154,Engine and cooling system,2027-01-01
+Fiat,500X,2017,1,17,Electrical system,2027-01-01
+Fiat,500X,2018,1,12,Engine and cooling system,2027-01-01
+Fiat,500X,2019,2,3,,2027-01-01
+Fiat,500X,2020,2,2,,2026-12-31
+Fiat,500X,2021,1,0,,2026-12-31
+Fiat,500X,2022,1,2,,2026-12-31
+Fiat,500X,2023,1,0,,2026-12-31
+Ford,Bronco,2021,20,236,Engine and cooling system,2026-12-31
+Ford,Bronco,2022,23,398,"Windshield, wipers and mirrors",2026-12-31
+Ford,Bronco,2023,18,249,"Windshield, wipers and mirrors",2026-12-31
+Ford,Bronco,2024,16,93,Electrical system,2026-12-31
+Ford,Edge,2010,7,673,Air bags,2027-01-01
+Ford,Edge,2011,3,1804,Electrical system,2027-01-01
+Ford,Edge,2012,3,1136,Electrical system,2027-01-01
+Ford,Edge,2013,2,2453,Electrical system,2027-01-01
+Ford,Edge,2014,3,386,Brakes,2027-01-01
+Ford,Edge,2015,7,738,Engine and cooling system,2027-01-01
+Ford,Edge,2016,7,942,Engine and cooling system,2027-01-01
+Ford,Edge,2017,8,1406,Engine and cooling system,2027-01-01
+Ford,Edge,2018,7,874,Engine and cooling system,2027-01-01
+Ford,Edge,2019,3,784,Powertrain,2027-01-01
+Ford,Edge,2020,4,338,Powertrain,2026-12-31
+Ford,Edge,2021,7,118,Powertrain,2026-12-31
+Ford,Edge,2022,5,145,Powertrain,2026-12-31
+Ford,Edge,2023,4,23,Electrical system,2026-12-31
+Ford,Edge,2024,2,47,Electrical system,2026-12-31
+Ford,Escape,2010,5,2131,Accelerator and cruise control,2027-01-01
+Ford,Escape,2011,3,1362,Steering,2027-01-01
+Ford,Escape,2012,2,621,Fuel or propulsion system,2027-01-01
+Ford,Escape,2013,18,2760,Engine and cooling system,2027-01-01
+Ford,Escape,2014,16,2099,Engine and cooling system,2027-01-01
+Ford,Escape,2015,9,1190,Powertrain,2027-01-01
+Ford,Escape,2016,4,1242,Powertrain,2027-01-01
+Ford,Escape,2017,4,2738,Engine and cooling system,2027-01-01
+Ford,Escape,2018,4,1847,Engine and cooling system,2027-01-01
+Ford,Escape,2019,3,616,Engine and cooling system,2027-01-01
+Ford,Escape,2020,26,1950,Body and structure,2026-12-31
+Ford,Escape,2021,22,442,Body and structure,2026-12-31
+Ford,Escape,2022,22,436,Engine and cooling system,2026-12-31
+Ford,Escape,2023,13,153,Electrical system,2026-12-31
+Ford,Escape,2024,10,110,Electrical system,2026-12-31
+Ford,Expedition,2010,0,58,,2027-01-01
+Ford,Expedition,2011,0,71,Powertrain,2027-01-01
+Ford,Expedition,2012,3,119,Powertrain,2027-01-01
+Ford,Expedition,2013,0,93,Powertrain,2027-01-01
+Ford,Expedition,2014,0,73,Powertrain,2027-01-01
+Ford,Expedition,2015,3,165,Electrical system,2027-01-01
+Ford,Expedition,2016,3,219,Brakes,2027-01-01
+Ford,Expedition,2017,4,363,Electrical system,2027-01-01
+Ford,Expedition,2018,14,397,Powertrain,2027-01-01
+Ford,Expedition,2019,11,547,Powertrain,2027-01-01
+Ford,Expedition,2020,18,454,Powertrain,2026-12-31
+Ford,Expedition,2021,12,253,Powertrain,2026-12-31
+Ford,Expedition,2022,12,123,Driver-assistance systems,2026-12-31
+Ford,Expedition,2023,8,67,Electrical system,2026-12-31
+Ford,Expedition,2024,7,83,Driver-assistance systems,2026-12-31
+Ford,Explorer,2010,2,115,Powertrain,2027-01-01
+Ford,Explorer,2011,8,1200,Steering,2027-01-01
+Ford,Explorer,2012,7,834,Steering,2027-01-01
+Ford,Explorer,2013,12,2247,Steering,2027-01-01
+Ford,Explorer,2014,7,1690,Steering,2027-01-01
+Ford,Explorer,2015,9,1843,Body and structure,2027-01-01
+Ford,Explorer,2016,15,2474,Body and structure,2027-01-01
+Ford,Explorer,2017,14,1732,Body and structure,2027-01-01
+Ford,Explorer,2018,7,743,Body and structure,2027-01-01
+Ford,Explorer,2019,6,310,Body and structure,2027-01-01
+Ford,Explorer,2020,35,1304,Powertrain,2026-12-31
+Ford,Explorer,2021,28,482,Powertrain,2026-12-31
+Ford,Explorer,2022,26,288,Powertrain,2026-12-31
+Ford,Explorer,2023,17,122,Suspension,2026-12-31
+Ford,Explorer,2024,11,35,Driver-assistance systems,2026-12-31
+Ford,F-150,2010,1,852,"Windshield, wipers and mirrors",2027-01-01
+Ford,F-150,2011,6,2137,Powertrain,2027-01-01
+Ford,F-150,2012,4,1717,Powertrain,2027-01-01
+Ford,F-150,2013,3,2794,Powertrain,2027-01-01
+Ford,F-150,2014,8,1362,Powertrain,2027-01-01
+Ford,F-150,2015,14,1425,Brakes,2027-01-01
+Ford,F-150,2016,14,1866,Powertrain,2027-01-01
+Ford,F-150,2017,18,1186,Powertrain,2027-01-01
+Ford,F-150,2018,19,1971,Powertrain,2027-01-01
+Ford,F-150,2019,9,1044,Powertrain,2027-01-01
+Ford,F-150,2020,11,585,Powertrain,2026-12-31
+Ford,F-150,2021,29,1357,Powertrain,2026-12-31
+Ford,F-150,2022,32,946,Powertrain,2026-12-31
+Ford,F-150,2023,24,660,Powertrain,2026-12-31
+Ford,F-150,2024,15,281,Powertrain,2026-12-31
+Ford,F-250,2010,1,113,Steering,2027-01-01
+Ford,F-250,2011,3,370,Suspension,2027-01-01
+Ford,F-250,2012,2,323,Suspension,2027-01-01
+Ford,F-250,2013,1,117,Suspension,2027-01-01
+Ford,F-250,2014,1,171,Suspension,2027-01-01
+Ford,F-250,2015,5,300,Steering,2027-01-01
+Ford,F-250,2016,4,291,Steering,2027-01-01
+Ford,F-250,2017,17,1167,Steering,2027-01-01
+Ford,F-250,2018,11,400,Steering,2027-01-01
+Ford,F-250,2019,16,1153,Steering,2027-01-01
+Ford,F-250,2020,16,278,Powertrain,2026-12-31
+Ford,F-250,2021,13,175,Fuel or propulsion system,2026-12-31
+Ford,F-250,2022,17,134,Fuel or propulsion system,2026-12-31
+Ford,F-250,2023,16,51,Electrical system,2026-12-31
+Ford,F-250,2024,4,45,Electrical system,2026-12-31
+Ford,F-350,2010,8,60,Steering,2027-01-01
+Ford,F-350,2011,12,50,Engine and cooling system,2027-01-01
+Ford,F-350,2012,14,183,,2027-01-01
+Ford,F-350,2013,11,86,Steering,2027-01-01
+Ford,F-350,2014,5,98,Steering,2027-01-01
+Ford,F-350,2015,5,211,Steering,2027-01-01
+Ford,F-350,2016,4,210,Suspension,2027-01-01
+Ford,F-350,2017,16,568,Steering,2027-01-01
+Ford,F-350,2018,12,205,Steering,2027-01-01
+Ford,F-350,2019,16,467,Steering,2027-01-01
+Ford,F-350,2020,18,197,Powertrain,2026-12-31
+Ford,F-350,2021,15,101,Fuel or propulsion system,2026-12-31
+Ford,F-350,2022,17,120,Electrical system,2026-12-31
+Ford,F-350,2023,15,42,Electrical system,2026-12-31
+Ford,F-350,2024,3,46,Electrical system,2026-12-31
+Ford,Maverick,2022,30,626,Electrical system,2026-12-31
+Ford,Maverick,2023,22,357,Powertrain,2026-12-31
+Ford,Maverick,2024,16,190,Electrical system,2026-12-31
+Ford,Mustang,2010,6,261,Air bags,2027-01-01
+Ford,Mustang,2011,5,467,Powertrain,2027-01-01
+Ford,Mustang,2012,7,470,Powertrain,2027-01-01
+Ford,Mustang,2013,6,271,Air bags,2027-01-01
+Ford,Mustang,2014,4,359,Air bags,2027-01-01
+Ford,Mustang,2015,11,441,Electrical system,2027-01-01
+Ford,Mustang,2016,5,384,Engine and cooling system,2027-01-01
+Ford,Mustang,2017,6,273,Rearview camera,2027-01-01
+Ford,Mustang,2018,6,199,Engine and cooling system,2027-01-01
+Ford,Mustang,2019,8,159,Engine and cooling system,2027-01-01
+Ford,Mustang,2020,9,123,Engine and cooling system,2026-12-31
+Ford,Mustang,2021,7,59,Fuel or propulsion system,2026-12-31
+Ford,Mustang,2022,10,53,Fuel or propulsion system,2026-12-31
+Ford,Mustang,2023,7,15,,2026-12-31
+Ford,Mustang,2024,12,89,Electrical system,2026-12-31
+Ford,Ranger,2010,9,165,Air bags,2027-01-01
+Ford,Ranger,2011,6,235,Air bags,2027-01-01
+Ford,Ranger,2014,0,1,,2027-01-01
+Ford,Ranger,2016,0,1,,2027-01-01
+Ford,Ranger,2017,0,1,,2027-01-01
+Ford,Ranger,2019,11,278,Powertrain,2027-01-01
+Ford,Ranger,2020,7,135,Powertrain,2026-12-31
+Ford,Ranger,2021,6,125,Powertrain,2026-12-31
+Ford,Ranger,2022,5,39,Powertrain,2026-12-31
+Ford,Ranger,2023,4,19,Powertrain,2026-12-31
+Ford,Ranger,2024,13,101,Powertrain,2026-12-31
+Genesis,G70,2019,5,65,Fuel or propulsion system,2027-01-01
+Genesis,G70,2020,4,13,Fuel or propulsion system,2026-12-31
+Genesis,G70,2021,4,8,Engine and cooling system,2026-12-31
+Genesis,G70,2022,2,33,Lights,2026-12-31
+Genesis,G70,2023,1,28,Lights,2026-12-31
+Genesis,G70,2024,0,5,Lights,2026-12-31
+Genesis,G80,2017,3,67,Electrical system,2027-01-01
+Genesis,G80,2018,7,103,Electrical system,2027-01-01
+Genesis,G80,2019,4,27,Electrical system,2027-01-01
+Genesis,G80,2020,3,1,,2026-12-31
+Genesis,G80,2021,4,9,,2026-12-31
+Genesis,G80,2022,4,7,,2026-12-31
+Genesis,G80,2023,5,11,Fuel or propulsion system,2026-12-31
+Genesis,G80,2024,2,3,,2026-12-31
+Genesis,G90,2017,3,27,Engine and cooling system,2027-01-01
+Genesis,G90,2018,4,16,Electrical system,2027-01-01
+Genesis,G90,2019,2,6,,2027-01-01
+Genesis,G90,2020,1,3,,2026-12-31
+Genesis,G90,2021,1,5,,2026-12-31
+Genesis,G90,2022,2,4,,2026-12-31
+Genesis,G90,2023,6,5,,2026-12-31
+Genesis,G90,2024,4,3,,2026-12-31
+Genesis,GV60,2023,8,59,Electrical system,2026-12-31
+Genesis,GV60,2024,5,17,Electrical system,2026-12-31
+Genesis,GV70,2022,5,102,Fuel or propulsion system,2026-12-31
+Genesis,GV70,2023,6,75,,2026-12-31
+Genesis,GV70,2024,5,22,Powertrain,2026-12-31
+Genesis,GV80,2020,1,0,,2026-12-31
+Genesis,GV80,2021,5,69,Fuel or propulsion system,2026-12-31
+Genesis,GV80,2022,4,48,Fuel or propulsion system,2026-12-31
+Genesis,GV80,2023,4,46,Electrical system,2026-12-31
+Genesis,GV80,2024,2,19,Electrical system,2026-12-31
+GMC,Acadia,2010,4,348,Steering,2027-01-01
+GMC,Acadia,2011,5,280,Steering,2027-01-01
+GMC,Acadia,2012,5,302,Steering,2027-01-01
+GMC,Acadia,2013,3,140,Electrical system,2027-01-01
+GMC,Acadia,2014,6,469,Air bags,2027-01-01
+GMC,Acadia,2015,4,262,Air bags,2027-01-01
+GMC,Acadia,2016,4,237,Air bags,2027-01-01
+GMC,Acadia,2017,4,711,Powertrain,2027-01-01
+GMC,Acadia,2018,2,401,Powertrain,2027-01-01
+GMC,Acadia,2019,2,392,Powertrain,2027-01-01
+GMC,Acadia,2020,6,111,Engine and cooling system,2026-12-31
+GMC,Acadia,2021,2,163,Electrical system,2026-12-31
+GMC,Acadia,2022,3,52,,2026-12-31
+GMC,Acadia,2023,4,57,,2026-12-31
+GMC,Acadia,2024,0,67,Brakes,2026-12-31
+GMC,Canyon,2010,2,13,,2027-01-01
+GMC,Canyon,2011,5,23,Air bags,2027-01-01
+GMC,Canyon,2012,2,29,Electrical system,2027-01-01
+GMC,Canyon,2015,8,323,Steering,2027-01-01
+GMC,Canyon,2016,4,275,Steering,2027-01-01
+GMC,Canyon,2017,1,66,Powertrain,2027-01-01
+GMC,Canyon,2018,1,53,Powertrain,2027-01-01
+GMC,Canyon,2019,0,17,Powertrain,2027-01-01
+GMC,Canyon,2020,0,15,Powertrain,2026-12-31
+GMC,Canyon,2021,2,13,,2026-12-31
+GMC,Canyon,2022,1,30,Electrical system,2026-12-31
+GMC,Canyon,2023,3,69,Driver-assistance systems,2026-12-31
+GMC,Canyon,2024,3,213,Lights,2026-12-31
+GMC,Hummer EV,2022,4,7,,2026-12-31
+GMC,Hummer EV,2023,2,1,,2026-12-31
+GMC,Hummer EV,2024,2,14,Electrical system,2026-12-31
+GMC,Sierra 1500,2010,5,217,Air bags,2027-01-01
+GMC,Sierra 1500,2011,7,367,Air bags,2027-01-01
+GMC,Sierra 1500,2012,4,152,Air bags,2027-01-01
+GMC,Sierra 1500,2013,4,169,Air bags,2027-01-01
+GMC,Sierra 1500,2014,18,867,Lights,2027-01-01
+GMC,Sierra 1500,2015,15,824,Brakes,2027-01-01
+GMC,Sierra 1500,2016,10,55,Powertrain,2027-01-01
+GMC,Sierra 1500,2017,6,436,Powertrain,2027-01-01
+GMC,Sierra 1500,2018,7,308,Powertrain,2027-01-01
+GMC,Sierra 1500,2019,10,682,Engine and cooling system,2027-01-01
+GMC,Sierra 1500,2020,12,501,Engine and cooling system,2026-12-31
+GMC,Sierra 1500,2021,7,639,Engine and cooling system,2026-12-31
+GMC,Sierra 1500,2022,6,645,Engine and cooling system,2026-12-31
+GMC,Sierra 1500,2023,3,557,Engine and cooling system,2026-12-31
+GMC,Sierra 1500,2024,1,409,Engine and cooling system,2026-12-31
+GMC,Sierra 2500,2010,6,59,Air bags,2027-01-01
+GMC,Sierra 2500,2011,6,106,Air bags,2027-01-01
+GMC,Sierra 2500,2012,5,60,Air bags,2027-01-01
+GMC,Sierra 2500,2013,6,85,Air bags,2027-01-01
+GMC,Sierra 2500,2014,12,131,Lights,2027-01-01
+GMC,Sierra 2500,2015,16,149,Lights,2027-01-01
+GMC,Sierra 2500,2016,8,66,Steering,2027-01-01
+GMC,Sierra 2500,2017,6,99,Powertrain,2027-01-01
+GMC,Sierra 2500,2018,5,36,,2027-01-01
+GMC,Sierra 2500,2019,7,32,Electrical system,2027-01-01
+GMC,Sierra 2500,2020,9,81,Powertrain,2026-12-31
+GMC,Sierra 2500,2021,6,56,Powertrain,2026-12-31
+GMC,Sierra 2500,2022,3,51,Electrical system,2026-12-31
+GMC,Sierra 2500,2023,1,35,Powertrain,2026-12-31
+GMC,Sierra 2500,2024,4,113,Electrical system,2026-12-31
+GMC,Terrain,2010,3,296,Engine and cooling system,2027-01-01
+GMC,Terrain,2011,4,397,Engine and cooling system,2027-01-01
+GMC,Terrain,2012,4,370,Engine and cooling system,2027-01-01
+GMC,Terrain,2013,3,370,Engine and cooling system,2027-01-01
+GMC,Terrain,2014,2,302,Engine and cooling system,2027-01-01
+GMC,Terrain,2015,3,318,"Windshield, wipers and mirrors",2027-01-01
+GMC,Terrain,2016,2,153,"Windshield, wipers and mirrors",2027-01-01
+GMC,Terrain,2017,1,136,Engine and cooling system,2027-01-01
+GMC,Terrain,2018,5,231,Brakes,2027-01-01
+GMC,Terrain,2019,3,190,Brakes,2027-01-01
+GMC,Terrain,2020,2,205,Brakes,2026-12-31
+GMC,Terrain,2021,2,39,Engine and cooling system,2026-12-31
+GMC,Terrain,2022,4,91,Fuel or propulsion system,2026-12-31
+GMC,Terrain,2023,2,44,Fuel or propulsion system,2026-12-31
+GMC,Terrain,2024,1,57,Powertrain,2026-12-31
+GMC,Yukon,2010,4,231,Air bags,2027-01-01
+GMC,Yukon,2011,5,399,Air bags,2027-01-01
+GMC,Yukon,2012,4,140,Air bags,2027-01-01
+GMC,Yukon,2013,4,187,Air bags,2027-01-01
+GMC,Yukon,2014,3,77,Air bags,2027-01-01
+GMC,Yukon,2015,10,995,Lights,2027-01-01
+GMC,Yukon,2016,5,526,Lights,2027-01-01
+GMC,Yukon,2017,3,361,Lights,2027-01-01
+GMC,Yukon,2018,5,133,Engine and cooling system,2027-01-01
+GMC,Yukon,2019,3,131,Engine and cooling system,2027-01-01
+GMC,Yukon,2020,4,87,Engine and cooling system,2026-12-31
+GMC,Yukon,2021,14,614,Engine and cooling system,2026-12-31
+GMC,Yukon,2022,5,374,Engine and cooling system,2026-12-31
+GMC,Yukon,2023,4,494,Engine and cooling system,2026-12-31
+GMC,Yukon,2024,3,193,Engine and cooling system,2026-12-31
+Honda,Accord,2010,13,584,Air bags,2027-01-01
+Honda,Accord,2011,9,298,Air bags,2027-01-01
+Honda,Accord,2012,8,383,Seats,2027-01-01
+Honda,Accord,2013,6,1436,Steering,2027-01-01
+Honda,Accord,2014,5,1015,Electrical system,2027-01-01
+Honda,Accord,2015,6,646,Electrical system,2027-01-01
+Honda,Accord,2016,4,622,Electrical system,2027-01-01
+Honda,Accord,2017,3,598,Electrical system,2027-01-01
+Honda,Accord,2018,6,2045,Engine and cooling system,2027-01-01
+Honda,Accord,2019,6,807,Engine and cooling system,2027-01-01
+Honda,Accord,2020,6,417,Driver-assistance systems,2026-12-31
+Honda,Accord,2021,4,306,Driver-assistance systems,2026-12-31
+Honda,Accord,2022,4,333,Electrical system,2026-12-31
+Honda,Accord,2023,9,246,Electrical system,2026-12-31
+Honda,Accord,2024,6,254,Steering,2026-12-31
+Honda,Civic,2010,8,414,Air bags,2027-01-01
+Honda,Civic,2011,9,173,Air bags,2027-01-01
+Honda,Civic,2012,5,479,Air bags,2027-01-01
+Honda,Civic,2013,1,334,Air bags,2027-01-01
+Honda,Civic,2014,2,299,Powertrain,2027-01-01
+Honda,Civic,2015,1,397,Powertrain,2027-01-01
+Honda,Civic,2016,5,1087,Steering,2027-01-01
+Honda,Civic,2017,6,615,Steering,2027-01-01
+Honda,Civic,2018,6,602,Steering,2027-01-01
+Honda,Civic,2019,4,469,Fuel or propulsion system,2027-01-01
+Honda,Civic,2020,5,251,Electrical system,2026-12-31
+Honda,Civic,2021,4,167,Steering,2026-12-31
+Honda,Civic,2022,4,971,Steering,2026-12-31
+Honda,Civic,2023,5,348,Steering,2026-12-31
+Honda,Civic,2024,3,155,Steering,2026-12-31
+Honda,CR-V,2010,15,484,Air bags,2027-01-01
+Honda,CR-V,2011,13,556,Air bags,2027-01-01
+Honda,CR-V,2012,4,405,Engine and cooling system,2027-01-01
+Honda,CR-V,2013,3,383,Engine and cooling system,2027-01-01
+Honda,CR-V,2014,1,589,Engine and cooling system,2027-01-01
+Honda,CR-V,2015,3,678,Engine and cooling system,2027-01-01
+Honda,CR-V,2016,3,400,Engine and cooling system,2027-01-01
+Honda,CR-V,2017,7,1795,Engine and cooling system,2027-01-01
+Honda,CR-V,2018,5,2190,Fuel or propulsion system,2027-01-01
+Honda,CR-V,2019,8,1117,Driver-assistance systems,2027-01-01
+Honda,CR-V,2020,9,469,Driver-assistance systems,2026-12-31
+Honda,CR-V,2021,5,468,Steering,2026-12-31
+Honda,CR-V,2022,6,370,Steering,2026-12-31
+Honda,CR-V,2023,8,650,Steering,2026-12-31
+Honda,CR-V,2024,5,505,Steering,2026-12-31
+Honda,HR-V,2016,2,250,Powertrain,2027-01-01
+Honda,HR-V,2017,0,127,Powertrain,2027-01-01
+Honda,HR-V,2018,3,164,Electrical system,2027-01-01
+Honda,HR-V,2019,7,250,Electrical system,2027-01-01
+Honda,HR-V,2020,5,91,Fuel or propulsion system,2026-12-31
+Honda,HR-V,2021,4,69,Air bags,2026-12-31
+Honda,HR-V,2022,3,94,Electrical system,2026-12-31
+Honda,HR-V,2023,3,692,"Windshield, wipers and mirrors",2026-12-31
+Honda,HR-V,2024,4,113,Steering,2026-12-31
+Honda,Insight,2010,10,119,Air bags,2027-01-01
+Honda,Insight,2011,10,41,Air bags,2027-01-01
+Honda,Insight,2012,8,59,Engine and cooling system,2027-01-01
+Honda,Insight,2013,6,45,Engine and cooling system,2027-01-01
+Honda,Insight,2014,3,5,Air bags,2027-01-01
+Honda,Insight,2019,8,101,Fuel or propulsion system,2027-01-01
+Honda,Insight,2020,6,31,Driver-assistance systems,2026-12-31
+Honda,Insight,2021,3,25,Driver-assistance systems,2026-12-31
+Honda,Insight,2022,3,36,Driver-assistance systems,2026-12-31
+Honda,Odyssey,2010,2,255,Engine and cooling system,2027-01-01
+Honda,Odyssey,2011,5,236,Electrical system,2027-01-01
+Honda,Odyssey,2012,5,248,Brakes,2027-01-01
+Honda,Odyssey,2013,6,213,Engine and cooling system,2027-01-01
+Honda,Odyssey,2014,5,311,Powertrain,2027-01-01
+Honda,Odyssey,2015,6,210,Engine and cooling system,2027-01-01
+Honda,Odyssey,2016,6,274,Engine and cooling system,2027-01-01
+Honda,Odyssey,2017,2,41,Engine and cooling system,2027-01-01
+Honda,Odyssey,2018,16,1049,Electrical system,2027-01-01
+Honda,Odyssey,2019,20,1057,Driver-assistance systems,2027-01-01
+Honda,Odyssey,2020,14,521,Driver-assistance systems,2026-12-31
+Honda,Odyssey,2021,8,155,Electrical system,2026-12-31
+Honda,Odyssey,2022,9,153,Electrical system,2026-12-31
+Honda,Odyssey,2023,5,115,Electrical system,2026-12-31
+Honda,Odyssey,2024,3,161,Electrical system,2026-12-31
+Honda,Passport,2019,10,290,Electrical system,2027-01-01
+Honda,Passport,2020,10,109,,2026-12-31
+Honda,Passport,2021,7,152,Driver-assistance systems,2026-12-31
+Honda,Passport,2022,4,68,Electrical system,2026-12-31
+Honda,Passport,2023,5,43,Driver-assistance systems,2026-12-31
+Honda,Passport,2024,1,27,,2026-12-31
+Honda,Pilot,2010,10,111,Air bags,2027-01-01
+Honda,Pilot,2011,11,293,Air bags,2027-01-01
+Honda,Pilot,2012,9,175,Engine and cooling system,2027-01-01
+Honda,Pilot,2013,6,274,Engine and cooling system,2027-01-01
+Honda,Pilot,2014,3,116,Engine and cooling system,2027-01-01
+Honda,Pilot,2015,4,110,Engine and cooling system,2027-01-01
+Honda,Pilot,2016,8,1763,Engine and cooling system,2027-01-01
+Honda,Pilot,2017,4,954,Engine and cooling system,2027-01-01
+Honda,Pilot,2018,7,449,Engine and cooling system,2027-01-01
+Honda,Pilot,2019,13,952,Electrical system,2027-01-01
+Honda,Pilot,2020,11,508,Electrical system,2026-12-31
+Honda,Pilot,2021,10,485,Electrical system,2026-12-31
+Honda,Pilot,2022,5,198,Driver-assistance systems,2026-12-31
+Honda,Pilot,2023,6,168,Seat belts,2026-12-31
+Honda,Pilot,2024,7,128,Seat belts,2026-12-31
+Honda,Ridgeline,2010,10,43,Air bags,2027-01-01
+Honda,Ridgeline,2011,11,39,Air bags,2027-01-01
+Honda,Ridgeline,2012,12,27,Air bags,2027-01-01
+Honda,Ridgeline,2013,8,45,Air bags,2027-01-01
+Honda,Ridgeline,2014,7,34,Air bags,2027-01-01
+Honda,Ridgeline,2015,0,2,,2027-01-01
+Honda,Ridgeline,2017,9,353,Engine and cooling system,2027-01-01
+Honda,Ridgeline,2018,8,165,Electrical system,2027-01-01
+Honda,Ridgeline,2019,12,246,Fuel or propulsion system,2027-01-01
+Honda,Ridgeline,2020,9,174,Electrical system,2026-12-31
+Honda,Ridgeline,2021,7,105,Engine and cooling system,2026-12-31
+Honda,Ridgeline,2022,3,123,Lights,2026-12-31
+Honda,Ridgeline,2023,5,136,Lights,2026-12-31
+Honda,Ridgeline,2024,1,92,Electrical system,2026-12-31
+Hyundai,Accent,2010,1,88,Brakes,2027-01-01
+Hyundai,Accent,2011,1,38,,2027-01-01
+Hyundai,Accent,2012,2,153,Engine and cooling system,2027-01-01
+Hyundai,Accent,2013,1,143,Brakes,2027-01-01
+Hyundai,Accent,2014,1,80,Brakes,2027-01-01
+Hyundai,Accent,2015,2,70,Air bags,2027-01-01
+Hyundai,Accent,2016,0,103,Engine and cooling system,2027-01-01
+Hyundai,Accent,2017,0,69,Engine and cooling system,2027-01-01
+Hyundai,Accent,2018,1,21,Engine and cooling system,2027-01-01
+Hyundai,Accent,2019,1,31,Engine and cooling system,2027-01-01
+Hyundai,Accent,2020,4,12,Engine and cooling system,2026-12-31
+Hyundai,Accent,2021,4,17,Seat belts,2026-12-31
+Hyundai,Accent,2022,2,17,Electrical system,2026-12-31
+Hyundai,Elantra,2010,4,455,Steering,2027-01-01
+Hyundai,Elantra,2011,8,462,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2012,5,678,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2013,4,1343,Brakes,2027-01-01
+Hyundai,Elantra,2014,2,397,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2015,3,263,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2016,2,305,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2017,4,801,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2018,1,336,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2019,1,262,Engine and cooling system,2027-01-01
+Hyundai,Elantra,2020,3,272,Engine and cooling system,2026-12-31
+Hyundai,Elantra,2021,7,165,Electrical system,2026-12-31
+Hyundai,Elantra,2022,8,160,Electrical system,2026-12-31
+Hyundai,Elantra,2023,4,178,Electrical system,2026-12-31
+Hyundai,Elantra,2024,2,66,Electrical system,2026-12-31
+Hyundai,Ioniq,2017,5,52,Electrical system,2027-01-01
+Hyundai,Ioniq,2018,3,18,Engine and cooling system,2027-01-01
+Hyundai,Ioniq,2019,2,33,Electrical system,2027-01-01
+Hyundai,Ioniq,2020,1,31,Electrical system,2026-12-31
+Hyundai,Ioniq,2021,0,20,Electrical system,2026-12-31
+Hyundai,Ioniq,2022,0,27,Brakes,2026-12-31
+Hyundai,Kona,2018,0,78,Engine and cooling system,2027-01-01
+Hyundai,Kona,2019,5,261,Engine and cooling system,2027-01-01
+Hyundai,Kona,2020,6,193,Engine and cooling system,2026-12-31
+Hyundai,Kona,2021,4,149,Engine and cooling system,2026-12-31
+Hyundai,Kona,2022,3,136,Electrical system,2026-12-31
+Hyundai,Kona,2023,3,77,Electrical system,2026-12-31
+Hyundai,Kona,2024,4,75,Electrical system,2026-12-31
+Hyundai,Palisade,2020,5,555,Engine and cooling system,2026-12-31
+Hyundai,Palisade,2021,6,458,Seat belts,2026-12-31
+Hyundai,Palisade,2022,5,333,Seat belts,2026-12-31
+Hyundai,Palisade,2023,5,418,Brakes,2026-12-31
+Hyundai,Palisade,2024,5,411,Brakes,2026-12-31
+Hyundai,Santa Fe,2010,3,260,Powertrain,2027-01-01
+Hyundai,Santa Fe,2011,3,181,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2012,1,358,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2013,7,813,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2014,7,661,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2015,4,344,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2016,3,317,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2017,7,1345,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2018,5,444,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2019,3,236,Engine and cooling system,2027-01-01
+Hyundai,Santa Fe,2020,2,229,Engine and cooling system,2026-12-31
+Hyundai,Santa Fe,2021,8,199,Powertrain,2026-12-31
+Hyundai,Santa Fe,2022,8,276,Powertrain,2026-12-31
+Hyundai,Santa Fe,2023,2,306,Engine and cooling system,2026-12-31
+Hyundai,Santa Fe,2024,7,216,Powertrain,2026-12-31
+Hyundai,Sonata,2010,2,346,Body and structure,2027-01-01
+Hyundai,Sonata,2011,17,3480,Steering,2027-01-01
+Hyundai,Sonata,2012,11,1714,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2013,11,2030,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2014,8,786,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2015,12,1216,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2016,9,894,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2017,5,886,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2018,2,387,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2019,0,175,Engine and cooling system,2027-01-01
+Hyundai,Sonata,2020,4,200,Fuel or propulsion system,2026-12-31
+Hyundai,Sonata,2021,4,194,Engine and cooling system,2026-12-31
+Hyundai,Sonata,2022,3,119,Fuel or propulsion system,2026-12-31
+Hyundai,Sonata,2023,2,105,Fuel or propulsion system,2026-12-31
+Hyundai,Sonata,2024,1,62,Electrical system,2026-12-31
+Hyundai,Tucson,2010,4,59,Powertrain,2027-01-01
+Hyundai,Tucson,2011,5,125,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2012,3,256,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2013,3,268,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2014,2,206,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2015,2,230,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2016,5,1629,Powertrain,2027-01-01
+Hyundai,Tucson,2017,3,1105,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2018,1,404,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2019,1,393,Engine and cooling system,2027-01-01
+Hyundai,Tucson,2020,1,181,Engine and cooling system,2026-12-31
+Hyundai,Tucson,2021,1,85,Engine and cooling system,2026-12-31
+Hyundai,Tucson,2022,3,522,Engine and cooling system,2026-12-31
+Hyundai,Tucson,2023,2,193,Electrical system,2026-12-31
+Hyundai,Tucson,2024,4,171,Driver-assistance systems,2026-12-31
+Hyundai,Venue,2020,1,42,,2026-12-31
+Hyundai,Venue,2021,2,28,Electrical system,2026-12-31
+Hyundai,Venue,2022,1,22,Seat belts,2026-12-31
+Hyundai,Venue,2023,1,24,Electrical system,2026-12-31
+Hyundai,Venue,2024,2,20,Electrical system,2026-12-31
+Infiniti,Q50,2014,8,190,Steering,2027-01-01
+Infiniti,Q50,2015,3,130,Powertrain,2027-01-01
+Infiniti,Q50,2016,4,41,Engine and cooling system,2027-01-01
+Infiniti,Q50,2017,4,63,Engine and cooling system,2027-01-01
+Infiniti,Q50,2018,3,45,Engine and cooling system,2027-01-01
+Infiniti,Q50,2019,1,30,Engine and cooling system,2027-01-01
+Infiniti,Q50,2020,0,4,,2026-12-31
+Infiniti,Q50,2021,3,8,Engine and cooling system,2026-12-31
+Infiniti,Q50,2022,0,1,,2026-12-31
+Infiniti,Q50,2023,0,8,Steering,2026-12-31
+Infiniti,Q50,2024,0,0,,2026-12-31
+Infiniti,Q60,2014,0,13,Air bags,2027-01-01
+Infiniti,Q60,2015,0,2,,2027-01-01
+Infiniti,Q60,2017,1,34,Engine and cooling system,2027-01-01
+Infiniti,Q60,2018,1,25,Air bags,2027-01-01
+Infiniti,Q60,2019,1,4,,2027-01-01
+Infiniti,Q60,2020,1,2,,2026-12-31
+Infiniti,Q60,2021,2,3,,2026-12-31
+Infiniti,Q60,2022,0,0,,2026-12-31
+Infiniti,QX30,2017,4,33,Air bags,2027-01-01
+Infiniti,QX30,2018,3,25,Electrical system,2027-01-01
+Infiniti,QX30,2019,1,3,,2027-01-01
+Infiniti,QX50,2014,0,2,,2027-01-01
+Infiniti,QX50,2015,0,3,,2027-01-01
+Infiniti,QX50,2016,0,19,Engine and cooling system,2027-01-01
+Infiniti,QX50,2017,0,15,,2027-01-01
+Infiniti,QX50,2019,3,153,Engine and cooling system,2027-01-01
+Infiniti,QX50,2020,2,34,Engine and cooling system,2026-12-31
+Infiniti,QX50,2021,2,41,Engine and cooling system,2026-12-31
+Infiniti,QX50,2022,2,18,,2026-12-31
+Infiniti,QX50,2023,1,4,,2026-12-31
+Infiniti,QX50,2024,1,5,,2026-12-31
+Infiniti,QX55,2022,1,10,Engine and cooling system,2026-12-31
+Infiniti,QX55,2023,1,4,,2026-12-31
+Infiniti,QX55,2024,0,0,,2026-12-31
+Infiniti,QX60,2014,8,231,Powertrain,2027-01-01
+Infiniti,QX60,2015,4,95,Powertrain,2027-01-01
+Infiniti,QX60,2016,2,29,Air bags,2027-01-01
+Infiniti,QX60,2017,3,72,Engine and cooling system,2027-01-01
+Infiniti,QX60,2018,1,38,Powertrain,2027-01-01
+Infiniti,QX60,2019,2,45,Powertrain,2027-01-01
+Infiniti,QX60,2020,1,26,Powertrain,2026-12-31
+Infiniti,QX60,2021,,0,,2026-12-31
+Infiniti,QX60,2022,2,23,Electrical system,2026-12-31
+Infiniti,QX60,2023,3,28,Electrical system,2026-12-31
+Infiniti,QX60,2024,3,21,Electrical system,2026-12-31
+Infiniti,QX80,2014,4,21,Fuel or propulsion system,2027-01-01
+Infiniti,QX80,2015,2,18,Fuel or propulsion system,2027-01-01
+Infiniti,QX80,2016,1,15,Brakes,2027-01-01
+Infiniti,QX80,2017,1,17,Air bags,2027-01-01
+Infiniti,QX80,2018,2,9,Electrical system,2027-01-01
+Infiniti,QX80,2019,2,23,Electrical system,2027-01-01
+Infiniti,QX80,2020,2,8,,2026-12-31
+Infiniti,QX80,2021,3,7,,2026-12-31
+Infiniti,QX80,2022,1,2,,2026-12-31
+Infiniti,QX80,2023,1,2,,2026-12-31
+Infiniti,QX80,2024,1,2,,2026-12-31
+Jaguar,E-PACE,2018,2,,,2027-01-01
+Jaguar,E-PACE,2019,0,6,,2027-01-01
+Jaguar,E-PACE,2020,0,4,Engine and cooling system,2026-12-31
+Jaguar,E-PACE,2021,5,1,,2026-12-31
+Jaguar,E-PACE,2022,5,3,,2026-12-31
+Jaguar,E-PACE,2023,4,0,,2026-12-31
+Jaguar,E-PACE,2024,3,1,,2026-12-31
+Jaguar,F-PACE,2017,4,64,Engine and cooling system,2027-01-01
+Jaguar,F-PACE,2018,3,50,Engine and cooling system,2027-01-01
+Jaguar,F-PACE,2019,2,17,Engine and cooling system,2027-01-01
+Jaguar,F-PACE,2020,2,14,,2026-12-31
+Jaguar,F-PACE,2021,5,8,,2026-12-31
+Jaguar,F-PACE,2022,6,3,,2026-12-31
+Jaguar,F-PACE,2023,4,2,,2026-12-31
+Jaguar,F-PACE,2024,4,1,,2026-12-31
+Jaguar,F-TYPE,2014,2,2,,2027-01-01
+Jaguar,F-TYPE,2015,3,6,Engine and cooling system,2027-01-01
+Jaguar,F-TYPE,2016,1,11,Electrical system,2027-01-01
+Jaguar,F-TYPE,2017,2,2,,2027-01-01
+Jaguar,F-TYPE,2018,3,8,,2027-01-01
+Jaguar,F-TYPE,2019,2,4,,2027-01-01
+Jaguar,F-TYPE,2020,2,5,,2026-12-31
+Jaguar,F-TYPE,2021,1,0,,2026-12-31
+Jaguar,F-TYPE,2022,2,0,,2026-12-31
+Jaguar,F-TYPE,2023,0,1,,2026-12-31
+Jaguar,F-TYPE,2024,0,0,,2026-12-31
+Jaguar,I-PACE,2019,8,150,Electrical system,2027-01-01
+Jaguar,I-PACE,2020,8,76,Electrical system,2026-12-31
+Jaguar,I-PACE,2021,6,2,,2026-12-31
+Jaguar,I-PACE,2022,5,5,Electrical system,2026-12-31
+Jaguar,I-PACE,2023,3,2,,2026-12-31
+Jaguar,I-PACE,2024,2,29,Electrical system,2026-12-31
+Jaguar,XF,2010,10,106,Fuel or propulsion system,2027-01-01
+Jaguar,XF,2011,4,82,Fuel or propulsion system,2027-01-01
+Jaguar,XF,2012,5,38,Fuel or propulsion system,2027-01-01
+Jaguar,XF,2013,12,35,Engine and cooling system,2027-01-01
+Jaguar,XF,2014,7,11,,2027-01-01
+Jaguar,XF,2015,5,19,Engine and cooling system,2027-01-01
+Jaguar,XF,2016,0,5,,2027-01-01
+Jaguar,XF,2017,2,5,,2027-01-01
+Jaguar,XF,2018,3,2,,2027-01-01
+Jaguar,XF,2020,0,0,,2026-12-31
+Jaguar,XF,2021,1,0,,2026-12-31
+Jaguar,XF,2022,1,2,,2026-12-31
+Jaguar,XF,2023,0,1,,2026-12-31
+Jaguar,XF,2024,0,2,,2026-12-31
+Jeep,Cherokee,2014,13,2656,Powertrain,2027-01-01
+Jeep,Cherokee,2015,11,1798,Powertrain,2027-01-01
+Jeep,Cherokee,2016,9,1421,Powertrain,2027-01-01
+Jeep,Cherokee,2017,6,1353,Powertrain,2027-01-01
+Jeep,Cherokee,2018,7,699,Powertrain,2027-01-01
+Jeep,Cherokee,2019,11,1720,Powertrain,2027-01-01
+Jeep,Cherokee,2020,3,362,Powertrain,2026-12-31
+Jeep,Cherokee,2021,4,206,Powertrain,2026-12-31
+Jeep,Cherokee,2022,3,62,Powertrain,2026-12-31
+Jeep,Cherokee,2023,1,3,,2026-12-31
+Jeep,Cherokee,2024,,0,,2026-12-31
+Jeep,Compass,2010,2,81,Air bags,2027-01-01
+Jeep,Compass,2011,3,188,Engine and cooling system,2027-01-01
+Jeep,Compass,2012,4,185,Fuel or propulsion system,2027-01-01
+Jeep,Compass,2013,1,80,Powertrain,2027-01-01
+Jeep,Compass,2014,2,310,Engine and cooling system,2027-01-01
+Jeep,Compass,2015,1,113,Engine and cooling system,2027-01-01
+Jeep,Compass,2016,1,294,Engine and cooling system,2027-01-01
+Jeep,Compass,2017,4,229,Electrical system,2027-01-01
+Jeep,Compass,2018,6,958,Engine and cooling system,2027-01-01
+Jeep,Compass,2019,2,335,Engine and cooling system,2027-01-01
+Jeep,Compass,2020,1,145,Engine and cooling system,2026-12-31
+Jeep,Compass,2021,0,84,Electrical system,2026-12-31
+Jeep,Compass,2022,4,228,Electrical system,2026-12-31
+Jeep,Compass,2023,3,52,Electrical system,2026-12-31
+Jeep,Compass,2024,1,57,Driver-assistance systems,2026-12-31
+Jeep,Gladiator,2020,7,494,Electrical system,2026-12-31
+Jeep,Gladiator,2021,8,300,Steering,2026-12-31
+Jeep,Gladiator,2022,8,127,Steering,2026-12-31
+Jeep,Gladiator,2023,6,59,Electrical system,2026-12-31
+Jeep,Gladiator,2024,2,24,,2026-12-31
+Jeep,Grand Cherokee,2010,5,118,Electrical system,2027-01-01
+Jeep,Grand Cherokee,2011,6,1640,Electrical system,2027-01-01
+Jeep,Grand Cherokee,2012,11,1647,Electrical system,2027-01-01
+Jeep,Grand Cherokee,2013,10,809,Electrical system,2027-01-01
+Jeep,Grand Cherokee,2014,19,2398,Electrical system,2027-01-01
+Jeep,Grand Cherokee,2015,10,1375,Powertrain,2027-01-01
+Jeep,Grand Cherokee,2016,9,315,Engine and cooling system,2027-01-01
+Jeep,Grand Cherokee,2017,6,364,Engine and cooling system,2027-01-01
+Jeep,Grand Cherokee,2018,11,864,Electrical system,2027-01-01
+Jeep,Grand Cherokee,2019,7,379,Brakes,2027-01-01
+Jeep,Grand Cherokee,2020,3,244,Electrical system,2026-12-31
+Jeep,Grand Cherokee,2021,16,527,Electrical system,2026-12-31
+Jeep,Grand Cherokee,2022,24,473,Electrical system,2026-12-31
+Jeep,Grand Cherokee,2023,23,646,Electrical system,2026-12-31
+Jeep,Grand Cherokee,2024,18,355,Electrical system,2026-12-31
+Jeep,Grand Wagoneer,2021,,0,,2026-12-31
+Jeep,Grand Wagoneer,2022,10,69,Electrical system,2026-12-31
+Jeep,Grand Wagoneer,2023,8,69,Electrical system,2026-12-31
+Jeep,Grand Wagoneer,2024,8,51,Electrical system,2026-12-31
+Jeep,Renegade,2015,4,513,Powertrain,2027-01-01
+Jeep,Renegade,2016,2,432,Engine and cooling system,2027-01-01
+Jeep,Renegade,2017,3,570,Engine and cooling system,2027-01-01
+Jeep,Renegade,2018,2,445,Engine and cooling system,2027-01-01
+Jeep,Renegade,2019,4,81,Electrical system,2027-01-01
+Jeep,Renegade,2020,3,64,Engine and cooling system,2026-12-31
+Jeep,Renegade,2021,2,69,Electrical system,2026-12-31
+Jeep,Renegade,2022,2,29,Electrical system,2026-12-31
+Jeep,Renegade,2023,2,21,Electrical system,2026-12-31
+Jeep,Renegade,2024,,0,,2026-12-31
+Jeep,Wagoneer,2022,10,221,Electrical system,2026-12-31
+Jeep,Wagoneer,2023,9,131,Engine and cooling system,2026-12-31
+Jeep,Wagoneer,2024,9,85,,2026-12-31
+Jeep,Wrangler,2010,11,687,Fuel or propulsion system,2027-01-01
+Jeep,Wrangler,2011,11,487,Air bags,2027-01-01
+Jeep,Wrangler,2012,10,837,Powertrain,2027-01-01
+Jeep,Wrangler,2013,7,659,Powertrain,2027-01-01
+Jeep,Wrangler,2014,4,660,Engine and cooling system,2027-01-01
+Jeep,Wrangler,2015,3,484,Brakes,2027-01-01
+Jeep,Wrangler,2016,5,469,Brakes,2027-01-01
+Jeep,Wrangler,2017,5,315,Brakes,2027-01-01
+Jeep,Wrangler,2018,14,1840,Steering,2027-01-01
+Jeep,Wrangler,2019,9,757,Steering,2027-01-01
+Jeep,Wrangler,2020,13,627,Steering,2026-12-31
+Jeep,Wrangler,2021,17,986,Electrical system,2026-12-31
+Jeep,Wrangler,2022,16,435,Electrical system,2026-12-31
+Jeep,Wrangler,2023,16,392,Electrical system,2026-12-31
+Jeep,Wrangler,2024,14,1016,Electrical system,2026-12-31
+Kia,Carnival,2021,,0,,2026-12-31
+Kia,Carnival,2022,6,147,Body and structure,2026-12-31
+Kia,Carnival,2023,4,59,Body and structure,2026-12-31
+Kia,Carnival,2024,2,78,Electrical system,2026-12-31
+Kia,Forte,2010,3,232,Engine and cooling system,2027-01-01
+Kia,Forte,2011,3,162,Engine and cooling system,2027-01-01
+Kia,Forte,2012,4,310,Engine and cooling system,2027-01-01
+Kia,Forte,2013,5,211,Engine and cooling system,2027-01-01
+Kia,Forte,2014,3,447,Engine and cooling system,2027-01-01
+Kia,Forte,2015,1,263,Engine and cooling system,2027-01-01
+Kia,Forte,2016,1,141,Engine and cooling system,2027-01-01
+Kia,Forte,2017,3,307,Engine and cooling system,2027-01-01
+Kia,Forte,2018,3,137,Engine and cooling system,2027-01-01
+Kia,Forte,2019,2,154,Powertrain,2027-01-01
+Kia,Forte,2020,0,82,Engine and cooling system,2026-12-31
+Kia,Forte,2021,2,72,Engine and cooling system,2026-12-31
+Kia,Forte,2022,1,29,Engine and cooling system,2026-12-31
+Kia,Forte,2023,3,67,Steering,2026-12-31
+Kia,Forte,2024,0,30,Engine and cooling system,2026-12-31
+Kia,K5,2021,6,175,Fuel or propulsion system,2026-12-31
+Kia,K5,2022,5,130,Fuel or propulsion system,2026-12-31
+Kia,K5,2023,4,115,Fuel or propulsion system,2026-12-31
+Kia,K5,2024,2,34,Engine and cooling system,2026-12-31
+Kia,Niro,2017,5,105,Engine and cooling system,2027-01-01
+Kia,Niro,2018,3,76,,2027-01-01
+Kia,Niro,2019,1,102,Powertrain,2027-01-01
+Kia,Niro,2020,3,66,,2026-12-31
+Kia,Niro,2021,2,13,Powertrain,2026-12-31
+Kia,Niro,2022,3,80,Electrical system,2026-12-31
+Kia,Niro,2023,4,66,Electrical system,2026-12-31
+Kia,Niro,2024,2,20,Electrical system,2026-12-31
+Kia,Sorento,2010,2,3,,2027-01-01
+Kia,Sorento,2011,8,1523,Engine and cooling system,2027-01-01
+Kia,Sorento,2012,5,882,Engine and cooling system,2027-01-01
+Kia,Sorento,2013,5,990,Engine and cooling system,2027-01-01
+Kia,Sorento,2014,6,995,Engine and cooling system,2027-01-01
+Kia,Sorento,2015,3,758,Engine and cooling system,2027-01-01
+Kia,Sorento,2016,8,1274,Engine and cooling system,2027-01-01
+Kia,Sorento,2017,4,819,Engine and cooling system,2027-01-01
+Kia,Sorento,2018,3,257,Engine and cooling system,2027-01-01
+Kia,Sorento,2019,2,451,Engine and cooling system,2027-01-01
+Kia,Sorento,2020,1,145,Engine and cooling system,2026-12-31
+Kia,Sorento,2021,5,54,Powertrain,2026-12-31
+Kia,Sorento,2022,9,240,Powertrain,2026-12-31
+Kia,Sorento,2023,4,181,Electrical system,2026-12-31
+Kia,Sorento,2024,2,54,Electrical system,2026-12-31
+Kia,Soul,2010,3,135,Electrical system,2027-01-01
+Kia,Soul,2011,3,194,Brakes,2027-01-01
+Kia,Soul,2012,3,516,Engine and cooling system,2027-01-01
+Kia,Soul,2013,3,676,Engine and cooling system,2027-01-01
+Kia,Soul,2014,5,908,Engine and cooling system,2027-01-01
+Kia,Soul,2015,7,912,Engine and cooling system,2027-01-01
+Kia,Soul,2016,5,844,Engine and cooling system,2027-01-01
+Kia,Soul,2017,3,295,Engine and cooling system,2027-01-01
+Kia,Soul,2018,3,230,Engine and cooling system,2027-01-01
+Kia,Soul,2019,3,147,Engine and cooling system,2027-01-01
+Kia,Soul,2020,1,404,Engine and cooling system,2026-12-31
+Kia,Soul,2021,2,256,Engine and cooling system,2026-12-31
+Kia,Soul,2022,1,102,Engine and cooling system,2026-12-31
+Kia,Soul,2023,4,56,Engine and cooling system,2026-12-31
+Kia,Soul,2024,1,31,Electrical system,2026-12-31
+Kia,Sportage,2010,2,20,Brakes,2027-01-01
+Kia,Sportage,2011,6,181,Engine and cooling system,2027-01-01
+Kia,Sportage,2012,5,393,Engine and cooling system,2027-01-01
+Kia,Sportage,2013,3,381,Engine and cooling system,2027-01-01
+Kia,Sportage,2014,3,126,Engine and cooling system,2027-01-01
+Kia,Sportage,2015,2,148,Engine and cooling system,2027-01-01
+Kia,Sportage,2016,2,135,Engine and cooling system,2027-01-01
+Kia,Sportage,2017,4,405,Engine and cooling system,2027-01-01
+Kia,Sportage,2018,3,166,Engine and cooling system,2027-01-01
+Kia,Sportage,2019,2,75,Engine and cooling system,2027-01-01
+Kia,Sportage,2020,2,175,Engine and cooling system,2026-12-31
+Kia,Sportage,2021,2,55,Engine and cooling system,2026-12-31
+Kia,Sportage,2022,1,49,Engine and cooling system,2026-12-31
+Kia,Sportage,2023,7,325,Electrical system,2026-12-31
+Kia,Sportage,2024,3,116,Electrical system,2026-12-31
+Kia,Stinger,2018,4,73,Engine and cooling system,2027-01-01
+Kia,Stinger,2019,3,46,Engine and cooling system,2027-01-01
+Kia,Stinger,2020,6,16,Fuel or propulsion system,2026-12-31
+Kia,Stinger,2021,5,18,Brakes,2026-12-31
+Kia,Stinger,2022,1,19,Electrical system,2026-12-31
+Kia,Stinger,2023,1,5,Body and structure,2026-12-31
+Kia,Telluride,2020,7,801,Lights,2026-12-31
+Kia,Telluride,2021,5,387,"Windshield, wipers and mirrors",2026-12-31
+Kia,Telluride,2022,7,351,"Windshield, wipers and mirrors",2026-12-31
+Kia,Telluride,2023,6,219,Electrical system,2026-12-31
+Kia,Telluride,2024,6,235,Electrical system,2026-12-31
+Land Rover,Defender,2020,8,65,Lights,2026-12-31
+Land Rover,Defender,2021,10,46,Lights,2026-12-31
+Land Rover,Defender,2022,7,83,Electrical system,2026-12-31
+Land Rover,Defender,2023,10,103,Electrical system,2026-12-31
+Land Rover,Defender,2024,8,42,Electrical system,2026-12-31
+Land Rover,Discovery,2016,0,5,Powertrain,2027-01-01
+Land Rover,Discovery,2017,3,,,2027-01-01
+Land Rover,Discovery,2018,4,38,,2027-01-01
+Land Rover,Discovery,2019,4,41,Electrical system,2027-01-01
+Land Rover,Discovery,2020,6,23,Electrical system,2026-12-31
+Land Rover,Discovery,2021,6,13,Electrical system,2026-12-31
+Land Rover,Discovery,2022,6,13,Electrical system,2026-12-31
+Land Rover,Discovery,2023,6,8,Electrical system,2026-12-31
+Land Rover,Discovery,2024,5,9,Electrical system,2026-12-31
+Land Rover,Range Rover,2010,5,60,Fuel or propulsion system,2027-01-01
+Land Rover,Range Rover,2011,3,82,Body and structure,2027-01-01
+Land Rover,Range Rover,2012,4,45,Engine and cooling system,2027-01-01
+Land Rover,Range Rover,2013,6,54,Fuel or propulsion system,2027-01-01
+Land Rover,Range Rover,2014,10,43,Electrical system,2027-01-01
+Land Rover,Range Rover,2015,8,130,Steering,2027-01-01
+Land Rover,Range Rover,2016,13,80,Steering,2027-01-01
+Land Rover,Range Rover,2017,8,124,Steering,2027-01-01
+Land Rover,Range Rover,2018,4,30,Electrical system,2027-01-01
+Land Rover,Range Rover,2019,4,17,Fuel or propulsion system,2027-01-01
+Land Rover,Range Rover,2020,7,29,Electrical system,2026-12-31
+Land Rover,Range Rover,2021,7,17,Electrical system,2026-12-31
+Land Rover,Range Rover,2022,11,24,Electrical system,2026-12-31
+Land Rover,Range Rover,2023,12,26,Engine and cooling system,2026-12-31
+Land Rover,Range Rover,2024,10,12,,2026-12-31
+Land Rover,Range Rover Sport,2010,2,60,Fuel or propulsion system,2027-01-01
+Land Rover,Range Rover Sport,2011,2,82,Body and structure,2027-01-01
+Land Rover,Range Rover Sport,2012,1,52,Fuel or propulsion system,2027-01-01
+Land Rover,Range Rover Sport,2013,1,59,Fuel or propulsion system,2027-01-01
+Land Rover,Range Rover Sport,2014,8,87,Engine and cooling system,2027-01-01
+Land Rover,Range Rover Sport,2015,9,130,Steering,2027-01-01
+Land Rover,Range Rover Sport,2016,11,80,Steering,2027-01-01
+Land Rover,Range Rover Sport,2017,6,124,Steering,2027-01-01
+Land Rover,Range Rover Sport,2018,5,33,Engine and cooling system,2027-01-01
+Land Rover,Range Rover Sport,2019,8,30,Engine and cooling system,2027-01-01
+Land Rover,Range Rover Sport,2020,10,57,Electrical system,2026-12-31
+Land Rover,Range Rover Sport,2021,10,15,Electrical system,2026-12-31
+Land Rover,Range Rover Sport,2022,9,17,Electrical system,2026-12-31
+Land Rover,Range Rover Sport,2023,7,23,Electrical system,2026-12-31
+Land Rover,Range Rover Sport,2024,8,19,Electrical system,2026-12-31
+Land Rover,Range Rover Velar,2018,3,44,Engine and cooling system,2027-01-01
+Land Rover,Range Rover Velar,2019,2,29,Engine and cooling system,2027-01-01
+Land Rover,Range Rover Velar,2020,2,18,Engine and cooling system,2026-12-31
+Land Rover,Range Rover Velar,2021,3,14,Electrical system,2026-12-31
+Land Rover,Range Rover Velar,2022,4,8,Powertrain,2026-12-31
+Land Rover,Range Rover Velar,2023,3,7,Electrical system,2026-12-31
+Land Rover,Range Rover Velar,2024,4,2,,2026-12-31
+Lexus,ES,2010,5,179,Air bags,2027-01-01
+Lexus,ES,2011,3,197,Air bags,2027-01-01
+Lexus,ES,2012,3,116,Air bags,2027-01-01
+Lexus,ES,2013,1,63,Brakes,2027-01-01
+Lexus,ES,2014,1,48,Electrical system,2027-01-01
+Lexus,ES,2015,1,28,Brakes,2027-01-01
+Lexus,ES,2016,1,37,Brakes,2027-01-01
+Lexus,ES,2017,1,28,Body and structure,2027-01-01
+Lexus,ES,2018,2,15,Engine and cooling system,2027-01-01
+Lexus,ES,2019,4,37,Fuel or propulsion system,2027-01-01
+Lexus,ES,2020,3,24,Air bags,2026-12-31
+Lexus,ES,2021,1,36,Air bags,2026-12-31
+Lexus,ES,2022,1,16,,2026-12-31
+Lexus,ES,2023,2,12,,2026-12-31
+Lexus,ES,2024,2,10,,2026-12-31
+Lexus,GX,2010,5,38,Air bags,2027-01-01
+Lexus,GX,2011,3,36,Air bags,2027-01-01
+Lexus,GX,2012,3,11,Air bags,2027-01-01
+Lexus,GX,2013,3,7,,2027-01-01
+Lexus,GX,2014,3,21,Suspension,2027-01-01
+Lexus,GX,2015,3,11,,2027-01-01
+Lexus,GX,2016,2,9,Brakes,2027-01-01
+Lexus,GX,2017,4,15,Suspension,2027-01-01
+Lexus,GX,2018,2,9,Suspension,2027-01-01
+Lexus,GX,2019,1,8,Fuel or propulsion system,2027-01-01
+Lexus,GX,2020,0,5,,2026-12-31
+Lexus,GX,2021,0,4,,2026-12-31
+Lexus,GX,2022,0,7,Brakes,2026-12-31
+Lexus,GX,2023,0,6,,2026-12-31
+Lexus,GX,2024,4,20,,2026-12-31
+Lexus,IS,2010,9,113,Air bags,2027-01-01
+Lexus,IS,2011,8,62,Air bags,2027-01-01
+Lexus,IS,2012,5,41,Air bags,2027-01-01
+Lexus,IS,2013,4,13,"Windshield, wipers and mirrors",2027-01-01
+Lexus,IS,2014,4,67,Electrical system,2027-01-01
+Lexus,IS,2015,3,30,Electrical system,2027-01-01
+Lexus,IS,2016,0,19,Brakes,2027-01-01
+Lexus,IS,2017,2,24,Fuel or propulsion system,2027-01-01
+Lexus,IS,2018,1,10,Fuel or propulsion system,2027-01-01
+Lexus,IS,2019,2,10,Tires and wheels,2027-01-01
+Lexus,IS,2020,0,10,Fuel or propulsion system,2026-12-31
+Lexus,IS,2021,0,3,,2026-12-31
+Lexus,IS,2022,1,5,,2026-12-31
+Lexus,IS,2023,0,5,,2026-12-31
+Lexus,IS,2024,0,1,,2026-12-31
+Lexus,LC,2018,3,7,,2027-01-01
+Lexus,LC,2019,3,0,,2027-01-01
+Lexus,LC,2020,1,1,,2026-12-31
+Lexus,LC,2021,0,3,,2026-12-31
+Lexus,LC,2022,0,0,,2026-12-31
+Lexus,LC,2023,0,0,,2026-12-31
+Lexus,LC,2024,2,3,,2026-12-31
+Lexus,LS,2010,2,33,Brakes,2027-01-01
+Lexus,LS,2011,0,13,Brakes,2027-01-01
+Lexus,LS,2012,0,8,Air bags,2027-01-01
+Lexus,LS,2013,1,15,Brakes,2027-01-01
+Lexus,LS,2014,1,11,Brakes,2027-01-01
+Lexus,LS,2015,1,8,Brakes,2027-01-01
+Lexus,LS,2016,0,6,,2027-01-01
+Lexus,LS,2017,0,2,,2027-01-01
+Lexus,LS,2018,4,14,Tires and wheels,2027-01-01
+Lexus,LS,2019,4,7,Fuel or propulsion system,2027-01-01
+Lexus,LS,2020,2,0,,2026-12-31
+Lexus,LS,2021,2,6,,2026-12-31
+Lexus,LS,2022,1,0,,2026-12-31
+Lexus,LS,2023,2,1,,2026-12-31
+Lexus,LS,2024,2,0,,2026-12-31
+Lexus,LX,2010,3,5,,2027-01-01
+Lexus,LX,2011,3,1,,2027-01-01
+Lexus,LX,2012,2,0,,2027-01-01
+Lexus,LX,2013,2,9,Air bags,2027-01-01
+Lexus,LX,2014,2,0,,2027-01-01
+Lexus,LX,2015,2,0,,2027-01-01
+Lexus,LX,2016,1,2,,2027-01-01
+Lexus,LX,2017,1,1,,2027-01-01
+Lexus,LX,2018,2,4,,2027-01-01
+Lexus,LX,2019,2,1,,2027-01-01
+Lexus,LX,2020,0,1,,2026-12-31
+Lexus,LX,2021,0,0,,2026-12-31
+Lexus,LX,2022,6,5,Engine and cooling system,2026-12-31
+Lexus,LX,2023,5,15,Engine and cooling system,2026-12-31
+Lexus,LX,2024,4,4,,2026-12-31
+Lexus,NX,2015,3,48,Fuel or propulsion system,2027-01-01
+Lexus,NX,2016,1,27,Brakes,2027-01-01
+Lexus,NX,2017,0,30,,2027-01-01
+Lexus,NX,2018,1,26,Fuel or propulsion system,2027-01-01
+Lexus,NX,2019,2,44,Fuel or propulsion system,2027-01-01
+Lexus,NX,2020,0,30,Engine and cooling system,2026-12-31
+Lexus,NX,2021,0,19,,2026-12-31
+Lexus,NX,2022,7,32,Electrical system,2026-12-31
+Lexus,NX,2023,5,19,,2026-12-31
+Lexus,NX,2024,6,52,Electrical system,2026-12-31
+Lexus,RX,2010,1,192,Accelerator and cruise control,2027-01-01
+Lexus,RX,2011,1,67,Engine and cooling system,2027-01-01
+Lexus,RX,2012,1,48,Accelerator and cruise control,2027-01-01
+Lexus,RX,2013,1,90,Brakes,2027-01-01
+Lexus,RX,2014,0,31,Air bags,2027-01-01
+Lexus,RX,2015,1,69,Engine and cooling system,2027-01-01
+Lexus,RX,2016,3,93,Brakes,2027-01-01
+Lexus,RX,2017,3,104,Brakes,2027-01-01
+Lexus,RX,2018,2,49,Fuel or propulsion system,2027-01-01
+Lexus,RX,2019,4,71,Fuel or propulsion system,2027-01-01
+Lexus,RX,2020,2,58,Air bags,2026-12-31
+Lexus,RX,2021,2,76,Air bags,2026-12-31
+Lexus,RX,2022,0,39,Electrical system,2026-12-31
+Lexus,RX,2023,4,70,Powertrain,2026-12-31
+Lexus,RX,2024,4,67,Electrical system,2026-12-31
+Lexus,UX,2019,2,6,,2027-01-01
+Lexus,UX,2020,0,7,Electrical system,2026-12-31
+Lexus,UX,2021,0,8,Tires and wheels,2026-12-31
+Lexus,UX,2022,0,2,,2026-12-31
+Lexus,UX,2023,0,1,,2026-12-31
+Lexus,UX,2024,0,1,,2026-12-31
+Lincoln,Aviator,2020,30,127,Electrical system,2026-12-31
+Lincoln,Aviator,2021,28,47,Electrical system,2026-12-31
+Lincoln,Aviator,2022,22,67,,2026-12-31
+Lincoln,Aviator,2023,16,31,Electrical system,2026-12-31
+Lincoln,Aviator,2024,8,8,,2026-12-31
+Lincoln,Corsair,2020,16,63,Rearview camera,2026-12-31
+Lincoln,Corsair,2021,23,43,Electrical system,2026-12-31
+Lincoln,Corsair,2022,20,63,Electrical system,2026-12-31
+Lincoln,Corsair,2023,10,30,Electrical system,2026-12-31
+Lincoln,Corsair,2024,6,29,Electrical system,2026-12-31
+Lincoln,Nautilus,2019,9,110,Powertrain,2027-01-01
+Lincoln,Nautilus,2020,5,35,Powertrain,2026-12-31
+Lincoln,Nautilus,2021,2,30,Body and structure,2026-12-31
+Lincoln,Nautilus,2022,2,17,Body and structure,2026-12-31
+Lincoln,Nautilus,2023,3,8,Electrical system,2026-12-31
+Lincoln,Nautilus,2024,9,36,Electrical system,2026-12-31
+Lincoln,Navigator,2010,0,16,Brakes,2027-01-01
+Lincoln,Navigator,2011,0,9,,2027-01-01
+Lincoln,Navigator,2012,3,12,Powertrain,2027-01-01
+Lincoln,Navigator,2013,0,14,Powertrain,2027-01-01
+Lincoln,Navigator,2014,0,17,Powertrain,2027-01-01
+Lincoln,Navigator,2015,4,21,Electrical system,2027-01-01
+Lincoln,Navigator,2016,4,25,"Windshield, wipers and mirrors",2027-01-01
+Lincoln,Navigator,2017,5,32,Brakes,2027-01-01
+Lincoln,Navigator,2018,12,52,Powertrain,2027-01-01
+Lincoln,Navigator,2019,11,86,Seat belts,2027-01-01
+Lincoln,Navigator,2020,13,34,Powertrain,2026-12-31
+Lincoln,Navigator,2021,12,37,,2026-12-31
+Lincoln,Navigator,2022,14,23,Electrical system,2026-12-31
+Lincoln,Navigator,2023,8,8,Electrical system,2026-12-31
+Lincoln,Navigator,2024,7,17,Suspension,2026-12-31
+Mazda,CX-5,2012,0,1,,2027-01-01
+Mazda,CX-5,2013,1,194,Electrical system,2027-01-01
+Mazda,CX-5,2014,4,377,Electrical system,2027-01-01
+Mazda,CX-5,2015,4,133,Body and structure,2027-01-01
+Mazda,CX-5,2016,5,514,Lights,2027-01-01
+Mazda,CX-5,2017,1,151,Electrical system,2027-01-01
+Mazda,CX-5,2018,3,132,Engine and cooling system,2027-01-01
+Mazda,CX-5,2019,2,288,Engine and cooling system,2027-01-01
+Mazda,CX-5,2020,0,117,Electrical system,2026-12-31
+Mazda,CX-5,2021,0,156,Engine and cooling system,2026-12-31
+Mazda,CX-5,2022,0,72,Lights,2026-12-31
+Mazda,CX-5,2023,0,68,,2026-12-31
+Mazda,CX-5,2024,0,47,Brakes,2026-12-31
+Mazda,CX-9,2010,6,195,Brakes,2027-01-01
+Mazda,CX-9,2011,4,171,Brakes,2027-01-01
+Mazda,CX-9,2012,4,221,Brakes,2027-01-01
+Mazda,CX-9,2013,4,68,Engine and cooling system,2027-01-01
+Mazda,CX-9,2014,3,55,Engine and cooling system,2027-01-01
+Mazda,CX-9,2015,2,35,Engine and cooling system,2027-01-01
+Mazda,CX-9,2016,0,99,Engine and cooling system,2027-01-01
+Mazda,CX-9,2017,0,63,Engine and cooling system,2027-01-01
+Mazda,CX-9,2018,2,128,Engine and cooling system,2027-01-01
+Mazda,CX-9,2019,2,56,Engine and cooling system,2027-01-01
+Mazda,CX-9,2020,1,19,Engine and cooling system,2026-12-31
+Mazda,CX-9,2021,1,45,Engine and cooling system,2026-12-31
+Mazda,CX-9,2022,0,11,,2026-12-31
+Mazda,CX-9,2023,0,13,,2026-12-31
+Mazda,CX-30,2020,3,36,,2026-12-31
+Mazda,CX-30,2021,2,102,Engine and cooling system,2026-12-31
+Mazda,CX-30,2022,1,33,Engine and cooling system,2026-12-31
+Mazda,CX-30,2023,1,27,Driver-assistance systems,2026-12-31
+Mazda,CX-30,2024,2,38,Driver-assistance systems,2026-12-31
+Mazda,CX-50,2023,2,66,Brakes,2026-12-31
+Mazda,CX-50,2024,1,41,Driver-assistance systems,2026-12-31
+Mazda,Mazda3,2010,3,718,Body and structure,2027-01-01
+Mazda,Mazda3,2011,2,138,Air bags,2027-01-01
+Mazda,Mazda3,2012,1,233,Powertrain,2027-01-01
+Mazda,Mazda3,2013,1,121,Lights,2027-01-01
+Mazda,Mazda3,2014,4,138,Electrical system,2027-01-01
+Mazda,Mazda3,2015,4,131,Brakes,2027-01-01
+Mazda,Mazda3,2016,6,104,Electrical system,2027-01-01
+Mazda,Mazda3,2017,2,85,Electrical system,2027-01-01
+Mazda,Mazda3,2018,4,111,Electrical system,2027-01-01
+Mazda,Mazda3,2019,6,74,Brakes,2027-01-01
+Mazda,Mazda3,2020,2,33,Driver-assistance systems,2026-12-31
+Mazda,Mazda3,2021,1,59,Engine and cooling system,2026-12-31
+Mazda,Mazda3,2022,0,25,Air bags,2026-12-31
+Mazda,Mazda3,2023,0,12,,2026-12-31
+Mazda,Mazda3,2024,3,12,Electrical system,2026-12-31
+Mazda,Mazda6,2010,9,225,Body and structure,2027-01-01
+Mazda,Mazda6,2011,6,139,Suspension,2027-01-01
+Mazda,Mazda6,2012,6,100,Air bags,2027-01-01
+Mazda,Mazda6,2013,4,23,,2027-01-01
+Mazda,Mazda6,2014,4,137,Electrical system,2027-01-01
+Mazda,Mazda6,2015,3,61,Brakes,2027-01-01
+Mazda,Mazda6,2016,1,78,Brakes,2027-01-01
+Mazda,Mazda6,2017,1,60,Electrical system,2027-01-01
+Mazda,Mazda6,2018,2,61,Engine and cooling system,2027-01-01
+Mazda,Mazda6,2019,1,6,,2027-01-01
+Mazda,Mazda6,2020,0,3,,2026-12-31
+Mazda,Mazda6,2021,0,18,Engine and cooling system,2026-12-31
+Mazda,MX-5 Miata,2010,0,4,,2027-01-01
+Mazda,MX-5 Miata,2011,0,1,,2027-01-01
+Mazda,MX-5 Miata,2012,0,5,,2027-01-01
+Mazda,MX-5 Miata,2013,0,2,,2027-01-01
+Mazda,MX-5 Miata,2014,0,6,,2027-01-01
+Mazda,MX-5 Miata,2015,0,1,,2027-01-01
+Mazda,MX-5 Miata,2016,3,34,Powertrain,2027-01-01
+Mazda,MX-5 Miata,2017,2,11,"Windshield, wipers and mirrors",2027-01-01
+Mazda,MX-5 Miata,2018,3,3,,2027-01-01
+Mazda,MX-5 Miata,2019,3,11,Electrical system,2027-01-01
+Mazda,MX-5 Miata,2020,1,3,,2026-12-31
+Mazda,MX-5 Miata,2021,1,1,,2026-12-31
+Mazda,MX-5 Miata,2022,1,5,Powertrain,2026-12-31
+Mazda,MX-5 Miata,2023,1,7,Powertrain,2026-12-31
+Mazda,MX-5 Miata,2024,1,5,,2026-12-31
+Mercedes-Benz,AMG GT,2016,5,10,Powertrain,2027-01-01
+Mercedes-Benz,AMG GT,2017,5,1,,2027-01-01
+Mercedes-Benz,AMG GT,2018,6,2,,2027-01-01
+Mercedes-Benz,AMG GT,2019,13,6,,2027-01-01
+Mercedes-Benz,AMG GT,2020,12,5,,2026-12-31
+Mercedes-Benz,AMG GT,2021,12,3,,2026-12-31
+Mercedes-Benz,AMG GT,2022,6,2,,2026-12-31
+Mercedes-Benz,AMG GT,2023,6,3,,2026-12-31
+Mercedes-Benz,AMG GT,2024,1,1,,2026-12-31
+Mercedes-Benz,C-Class,2010,7,476,Air bags,2027-01-01
+Mercedes-Benz,C-Class,2011,6,518,Air bags,2027-01-01
+Mercedes-Benz,C-Class,2012,7,590,Air bags,2027-01-01
+Mercedes-Benz,C-Class,2013,7,578,Air bags,2027-01-01
+Mercedes-Benz,C-Class,2014,6,286,Air bags,2027-01-01
+Mercedes-Benz,C-Class,2015,14,466,Engine and cooling system,2027-01-01
+Mercedes-Benz,C-Class,2016,14,329,Engine and cooling system,2027-01-01
+Mercedes-Benz,C-Class,2017,17,253,Engine and cooling system,2027-01-01
+Mercedes-Benz,C-Class,2018,19,131,Engine and cooling system,2027-01-01
+Mercedes-Benz,C-Class,2019,18,83,Engine and cooling system,2027-01-01
+Mercedes-Benz,C-Class,2020,12,47,Engine and cooling system,2026-12-31
+Mercedes-Benz,C-Class,2021,7,18,Engine and cooling system,2026-12-31
+Mercedes-Benz,C-Class,2022,9,28,Fuel or propulsion system,2026-12-31
+Mercedes-Benz,C-Class,2023,10,28,Driver-assistance systems,2026-12-31
+Mercedes-Benz,C-Class,2024,3,16,Electrical system,2026-12-31
+Mercedes-Benz,E-Class,2010,6,259,Air bags,2027-01-01
+Mercedes-Benz,E-Class,2011,9,297,Air bags,2027-01-01
+Mercedes-Benz,E-Class,2012,7,235,Air bags,2027-01-01
+Mercedes-Benz,E-Class,2013,7,189,Air bags,2027-01-01
+Mercedes-Benz,E-Class,2014,9,308,Brakes,2027-01-01
+Mercedes-Benz,E-Class,2015,10,59,Air bags,2027-01-01
+Mercedes-Benz,E-Class,2016,9,89,Air bags,2027-01-01
+Mercedes-Benz,E-Class,2017,20,169,Engine and cooling system,2027-01-01
+Mercedes-Benz,E-Class,2018,19,72,Engine and cooling system,2027-01-01
+Mercedes-Benz,E-Class,2019,22,65,Electrical system,2027-01-01
+Mercedes-Benz,E-Class,2020,16,26,Engine and cooling system,2026-12-31
+Mercedes-Benz,E-Class,2021,19,25,Electrical system,2026-12-31
+Mercedes-Benz,E-Class,2022,8,24,Electrical system,2026-12-31
+Mercedes-Benz,E-Class,2023,5,25,Engine and cooling system,2026-12-31
+Mercedes-Benz,E-Class,2024,5,31,Electrical system,2026-12-31
+Mercedes-Benz,EQS,2022,14,53,Driver-assistance systems,2026-12-31
+Mercedes-Benz,EQS,2023,8,73,Driver-assistance systems,2026-12-31
+Mercedes-Benz,EQS,2024,4,17,,2026-12-31
+Mercedes-Benz,G-Class,2010,1,0,,2027-01-01
+Mercedes-Benz,G-Class,2011,1,4,,2027-01-01
+Mercedes-Benz,G-Class,2013,3,8,Steering,2027-01-01
+Mercedes-Benz,G-Class,2014,3,2,,2027-01-01
+Mercedes-Benz,G-Class,2015,2,3,,2027-01-01
+Mercedes-Benz,G-Class,2016,4,3,,2027-01-01
+Mercedes-Benz,G-Class,2017,4,5,,2027-01-01
+Mercedes-Benz,G-Class,2018,1,0,,2027-01-01
+Mercedes-Benz,G-Class,2019,13,6,,2027-01-01
+Mercedes-Benz,G-Class,2020,8,2,,2026-12-31
+Mercedes-Benz,G-Class,2021,8,9,Electrical system,2026-12-31
+Mercedes-Benz,G-Class,2022,6,4,Fuel or propulsion system,2026-12-31
+Mercedes-Benz,G-Class,2023,5,6,Fuel or propulsion system,2026-12-31
+Mercedes-Benz,G-Class,2024,0,0,,2026-12-31
+Mercedes-Benz,GLC,2015,0,2,,2027-01-01
+Mercedes-Benz,GLC,2016,12,142,Engine and cooling system,2027-01-01
+Mercedes-Benz,GLC,2017,12,121,Engine and cooling system,2027-01-01
+Mercedes-Benz,GLC,2018,15,101,Engine and cooling system,2027-01-01
+Mercedes-Benz,GLC,2019,14,71,Electrical system,2027-01-01
+Mercedes-Benz,GLC,2020,20,82,Engine and cooling system,2026-12-31
+Mercedes-Benz,GLC,2021,9,84,Engine and cooling system,2026-12-31
+Mercedes-Benz,GLC,2022,2,66,Fuel or propulsion system,2026-12-31
+Mercedes-Benz,GLC,2023,12,66,Electrical system,2026-12-31
+Mercedes-Benz,GLC,2024,8,36,,2026-12-31
+Mercedes-Benz,GLE,2016,18,107,Fuel or propulsion system,2027-01-01
+Mercedes-Benz,GLE,2017,12,76,Electrical system,2027-01-01
+Mercedes-Benz,GLE,2018,9,57,Powertrain,2027-01-01
+Mercedes-Benz,GLE,2019,6,34,Body and structure,2027-01-01
+Mercedes-Benz,GLE,2020,36,131,Engine and cooling system,2026-12-31
+Mercedes-Benz,GLE,2021,22,94,Engine and cooling system,2026-12-31
+Mercedes-Benz,GLE,2022,11,71,Engine and cooling system,2026-12-31
+Mercedes-Benz,GLE,2023,5,34,Powertrain,2026-12-31
+Mercedes-Benz,GLE,2024,6,55,Brakes,2026-12-31
+Mercedes-Benz,GLS,2016,1,,,2027-01-01
+Mercedes-Benz,GLS,2017,10,43,Engine and cooling system,2027-01-01
+Mercedes-Benz,GLS,2018,4,22,Brakes,2027-01-01
+Mercedes-Benz,GLS,2019,3,30,Engine and cooling system,2027-01-01
+Mercedes-Benz,GLS,2020,24,42,Electrical system,2026-12-31
+Mercedes-Benz,GLS,2021,12,39,Electrical system,2026-12-31
+Mercedes-Benz,GLS,2022,10,18,Driver-assistance systems,2026-12-31
+Mercedes-Benz,GLS,2023,5,10,,2026-12-31
+Mercedes-Benz,GLS,2024,0,23,Driver-assistance systems,2026-12-31
+Mercedes-Benz,S-Class,2010,0,34,Electrical system,2027-01-01
+Mercedes-Benz,S-Class,2011,2,20,Fuel or propulsion system,2027-01-01
+Mercedes-Benz,S-Class,2012,3,14,Engine and cooling system,2027-01-01
+Mercedes-Benz,S-Class,2013,0,9,,2027-01-01
+Mercedes-Benz,S-Class,2014,6,25,"Windshield, wipers and mirrors",2027-01-01
+Mercedes-Benz,S-Class,2015,9,54,Seat belts,2027-01-01
+Mercedes-Benz,S-Class,2016,7,29,,2027-01-01
+Mercedes-Benz,S-Class,2017,10,22,"Windshield, wipers and mirrors",2027-01-01
+Mercedes-Benz,S-Class,2018,14,35,Engine and cooling system,2027-01-01
+Mercedes-Benz,S-Class,2019,13,18,,2027-01-01
+Mercedes-Benz,S-Class,2020,6,9,Accelerator and cruise control,2026-12-31
+Mercedes-Benz,S-Class,2021,17,37,Electrical system,2026-12-31
+Mercedes-Benz,S-Class,2022,10,48,Driver-assistance systems,2026-12-31
+Mercedes-Benz,S-Class,2023,10,12,Driver-assistance systems,2026-12-31
+Mercedes-Benz,S-Class,2024,4,7,Powertrain,2026-12-31
+Mercedes-Benz,Sprinter,2010,7,21,Air bags,2027-01-01
+Mercedes-Benz,Sprinter,2011,5,24,Air bags,2027-01-01
+Mercedes-Benz,Sprinter,2012,4,31,Accelerator and cruise control,2027-01-01
+Mercedes-Benz,Sprinter,2013,5,66,Air bags,2027-01-01
+Mercedes-Benz,Sprinter,2014,8,92,Air bags,2027-01-01
+Mercedes-Benz,Sprinter,2015,15,60,,2027-01-01
+Mercedes-Benz,Sprinter,2016,16,92,Air bags,2027-01-01
+Mercedes-Benz,Sprinter,2017,9,41,Tires and wheels,2027-01-01
+Mercedes-Benz,Sprinter,2018,10,25,Accelerator and cruise control,2027-01-01
+Mercedes-Benz,Sprinter,2019,51,116,Powertrain,2027-01-01
+Mercedes-Benz,Sprinter,2020,25,105,Electrical system,2026-12-31
+Mercedes-Benz,Sprinter,2021,18,62,Driver-assistance systems,2026-12-31
+Mercedes-Benz,Sprinter,2022,7,50,Driver-assistance systems,2026-12-31
+Mercedes-Benz,Sprinter,2023,7,40,,2026-12-31
+Mercedes-Benz,Sprinter,2024,6,19,Brakes,2026-12-31
+MINI,Clubman,2010,3,43,Electrical system,2027-01-01
+MINI,Clubman,2011,4,32,Electrical system,2027-01-01
+MINI,Clubman,2012,2,57,Electrical system,2027-01-01
+MINI,Clubman,2013,1,19,Electrical system,2027-01-01
+MINI,Clubman,2014,1,54,Engine and cooling system,2027-01-01
+MINI,Clubman,2015,0,1,,2027-01-01
+MINI,Clubman,2016,2,18,,2027-01-01
+MINI,Clubman,2017,3,24,,2027-01-01
+MINI,Clubman,2018,1,1,,2027-01-01
+MINI,Clubman,2019,1,6,,2027-01-01
+MINI,Clubman,2020,1,1,,2026-12-31
+MINI,Clubman,2021,2,0,,2026-12-31
+MINI,Clubman,2022,1,2,,2026-12-31
+MINI,Clubman,2023,1,0,,2026-12-31
+MINI,Clubman,2024,1,1,,2026-12-31
+MINI,Cooper,2010,4,161,Engine and cooling system,2027-01-01
+MINI,Cooper,2011,3,124,Electrical system,2027-01-01
+MINI,Cooper,2012,2,103,Electrical system,2027-01-01
+MINI,Cooper,2013,1,74,Electrical system,2027-01-01
+MINI,Cooper,2014,7,48,Powertrain,2027-01-01
+MINI,Cooper,2015,6,76,Engine and cooling system,2027-01-01
+MINI,Cooper,2016,4,48,Engine and cooling system,2027-01-01
+MINI,Cooper,2017,3,33,Engine and cooling system,2027-01-01
+MINI,Cooper,2018,0,8,,2027-01-01
+MINI,Cooper,2019,2,14,Steering,2027-01-01
+MINI,Cooper,2020,5,11,Electrical system,2026-12-31
+MINI,Cooper,2021,5,7,Electrical system,2026-12-31
+MINI,Cooper,2022,3,9,,2026-12-31
+MINI,Cooper,2023,3,13,Electrical system,2026-12-31
+MINI,Cooper,2024,3,4,,2026-12-31
+MINI,Countryman,2011,2,51,Electrical system,2027-01-01
+MINI,Countryman,2012,1,168,Engine and cooling system,2027-01-01
+MINI,Countryman,2013,0,95,Electrical system,2027-01-01
+MINI,Countryman,2014,0,63,Engine and cooling system,2027-01-01
+MINI,Countryman,2015,0,83,Engine and cooling system,2027-01-01
+MINI,Countryman,2016,1,28,Engine and cooling system,2027-01-01
+MINI,Countryman,2017,2,7,,2027-01-01
+MINI,Countryman,2018,2,11,,2027-01-01
+MINI,Countryman,2019,2,11,Engine and cooling system,2027-01-01
+MINI,Countryman,2020,2,7,,2026-12-31
+MINI,Countryman,2021,3,2,,2026-12-31
+MINI,Countryman,2022,1,2,,2026-12-31
+MINI,Countryman,2023,1,2,,2026-12-31
+MINI,Countryman,2024,1,1,,2026-12-31
+Mitsubishi,Eclipse Cross,2018,2,19,Electrical system,2027-01-01
+Mitsubishi,Eclipse Cross,2019,1,13,,2027-01-01
+Mitsubishi,Eclipse Cross,2020,0,5,,2026-12-31
+Mitsubishi,Eclipse Cross,2021,,0,,2026-12-31
+Mitsubishi,Eclipse Cross,2022,0,8,Electrical system,2026-12-31
+Mitsubishi,Eclipse Cross,2023,0,5,,2026-12-31
+Mitsubishi,Eclipse Cross,2024,0,7,Air bags,2026-12-31
+Mitsubishi,Mirage,2014,3,44,Air bags,2027-01-01
+Mitsubishi,Mirage,2015,2,39,Brakes,2027-01-01
+Mitsubishi,Mirage,2016,1,1,,2027-01-01
+Mitsubishi,Mirage,2017,3,28,Air bags,2027-01-01
+Mitsubishi,Mirage,2018,2,21,Air bags,2027-01-01
+Mitsubishi,Mirage,2019,0,7,Air bags,2027-01-01
+Mitsubishi,Mirage,2020,0,5,,2026-12-31
+Mitsubishi,Mirage,2021,0,4,,2026-12-31
+Mitsubishi,Mirage,2022,0,5,Electrical system,2026-12-31
+Mitsubishi,Mirage,2023,0,5,Driver-assistance systems,2026-12-31
+Mitsubishi,Mirage,2024,0,11,,2026-12-31
+Mitsubishi,Outlander,2010,10,60,Engine and cooling system,2027-01-01
+Mitsubishi,Outlander,2011,8,90,Engine and cooling system,2027-01-01
+Mitsubishi,Outlander,2012,6,36,Air bags,2027-01-01
+Mitsubishi,Outlander,2013,5,68,Electrical system,2027-01-01
+Mitsubishi,Outlander,2014,4,45,Air bags,2027-01-01
+Mitsubishi,Outlander,2015,5,240,Powertrain,2027-01-01
+Mitsubishi,Outlander,2016,8,171,Powertrain,2027-01-01
+Mitsubishi,Outlander,2017,6,53,Brakes,2027-01-01
+Mitsubishi,Outlander,2018,6,74,Electrical system,2027-01-01
+Mitsubishi,Outlander,2019,5,31,Brakes,2027-01-01
+Mitsubishi,Outlander,2020,3,33,Electrical system,2026-12-31
+Mitsubishi,Outlander,2021,2,,,2026-12-31
+Mitsubishi,Outlander,2022,10,224,Body and structure,2026-12-31
+Mitsubishi,Outlander,2023,3,51,Electrical system,2026-12-31
+Mitsubishi,Outlander,2024,2,26,Electrical system,2026-12-31
+Mitsubishi,Outlander Sport,2011,10,86,Engine and cooling system,2027-01-01
+Mitsubishi,Outlander Sport,2012,6,35,Air bags,2027-01-01
+Mitsubishi,Outlander Sport,2013,10,67,,2027-01-01
+Mitsubishi,Outlander Sport,2014,6,87,Powertrain,2027-01-01
+Mitsubishi,Outlander Sport,2015,9,237,Powertrain,2027-01-01
+Mitsubishi,Outlander Sport,2016,8,163,Powertrain,2027-01-01
+Mitsubishi,Outlander Sport,2017,0,73,Electrical system,2027-01-01
+Mitsubishi,Outlander Sport,2018,2,23,Electrical system,2027-01-01
+Mitsubishi,Outlander Sport,2019,1,48,Brakes,2027-01-01
+Mitsubishi,Outlander Sport,2020,1,28,Engine and cooling system,2026-12-31
+Mitsubishi,Outlander Sport,2021,1,19,,2026-12-31
+Mitsubishi,Outlander Sport,2022,1,13,,2026-12-31
+Mitsubishi,Outlander Sport,2023,0,8,,2026-12-31
+Mitsubishi,Outlander Sport,2024,0,1,,2026-12-31
+Nissan,Altima,2010,3,394,Electrical system,2027-01-01
+Nissan,Altima,2011,1,246,Powertrain,2027-01-01
+Nissan,Altima,2012,4,427,Powertrain,2027-01-01
+Nissan,Altima,2013,12,2320,Air bags,2027-01-01
+Nissan,Altima,2014,8,1114,Lights,2027-01-01
+Nissan,Altima,2015,10,964,Lights,2027-01-01
+Nissan,Altima,2016,4,558,Powertrain,2027-01-01
+Nissan,Altima,2017,3,396,Powertrain,2027-01-01
+Nissan,Altima,2018,2,227,Brakes,2027-01-01
+Nissan,Altima,2019,7,238,,2027-01-01
+Nissan,Altima,2020,6,190,Electrical system,2026-12-31
+Nissan,Altima,2021,2,72,,2026-12-31
+Nissan,Altima,2022,0,20,Driver-assistance systems,2026-12-31
+Nissan,Altima,2023,0,32,Electrical system,2026-12-31
+Nissan,Altima,2024,1,44,Brakes,2026-12-31
+Nissan,Frontier,2010,6,60,Air bags,2027-01-01
+Nissan,Frontier,2011,1,64,Air bags,2027-01-01
+Nissan,Frontier,2012,3,80,Air bags,2027-01-01
+Nissan,Frontier,2013,1,48,Air bags,2027-01-01
+Nissan,Frontier,2014,2,43,Air bags,2027-01-01
+Nissan,Frontier,2015,0,33,Air bags,2027-01-01
+Nissan,Frontier,2016,1,44,Air bags,2027-01-01
+Nissan,Frontier,2017,1,38,Fuel or propulsion system,2027-01-01
+Nissan,Frontier,2018,2,25,Electrical system,2027-01-01
+Nissan,Frontier,2019,1,28,Powertrain,2027-01-01
+Nissan,Frontier,2020,2,24,Powertrain,2026-12-31
+Nissan,Frontier,2021,2,21,Electrical system,2026-12-31
+Nissan,Frontier,2022,6,115,,2026-12-31
+Nissan,Frontier,2023,1,70,Electrical system,2026-12-31
+Nissan,Frontier,2024,3,23,Powertrain,2026-12-31
+Nissan,Kicks,2018,1,88,Electrical system,2027-01-01
+Nissan,Kicks,2019,1,135,Driver-assistance systems,2027-01-01
+Nissan,Kicks,2020,0,104,Driver-assistance systems,2026-12-31
+Nissan,Kicks,2021,2,79,Body and structure,2026-12-31
+Nissan,Kicks,2022,0,24,Driver-assistance systems,2026-12-31
+Nissan,Kicks,2023,1,37,Driver-assistance systems,2026-12-31
+Nissan,Kicks,2024,1,44,"Windshield, wipers and mirrors",2026-12-31
+Nissan,Maxima,2010,1,275,Steering,2027-01-01
+Nissan,Maxima,2011,0,106,Air bags,2027-01-01
+Nissan,Maxima,2012,0,107,Air bags,2027-01-01
+Nissan,Maxima,2013,0,62,Powertrain,2027-01-01
+Nissan,Maxima,2014,0,96,Air bags,2027-01-01
+Nissan,Maxima,2015,0,1,,2027-01-01
+Nissan,Maxima,2016,8,143,Powertrain,2027-01-01
+Nissan,Maxima,2017,4,107,Air bags,2027-01-01
+Nissan,Maxima,2018,2,36,Brakes,2027-01-01
+Nissan,Maxima,2019,1,18,Engine and cooling system,2027-01-01
+Nissan,Maxima,2020,1,23,Brakes,2026-12-31
+Nissan,Maxima,2021,0,3,,2026-12-31
+Nissan,Maxima,2022,0,5,,2026-12-31
+Nissan,Maxima,2023,0,1,,2026-12-31
+Nissan,Murano,2010,0,193,Brakes,2027-01-01
+Nissan,Murano,2011,0,148,Brakes,2027-01-01
+Nissan,Murano,2012,1,135,Powertrain,2027-01-01
+Nissan,Murano,2013,1,74,,2027-01-01
+Nissan,Murano,2014,1,145,Powertrain,2027-01-01
+Nissan,Murano,2015,6,206,Powertrain,2027-01-01
+Nissan,Murano,2016,6,110,,2027-01-01
+Nissan,Murano,2017,3,108,Electrical system,2027-01-01
+Nissan,Murano,2018,2,18,Driver-assistance systems,2027-01-01
+Nissan,Murano,2019,1,45,Driver-assistance systems,2027-01-01
+Nissan,Murano,2020,2,49,Driver-assistance systems,2026-12-31
+Nissan,Murano,2021,0,17,Driver-assistance systems,2026-12-31
+Nissan,Murano,2022,0,7,,2026-12-31
+Nissan,Murano,2023,0,8,Brakes,2026-12-31
+Nissan,Murano,2024,1,5,,2026-12-31
+Nissan,Pathfinder,2010,5,40,,2027-01-01
+Nissan,Pathfinder,2011,2,45,Air bags,2027-01-01
+Nissan,Pathfinder,2012,2,23,Engine and cooling system,2027-01-01
+Nissan,Pathfinder,2013,11,892,Powertrain,2027-01-01
+Nissan,Pathfinder,2014,12,587,Powertrain,2027-01-01
+Nissan,Pathfinder,2015,6,324,Powertrain,2027-01-01
+Nissan,Pathfinder,2016,2,107,Engine and cooling system,2027-01-01
+Nissan,Pathfinder,2017,2,192,Engine and cooling system,2027-01-01
+Nissan,Pathfinder,2018,3,79,Brakes,2027-01-01
+Nissan,Pathfinder,2019,2,77,Engine and cooling system,2027-01-01
+Nissan,Pathfinder,2020,0,54,Engine and cooling system,2026-12-31
+Nissan,Pathfinder,2022,5,142,Brakes,2026-12-31
+Nissan,Pathfinder,2023,1,111,,2026-12-31
+Nissan,Pathfinder,2024,2,91,Brakes,2026-12-31
+Nissan,Rogue,2010,2,282,Powertrain,2027-01-01
+Nissan,Rogue,2011,2,363,Powertrain,2027-01-01
+Nissan,Rogue,2012,2,320,Powertrain,2027-01-01
+Nissan,Rogue,2013,1,611,Powertrain,2027-01-01
+Nissan,Rogue,2014,10,444,Powertrain,2027-01-01
+Nissan,Rogue,2015,9,555,Powertrain,2027-01-01
+Nissan,Rogue,2016,7,544,Powertrain,2027-01-01
+Nissan,Rogue,2017,6,609,Powertrain,2027-01-01
+Nissan,Rogue,2018,4,609,Brakes,2027-01-01
+Nissan,Rogue,2019,4,342,Brakes,2027-01-01
+Nissan,Rogue,2020,1,155,Driver-assistance systems,2026-12-31
+Nissan,Rogue,2021,10,313,Engine and cooling system,2026-12-31
+Nissan,Rogue,2022,6,287,Engine and cooling system,2026-12-31
+Nissan,Rogue,2023,6,823,Engine and cooling system,2026-12-31
+Nissan,Rogue,2024,4,272,Engine and cooling system,2026-12-31
+Nissan,Sentra,2010,3,144,Electrical system,2027-01-01
+Nissan,Sentra,2011,2,143,,2027-01-01
+Nissan,Sentra,2012,0,181,Powertrain,2027-01-01
+Nissan,Sentra,2013,6,638,Powertrain,2027-01-01
+Nissan,Sentra,2014,5,381,Powertrain,2027-01-01
+Nissan,Sentra,2015,3,352,Powertrain,2027-01-01
+Nissan,Sentra,2016,6,273,Powertrain,2027-01-01
+Nissan,Sentra,2017,3,233,Powertrain,2027-01-01
+Nissan,Sentra,2018,2,187,Powertrain,2027-01-01
+Nissan,Sentra,2019,2,227,Electrical system,2027-01-01
+Nissan,Sentra,2020,4,212,Driver-assistance systems,2026-12-31
+Nissan,Sentra,2021,3,138,,2026-12-31
+Nissan,Sentra,2022,2,82,Steering,2026-12-31
+Nissan,Sentra,2023,1,23,Electrical system,2026-12-31
+Nissan,Sentra,2024,3,42,,2026-12-31
+Nissan,Titan,2010,4,46,Brakes,2027-01-01
+Nissan,Titan,2011,1,26,Engine and cooling system,2027-01-01
+Nissan,Titan,2012,2,22,Air bags,2027-01-01
+Nissan,Titan,2013,3,11,,2027-01-01
+Nissan,Titan,2014,2,10,Brakes,2027-01-01
+Nissan,Titan,2015,1,10,Air bags,2027-01-01
+Nissan,Titan,2016,3,201,Engine and cooling system,2027-01-01
+Nissan,Titan,2017,3,172,Engine and cooling system,2027-01-01
+Nissan,Titan,2018,4,91,Engine and cooling system,2027-01-01
+Nissan,Titan,2019,4,49,Engine and cooling system,2027-01-01
+Nissan,Titan,2020,5,25,Electrical system,2026-12-31
+Nissan,Titan,2021,5,58,Powertrain,2026-12-31
+Nissan,Titan,2022,4,14,Powertrain,2026-12-31
+Nissan,Titan,2023,2,20,Powertrain,2026-12-31
+Nissan,Titan,2024,2,16,Powertrain,2026-12-31
+Nissan,Versa,2010,8,269,Air bags,2027-01-01
+Nissan,Versa,2011,7,270,Air bags,2027-01-01
+Nissan,Versa,2012,11,486,Air bags,2027-01-01
+Nissan,Versa,2013,1,204,Powertrain,2027-01-01
+Nissan,Versa,2014,4,344,Powertrain,2027-01-01
+Nissan,Versa,2015,2,256,Powertrain,2027-01-01
+Nissan,Versa,2016,0,112,Powertrain,2027-01-01
+Nissan,Versa,2017,3,72,Air bags,2027-01-01
+Nissan,Versa,2018,3,60,Electrical system,2027-01-01
+Nissan,Versa,2019,1,25,Powertrain,2027-01-01
+Nissan,Versa,2020,2,66,Powertrain,2026-12-31
+Nissan,Versa,2021,3,33,,2026-12-31
+Nissan,Versa,2022,0,21,Powertrain,2026-12-31
+Nissan,Versa,2023,1,38,Engine and cooling system,2026-12-31
+Nissan,Versa,2024,1,97,Engine and cooling system,2026-12-31
+Porsche,718 Boxster,2010,0,2,,2027-01-01
+Porsche,718 Boxster,2011,1,2,,2027-01-01
+Porsche,718 Boxster,2012,1,1,,2027-01-01
+Porsche,718 Boxster,2013,1,11,Engine and cooling system,2027-01-01
+Porsche,718 Boxster,2014,3,2,,2027-01-01
+Porsche,718 Boxster,2015,2,3,,2027-01-01
+Porsche,718 Boxster,2016,1,0,,2027-01-01
+Porsche,718 Boxster,2017,6,3,,2027-01-01
+Porsche,718 Boxster,2018,2,0,,2027-01-01
+Porsche,718 Boxster,2019,1,0,,2027-01-01
+Porsche,718 Boxster,2020,0,0,,2026-12-31
+Porsche,718 Boxster,2021,2,2,,2026-12-31
+Porsche,718 Boxster,2022,0,0,,2026-12-31
+Porsche,718 Boxster,2023,0,1,,2026-12-31
+Porsche,718 Boxster,2024,4,1,,2026-12-31
+Porsche,718 Cayman,2010,0,5,Powertrain,2027-01-01
+Porsche,718 Cayman,2011,0,5,Powertrain,2027-01-01
+Porsche,718 Cayman,2012,1,2,,2027-01-01
+Porsche,718 Cayman,2014,5,7,,2027-01-01
+Porsche,718 Cayman,2015,2,4,,2027-01-01
+Porsche,718 Cayman,2016,1,7,Air bags,2027-01-01
+Porsche,718 Cayman,2017,4,5,Seat belts,2027-01-01
+Porsche,718 Cayman,2018,2,2,,2027-01-01
+Porsche,718 Cayman,2019,1,1,,2027-01-01
+Porsche,718 Cayman,2020,0,0,,2026-12-31
+Porsche,718 Cayman,2021,2,3,,2026-12-31
+Porsche,718 Cayman,2022,0,1,,2026-12-31
+Porsche,718 Cayman,2023,1,1,,2026-12-31
+Porsche,718 Cayman,2024,4,0,,2026-12-31
+Porsche,911,2010,4,4,Engine and cooling system,2027-01-01
+Porsche,911,2011,4,2,,2027-01-01
+Porsche,911,2012,4,6,,2027-01-01
+Porsche,911,2013,2,10,Lights,2027-01-01
+Porsche,911,2014,4,5,,2027-01-01
+Porsche,911,2015,2,8,Electrical system,2027-01-01
+Porsche,911,2016,3,2,,2027-01-01
+Porsche,911,2017,5,6,,2027-01-01
+Porsche,911,2018,2,2,,2027-01-01
+Porsche,911,2019,3,2,,2027-01-01
+Porsche,911,2020,8,8,,2026-12-31
+Porsche,911,2021,8,6,Fuel or propulsion system,2026-12-31
+Porsche,911,2022,8,12,Fuel or propulsion system,2026-12-31
+Porsche,911,2023,8,3,,2026-12-31
+Porsche,911,2024,5,7,,2026-12-31
+Porsche,Cayenne,2010,2,1,,2027-01-01
+Porsche,Cayenne,2011,5,62,Engine and cooling system,2027-01-01
+Porsche,Cayenne,2012,5,36,Powertrain,2027-01-01
+Porsche,Cayenne,2013,3,40,Powertrain,2027-01-01
+Porsche,Cayenne,2014,3,53,Powertrain,2027-01-01
+Porsche,Cayenne,2015,3,15,,2027-01-01
+Porsche,Cayenne,2016,2,41,Air bags,2027-01-01
+Porsche,Cayenne,2017,2,22,Electrical system,2027-01-01
+Porsche,Cayenne,2018,1,14,Electrical system,2027-01-01
+Porsche,Cayenne,2019,8,53,Air bags,2027-01-01
+Porsche,Cayenne,2020,6,29,Engine and cooling system,2026-12-31
+Porsche,Cayenne,2021,7,23,Electrical system,2026-12-31
+Porsche,Cayenne,2022,3,4,,2026-12-31
+Porsche,Cayenne,2023,2,5,,2026-12-31
+Porsche,Cayenne,2024,5,5,,2026-12-31
+Porsche,Macan,2015,7,37,Air bags,2027-01-01
+Porsche,Macan,2016,6,31,Air bags,2027-01-01
+Porsche,Macan,2017,7,74,Air bags,2027-01-01
+Porsche,Macan,2018,6,39,Air bags,2027-01-01
+Porsche,Macan,2019,1,25,Lights,2027-01-01
+Porsche,Macan,2020,2,31,Lights,2026-12-31
+Porsche,Macan,2021,1,13,Brakes,2026-12-31
+Porsche,Macan,2022,0,8,Electrical system,2026-12-31
+Porsche,Macan,2023,0,6,Driver-assistance systems,2026-12-31
+Porsche,Macan,2024,3,12,Driver-assistance systems,2026-12-31
+Porsche,Panamera,2010,5,22,Engine and cooling system,2027-01-01
+Porsche,Panamera,2011,6,41,Engine and cooling system,2027-01-01
+Porsche,Panamera,2012,6,18,Engine and cooling system,2027-01-01
+Porsche,Panamera,2013,3,14,Electrical system,2027-01-01
+Porsche,Panamera,2014,3,13,Powertrain,2027-01-01
+Porsche,Panamera,2015,3,6,,2027-01-01
+Porsche,Panamera,2016,4,3,,2027-01-01
+Porsche,Panamera,2017,6,1,,2027-01-01
+Porsche,Panamera,2018,8,14,,2027-01-01
+Porsche,Panamera,2019,2,0,,2027-01-01
+Porsche,Panamera,2020,2,5,,2026-12-31
+Porsche,Panamera,2021,4,2,,2026-12-31
+Porsche,Panamera,2022,1,1,,2026-12-31
+Porsche,Panamera,2023,1,2,,2026-12-31
+Porsche,Panamera,2024,3,2,,2026-12-31
+Porsche,Taycan,2020,16,95,Electrical system,2026-12-31
+Porsche,Taycan,2021,22,75,Electrical system,2026-12-31
+Porsche,Taycan,2022,12,81,Electrical system,2026-12-31
+Porsche,Taycan,2023,11,21,Electrical system,2026-12-31
+Porsche,Taycan,2024,6,9,Electrical system,2026-12-31
+Ram,1500,2010,8,517,Powertrain,2027-01-01
+Ram,1500,2011,7,690,Electrical system,2027-01-01
+Ram,1500,2012,7,701,Electrical system,2027-01-01
+Ram,1500,2013,12,1294,Steering,2027-01-01
+Ram,1500,2014,17,1803,Steering,2027-01-01
+Ram,1500,2015,18,1473,Engine and cooling system,2027-01-01
+Ram,1500,2016,17,1589,Engine and cooling system,2027-01-01
+Ram,1500,2017,13,898,Steering,2027-01-01
+Ram,1500,2018,16,678,Electrical system,2027-01-01
+Ram,1500,2019,31,1524,Electrical system,2027-01-01
+Ram,1500,2020,15,667,,2026-12-31
+Ram,1500,2021,15,709,Engine and cooling system,2026-12-31
+Ram,1500,2022,17,670,Engine and cooling system,2026-12-31
+Ram,1500,2023,12,224,Electrical system,2026-12-31
+Ram,1500,2024,7,89,Electrical system,2026-12-31
+Ram,2500,2010,7,27,Powertrain,2027-01-01
+Ram,2500,2011,6,298,Steering,2027-01-01
+Ram,2500,2012,5,284,Steering,2027-01-01
+Ram,2500,2013,16,178,Engine and cooling system,2027-01-01
+Ram,2500,2014,16,346,Steering,2027-01-01
+Ram,2500,2015,15,216,Powertrain,2027-01-01
+Ram,2500,2016,14,262,Powertrain,2027-01-01
+Ram,2500,2017,12,702,Brakes,2027-01-01
+Ram,2500,2018,11,2620,Brakes,2027-01-01
+Ram,2500,2019,13,197,Fuel or propulsion system,2027-01-01
+Ram,2500,2020,11,166,Fuel or propulsion system,2026-12-31
+Ram,2500,2021,8,110,Electrical system,2026-12-31
+Ram,2500,2022,12,186,Electrical system,2026-12-31
+Ram,2500,2023,8,55,Engine and cooling system,2026-12-31
+Ram,2500,2024,5,63,Brakes,2026-12-31
+Ram,3500,2010,12,150,Steering,2027-01-01
+Ram,3500,2011,7,,,2027-01-01
+Ram,3500,2012,9,,,2027-01-01
+Ram,3500,2013,18,115,Steering,2027-01-01
+Ram,3500,2014,17,202,Steering,2027-01-01
+Ram,3500,2015,16,137,Powertrain,2027-01-01
+Ram,3500,2016,16,134,Steering,2027-01-01
+Ram,3500,2017,13,319,Brakes,2027-01-01
+Ram,3500,2018,12,816,Brakes,2027-01-01
+Ram,3500,2019,15,139,Fuel or propulsion system,2027-01-01
+Ram,3500,2020,12,116,Fuel or propulsion system,2026-12-31
+Ram,3500,2021,9,63,Electrical system,2026-12-31
+Ram,3500,2022,12,192,Powertrain,2026-12-31
+Ram,3500,2023,5,18,Engine and cooling system,2026-12-31
+Ram,3500,2024,2,49,,2026-12-31
+Ram,ProMaster,2014,13,72,Electrical system,2027-01-01
+Ram,ProMaster,2015,13,85,Engine and cooling system,2027-01-01
+Ram,ProMaster,2016,15,73,Engine and cooling system,2027-01-01
+Ram,ProMaster,2017,10,,,2027-01-01
+Ram,ProMaster,2018,10,40,,2027-01-01
+Ram,ProMaster,2019,9,63,Powertrain,2027-01-01
+Ram,ProMaster,2020,5,47,Powertrain,2026-12-31
+Ram,ProMaster,2021,8,124,Rearview camera,2026-12-31
+Ram,ProMaster,2022,9,74,Steering,2026-12-31
+Ram,ProMaster,2023,7,110,Steering,2026-12-31
+Ram,ProMaster,2024,8,19,,2026-12-31
+Ram,ProMaster City,2015,4,89,Engine and cooling system,2027-01-01
+Ram,ProMaster City,2016,4,60,Engine and cooling system,2027-01-01
+Ram,ProMaster City,2017,3,78,Engine and cooling system,2027-01-01
+Ram,ProMaster City,2018,2,2,,2027-01-01
+Ram,ProMaster City,2019,1,5,,2027-01-01
+Ram,ProMaster City,2020,2,1,,2026-12-31
+Ram,ProMaster City,2021,3,5,Engine and cooling system,2026-12-31
+Ram,ProMaster City,2022,0,2,,2026-12-31
+Subaru,Ascent,2019,9,452,Electrical system,2027-01-01
+Subaru,Ascent,2020,5,329,Electrical system,2026-12-31
+Subaru,Ascent,2021,2,108,Powertrain,2026-12-31
+Subaru,Ascent,2022,2,61,Powertrain,2026-12-31
+Subaru,Ascent,2023,4,50,Brakes,2026-12-31
+Subaru,Ascent,2024,1,51,"Windshield, wipers and mirrors",2026-12-31
+Subaru,BRZ,2013,2,65,Engine and cooling system,2027-01-01
+Subaru,BRZ,2014,0,6,Engine and cooling system,2027-01-01
+Subaru,BRZ,2015,0,3,,2027-01-01
+Subaru,BRZ,2016,0,3,,2027-01-01
+Subaru,BRZ,2017,0,7,,2027-01-01
+Subaru,BRZ,2018,2,1,,2027-01-01
+Subaru,BRZ,2019,1,1,,2027-01-01
+Subaru,BRZ,2020,0,2,,2026-12-31
+Subaru,BRZ,2021,,0,,2026-12-31
+Subaru,BRZ,2022,1,10,Engine and cooling system,2026-12-31
+Subaru,BRZ,2023,0,1,,2026-12-31
+Subaru,BRZ,2024,0,3,,2026-12-31
+Subaru,Crosstrek,2012,0,2,,2027-01-01
+Subaru,Crosstrek,2013,3,124,Engine and cooling system,2027-01-01
+Subaru,Crosstrek,2014,1,109,Electrical system,2027-01-01
+Subaru,Crosstrek,2015,2,101,Powertrain,2027-01-01
+Subaru,Crosstrek,2016,1,137,Electrical system,2027-01-01
+Subaru,Crosstrek,2017,1,99,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Crosstrek,2018,5,197,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Crosstrek,2019,8,292,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Crosstrek,2020,1,71,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Crosstrek,2021,2,118,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Crosstrek,2022,1,32,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Crosstrek,2023,0,38,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Crosstrek,2024,2,124,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Forester,2010,17,262,Seats,2027-01-01
+Subaru,Forester,2011,16,147,Engine and cooling system,2027-01-01
+Subaru,Forester,2012,15,107,Engine and cooling system,2027-01-01
+Subaru,Forester,2013,12,78,Engine and cooling system,2027-01-01
+Subaru,Forester,2014,2,404,Suspension,2027-01-01
+Subaru,Forester,2015,3,619,Engine and cooling system,2027-01-01
+Subaru,Forester,2016,3,418,Air bags,2027-01-01
+Subaru,Forester,2017,1,598,Air bags,2027-01-01
+Subaru,Forester,2018,3,501,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Forester,2019,3,840,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Forester,2020,0,610,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Forester,2021,0,216,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Forester,2022,1,106,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Forester,2023,1,78,Driver-assistance systems,2026-12-31
+Subaru,Forester,2024,2,33,Air bags,2026-12-31
+Subaru,Impreza,2010,15,46,Engine and cooling system,2027-01-01
+Subaru,Impreza,2011,14,58,Air bags,2027-01-01
+Subaru,Impreza,2012,6,243,Air bags,2027-01-01
+Subaru,Impreza,2013,4,251,Air bags,2027-01-01
+Subaru,Impreza,2014,3,109,Air bags,2027-01-01
+Subaru,Impreza,2015,2,79,Electrical system,2027-01-01
+Subaru,Impreza,2016,1,75,Electrical system,2027-01-01
+Subaru,Impreza,2017,7,128,Lights,2027-01-01
+Subaru,Impreza,2018,5,155,Lights,2027-01-01
+Subaru,Impreza,2019,5,195,Lights,2027-01-01
+Subaru,Impreza,2020,1,85,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Impreza,2021,2,14,,2026-12-31
+Subaru,Impreza,2022,1,15,,2026-12-31
+Subaru,Impreza,2023,2,4,,2026-12-31
+Subaru,Impreza,2024,2,32,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Legacy,2010,18,151,Powertrain,2027-01-01
+Subaru,Legacy,2011,16,167,Powertrain,2027-01-01
+Subaru,Legacy,2012,16,90,Powertrain,2027-01-01
+Subaru,Legacy,2013,12,66,Engine and cooling system,2027-01-01
+Subaru,Legacy,2014,10,53,Air bags,2027-01-01
+Subaru,Legacy,2015,3,160,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Legacy,2016,3,147,Electrical system,2027-01-01
+Subaru,Legacy,2017,2,119,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Legacy,2018,3,118,Electrical system,2027-01-01
+Subaru,Legacy,2019,3,123,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Legacy,2020,6,121,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Legacy,2021,3,32,,2026-12-31
+Subaru,Legacy,2022,2,34,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Legacy,2023,2,13,Driver-assistance systems,2026-12-31
+Subaru,Legacy,2024,0,17,,2026-12-31
+Subaru,Outback,2010,18,361,Powertrain,2027-01-01
+Subaru,Outback,2011,16,654,Powertrain,2027-01-01
+Subaru,Outback,2012,16,295,Powertrain,2027-01-01
+Subaru,Outback,2013,12,297,Engine and cooling system,2027-01-01
+Subaru,Outback,2014,10,208,Air bags,2027-01-01
+Subaru,Outback,2015,5,512,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Outback,2016,4,647,Electrical system,2027-01-01
+Subaru,Outback,2017,4,925,Electrical system,2027-01-01
+Subaru,Outback,2018,3,817,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Outback,2019,3,1041,"Windshield, wipers and mirrors",2027-01-01
+Subaru,Outback,2020,6,911,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Outback,2021,4,306,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Outback,2022,4,473,"Windshield, wipers and mirrors",2026-12-31
+Subaru,Outback,2023,2,91,Driver-assistance systems,2026-12-31
+Subaru,Outback,2024,0,107,Driver-assistance systems,2026-12-31
+Subaru,WRX,2010,12,2,,2027-01-01
+Subaru,WRX,2011,11,5,,2027-01-01
+Subaru,WRX,2012,12,3,,2027-01-01
+Subaru,WRX,2013,11,9,Powertrain,2027-01-01
+Subaru,WRX,2014,10,111,Air bags,2027-01-01
+Subaru,WRX,2015,3,55,Engine and cooling system,2027-01-01
+Subaru,WRX,2016,3,35,Electrical system,2027-01-01
+Subaru,WRX,2017,1,53,Electrical system,2027-01-01
+Subaru,WRX,2018,2,45,Engine and cooling system,2027-01-01
+Subaru,WRX,2019,2,30,Electrical system,2027-01-01
+Subaru,WRX,2020,1,18,Electrical system,2026-12-31
+Subaru,WRX,2021,1,13,Powertrain,2026-12-31
+Subaru,WRX,2022,1,25,Engine and cooling system,2026-12-31
+Subaru,WRX,2023,1,9,,2026-12-31
+Subaru,WRX,2024,0,14,Powertrain,2026-12-31
+Tesla,Cybertruck,2023,,0,,2026-12-31
+Tesla,Cybertruck,2024,11,187,Electrical system,2026-12-31
+Tesla,Model 3,2017,16,27,Driver-assistance systems,2027-01-01
+Tesla,Model 3,2018,19,1059,Driver-assistance systems,2027-01-01
+Tesla,Model 3,2019,22,636,Driver-assistance systems,2027-01-01
+Tesla,Model 3,2020,21,460,Driver-assistance systems,2026-12-31
+Tesla,Model 3,2021,22,692,Driver-assistance systems,2026-12-31
+Tesla,Model 3,2022,18,785,Driver-assistance systems,2026-12-31
+Tesla,Model 3,2023,12,453,Driver-assistance systems,2026-12-31
+Tesla,Model 3,2024,5,235,Driver-assistance systems,2026-12-31
+Tesla,Model S,2012,8,59,Electrical system,2027-01-01
+Tesla,Model S,2013,11,462,Electrical system,2027-01-01
+Tesla,Model S,2014,9,371,Electrical system,2027-01-01
+Tesla,Model S,2015,9,646,Electrical system,2027-01-01
+Tesla,Model S,2016,10,602,Suspension,2027-01-01
+Tesla,Model S,2017,9,379,,2027-01-01
+Tesla,Model S,2018,11,128,Electrical system,2027-01-01
+Tesla,Model S,2019,10,31,Suspension,2027-01-01
+Tesla,Model S,2020,11,81,Driver-assistance systems,2026-12-31
+Tesla,Model S,2021,24,181,Driver-assistance systems,2026-12-31
+Tesla,Model S,2022,20,144,Driver-assistance systems,2026-12-31
+Tesla,Model S,2023,13,118,Steering,2026-12-31
+Tesla,Model S,2024,6,40,Driver-assistance systems,2026-12-31
+Tesla,Model X,2015,2,,,2027-01-01
+Tesla,Model X,2016,12,416,Suspension,2027-01-01
+Tesla,Model X,2017,10,237,Electrical system,2027-01-01
+Tesla,Model X,2018,9,140,Suspension,2027-01-01
+Tesla,Model X,2019,8,72,Suspension,2027-01-01
+Tesla,Model X,2020,10,133,Suspension,2026-12-31
+Tesla,Model X,2021,24,43,Steering,2026-12-31
+Tesla,Model X,2022,22,131,Steering,2026-12-31
+Tesla,Model X,2023,17,203,Steering,2026-12-31
+Tesla,Model X,2024,8,29,Driver-assistance systems,2026-12-31
+Tesla,Model Y,2020,24,292,Driver-assistance systems,2026-12-31
+Tesla,Model Y,2021,23,1133,Driver-assistance systems,2026-12-31
+Tesla,Model Y,2022,20,911,Driver-assistance systems,2026-12-31
+Tesla,Model Y,2023,17,1254,Driver-assistance systems,2026-12-31
+Tesla,Model Y,2024,5,366,Driver-assistance systems,2026-12-31
+Toyota,4Runner,2010,12,147,Air bags,2027-01-01
+Toyota,4Runner,2011,10,163,Air bags,2027-01-01
+Toyota,4Runner,2012,8,96,Air bags,2027-01-01
+Toyota,4Runner,2013,6,36,Air bags,2027-01-01
+Toyota,4Runner,2014,7,77,Electrical system,2027-01-01
+Toyota,4Runner,2015,9,86,Air bags,2027-01-01
+Toyota,4Runner,2016,9,81,Electrical system,2027-01-01
+Toyota,4Runner,2017,6,37,Brakes,2027-01-01
+Toyota,4Runner,2018,5,60,Steering,2027-01-01
+Toyota,4Runner,2019,4,67,Fuel or propulsion system,2027-01-01
+Toyota,4Runner,2020,1,33,,2026-12-31
+Toyota,4Runner,2021,1,36,Steering,2026-12-31
+Toyota,4Runner,2022,3,41,Suspension,2026-12-31
+Toyota,4Runner,2023,1,35,,2026-12-31
+Toyota,4Runner,2024,1,11,,2026-12-31
+Toyota,Camry,2010,9,614,Accelerator and cruise control,2027-01-01
+Toyota,Camry,2011,5,625,"Windshield, wipers and mirrors",2027-01-01
+Toyota,Camry,2012,2,646,Powertrain,2027-01-01
+Toyota,Camry,2013,2,302,Powertrain,2027-01-01
+Toyota,Camry,2014,3,484,Powertrain,2027-01-01
+Toyota,Camry,2015,1,288,Steering,2027-01-01
+Toyota,Camry,2016,3,191,Air bags,2027-01-01
+Toyota,Camry,2017,3,153,,2027-01-01
+Toyota,Camry,2018,8,803,Powertrain,2027-01-01
+Toyota,Camry,2019,7,430,Powertrain,2027-01-01
+Toyota,Camry,2020,3,292,Electrical system,2026-12-31
+Toyota,Camry,2021,1,168,Air bags,2026-12-31
+Toyota,Camry,2022,1,75,Air bags,2026-12-31
+Toyota,Camry,2023,2,76,Powertrain,2026-12-31
+Toyota,Camry,2024,1,54,Body and structure,2026-12-31
+Toyota,Corolla,2010,17,1264,Air bags,2027-01-01
+Toyota,Corolla,2011,9,591,Air bags,2027-01-01
+Toyota,Corolla,2012,5,447,Air bags,2027-01-01
+Toyota,Corolla,2013,5,202,Air bags,2027-01-01
+Toyota,Corolla,2014,2,272,Air bags,2027-01-01
+Toyota,Corolla,2015,1,223,Air bags,2027-01-01
+Toyota,Corolla,2016,1,217,Air bags,2027-01-01
+Toyota,Corolla,2017,3,191,Air bags,2027-01-01
+Toyota,Corolla,2018,3,145,Fuel or propulsion system,2027-01-01
+Toyota,Corolla,2019,6,209,Powertrain,2027-01-01
+Toyota,Corolla,2020,6,323,Engine and cooling system,2026-12-31
+Toyota,Corolla,2021,1,193,Air bags,2026-12-31
+Toyota,Corolla,2022,0,108,Electrical system,2026-12-31
+Toyota,Corolla,2023,4,77,Steering,2026-12-31
+Toyota,Corolla,2024,3,71,Driver-assistance systems,2026-12-31
+Toyota,Highlander,2010,11,238,Electrical system,2027-01-01
+Toyota,Highlander,2011,5,187,"Windshield, wipers and mirrors",2027-01-01
+Toyota,Highlander,2012,2,191,Steering,2027-01-01
+Toyota,Highlander,2013,3,212,Steering,2027-01-01
+Toyota,Highlander,2014,5,138,Electrical system,2027-01-01
+Toyota,Highlander,2015,2,198,Electrical system,2027-01-01
+Toyota,Highlander,2016,3,117,Brakes,2027-01-01
+Toyota,Highlander,2017,4,279,Powertrain,2027-01-01
+Toyota,Highlander,2018,5,289,Powertrain,2027-01-01
+Toyota,Highlander,2019,3,543,Powertrain,2027-01-01
+Toyota,Highlander,2020,5,345,Powertrain,2026-12-31
+Toyota,Highlander,2021,5,581,Powertrain,2026-12-31
+Toyota,Highlander,2022,6,292,Powertrain,2026-12-31
+Toyota,Highlander,2023,9,212,Body and structure,2026-12-31
+Toyota,Highlander,2024,7,46,,2026-12-31
+Toyota,Prius,2010,10,2831,Brakes,2027-01-01
+Toyota,Prius,2011,6,524,Brakes,2027-01-01
+Toyota,Prius,2012,7,715,Brakes,2027-01-01
+Toyota,Prius,2013,4,428,Brakes,2027-01-01
+Toyota,Prius,2014,4,256,Brakes,2027-01-01
+Toyota,Prius,2015,2,173,Brakes,2027-01-01
+Toyota,Prius,2016,5,182,"Windshield, wipers and mirrors",2027-01-01
+Toyota,Prius,2017,3,145,"Windshield, wipers and mirrors",2027-01-01
+Toyota,Prius,2018,1,53,"Windshield, wipers and mirrors",2027-01-01
+Toyota,Prius,2019,3,39,Brakes,2027-01-01
+Toyota,Prius,2020,1,31,Brakes,2026-12-31
+Toyota,Prius,2021,0,17,Electrical system,2026-12-31
+Toyota,Prius,2022,1,34,Electrical system,2026-12-31
+Toyota,Prius,2023,4,28,Electrical system,2026-12-31
+Toyota,Prius,2024,4,45,Electrical system,2026-12-31
+Toyota,RAV4,2010,14,400,Suspension,2027-01-01
+Toyota,RAV4,2011,11,288,Accelerator and cruise control,2027-01-01
+Toyota,RAV4,2012,6,267,"Windshield, wipers and mirrors",2027-01-01
+Toyota,RAV4,2013,5,261,Electrical system,2027-01-01
+Toyota,RAV4,2014,7,210,Electrical system,2027-01-01
+Toyota,RAV4,2015,4,308,Electrical system,2027-01-01
+Toyota,RAV4,2016,3,258,Electrical system,2027-01-01
+Toyota,RAV4,2017,3,325,Electrical system,2027-01-01
+Toyota,RAV4,2018,3,352,Electrical system,2027-01-01
+Toyota,RAV4,2019,8,918,Fuel or propulsion system,2027-01-01
+Toyota,RAV4,2020,6,665,Engine and cooling system,2026-12-31
+Toyota,RAV4,2021,5,520,Air bags,2026-12-31
+Toyota,RAV4,2022,3,182,Electrical system,2026-12-31
+Toyota,RAV4,2023,3,256,Electrical system,2026-12-31
+Toyota,RAV4,2024,4,217,,2026-12-31
+Toyota,Sequoia,2010,10,31,Engine and cooling system,2027-01-01
+Toyota,Sequoia,2011,7,17,Engine and cooling system,2027-01-01
+Toyota,Sequoia,2012,4,20,Brakes,2027-01-01
+Toyota,Sequoia,2013,3,12,Engine and cooling system,2027-01-01
+Toyota,Sequoia,2014,3,17,Body and structure,2027-01-01
+Toyota,Sequoia,2015,3,9,,2027-01-01
+Toyota,Sequoia,2016,3,11,Brakes,2027-01-01
+Toyota,Sequoia,2017,3,7,,2027-01-01
+Toyota,Sequoia,2018,5,21,Electrical system,2027-01-01
+Toyota,Sequoia,2019,6,8,,2027-01-01
+Toyota,Sequoia,2020,2,4,,2026-12-31
+Toyota,Sequoia,2021,2,4,,2026-12-31
+Toyota,Sequoia,2022,2,1,,2026-12-31
+Toyota,Sequoia,2023,6,41,,2026-12-31
+Toyota,Sequoia,2024,6,41,Body and structure,2026-12-31
+Toyota,Sienna,2010,8,172,Body and structure,2027-01-01
+Toyota,Sienna,2011,14,615,Air bags,2027-01-01
+Toyota,Sienna,2012,9,247,Air bags,2027-01-01
+Toyota,Sienna,2013,6,187,Body and structure,2027-01-01
+Toyota,Sienna,2014,6,164,Body and structure,2027-01-01
+Toyota,Sienna,2015,6,235,Body and structure,2027-01-01
+Toyota,Sienna,2016,5,76,Body and structure,2027-01-01
+Toyota,Sienna,2017,10,165,Powertrain,2027-01-01
+Toyota,Sienna,2018,7,76,Powertrain,2027-01-01
+Toyota,Sienna,2019,7,49,Fuel or propulsion system,2027-01-01
+Toyota,Sienna,2020,2,39,,2026-12-31
+Toyota,Sienna,2021,4,51,Air bags,2026-12-31
+Toyota,Sienna,2022,5,24,Brakes,2026-12-31
+Toyota,Sienna,2023,3,74,Brakes,2026-12-31
+Toyota,Sienna,2024,4,72,Brakes,2026-12-31
+Toyota,Tacoma,2010,13,296,Suspension,2027-01-01
+Toyota,Tacoma,2011,9,186,Suspension,2027-01-01
+Toyota,Tacoma,2012,7,295,Engine and cooling system,2027-01-01
+Toyota,Tacoma,2013,6,125,Powertrain,2027-01-01
+Toyota,Tacoma,2014,4,94,Body and structure,2027-01-01
+Toyota,Tacoma,2015,4,103,Body and structure,2027-01-01
+Toyota,Tacoma,2016,4,325,Powertrain,2027-01-01
+Toyota,Tacoma,2017,5,249,Powertrain,2027-01-01
+Toyota,Tacoma,2018,3,211,Fuel or propulsion system,2027-01-01
+Toyota,Tacoma,2019,4,221,Fuel or propulsion system,2027-01-01
+Toyota,Tacoma,2020,1,95,Fuel or propulsion system,2026-12-31
+Toyota,Tacoma,2021,0,84,Engine and cooling system,2026-12-31
+Toyota,Tacoma,2022,3,60,Powertrain,2026-12-31
+Toyota,Tacoma,2023,4,59,Electrical system,2026-12-31
+Toyota,Tacoma,2024,6,163,Powertrain,2026-12-31
+Toyota,Tundra,2010,16,166,Suspension,2027-01-01
+Toyota,Tundra,2011,11,135,Engine and cooling system,2027-01-01
+Toyota,Tundra,2012,4,156,Engine and cooling system,2027-01-01
+Toyota,Tundra,2013,6,85,Engine and cooling system,2027-01-01
+Toyota,Tundra,2014,5,94,Electrical system,2027-01-01
+Toyota,Tundra,2015,5,51,Brakes,2027-01-01
+Toyota,Tundra,2016,6,121,Brakes,2027-01-01
+Toyota,Tundra,2017,6,79,Electrical system,2027-01-01
+Toyota,Tundra,2018,9,102,Electrical system,2027-01-01
+Toyota,Tundra,2019,10,76,Fuel or propulsion system,2027-01-01
+Toyota,Tundra,2020,5,49,Fuel or propulsion system,2026-12-31
+Toyota,Tundra,2021,3,24,,2026-12-31
+Toyota,Tundra,2022,15,443,Engine and cooling system,2026-12-31
+Toyota,Tundra,2023,15,447,Engine and cooling system,2026-12-31
+Toyota,Tundra,2024,11,379,Engine and cooling system,2026-12-31
+Volkswagen,Arteon,2019,1,8,Tires and wheels,2027-01-01
+Volkswagen,Arteon,2020,0,2,,2026-12-31
+Volkswagen,Arteon,2021,4,14,Driver-assistance systems,2026-12-31
+Volkswagen,Arteon,2022,0,6,,2026-12-31
+Volkswagen,Arteon,2023,1,14,Tires and wheels,2026-12-31
+Volkswagen,Arteon,2024,,0,,2026-12-31
+Volkswagen,Atlas,2018,17,474,Electrical system,2027-01-01
+Volkswagen,Atlas,2019,12,497,Air bags,2027-01-01
+Volkswagen,Atlas,2020,5,27,Electrical system,2026-12-31
+Volkswagen,Atlas,2021,18,486,Electrical system,2026-12-31
+Volkswagen,Atlas,2022,8,198,Engine and cooling system,2026-12-31
+Volkswagen,Atlas,2023,5,177,Electrical system,2026-12-31
+Volkswagen,Atlas,2024,8,193,Electrical system,2026-12-31
+Volkswagen,Golf,2010,5,123,Engine and cooling system,2027-01-01
+Volkswagen,Golf,2011,6,165,Fuel or propulsion system,2027-01-01
+Volkswagen,Golf,2012,6,89,Engine and cooling system,2027-01-01
+Volkswagen,Golf,2013,5,83,Engine and cooling system,2027-01-01
+Volkswagen,Golf,2014,5,22,Engine and cooling system,2027-01-01
+Volkswagen,Golf,2015,14,322,Engine and cooling system,2027-01-01
+Volkswagen,Golf,2016,14,237,Fuel or propulsion system,2027-01-01
+Volkswagen,Golf,2017,7,304,Fuel or propulsion system,2027-01-01
+Volkswagen,Golf,2018,10,78,,2027-01-01
+Volkswagen,Golf,2019,7,284,Engine and cooling system,2027-01-01
+Volkswagen,Golf,2020,3,14,Engine and cooling system,2026-12-31
+Volkswagen,Golf,2021,2,11,Electrical system,2026-12-31
+Volkswagen,Golf,2022,6,120,Driver-assistance systems,2026-12-31
+Volkswagen,Golf,2023,5,23,Electrical system,2026-12-31
+Volkswagen,Golf,2024,2,46,Brakes,2026-12-31
+Volkswagen,ID.4,2021,11,347,Electrical system,2026-12-31
+Volkswagen,ID.4,2022,7,138,Electrical system,2026-12-31
+Volkswagen,ID.4,2023,15,488,Electrical system,2026-12-31
+Volkswagen,ID.4,2024,9,58,Electrical system,2026-12-31
+Volkswagen,Jetta,2010,6,876,Fuel or propulsion system,2027-01-01
+Volkswagen,Jetta,2011,11,640,Electrical system,2027-01-01
+Volkswagen,Jetta,2012,9,527,Electrical system,2027-01-01
+Volkswagen,Jetta,2013,9,633,Powertrain,2027-01-01
+Volkswagen,Jetta,2014,8,443,Engine and cooling system,2027-01-01
+Volkswagen,Jetta,2015,9,198,Electrical system,2027-01-01
+Volkswagen,Jetta,2016,5,165,Engine and cooling system,2027-01-01
+Volkswagen,Jetta,2017,7,160,Fuel or propulsion system,2027-01-01
+Volkswagen,Jetta,2018,3,32,Fuel or propulsion system,2027-01-01
+Volkswagen,Jetta,2019,11,558,Powertrain,2027-01-01
+Volkswagen,Jetta,2020,6,54,Electrical system,2026-12-31
+Volkswagen,Jetta,2021,4,73,Brakes,2026-12-31
+Volkswagen,Jetta,2022,1,46,,2026-12-31
+Volkswagen,Jetta,2023,0,43,Engine and cooling system,2026-12-31
+Volkswagen,Jetta,2024,0,48,Brakes,2026-12-31
+Volkswagen,Passat,2010,4,172,Air bags,2027-01-01
+Volkswagen,Passat,2011,0,15,Engine and cooling system,2027-01-01
+Volkswagen,Passat,2012,11,484,Air bags,2027-01-01
+Volkswagen,Passat,2013,9,749,Air bags,2027-01-01
+Volkswagen,Passat,2014,10,595,Air bags,2027-01-01
+Volkswagen,Passat,2015,7,245,Air bags,2027-01-01
+Volkswagen,Passat,2016,5,107,Air bags,2027-01-01
+Volkswagen,Passat,2017,7,110,Air bags,2027-01-01
+Volkswagen,Passat,2018,4,47,Brakes,2027-01-01
+Volkswagen,Passat,2019,1,12,Electrical system,2027-01-01
+Volkswagen,Passat,2020,3,18,Engine and cooling system,2026-12-31
+Volkswagen,Passat,2021,1,3,Engine and cooling system,2026-12-31
+Volkswagen,Passat,2022,0,13,,2026-12-31
+Volkswagen,Passat,2023,,0,,2026-12-31
+Volkswagen,Passat,2024,,0,,2026-12-31
+Volkswagen,Taos,2021,,0,,2026-12-31
+Volkswagen,Taos,2022,6,330,Engine and cooling system,2026-12-31
+Volkswagen,Taos,2023,0,118,Engine and cooling system,2026-12-31
+Volkswagen,Taos,2024,0,62,Brakes,2026-12-31
+Volkswagen,Tiguan,2010,2,110,Engine and cooling system,2027-01-01
+Volkswagen,Tiguan,2011,3,162,Engine and cooling system,2027-01-01
+Volkswagen,Tiguan,2012,3,153,Engine and cooling system,2027-01-01
+Volkswagen,Tiguan,2013,3,140,Air bags,2027-01-01
+Volkswagen,Tiguan,2014,3,84,Air bags,2027-01-01
+Volkswagen,Tiguan,2015,4,62,Air bags,2027-01-01
+Volkswagen,Tiguan,2016,2,98,Air bags,2027-01-01
+Volkswagen,Tiguan,2017,4,78,Air bags,2027-01-01
+Volkswagen,Tiguan,2018,14,305,Engine and cooling system,2027-01-01
+Volkswagen,Tiguan,2019,6,198,Electrical system,2027-01-01
+Volkswagen,Tiguan,2020,4,143,Electrical system,2026-12-31
+Volkswagen,Tiguan,2021,6,150,Engine and cooling system,2026-12-31
+Volkswagen,Tiguan,2022,6,302,Engine and cooling system,2026-12-31
+Volkswagen,Tiguan,2023,2,79,Engine and cooling system,2026-12-31
+Volkswagen,Tiguan,2024,2,98,Electrical system,2026-12-31
+Volvo,EX30,2024,,0,,2026-12-31
+Volvo,S60,2011,6,5,,2027-01-01
+Volvo,S60,2012,8,121,Engine and cooling system,2027-01-01
+Volvo,S60,2013,4,86,Engine and cooling system,2027-01-01
+Volvo,S60,2014,3,25,Engine and cooling system,2027-01-01
+Volvo,S60,2015,2,61,Engine and cooling system,2027-01-01
+Volvo,S60,2016,4,29,Engine and cooling system,2027-01-01
+Volvo,S60,2017,6,19,,2027-01-01
+Volvo,S60,2018,1,4,,2027-01-01
+Volvo,S60,2019,5,23,Electrical system,2027-01-01
+Volvo,S60,2020,6,8,Brakes,2026-12-31
+Volvo,S60,2021,3,8,Electrical system,2026-12-31
+Volvo,S60,2022,4,17,Electrical system,2026-12-31
+Volvo,S60,2023,7,4,,2026-12-31
+Volvo,S60,2024,4,23,Electrical system,2026-12-31
+Volvo,S90,2016,2,0,,2027-01-01
+Volvo,S90,2017,4,8,,2027-01-01
+Volvo,S90,2018,2,12,Electrical system,2027-01-01
+Volvo,S90,2019,4,0,,2027-01-01
+Volvo,S90,2020,4,1,,2026-12-31
+Volvo,S90,2021,2,0,,2026-12-31
+Volvo,S90,2022,3,4,,2026-12-31
+Volvo,S90,2023,3,3,,2026-12-31
+Volvo,S90,2024,2,4,,2026-12-31
+Volvo,V60,2011,2,0,,2027-01-01
+Volvo,V60,2012,2,0,,2027-01-01
+Volvo,V60,2013,2,0,,2027-01-01
+Volvo,V60,2014,2,0,,2027-01-01
+Volvo,V60,2015,2,23,Engine and cooling system,2027-01-01
+Volvo,V60,2016,4,62,Engine and cooling system,2027-01-01
+Volvo,V60,2017,6,6,,2027-01-01
+Volvo,V60,2018,2,2,,2027-01-01
+Volvo,V60,2019,4,1,,2027-01-01
+Volvo,V60,2020,5,10,,2026-12-31
+Volvo,V60,2021,4,3,,2026-12-31
+Volvo,V60,2022,4,2,,2026-12-31
+Volvo,V60,2023,5,3,,2026-12-31
+Volvo,V60,2024,3,6,,2026-12-31
+Volvo,XC40,2017,1,0,,2027-01-01
+Volvo,XC40,2018,1,0,,2027-01-01
+Volvo,XC40,2019,4,31,,2027-01-01
+Volvo,XC40,2020,1,13,,2026-12-31
+Volvo,XC40,2021,6,40,Electrical system,2026-12-31
+Volvo,XC40,2022,4,39,Rearview camera,2026-12-31
+Volvo,XC40,2023,5,51,Electrical system,2026-12-31
+Volvo,XC40,2024,4,29,,2026-12-31
+Volvo,XC60,2010,7,56,"Windshield, wipers and mirrors",2027-01-01
+Volvo,XC60,2011,4,36,,2027-01-01
+Volvo,XC60,2012,3,46,"Windshield, wipers and mirrors",2027-01-01
+Volvo,XC60,2013,3,66,"Windshield, wipers and mirrors",2027-01-01
+Volvo,XC60,2014,2,16,Electrical system,2027-01-01
+Volvo,XC60,2015,1,48,Engine and cooling system,2027-01-01
+Volvo,XC60,2016,3,39,Engine and cooling system,2027-01-01
+Volvo,XC60,2017,4,17,Electrical system,2027-01-01
+Volvo,XC60,2018,5,36,Electrical system,2027-01-01
+Volvo,XC60,2019,8,39,Electrical system,2027-01-01
+Volvo,XC60,2020,7,24,Electrical system,2026-12-31
+Volvo,XC60,2021,5,32,,2026-12-31
+Volvo,XC60,2022,7,77,Electrical system,2026-12-31
+Volvo,XC60,2023,6,55,Electrical system,2026-12-31
+Volvo,XC60,2024,3,27,Electrical system,2026-12-31
+Volvo,XC90,2010,3,12,Fuel or propulsion system,2027-01-01
+Volvo,XC90,2011,1,19,Engine and cooling system,2027-01-01
+Volvo,XC90,2012,0,3,,2027-01-01
+Volvo,XC90,2013,0,11,Air bags,2027-01-01
+Volvo,XC90,2014,0,4,,2027-01-01
+Volvo,XC90,2015,1,0,,2027-01-01
+Volvo,XC90,2016,8,201,Engine and cooling system,2027-01-01
+Volvo,XC90,2017,7,85,Engine and cooling system,2027-01-01
+Volvo,XC90,2018,3,54,Electrical system,2027-01-01
+Volvo,XC90,2019,6,46,Electrical system,2027-01-01
+Volvo,XC90,2020,9,35,Electrical system,2026-12-31
+Volvo,XC90,2021,7,18,Electrical system,2026-12-31
+Volvo,XC90,2022,5,33,Electrical system,2026-12-31
+Volvo,XC90,2023,7,43,Rearview camera,2026-12-31
+Volvo,XC90,2024,4,41,Electrical system,2026-12-31

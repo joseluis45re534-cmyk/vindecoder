@@ -12,7 +12,7 @@ import { RECALLS_BY_BRAND } from '@/lib/brand-model-recalls';
 import { BRAND_COMPLAINTS } from '@/lib/brand-complaints';
 import { BRAND_RECALL_LISTS_JSON, type BrandRecall, type BrandRecallLists } from '@/lib/brand-recall-lists';
 import { MODEL_NHTSA_RETRIEVED } from '@/lib/model-nhtsa-stats';
-import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
+import { ALL_RECALL_YEARS, OLDER_YEARS, RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
 import { REPAIRS_BEFORE } from '@/lib/recall-ranking';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import { reportPriceLine } from '@/lib/pricing';
@@ -28,6 +28,8 @@ import SearchForm from '@/components/SearchForm';
 // Written at build time and served as files (why: see the model page below this one).
 export const dynamicParams = false;
 export const generateStaticParams = () => BRANDS.map((b) => ({ brand: b.slug }));
+
+const WARNINGS_VISIBLE = 6; // warnings for older cars shown at once; the rest is behind a click
 
 /** The brand's recalls over all its models; null for a brand without model pages (none today). */
 const recallLists = (slug: string): BrandRecallLists | null =>
@@ -144,7 +146,7 @@ export default async function BrandPage({
     ? tracked.map((r) => ({ ...r, name: getStickerModel(brand.slug, r.model)?.model.name ?? r.model, href: `/vin-check/${brand.slug}/${r.model}` }))
     : [...(BRAND_RECALLS[brand.slug] ?? [])]
         .sort((a, b) => b.campaigns - a.campaigns)
-        .map((r) => ({ name: r.model, href: '', recalls: r.campaigns, byOthers: r.byOthers, part: r.topComponent, latest: r.latest }));
+        .map((r) => ({ name: r.model, href: '', recalls: r.campaigns, byOthers: r.byOthers, part: r.topComponent, latest: r.latest, older: null }));
   const recallYears = tracked ? RECALL_YEARS : `${BRAND_RECALLS_YEARS.first}–${BRAND_RECALLS_YEARS.last}`;
   const recallsAsOf = formatRevised(tracked ? MODEL_NHTSA_RETRIEVED : BRAND_RECALLS_RETRIEVED);
   const anyByOthers = recalls.some((r) => r.byOthers > 0);
@@ -153,6 +155,13 @@ export default async function BrandPage({
   const most = recalls.filter((r) => r.recalls === recalls[0].recalls);
   const lead = tracked && recalls.length >= 3 && most.length <= 3 && most[0].recalls >= 2 ? most : [];
   const next = lead.length ? recalls.slice(lead.length, lead.length + 2).filter((r) => r.recalls > 0) : [];
+  // The same for the cars before those years, where NHTSA lists them: a column of the table and a sentence of the answer.
+  const olderModels = recalls.filter((r): r is typeof r & { older: number } => r.older !== null).sort((a, b) => b.older - a.older);
+  const olderLead =
+    olderModels.length >= 3 && olderModels[0].older >= 2 && olderModels[0].older > olderModels[1].older ? olderModels[0] : null;
+  const olderText = olderLead
+    ? ` Among ${OLDER_YEARS} cars, the ${olderLead.name} ${lead.some((r) => r.name === olderLead.name) ? 'also ' : ''}has the most (${olderLead.older}).`
+    : '';
   const modelsTracked = `the ${recalls.length} ${brand.name} models we track`;
   const readRecalls =
     `That counts recalls, not cars. To see which ones are still open on one car, enter its VIN at nhtsa.gov/recalls.`;
@@ -167,8 +176,10 @@ export default async function BrandPage({
   };
   const recallItem = (c: BrandRecall) => <RecallItem key={c.id} c={c} cars={carsText(c.cars)} />;
   const newest = lists?.newest[0];
-  const stop = lists?.warned.filter((c) => c.doNotDrive) ?? [];
-  const warning = [stop.length > 0 && 'do-not-drive', lists?.warned.some((c) => c.parkOutside) && 'park-outside'].filter(Boolean).join(' or ');
+  const stop = [...(lists?.warned ?? []), ...(lists?.warnedOlder ?? [])].filter((c) => c.doNotDrive);
+  /** The kinds of warning in a list, for its heading: "do-not-drive or park-outside". */
+  const kinds = (list: BrandRecall[]) =>
+    [list.some((c) => c.doNotDrive) && 'do-not-drive', list.some((c) => c.parkOutside) && 'park-outside'].filter(Boolean).join(' or ');
   // What owners told NHTSA about the same models; a part named only once or twice says nothing.
   const complaints = BRAND_COMPLAINTS[brand.slug];
   const complaintParts = complaints?.parts.filter((p) => p.count > 2) ?? [];
@@ -176,7 +187,7 @@ export default async function BrandPage({
   const recallQuestion = lead.length
     ? {
         q: `Which ${brand.name} has the most recalls?`,
-        a: `Of ${modelsTracked}, the ${listText(lead.map((r) => r.name))} ${lead.length === 1 ? 'has' : 'have'} the most: NHTSA lists ${plural(lead[0].recalls, 'recall')} ${lead.length === 1 ? 'for its' : 'each for their'} ${recallYears} model years, as of ${recallsAsOf}.${next.length ? ` The ${listText(next.map((r) => `${r.name} (${r.recalls})`))} ${next.length === 1 ? 'comes' : 'come'} next.` : ''} ${readRecalls}`,
+        a: `Of ${modelsTracked}, the ${listText(lead.map((r) => r.name))} ${lead.length === 1 ? 'has' : 'have'} the most: NHTSA lists ${plural(lead[0].recalls, 'recall')} ${lead.length === 1 ? 'for its' : 'each for their'} ${recallYears} model years, as of ${recallsAsOf}.${next.length ? ` The ${listText(next.map((r) => `${r.name} (${r.recalls})`))} ${next.length === 1 ? 'comes' : 'come'} next.` : ''}${olderText} ${readRecalls}`,
       }
     : recalls[0]?.recalls
       ? {
@@ -203,7 +214,7 @@ export default async function BrandPage({
     ...(stop.length
       ? [{
           q: `Which ${brand.name} models have a do-not-drive warning?`,
-          a: `Some cars of these models: ${stop.map((c) => `${carsText(c.cars)} (recall ${c.id})`).join('; ')}. Enter the VIN at nhtsa.gov/recalls: if such a recall is still open on the car, don't drive it before it is repaired.`,
+          a: `Some cars of these models: ${stop.slice(0, 5).map((c) => `${carsText(c.cars)} (recall ${c.id})`).join('; ')}${stop.length > 5 ? `; and ${plural(stop.length - 5, 'more recall')}, listed above` : ''}. Enter the VIN at nhtsa.gov/recalls: if such a recall is still open on the car, don't drive it before it is repaired.`,
         }]
       : []),
     ...(complaintParts.length && complaints.complaints >= 50
@@ -340,7 +351,7 @@ export default async function BrandPage({
 
         {recalls.length > 0 && (
           <>
-            <h2 id="recalls">{brand.name} recalls by model ({recallYears})</h2>
+            <h2 id="recalls">{brand.name} recalls by model ({olderModels.length > 0 ? ALL_RECALL_YEARS : recallYears})</h2>
             <p>
               {lists ? (
                 <>
@@ -360,7 +371,8 @@ export default async function BrandPage({
                 <thead className="bg-slate-50 text-slate-500 text-left">
                   <tr>
                     <th scope="col" className="px-4 py-2.5 font-semibold">Model</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Recalls</th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">Recalls{olderModels.length > 0 && `, ${recallYears} models`}</th>
+                    {olderModels.length > 0 && <th scope="col" className="px-4 py-2.5 font-semibold">Recalls, {OLDER_YEARS} models</th>}
                     <th scope="col" className="px-4 py-2.5 font-semibold">Part named most</th>
                     <th scope="col" className="hidden sm:table-cell px-4 py-2.5 font-semibold">Newest recall</th>
                   </tr>
@@ -381,6 +393,7 @@ export default async function BrandPage({
                           <span className="block text-xs text-slate-500">{r.byOthers} by {r.byOthers === 1 ? 'another company' : 'other companies'}</span>
                         )}
                       </td>
+                      {olderModels.length > 0 && <td className="px-4 py-2 text-slate-700">{r.older ?? '—'}</td>}
                       <td className="px-4 py-2 text-slate-700">{r.part || '—'}</td>
                       <td className="hidden sm:table-cell px-4 py-2 text-slate-500 whitespace-nowrap">{r.latest ? shortDate(r.latest) : '—'}</td>
                     </tr>
@@ -395,7 +408,8 @@ export default async function BrandPage({
                 : "Counts cover the recalls NHTSA files under each model's exact name. We leave a model out when we find a hybrid, EV, or trim version filed under another name with extra recalls, but a version we didn't find could still have more."}
               {anyByOthers &&
                 ` Recalls by another company were filed by one other than ${brand.name}, such as a van converter or equipment maker.`}{' '}
-              A part is named only when it leads outright.
+              A part is named only when it leads outright
+              {olderModels.length > 0 && `; it and the newest recall are for the ${recallYears} models. A dash means that NHTSA lists no such car`}.
               {tracked && (
                 <>
                   {' '}To compare with other brands, see the <Link href={RECALL_RANKING_PATH}>most recalled cars</Link>.
@@ -429,8 +443,33 @@ export default async function BrandPage({
         )}
         {lists && lists.warned.length > 0 && (
           <>
-            <h3>{brand.name} recalls with a {warning} warning</h3>
+            <h3>{brand.name} recalls with a {kinds(lists.warned)} warning</h3>
             <ul>{lists.warned.map(recallItem)}</ul>
+          </>
+        )}
+        {lists && lists.openOlder.length > 0 && (
+          <>
+            <h3>Older {brand.name} models: recalls that many cars still need</h3>
+            <p>
+              {lists.openOlder.length === 1 ? 'This recall concerns' : 'These recalls concern'} {OLDER_YEARS} models, but none of
+              the newer ones. By the maker&apos;s latest report to NHTSA, fewer than three in four vehicles were repaired
+              {lists.openOlder.length > 1 && '; the recall with the most vehicles still waiting comes first'}.
+            </p>
+            <ul>{lists.openOlder.map(recallItem)}</ul>
+          </>
+        )}
+        {lists && lists.warnedOlder.length > 0 && (
+          <>
+            <h3>Older {brand.name} models with a {kinds(lists.warnedOlder)} warning</h3>
+            <ul>{lists.warnedOlder.slice(0, WARNINGS_VISIBLE).map(recallItem)}</ul>
+            {lists.warnedOlder.length > WARNINGS_VISIBLE && (
+              <details className="my-4">
+                <summary className="cursor-pointer py-1 text-sm font-semibold text-blue-700 hover:text-blue-800">
+                  Show {plural(lists.warnedOlder.length - WARNINGS_VISIBLE, 'more recall')} of {OLDER_YEARS} models with a warning
+                </summary>
+                <ul>{lists.warnedOlder.slice(WARNINGS_VISIBLE).map(recallItem)}</ul>
+              </details>
+            )}
           </>
         )}
 
@@ -472,7 +511,7 @@ export default async function BrandPage({
           <ul>
             {stickerModels.map((m) => (
               <li key={m.slug}>
-                <Link href={`/vin-check/${brand.slug}/${m.slug}`}>{brand.name} {m.name} VIN check</Link>
+                <Link href={`/vin-check/${brand.slug}/${m.slug}`} prefetch={false}>{brand.name} {m.name} VIN check</Link>
               </li>
             ))}
           </ul>
@@ -497,6 +536,7 @@ export default async function BrandPage({
               <Link
                 key={b.slug}
                 href={`/vin-check/${b.slug}`}
+                prefetch={false}
                 className="text-sm font-medium bg-white border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-slate-600 px-4 py-2 rounded-full transition-colors"
               >
                 {b.name}

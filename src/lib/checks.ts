@@ -478,7 +478,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     sources: [SRC.nhtsaRecalls, SRC.recallFree, SRC.recallRates],
     guides: ['check-vin-number', 'read-vin-report'],
-    resources: [{ href: "/most-recalled-cars", label: "Most recalled cars, 2020–2024" }, { href: "/glossary", label: "What a recall is" }],
+    resources: [{ href: "/most-recalled-cars", label: "Most recalled cars, 2010–2024" }, { href: "/glossary", label: "What a recall is" }],
     reviewed: '2026-12-31',
   },
   {

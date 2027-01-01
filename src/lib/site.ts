@@ -43,7 +43,7 @@ export const CONTENT_REVISED = '2026-11-24';
 const PAGE_REVISED: Record<string, string> = {
   '/': '2026-12-31',
   '/vin-check': '2026-12-31',
-  '/vin-check/[brand]': '2026-12-31',
+  '/vin-check/[brand]': '2027-01-01',
   '/pricing': '2026-12-27',
   '/how-to': '2026-12-31',
   '/window-sticker': '2026-12-31',

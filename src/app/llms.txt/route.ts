@@ -9,7 +9,8 @@ import { COMPETITORS, PROVIDERS_CHECKED, SITES_COMPARED } from '@/lib/comparison
 import { allCheckPages } from '@/lib/checks';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
-import { RECALL_RANKING_PATH, RECALL_YEARS } from '@/lib/recall-facts';
+import { ALL_RECALL_YEARS, RECALL_RANKING_PATH } from '@/lib/recall-facts';
+import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 import { FEED_PATH } from '@/lib/seo';
 
 export const runtime = 'edge';
@@ -92,7 +93,7 @@ ${posts.length ? `- Blog (buying guides): ${SITE_URL}/blog\n` : ''}- How-to guid
 ## Popular brand VIN checks
 
 ${topBrands.map((b) => `- ${b.name} VIN check: ${SITE_URL}/vin-check/${b.slug}`).join('\n')}
-${modelPages.length ? `\nEach brand page links to model pages (${modelPages.length} of them, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) showing NHTSA crash-test star ratings, recall campaigns and owner-complaint counts for ${first}–${last} model years, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}.\n` : ''}
+${modelPages.length ? `\nEach brand page links to model pages (${modelPages.length} of them, e.g. ${SITE_URL}/vin-check/${modelPages[0].brand}/${modelPages[0].model}) showing recalls and owner-complaint counts for ${ALL_RECALL_YEARS} model years and crash-test star ratings for ${first}–${last}, from NHTSA's public data retrieved ${MODEL_NHTSA_RETRIEVED}. The counts by model year as one table (CSV): ${SITE_URL}${RECALL_DATA_FILE}\n` : ''}
 ## Compare & alternatives
 
 - ${SITES_COMPARED} VIN check sites compared (price of one report, NMVTIS title data, what is free; checked ${PROVIDERS_CHECKED}): ${SITE_URL}/compare
@@ -100,7 +101,7 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 
 ## Reference
 
-- Most recalled cars (${RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
+- Most recalled cars (${ALL_RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
 - Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
 - Most totaled cars (share of insurance claims, age of totaled cars, salvage rules of five states): ${SITE_URL}/most-totaled-cars
 - Flood-damaged cars by state and hurricane: ${SITE_URL}/most-flooded-cars

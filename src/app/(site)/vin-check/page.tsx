@@ -65,6 +65,7 @@ export default function VinCheckHub() {
             <Link
               key={b.slug}
               href={`/vin-check/${b.slug}`}
+              prefetch={false}
               className="group bg-white rounded-2xl border border-slate-100 hover:border-blue-200 hover:shadow-lg card-lift px-3 py-4 sm:p-5 flex items-center gap-3"
             >
               {/* On a phone the icon would cut off names such as Mercedes-Benz. */}

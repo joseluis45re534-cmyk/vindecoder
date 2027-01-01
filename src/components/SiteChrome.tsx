@@ -99,9 +99,10 @@ export function SiteFooter() {
           <div>
             <h2 className="text-white text-sm font-semibold mb-4 uppercase tracking-wider">Popular brands</h2>
             <ul className="space-y-2.5 text-sm">
+              {/* No prefetch: brand and model pages are files, so Next.js would load each one whole as its link comes into view. */}
               {FOOTER_BRANDS.map((slug) => (
                 <li key={slug}>
-                  <Link href={`/vin-check/${slug}`} className="hover:text-white transition-colors">
+                  <Link href={`/vin-check/${slug}`} prefetch={false} className="hover:text-white transition-colors">
                     {brandName(slug)} VIN check
                   </Link>
                 </li>

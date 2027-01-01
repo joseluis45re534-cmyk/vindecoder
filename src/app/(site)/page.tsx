@@ -142,7 +142,7 @@ export default function Home() {
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {BRANDS.slice(0, 18).map((b) => (
-              <Link key={b.slug} href={`/vin-check/${b.slug}`} className="group bg-slate-50 hover:bg-white rounded-xl border border-slate-100 hover:border-blue-200 hover:shadow-md card-lift px-4 py-3 flex items-center gap-2.5">
+              <Link key={b.slug} href={`/vin-check/${b.slug}`} prefetch={false} className="group bg-slate-50 hover:bg-white rounded-xl border border-slate-100 hover:border-blue-200 hover:shadow-md card-lift px-4 py-3 flex items-center gap-2.5">
                 <Car className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-slate-700 group-hover:text-slate-900 text-sm truncate">{b.name}</span>
               </Link>

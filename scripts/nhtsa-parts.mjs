@@ -34,7 +34,7 @@ const COMPLAINTS = {
   'FUEL SYSTEM, DIESEL': 'Fuel or propulsion system', 'FUEL SYSTEM, OTHER': 'Fuel or propulsion system',
   EQUIPMENT: 'Equipment and accessories',
   COMMUNICATION: 'Communication systems', COMMUNICATIONS: 'Communication systems',
-  FIRERELATED: 'Fire',
+  FIRERELATED: 'Fire', ROLLOVER: 'Rollover',
   'CHILD SEAT': 'Child seats',
 };
 // "Carry Handle, Shell, Base": parts of a child seat; some owners file those complaints under the car.
@@ -48,7 +48,18 @@ const plain = (component, own = {}) => {
   if (!name) unknownParts.add(top);
   return name || top[0] + top.slice(1).toLowerCase();
 };
-/** "ELECTRICAL SYSTEM:SOFTWARE" → "Electrical system". */
-export const recallPart = (component) => plain(component);
+// NHTSA's recall group "visibility" holds very different parts: these get a name of their own.
+const VISIBILITY = [
+  [/POWER WINDOW/, 'Power windows'],
+  [/DEFROSTER/, 'Heating and defroster'],
+  [/\bROOF\b/, 'Sunroof'],
+  [/^VISIBILITY:GLASS/, 'Window glass'],
+];
+/** "ELECTRICAL SYSTEM:SOFTWARE" → "Electrical system", "VISIBILITY:SUN/MOON ROOF ASSEMBLY" → "Sunroof". */
+export const recallPart = (component) => {
+  const c = String(component).toUpperCase();
+  const own = c.startsWith('VISIBILITY') && VISIBILITY.find(([re]) => re.test(c));
+  return own ? own[1] : plain(component);
+};
 /** One category of a complaint. */
 export const complaintPart = (component) => (CHILD_SEAT.test(component) ? 'Child seats' : plain(component, COMPLAINTS));
