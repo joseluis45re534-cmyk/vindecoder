@@ -12,6 +12,10 @@ export interface GlossaryTerm {
   source?: { label: string; href: string };
 }
 
+/** The term's place on /glossary: "NMVTIS (National Motor …)" → "nmvtis", for links such as /glossary#nmvtis. */
+export const termId = (term: string) =>
+  term.replace(/\s*\([^)]*\)/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'VIN (Vehicle Identification Number)',

@@ -5,7 +5,7 @@ import { BookOpenText } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { definedTermSetLd, breadcrumbLd } from '@/lib/structured-data';
 import { SITE_URL } from '@/lib/site';
-import { GLOSSARY as TERMS } from '@/lib/glossary';
+import { GLOSSARY as TERMS, termId } from '@/lib/glossary';
 import { RelatedPosts } from '@/components/RelatedPosts';
 
 export const runtime = 'edge';
@@ -22,7 +22,7 @@ export default function GlossaryPage() {
     <main className="min-h-screen bg-slate-50">
       <JsonLd
         data={[
-          definedTermSetLd(TERMS.map(({ term, definition }) => ({ term, definition }))),
+          definedTermSetLd(TERMS.map(({ term, definition }) => ({ term, definition, id: termId(term) }))),
           breadcrumbLd([
             { name: 'Home', url: SITE_URL },
             { name: 'Glossary', url: `${SITE_URL}/glossary` },
@@ -54,13 +54,28 @@ export default function GlossaryPage() {
       {/* Terms */}
       <section className="px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="max-w-3xl mx-auto">
+          <nav aria-label="Terms on this page" className="mb-8">
+            <ul className="flex flex-wrap gap-2">
+              {TERMS.map(({ term }) => (
+                <li key={term}>
+                  <a
+                    href={`#${termId(term)}`}
+                    className="inline-flex items-center min-h-9 px-3.5 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-700 hover:border-blue-300 hover:text-blue-700 transition-colors"
+                  >
+                    {term.replace(/\s*\(.*$/, '')}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <dl className="space-y-4">
             {TERMS.map(({ term, definition, related, source }) => (
               <div key={term} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-7">
-                <dt className="font-display font-bold text-slate-900 text-lg">{term}</dt>
+                <dt id={termId(term)} className="font-display font-bold text-slate-900 text-lg">{term}</dt>
                 <dd className="text-slate-600 leading-relaxed mt-2">{definition}</dd>
                 {related && (
-                  <Link href={related.href} className="inline-block mt-3 text-sm font-semibold text-blue-600 hover:underline">
+                  <Link href={related.href} className="inline-flex items-center min-h-6 mt-2.5 text-sm font-semibold text-blue-600 hover:underline">
                     {related.label} →
                   </Link>
                 )}

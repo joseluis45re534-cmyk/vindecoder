@@ -124,5 +124,5 @@ The deepest, most templated tier — **`/window-sticker/[make]/[model]`** (~230 
 
 ## E-E-A-T / trust content
 
-- `/glossary` — `DefinedTermSet` reference for every VIN/title term used across the site. Add new terms here first, then link to them from blog posts / brand pages rather than re-defining a term inline.
+- `/glossary` — `DefinedTermSet` reference for every VIN/title term used across the site. Add new terms here first, then link to them from blog posts / brand pages rather than re-defining a term inline. Every term has its own address (`termId()` in `glossary.ts`: `/glossary#title-washing`). A place inside a page that links lead to is an `id` on a `section`, `h2`, `h3` or `dt`: for those, `globals.css` keeps the fixed header and the cookie banner off the heading.
 - `/data-sources` — the methodology page. If a new data provider or report section is added to the product, update this page so the "what we check" claims stay accurate.

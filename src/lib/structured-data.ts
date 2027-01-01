@@ -291,16 +291,18 @@ export function blogPostingLd(post: {
   };
 }
 
-/** DefinedTermSet + DefinedTerm for /glossary — one citable definition per term. */
-export function definedTermSetLd(terms: { term: string; definition: string }[]): Json {
+/** DefinedTermSet + DefinedTerm for /glossary — one citable definition per term, each with its own address. */
+export function definedTermSetLd(terms: { term: string; definition: string; id: string }[]): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
     '@id': `${SITE_URL}/glossary#glossary`,
     name: 'VIN & Vehicle Title Glossary',
     url: `${SITE_URL}/glossary`,
-    hasDefinedTerm: terms.map(({ term, definition }) => ({
+    hasDefinedTerm: terms.map(({ term, definition, id }) => ({
       '@type': 'DefinedTerm',
+      '@id': `${SITE_URL}/glossary#${id}`,
+      url: `${SITE_URL}/glossary#${id}`,
       name: term,
       description: definition,
       inDefinedTermSet: `${SITE_URL}/glossary#glossary`,
