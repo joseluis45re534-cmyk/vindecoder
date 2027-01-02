@@ -70,9 +70,10 @@ export default function Page() {
           <a href={SRC.azLiens.href} {...ext}>Arizona&apos;s advice to buyers</a>.
         </p>
         <p>
-          You can also ask the state for the title record before you meet. Many states charge for it and give it out only for a reason that the
-          law allows. Nevada, for example, wants <a href={SRC.nvRecords.href} {...ext}>proof of your legal right to it</a>, such as a bill of
-          sale.
+          You can also ask the state for the title record before you meet. Georgia mails you{' '}
+          <a href={SRC.gaPrintout.href} {...ext}>a printout for $1</a> that shows how many lienholders are on file. Many other states give such
+          records out only for a reason that the law allows. Nevada, for example, wants{' '}
+          <a href={SRC.nvRecords.href} {...ext}>proof of your legal right to it</a>, such as a bill of sale.
         </p>
 
         <h2 id="results" className="scroll-mt-24">What does the result mean?</h2>

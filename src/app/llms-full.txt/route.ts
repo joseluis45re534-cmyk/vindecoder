@@ -5,7 +5,7 @@ import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
 import { FLOOD_TITLES, FLOOD_TITLES_CHECKED } from '@/lib/flood-titles';
 import { LIEN_LOOKUPS, LIEN_LOOKUPS_CHECKED } from '@/lib/lien-lookups';
-import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
+import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED, MILEAGE_RECORDS } from '@/lib/mileage-lookups';
 import { PLATE_LOOKUPS, PLATE_LOOKUPS_CHECKED } from '@/lib/plate-lookups';
 import { CAR_MARKS, REBUILT_TITLES_CHECKED, TITLE_WORDS } from '@/lib/rebuilt-titles';
 import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
@@ -190,6 +190,12 @@ ${SITE_URL}/odometer-check#free-lookups
 No free lookup covers the whole country. Checked on ${MILEAGE_LOOKUPS_CHECKED}.
 
 ${MILEAGE_LOOKUPS.map((r) => `- ${r.state} (${r.cost}): ${r.shows} ${r.href}`).join('\n')}
+
+### States that send a car's mileage history to somebody who doesn't own it
+${SITE_URL}/odometer-check#records
+Many other states give such records only to the owner, or for a reason that the privacy law names. Checked on ${MILEAGE_LOOKUPS_CHECKED}.
+
+${MILEAGE_RECORDS.map((r) => `- ${r.state} (${r.cost}): ${r.shows} ${r.href}`).join('\n')}
 
 ### Official lookups of stolen cars
 ${SITE_URL}/stolen-vehicle-check#lookups

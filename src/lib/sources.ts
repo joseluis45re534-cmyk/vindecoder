@@ -168,6 +168,12 @@ export const SRC = {
   odoStudy: { label: 'NHTSA — the study behind its figure of 450,000 cars a year (April 2002, PDF)', href: 'https://www.nhtsa.gov/sites/nhtsa.gov/files/doths809441.pdf' },
   rollbacks: { label: 'Carrier Management — CARFAX estimates of rolled-back odometers (December 2026)', href: 'https://www.carriermanagement.com/news/2026/12/17/294836.htm' },
   nmvtisStateData: { label: '28 CFR 25.54 — the mileage that states report to NMVTIS (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/28/25.54' },
+  // Read 2027-01-02: New York's open data of every inspection, and records that a state sells to somebody who isn't the owner.
+  nyInspections: { label: 'New York State DMV — every vehicle inspection of the last five years, with the mileage (open data)', href: 'https://data.ny.gov/d/vezn-fmmk' },
+  gaPrintout: { label: 'Georgia Department of Revenue — the $1 printout about a vehicle', href: 'https://dor.georgia.gov/motor-vehicles/dealer-registration-business-partners/limited-consumer-information' },
+  moMileage: { label: 'Missouri Department of Revenue — form 4803, for the mileage history of a vehicle (PDF)', href: 'https://dor.mo.gov/forms/4803.pdf' },
+  orOdometer: { label: 'Oregon DMV — records for sale, with the odometer history', href: 'https://www.oregon.gov/odot/dmv/pages/records/available.aspx' },
+  waRecords: { label: 'Washington State Department of Licensing — vehicle record request (PDF)', href: 'https://dol.wa.gov/forms/view/224003/download?inline=' },
   wiTitleTerms: { label: 'Wisconsin DMV — glossary, with the mileage notes on a title', href: 'https://wisconsindot.gov/Pages/online-srvcs/title-vehicle/glossary.aspx' },
   ftcFloodTitle: { label: 'FTC — flood-damaged cars, and what a flood title means', href: 'https://consumer.ftc.gov/consumer-alerts/2018/10/dont-get-swamped-buying-flood-damaged-car' },
   nicbFloodSigns: { label: 'NICB — where to look for flood damage', href: 'https://www.nicb.org/news/news-releases/after-hurricane-ian-floodwaters-receded-flood-damaged-vehicles-hit-resell-market' },

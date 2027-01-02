@@ -13,7 +13,7 @@
 
 import { FLOOD_TITLES } from '@/lib/flood-titles';
 import { LIENHOLDER_STATES, LIEN_LOOKUPS, LIEN_STATES } from '@/lib/lien-lookups';
-import { MILEAGE_LOOKUP_SOURCES } from '@/lib/mileage-lookups';
+import { FREE_MILEAGE_STATES, MILEAGE_LOOKUPS, MILEAGE_LOOKUP_SOURCES, MILEAGE_RECORDS } from '@/lib/mileage-lookups';
 import { platePlaces, plateStates } from '@/lib/plate-lookups';
 import { AIR_BAG_DEATHS, REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { CAR_MARKS } from '@/lib/rebuilt-titles';
@@ -303,7 +303,7 @@ export const CHECK_PAGES: CheckPage[] = [
     h1: 'Odometer Check',
     metaTitle: 'Odometer Check by VIN: Past Mileage and Rollback Signs',
     metaDescription:
-      'Check a car’s mileage by VIN. Five states show past readings online. Plus the signs of a rolled-back odometer, and what “not actual” means on a title.',
+      `Check a car’s mileage by VIN: ${statesText(MILEAGE_LOOKUPS)} show past readings online, and ${statesText(MILEAGE_RECORDS).replace(/ states$/, '')} send them by mail. Plus the signs of a rollback.`,
     icon: 'odometer',
     intro:
       'Odometer fraud is common and illegal. Check the reported mileage history before you trust the number on the dash.',
@@ -322,7 +322,8 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Put all readings in order', text: 'Sort them by date. The mileage should rise from one to the next, and the wear on the car should fit the last one.' },
     ],
     faq: [
-      { q: 'Can I check a car’s mileage by VIN for free?', a: 'In some states. Delaware, Florida, Georgia, and Texas show past readings for free, but only from their own titles or inspections. No free lookup covers the whole country, so for a car that has moved you need a paid report and the service papers.' },
+      { q: 'Can I check a car’s mileage by VIN for free?', a: `In some states. ${FREE_MILEAGE_STATES} show past readings for free, but only from their own titles or inspections. No free lookup covers the whole country, so for a car that has moved you need a paid report and the service papers.` },
+      { q: 'Can I get a car’s odometer history from the DMV?', a: 'In some states. Georgia sells a printout with the last mileage on file for $1, Missouri a list of the mileage at every change of owner for $2.82, and Oregon a letter with every reading since 1986 for $25. Many other states give such records only to the owner or for a reason that the law allows, so ask the seller to order them.' },
       { q: 'How does an odometer check catch fraud?', a: 'It lines up the reported readings by date. A newer reading that is lower than an older one can mean a rollback. It can also be a typing mistake, a replaced odometer, or an old mileage repeated on a new title, so ask the seller to explain it and compare it with service records.' },
       { q: 'Can a digital odometer be rolled back?', a: 'Yes. Digital odometers can be reprogrammed to show fewer miles. NHTSA says that this is even harder to detect than on a mechanical one, because nothing moves that could look out of place. That makes the recorded readings all the more important.' },
       { q: 'Is odometer rollback illegal?', a: 'Yes. Federal law bans changing the mileage on an odometer, with up to three years in prison. A buyer who was cheated can also sue for three times the loss or $10,000, whichever is more, within two years.' },

@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { CheckLandingPage, checkMetadata } from '@/components/checks/CheckLandingPage';
 import { NoteTable, ext, tableLink } from '@/components/problems/Table';
-import { INSPECTION_LOOKUPS, MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
+import { INSPECTION_LOOKUPS, MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED, MILEAGE_RECORDS } from '@/lib/mileage-lookups';
 import { ROLLED_BACK } from '@/lib/problem-figures';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
-import { stateAnchor } from '@/lib/state-rules';
+import { stateAnchor, statesText } from '@/lib/state-rules';
 
 export const runtime = 'edge';
 export const metadata = checkMetadata('odometer-check');
@@ -16,8 +16,8 @@ export default function Page() {
       <div className="prose-content">
         <h2 id="free-lookups" className="scroll-mt-24">Where can you look up a car&apos;s past mileage?</h2>
         <p>
-          No free lookup covers the whole country. These five states show you a mileage they have on file, and each one knows only its own
-          records. All you need is the VIN. Virginia also wants the make, model, and year.
+          No free lookup covers the whole country. These {statesText(MILEAGE_LOOKUPS)} show you a mileage they have on file, and each one
+          knows only its own records. All you need is the VIN. Virginia also wants the make, model, and year.
         </p>
       </div>
       <NoteTable
@@ -46,6 +46,29 @@ export default function Page() {
           A car that has moved leaves gaps in such a lookup. NMVTIS, the national title database, closes some of them, because every state has
           to report <a href={SRC.nmvtisStateData.href} {...ext}>the mileage from the title</a>. You see it in a paid report, ours included. Ask the
           seller for service invoices as well, because each one shows a date and a mileage.
+        </p>
+
+        <h2 id="records" className="scroll-mt-24">Which states send you a car&apos;s mileage history?</h2>
+        <p>
+          These {statesText(MILEAGE_RECORDS)} do, even when the car isn&apos;t yours. In Georgia, Missouri, and Oregon, anybody can order it,
+          but you don&apos;t get the owners&apos; names. Kentucky and Pennsylvania ask for more. Write to the state that issued the title.
+        </p>
+      </div>
+      <NoteTable
+        caption="States that send you the mileage history of a car"
+        columns={['State', 'Fee', 'What you get']}
+        rows={MILEAGE_RECORDS.map((r) => ({
+          id: `record-${stateAnchor(r)}`,
+          name: <a href={r.href} {...ext} className={tableLink}>{r.state}</a>,
+          value: r.cost,
+          note: r.shows,
+        }))}
+      />
+      <div className="prose-content">
+        <p>
+          Many other states give such records only to the owner, or for a reason that <a href={SRC.dppa.href} {...ext}>the privacy law</a>{' '}
+          names. There, ask the seller to order the title history and to show it to you. In Washington, for example,{' '}
+          <a href={SRC.waRecords.href} {...ext}>it is free</a> for the person who owns the car.
         </p>
 
         <h2 id="signs" className="scroll-mt-24">How can you spot a rolled-back odometer on the car?</h2>
