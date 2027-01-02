@@ -9,8 +9,10 @@
 // are intentionally NOT duplicated here — the guides cross-link to them instead
 // to avoid keyword cannibalization.
 
+import { LIEN_LOOKUPS } from '@/lib/lien-lookups';
 import { SRC } from '@/lib/sources';
 import { SAMPLE_REPORTS } from '@/lib/sample-reports';
+import { statesText } from '@/lib/state-rules';
 import { FREE_THEFT_PLACES } from '@/lib/theft-lookups';
 
 export interface HowToStep {
@@ -732,6 +734,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
         h2: 'Does a title check show a loan on the car?',
         body: [
           "Not always. A lien is a lender's claim on the car, and it has to be paid and released before you get a clear title. Liens are not on the Justice Department's list of what an NMVTIS report contains.",
+          `In ${statesText(LIEN_LOOKUPS)}, you can see online and for free whether the state has a lien on file. Our lien check links all of them.`,
           "Our report shows lien records from the National Vehicle Service when there are any. A record can be old, and it doesn't say whether the loan is still open. Ask the seller for the lender's lien release before you pay.",
         ],
       },
@@ -761,7 +764,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     answer:
       "To check a car's title status, run the VIN through a history check that searches NMVTIS, which collects title brands from state titling agencies and total-loss reports from insurers and salvage yards. Then compare the result with the physical title: a brand in the records that isn't on the paper title can be a sign of title washing.",
     sources: ['nmvtis', 'nmvtisTips', 'nmvtisStates', 'nmvtisProviders', 'nicbTerms', 'usaDmv'],
-    reviewed: '2026-12-31',
+    reviewed: '2027-01-02',
   },
   {
     slug: 'negotiate-used-car-price',

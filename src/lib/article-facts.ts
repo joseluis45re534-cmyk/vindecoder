@@ -20,7 +20,7 @@ import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/mak
 import { pagesForPost } from '@/lib/post-links';
 import { codesText } from '@/lib/vin-read';
 
-export const FACTS_CHECKED = '2027-01-01';
+export const FACTS_CHECKED = '2027-01-02';
 
 export type SourceKey = keyof typeof SRC;
 
@@ -199,6 +199,8 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
     facts: [
       'Quality and title are two different promises. The implied warranty that goods are fit for ordinary use comes only from a seller who is a merchant in those goods, so a private sale is usually as-is (src:uccMerchant). Good title free of liens the buyer does not know about is normally promised by every seller, private ones included, unless that is clearly excluded. (src:uccTitle)',
       'A lien is a lender\'s claim on the vehicle. It must be paid and released before the buyer gets clear title; a seller can owe more than the car is worth.',
+      'Some states show online, for free and by VIN, whether they have a lien on file for a car. Each one knows only its own titles. Our page /lien-check links all of them: point to it instead of naming or counting them.',
+      'A lien on record is not always an open loan: West Virginia\'s DMV says that a lien released on paper stays active in its records until someone applies for a clear title. (src:wvTitles)',
       'Titles are state documents. Forms, fees, deadlines, notary rules, emissions and VIN inspections, and who holds the title during a loan all differ by state. Never state a specific state\'s rule, fee, threshold or deadline: tell the reader to check their state motor vehicle agency. (src:usaDmv)',
       'Title jumping means selling a car without first titling it in your own name. State title laws generally prohibit it, and the buyer may be unable to register the car. An open title is one signed by the owner with the buyer left blank.',
     ],

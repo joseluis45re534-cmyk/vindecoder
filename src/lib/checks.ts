@@ -12,7 +12,9 @@
 // No feature is promised that the product does not deliver.
 
 import { FLOOD_TITLES } from '@/lib/flood-titles';
+import { LIENHOLDER_STATES, LIEN_LOOKUPS, LIEN_STATES } from '@/lib/lien-lookups';
 import { MILEAGE_LOOKUP_SOURCES } from '@/lib/mileage-lookups';
+import { platePlaces, plateStates } from '@/lib/plate-lookups';
 import { AIR_BAG_DEATHS, REPAIRED_BY_AGE_TEXT } from '@/lib/problem-figures';
 import { CAR_MARKS } from '@/lib/rebuilt-titles';
 import { RECALL_LOOKUP_BRANDS } from '@/lib/recall-lookups';
@@ -158,7 +160,7 @@ export const CHECK_PAGES: CheckPage[] = [
     h1: 'Car Lien Check',
     metaTitle: 'Car Lien Check by VIN: See If a Car Has a Lien',
     metaDescription:
-      'Run a car lien check by VIN before you buy. See if a lien is on record for the car, what a lienholder is, and what proof to ask the seller for.',
+      `Check if a car has a lien: the free official lookups of ${statesText(LIEN_LOOKUPS)} by VIN, what each result means, and what proof to ask the seller for.`,
     icon: 'lien',
     intro:
       "Make sure the car you are buying isn't still tied to someone else's loan. A lien check shows recorded claims, so you can ask for proof of payoff before you pay.",
@@ -176,7 +178,8 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Review the lien section', text: 'Unlock the report and look for lien records. If there is one, get proof that the loan is paid off before you pay.' },
     ],
     faq: [
-      { q: 'Why does a lien matter to a buyer?', a: "The claim usually stays with the car when it is sold. If the old loan is never paid, the lender may still be able to take the car, and you may not be able to get a title in your name. Confirm that every lien is released before you complete the sale." },
+      { q: 'Is there a free lien check by VIN?', a: `Yes, but only state by state. ${LIEN_STATES} show online whether a car with their title has a lien. Arizona wants you to open a free account first. None of them covers the whole country, so use the one of the state that issued the title.` },
+      { q: 'How do I find out who the lienholder is?', a: `Look at the title first, because it normally names the lienholder. The online lookups of ${LIENHOLDER_STATES} show the name as well. Anywhere else, ask the seller which lender it is, and call that lender together.` },
       { q: 'How do I clear a lien?', a: "The loan has to be paid off, and then the lender releases its claim. Ask the seller for the lender's signed lien release, or pay the lender directly as part of the sale so the title can be transferred free and clear." },
       { q: 'Can you sell a car with a lien on it?', a: "Yes, but the lender has to be paid. Oregon's DMV says you cannot sell a car until its loan is paid off. Elsewhere the payoff can be part of the sale itself, for example at the lender's office. Either way, the buyer needs a lien release or a title that shows no lienholder." },
       { q: 'Does a clean title mean there is no lien?', a: 'No. A clean title has no brand such as salvage or flood. A clear title has no unpaid claims. A car can have a clean title and still have a loan on it, so check for both.' },
@@ -185,58 +188,12 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     related: ['salvage-check', 'stolen-vehicle-check', 'accident-check'],
     answer:
-      "A lien check shows whether a lender has a recorded claim on a car, usually for a loan the car secures. Run the VIN to see recorded liens before you buy. A record can outlast the loan, so ask for proof that it was paid. If a lien is open, the seller usually can't give you a clear title until the lender releases its claim.",
-    sections: [
-      {
-        h2: "What is a lien on a car?",
-        body: [
-          "A lien on a car is a legal claim by someone other than the owner, most often the bank or finance company whose loan paid for it. The car is the security for the loan: if the borrower stops paying, the lender can take the car back. The Federal Trade Commission says the creditor has a lien on the car's title, and in some cases holds the actual title, until the contract is paid in full.",
-          "Not every lien comes from a car loan. A repair shop that hasn't been paid can also have a claim on a car it is holding, and other debts can lead to one under rules that differ by state. That is why you ask whether anyone at all has a claim on the car, not only whether the loan is paid.",
-        ],
-      },
-      {
-        h2: "What is a lienholder on a car?",
-        body: [
-          "The lienholder is the person or company that holds the claim, usually the bank, credit union or finance company that lent the money. The title normally names the lienholder, and some states call it the legal owner, while the person who drives the car is the registered owner.",
-          "While the loan is open, the lender may hold the paper title, or the state may keep the title as an electronic record. So a seller with a loan often has no title to show you. That is normal, but it means the next step is the lender: ask for its name, the account holder's permission to talk to it, and the payoff amount.",
-        ],
-      },
-      {
-        h2: "How to check if a car has a lien",
-        body: [
-          "Start with the title. Look for a lienholder's name on the front, and for a stamp, signature or separate letter that releases it. Compare the VIN on the title with the VIN on the car, and the seller's ID with the owner's name.",
-          "Then run the VIN. Our report lists the lien records reported for the car, with the lender and the date where available. A record can be old, and it doesn't show whether the loan has been paid off since, so ask for the lien release. A federal title-brand report alone won't answer the question: the Justice Department does not list liens among the things an NMVTIS report contains.",
-          "Next, ask the state that issued the title. Nebraska, New York and Vermont each have an online lien lookup, and Nebraska lists its lookup as free. You need the VIN; New York also asks for the model year and make, then shows the number of liens and each lienholder's name and address. In other states, ask the motor vehicle agency what it can tell a buyer.",
-          "Last, call the lender the seller names, using the number on the lender's own website. Ask whether the loan is open, what the payoff amount is, and when the title or lien release would be sent.",
-        ],
-      },
-      {
-        h2: "Why an open lien matters",
-        body: [
-          "Selling the car doesn't normally end the lender's claim. The model law that states use for secured loans says the claim continues after a sale unless the lender agreed to give it up. New York's DMV puts it plainly to buyers: without proof that the lien was paid, the lienholder could repossess the car from you.",
-          "The second problem is the title. If a lien is still recorded, the state may not give you a title in your name, or it may list the old lender on yours.",
-        ],
-      },
-      {
-        h2: "How to safely buy a car that still has a loan",
-        body: [
-          "It's common, and it's safe when the money goes to the right place. Ask the seller for the lender's name and a written payoff amount, then complete the sale at the lender's office or a bank so the payoff goes directly to the lender. Don't hand over the full price until you have a lien release or a title showing no lienholder.",
-          "If the payoff is more than your price, the seller has to add the difference at the same time. If they can't, the lien stays on the car, so walk away.",
-          "At a dealership, the dealer normally pays off the previous loan as part of the deal. Get that in writing on the purchase contract.",
-        ],
-      },
-      {
-        h2: "What a lien release should say",
-        body: [
-          "A lien release is the lender's signed statement that the debt is paid and its claim is over. Ask for the original, and check that the VIN on it matches the car.",
-          "States set the details. New York wants the letter on the lender's official letterhead, signed by an authorized officer, with the vehicle identified and a statement that the lien is satisfied; a letter from a private person must be notarized. Indiana asks for the titled owner's name, the date of the release, and the car's year, make and VIN. Check your own state's list before the sale, because a missing detail can hold up your title.",
-        ],
-      },
-    ],
-    sources: [SRC.ftcFinance, SRC.nyTitle, SRC.nyLienStatus, SRC.nyLienRelease, SRC.nyBuyer, SRC.vtLiens, SRC.neServices, SRC.inLien, SRC.txLien, SRC.wvTitles, SRC.orBuySell, SRC.uccLien, SRC.uccRepairLien, SRC.nmvtis, SRC.usaDmv],
+      `To check a car for a lien, look for a lender's name on the title and look up the VIN with the state that issued it. In ${statesText(LIEN_LOOKUPS)}, such as Florida, New York, and Ohio, you can do that online for free. Our report adds lien records from the National Vehicle Service. A paid loan can still be on record, so ask for the lien release.`,
+    sections: [],
+    sources: [SRC.ftcFinance, SRC.azLiens, SRC.nyLienStatus, SRC.nyLienRelease, SRC.nyBuyer, SRC.vtLiens, SRC.neServices, SRC.ohLienRelease, SRC.wvTitles, SRC.inLien, SRC.txLien, SRC.orBuySell, SRC.nvRecords, SRC.uccLien, SRC.uccRepairLien, SRC.nmvtis, SRC.usaDmv],
     guides: ['check-title-status', 'avoid-curbstoner'],
     resources: [{ href: "/glossary", label: "Lien and title terms, defined" }, { href: "/pricing", label: "Report pricing" }],
-    reviewed: '2026-12-27',
+    reviewed: '2027-01-02',
   },
   {
     slug: 'accident-check',
@@ -381,7 +338,7 @@ export const CHECK_PAGES: CheckPage[] = [
     ],
     guides: ['read-vin-report', 'value-used-car'],
     resources: [{ href: "/glossary", label: "Odometer rollback defined" }],
-    reviewed: '2027-01-01',
+    reviewed: '2027-01-02',
   },
   {
     slug: 'recalls',
@@ -483,59 +440,41 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: 'license-plate-lookup',
     name: 'License plate lookup',
     h1: 'License Plate Lookup',
-    metaTitle: 'License Plate Lookup — Plate-to-VIN Search',
+    metaTitle: 'License Plate Lookup: What You Can Check for Free',
     metaDescription:
-      'Plate-to-VIN search is launching soon for all 50 states. Until then, find the VIN on the windshield, door jamb, title, or registration and run a full check.',
+      'What a license plate tells you for free: recalls, thefts, registration, emissions tests, tickets, and tows, with the official lookups of states and cities.',
     icon: 'plate',
     intro:
-      'Plate-to-VIN search is launching soon. Until then, find the VIN in seconds and run the full history now.',
+      'See what you can check with a plate for free, from recalls to registration. Our own plate-to-VIN search is launching soon.',
     whatItIs:
-      "A license plate lookup resolves a plate and state to the vehicle and its VIN, which then unlocks the full history report. Personal owner details are protected by the federal Driver's Privacy Protection Act, so a lookup identifies the car — not a stranger's name and address.",
+      "A license plate lookup is a search that starts with the plate and its state instead of the VIN. The official ones each answer one question: whether the car has open recalls, was reported stolen, has a valid registration, or has unpaid tickets. You won't see the owner's name, because federal law protects it.",
     reportShows: [
-      'Vehicle identity — year, make, and model',
-      'Plate-to-VIN resolution (launching soon)',
-      'Full title, theft, lien, and odometer history from the VIN',
-      'Coverage for cars titled in all 50 U.S. states',
+      'Year, make, and model behind the VIN (the report needs the VIN, not the plate)',
+      'Title brands such as salvage, rebuilt, junk, and flood, and where each title was issued',
+      'Theft, impound, and lien records, when on file',
+      'Odometer readings, and damage listed at salvage auctions',
     ],
     steps: [
-      { name: 'Find the VIN', text: 'Read the 17-character VIN from the windshield, driver-side door jamb, title, or registration.' },
-      { name: 'Enter the VIN', text: 'Type it into the search box to open the free preview.' },
-      { name: 'Check it matches the listing', text: 'Confirm the year, make, and model in the preview match the listing before you go further. A mismatch means a typo or a VIN from another car.' },
-      { name: 'Run the full report', text: 'Unlock the full history — title brands, theft, liens, and odometer.' },
+      { name: 'Note the plate and its state', text: 'Each state issues its own plates, so the number alone can belong to more than one car.' },
+      { name: 'Check the recalls', text: "Type both into NHTSA's free recall search, and compare the car in the result with the one in front of you." },
+      { name: 'Use the lookups of the place', text: 'See whether the state or city where the car is registered has a lookup for thefts, registrations, or tickets. This page links them.' },
+      { name: 'Get the VIN', text: 'Read it at the lower left corner of the windshield, or ask the seller for it.' },
+      { name: 'Run the history', text: 'Enter the VIN at the top of this page for a free preview. The full report adds title brands, theft and lien records, and odometer readings, when they are on file.' },
     ],
     faq: [
-      { q: 'Can I get the owner name from a plate?', a: 'No. The Driver Privacy Protection Act restricts personal information. A lookup identifies the vehicle and resolves the VIN, not the owner personal details.' },
-      { q: 'What can I check with a license plate for free?', a: `Open safety recalls, and in some places thefts. NHTSA's search at nhtsa.gov/recalls takes the plate and its state, and so does Check To Protect, a service of the National Safety Council. ${FREE_PLATE_THEFT_PLACES} have free lookups of cars that were reported stolen there. None of them shows the owner or the title history.` },
-      { q: 'When will plate lookup be available?', a: 'Plate-to-VIN search is launching soon for all 50 states. Until then, the VIN gives you exactly the same report — and it is printed on the car itself.' },
+      { q: 'Can I find the owner of a car by its license plate?', a: "No. The federal Driver's Privacy Protection Act lets states give out names and addresses only for listed purposes, such as police work, court cases, and insurance claims. After a crash, give the plate to the police and to your insurer." },
+      { q: 'What can I check with a license plate for free?', a: `Open recalls, at nhtsa.gov/recalls or with Check To Protect, a service of the National Safety Council. Thefts in ${FREE_PLATE_THEFT_PLACES}. Registrations in ${platePlaces('registration')}. Emissions tests in ${platePlaces('emissions')}. Many cities also show unpaid tickets and towed cars.` },
+      { q: 'Can I check if a car is registered by its license plate?', a: `In ${plateStates('registration')}: ${platePlaces('registration')}. Wisconsin, for example, shows when the registration expires, with the year and make of the car. In the other states, we found no such lookup that is open to everyone.` },
+      { q: 'How can I look up parking tickets by license plate?', a: `Use the website of the city that wrote the ticket. ${platePlaces('tickets')}, for example, all let you search by plate. New York City takes plates from every state.` },
+      { q: 'Can I get the VIN from a license plate?', a: 'Our plate-to-VIN search is launching soon for all 50 states. Until then, read the VIN on the car itself, on the title, or on the registration. It gives you exactly the same report.' },
     ],
-    related: ['vin-decoder', 'stolen-vehicle-check', 'salvage-check'],
+    related: ['recalls', 'stolen-vehicle-check', 'vin-decoder'],
     answer:
-      "CarVinLookup's license plate lookup, which resolves a U.S. plate and state to the car's VIN, is launching soon. Until then, you can get the VIN straight from the car or its paperwork: it's at the lower-left corner of the windshield, on the driver-side door jamb label, and on the title, registration, and insurance card. Enter it above for the full history.",
-    sections: [
-      {
-        h2: "Why our plate lookup won't show the owner's name",
-        body: [
-          "The federal Driver's Privacy Protection Act (DPPA) bars state DMVs from releasing personal information in motor-vehicle records, such as names and addresses, except for specific permitted uses like law enforcement, insurance claims, court proceedings, and licensed private investigators. A consumer plate lookup identifies the vehicle (year, make, model, and VIN), not the person. Be wary of any consumer site that promises an owner's identity from a plate.",
-        ],
-      },
-      {
-        h2: "What you can check with the plate today",
-        body: [
-          "Recalls. NHTSA's recall search takes a license plate and its state, free and without an account. The result shows the safety recalls that haven't been repaired on that car. The plate data come from the state motor vehicle agencies and can be out of date, so compare the car in the result with the one in the listing. Our recall check lists more free lookups, such as the ones of the car makers.",
-          `Thefts. ${PLATE_THEFT_PLACES} have official lookups that take a plate and show whether the car was reported stolen there. Arkansas charges for it, the others are free. Plates are easy to swap, so look up the VIN as well before you buy. Our stolen vehicle check links all of them.`,
-        ],
-      },
-      {
-        h2: "When a listing shows only the plate",
-        body: [
-          "Write down the state as well as the plate number: plates are issued by each state, so the number alone doesn't pin down one car. Then ask the seller for the VIN. It's on the title and the registration, and an honest seller can share it before you travel to see the car.",
-          "You can also read it yourself at the viewing. On cars, SUVs, and trucks of 10,000 lb GVWR or less, federal rules put the VIN inside the passenger compartment, readable from outside next to the left windshield pillar. Check that it matches the door-jamb label and the title before you run the report.",
-        ],
-      },
-    ],
-    sources: [SRC.dppa, SRC.nhtsaRecalls, SRC.checkToProtect, SRC.vinPlacement],
+      "With a license plate and its state, you can check a car for open recalls at NHTSA for free. Some places also show by plate whether a car was reported stolen, whether its registration is valid, or whether it has unpaid tickets. The owner's name is protected by federal law. Our own plate-to-VIN search is launching soon; until then, read the VIN on the car.",
+    sections: [],
+    sources: [SRC.nhtsaRecalls, SRC.checkToProtect, SRC.dppa, SRC.dppaFalse, SRC.caSmog, SRC.caRegistration, SRC.nvRecords, SRC.baltimoreTickets, SRC.nycTowed, SRC.vinPlacement],
     guides: ['check-vin-number', 'read-vin-report'],
-    reviewed: '2027-01-01',
+    reviewed: '2027-01-02',
     resources: [{ href: "/recalls#lookups", label: "Free recall lookups by plate or VIN" }, { href: "/stolen-vehicle-check#lookups", label: "Stolen-car lookups by plate or VIN" }, { href: "/vin-decoder", label: "Free VIN decoder" }],
   },
 ];

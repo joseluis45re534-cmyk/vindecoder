@@ -56,7 +56,7 @@ export default function Page() {
       <div className="prose-content">
         <p>
           A search by plate uses the records of the state motor vehicle agencies, which can be out of date. If the result shows another car,
-          search by VIN.
+          search by VIN. Here is <Link href="/license-plate-lookup">what else you can check with a license plate</Link>.
         </p>
 
         <h2 id="makers" className="scroll-mt-24">Recall lookups by car brand</h2>

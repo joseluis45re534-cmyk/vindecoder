@@ -109,6 +109,16 @@ export const SRC = {
   vtLiens: { label: 'Vermont DMV — title liens and the online lien check', href: 'https://dmv.vermont.gov/tax-title/vehicle-title/title-liens' },
   neServices: { label: 'Nebraska DMV — online services, including the free title and lien inquiry', href: 'https://dmv.nebraska.gov/services' },
   wvTitles: { label: 'West Virginia DMV — titles and lien releases', href: 'https://dmv.wv.gov/titles' },
+  // Read 2027-01-02, with the lookups in ./lien-lookups.ts; Ohio's page through the search index.
+  azLiens: { label: 'Arizona MVD — vehicle liens and the free title check', href: 'https://azdot.gov/mvd/services/registration-plates-title/vehicle-liens' },
+  ohLienRelease: { label: 'Ohio BMV — how a lien is released from a title', href: 'https://www.bmv.ohio.gov/titles-lien-release.aspx' },
+  nvRecords: { label: 'Nevada DMV — who can get a vehicle record', href: 'https://dmv.nv.gov/records.htm' },
+  // For /license-plate-lookup, with the lookups in ./plate-lookups.ts. Read 2027-01-02.
+  dppaFalse: { label: "18 U.S.C. § 2722 — getting an owner's data for a reason that isn't allowed (Cornell LII)", href: 'https://www.law.cornell.edu/uscode/text/18/2722' },
+  caSmog: { label: 'California Bureau of Automotive Repair — smog check history by VIN or plate', href: 'https://www.bar.ca.gov/inspection' },
+  caRegistration: { label: 'California DMV — vehicle registration status', href: 'https://www.dmv.ca.gov/portal/vehicle-registration/vehicle-registration-status/' },
+  nycTowed: { label: 'NYC311 — towed vehicles in New York City', href: 'https://portal.311.nyc.gov/article/?kanumber=KA-02055' },
+  baltimoreTickets: { label: 'City of Baltimore — parking, red light, and speeding tickets', href: 'https://pay.baltimorecity.gov/parkingfines' },
   txLien: { label: 'Texas DMV — adding or removing a lien', href: 'https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle/add-remove-lien' },
   inLien: { label: 'Indiana BMV — liens on a title', href: 'https://www.in.gov/bmv/titles/liens' },
   orBuySell: { label: 'Oregon DMV — buying or selling a vehicle', href: 'https://www.oregon.gov/odot/dmv/pages/vehicle/buysell.aspx' },

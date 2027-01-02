@@ -150,6 +150,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: 'Lien',
     definition:
       'A lender’s legal claim against a vehicle, usually because the owner still owes money on an auto loan. A vehicle with an open lien cannot be legally sold with a clear title until the lien is released.',
+    related: { label: 'Lien check, with the free lookups of the states', href: '/lien-check#lookups' },
   },
   {
     term: 'Total loss / ACV (actual cash value)',

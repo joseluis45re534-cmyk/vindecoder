@@ -4,11 +4,13 @@ import { listPublishedPosts } from '@/lib/blog-posts';
 import { allGuides } from '@/lib/how-to';
 import { allCheckPages } from '@/lib/checks';
 import { FLOOD_TITLES, FLOOD_TITLES_CHECKED } from '@/lib/flood-titles';
+import { LIEN_LOOKUPS, LIEN_LOOKUPS_CHECKED } from '@/lib/lien-lookups';
 import { MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED } from '@/lib/mileage-lookups';
+import { PLATE_LOOKUPS, PLATE_LOOKUPS_CHECKED } from '@/lib/plate-lookups';
 import { CAR_MARKS, REBUILT_TITLES_CHECKED, TITLE_WORDS } from '@/lib/rebuilt-titles';
 import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
 import { CYCLE, FIRST_YEAR, YEAR_CODES, codesText } from '@/lib/vin-read';
-import { THEFT_LOOKUPS, THEFT_LOOKUPS_CHECKED } from '@/lib/theft-lookups';
+import { PLATE_THEFT_PLACES, THEFT_LOOKUPS, THEFT_LOOKUPS_CHECKED } from '@/lib/theft-lookups';
 import { COMPETITORS, comparisonSlug, HUB_ANSWER, PROVIDERS_CHECKED } from '@/lib/comparisons';
 import { indexedModelPages } from '@/lib/model-index';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
@@ -194,6 +196,18 @@ ${SITE_URL}/stolen-vehicle-check#lookups
 NICB VINCheck (https://www.nicb.org/vincheck) covers the whole country by VIN, but only what insurers reported. The lookups below show police reports, each one only those of its own state, city, or country. The FBI's national database (NCIC) is open to criminal justice agencies only, so ask a police officer to check a VIN there. Checked on ${THEFT_LOOKUPS_CHECKED}.
 
 ${THEFT_LOOKUPS.map((l) => `- ${l.place} (${l.by}), by ${l.enter}: ${l.shows} ${l.href}`).join('\n')}
+
+### Official lien lookups, state by state
+${SITE_URL}/lien-check#lookups
+They are free, and each one shows only cars with its own title. None covers the whole country. Checked on ${LIEN_LOOKUPS_CHECKED}.
+
+${LIEN_LOOKUPS.map((l) => `- ${l.state} (${l.by}), by ${l.enter}: ${l.shows} ${l.href}`).join('\n')}
+
+### What official lookups show for a license plate
+${SITE_URL}/license-plate-lookup#lookups
+Recalls: NHTSA's search takes a plate and its state. Thefts by plate: ${PLATE_THEFT_PLACES}, each for cars stolen there. The owner's name isn't public (18 U.S.C. § 2721). For tickets and towed cars, the cities are examples. Checked on ${PLATE_LOOKUPS_CHECKED}.
+
+${PLATE_LOOKUPS.map((l) => `- ${{ registration: 'Registration', emissions: 'Emissions test', tickets: 'Tickets', towed: 'Towed cars' }[l.topic]}, ${l.place} (${l.by}), by ${l.enter.replace(/^P/, 'p')}: ${l.shows} ${l.href}`).join('\n')}
 
 ## Window sticker lookup
 

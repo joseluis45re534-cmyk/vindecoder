@@ -24,13 +24,16 @@ export const MILEAGE_LOOKUP_SOURCES = [
   { label: 'Texas DPS — the end of the safety inspection', href: 'https://www.dps.texas.gov/news/vehicle-safety-inspection-program-changes-now-effect' },
 ] as const;
 
-/** Past safety or emissions inspections by VIN; the page doesn't say whether the mileage is shown. */
+/** Past safety or emissions inspections by VIN; the page doesn't say whether the mileage is shown. Illinois, Ohio, and Wisconsin: read 2027-01-02. */
 export const INSPECTION_LOOKUPS: readonly Lookup[] = [
   { state: 'Arizona', href: 'https://www.myazcar.com/faqs' },
   { state: 'California', href: 'https://www.bar.ca.gov/inspection' },
   { state: 'Colorado', href: 'https://dmv.colorado.gov/gas-vehicles' },
+  { state: 'Illinois', href: 'https://airteam.app/forms/virreprint.cfm' },
   { state: 'Maryland', href: 'https://mva.maryland.gov/title-registration/vehicle-emissions-safety-inspections/vehicle-emissions-inspection' },
   { state: 'Massachusetts', href: 'https://www.mavehiclecheck.com/motorists-faqs' },
   { state: 'Missouri', href: 'https://gatewayvip.mo.gov/locate-a-gvip-station-near-you/' },
+  { state: 'Ohio', href: 'https://www.ohioecheck.info/' },
   { state: 'Vermont', href: 'https://dmv.vermont.gov/enforcement-and-safety/vehicle-inspections' },
+  { state: 'Wisconsin', href: 'https://www.wisconsinvip.org/Wivippublic/Pages/VehicleLookup.aspx' },
 ];
