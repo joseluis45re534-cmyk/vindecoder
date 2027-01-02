@@ -263,6 +263,26 @@ export function datasetLd(input: {
   };
 }
 
+/** A free tool on a page of ours. `category`: one of the types Google lists for software apps. */
+export function webApplicationLd(input: {
+  name: string;
+  url: string;
+  category: 'FinanceApplication' | 'ReferenceApplication';
+  modified: string;
+}): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: input.name,
+    url: input.url,
+    applicationCategory: input.category,
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    dateModified: input.modified,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+  };
+}
+
 /** BlogPosting for one of our own blog posts. Author and publisher are the Organization (no invented people). */
 export function blogPostingLd(post: {
   slug: string;

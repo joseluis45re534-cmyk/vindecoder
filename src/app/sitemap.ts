@@ -16,6 +16,8 @@ import { YEARS_PATH } from "@/lib/years-to-avoid";
 import { MILEAGE_PATH } from "@/lib/mileage";
 import { MILEAGE_RETRIEVED } from "@/lib/mileage-stats";
 import { RULES_CHECKED, TOTAL_LOSS_RULES_PATH } from "@/lib/total-loss-rules";
+import { TRUCK_CHECK_PATH } from "@/lib/truck-check";
+import { TRUCKS_RETRIEVED } from "@/lib/truck-stats";
 import { INSPECTIONS_CHECKED, VIN_INSPECTION_PATH } from "@/lib/vin-inspections";
 import { SAMPLE_REPORTS } from "@/lib/sample-reports";
 
@@ -48,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { ...page(RECALL_RANKING_PATH, RECALL_RANKING_BUILT), changeFrequency: "monthly", priority: 0.7 },
     { ...page(YEARS_PATH, YEARS_COMPARED_BUILT), changeFrequency: "monthly", priority: 0.7 },
     { ...page(MILEAGE_PATH, MILEAGE_RETRIEVED), changeFrequency: "monthly", priority: 0.7 },
+    { ...page(TRUCK_CHECK_PATH, TRUCKS_RETRIEVED), changeFrequency: "monthly", priority: 0.7 },
     { ...page("/most-totaled-cars"), changeFrequency: "monthly", priority: 0.6 },
     { ...page(TOTAL_LOSS_RULES_PATH, RULES_CHECKED), changeFrequency: "monthly", priority: 0.7 },
     { ...page("/most-flooded-cars"), changeFrequency: "monthly", priority: 0.6 },

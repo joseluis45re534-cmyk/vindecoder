@@ -28,6 +28,7 @@ import TypicalMileage from './TypicalMileage';
 import YearsCompared from './YearsCompared';
 import YearTable, { yearTableNote } from './YearTable';
 import { testDriveTips } from '@/lib/test-drive';
+import { TRUCK_CHECK_PATH, WORK_VEHICLES } from '@/lib/truck-check';
 import { reportPriceLine } from '@/lib/pricing';
 import { listText, percent } from '@/lib/wording';
 import { RECALL_RANKING_PATH, RECALL_YEARS, modelsWithMoreRecalls } from '@/lib/recall-facts';
@@ -470,6 +471,13 @@ export default async function ModelVinCheckPage({
               <strong>{a.part}.</strong> {a.tip}
             </li>
           ))}
+          {WORK_VEHICLES.has(`${brand}/${model}`) && (
+            <li>
+              <strong>Work for a company.</strong> If a business used it, inspectors may have checked it at the roadside. Our{' '}
+              <Link href={TRUCK_CHECK_PATH}>free truck lookup</Link> shows by VIN what they found since January 2024, which company ran it, and
+              its reported crashes.
+            </li>
+          )}
           <li>
             <strong>Title, damage and mileage.</strong> A test drive doesn&apos;t show them; a report on the VIN does:{' '}
             <Link href="/salvage-check">salvage</Link> and <Link href="/flood-damage-check">flood</Link> titles from{' '}

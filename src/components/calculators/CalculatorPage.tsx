@@ -6,7 +6,7 @@ import SearchForm from '@/components/SearchForm';
 import { RelatedPosts } from '@/components/RelatedPosts';
 import { CALCULATORS } from '@/lib/calculators';
 import { SITE_URL, pageRevised } from '@/lib/site';
-import { breadcrumbLd, faqPageLd } from '@/lib/structured-data';
+import { breadcrumbLd, faqPageLd, webApplicationLd } from '@/lib/structured-data';
 
 export const CALC_COLUMN = 'max-w-3xl mx-auto px-4 sm:px-6 lg:px-8';
 
@@ -25,17 +25,7 @@ export default function CalculatorPage({ path, h1, intro, calculator, answer, ch
   const { name } = CALCULATORS.find((c) => c.path === path)!;
   const url = `${SITE_URL}${path}`;
   const schema = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: h1,
-      url,
-      applicationCategory: 'FinanceApplication',
-      operatingSystem: 'Web',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      dateModified: pageRevised(path),
-      isPartOf: { '@id': `${SITE_URL}/#website` },
-    },
+    webApplicationLd({ name: h1, url, category: 'FinanceApplication', modified: pageRevised(path) }),
     breadcrumbLd([{ name: 'Home', url: SITE_URL }, { name, url }]),
     faqPageLd(faq),
   ];

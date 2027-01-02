@@ -2,12 +2,14 @@
 // codes and lookups aren't loaded wherever only the guides' texts are needed.
 
 import { Fragment, type ReactNode } from 'react';
+import Link from 'next/link';
 import { NoteTable, Table, cell, ext, head, rowHead, tableLink } from '@/components/problems/Table';
 import type { GuideTableName } from '@/lib/how-to';
 import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
 import { RECALL_LOOKUPS_CHECKED, TRUCK_RECALL_LOOKUPS, TRUCK_RECALL_NOTICES } from '@/lib/recall-lookups';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
+import { TRUCK_CHECK_PATH } from '@/lib/truck-check';
 import { codesByCountry } from '@/lib/vin-read';
 
 const mono = 'font-mono font-semibold text-slate-900';
@@ -207,12 +209,54 @@ function TruckRecalls() {
   );
 }
 
+function TruckHistory() {
+  return (
+    <NoteTable
+      caption="Where to look up the history of a semi truck by VIN"
+      columns={['What', 'Where', 'Good to know']}
+      rows={[
+        {
+          id: 'history-crashes',
+          name: 'Crashes',
+          value: <Link href={TRUCK_CHECK_PATH} className={tableLink}>Our free truck lookup</Link>,
+          note: 'Crashes with a death, an injury treated away from the scene, or a towed vehicle. The file doesn’t say who was at fault.',
+        },
+        {
+          id: 'history-inspections',
+          name: 'Roadside inspections',
+          value: <Link href={TRUCK_CHECK_PATH} className={tableLink}>Our free truck lookup</Link>,
+          note: 'Every defect that inspectors found since January 2024, and if it took the truck off the road.',
+        },
+        {
+          id: 'history-recalls',
+          name: 'Recalls',
+          value: <a href="#truck-recalls" className={tableLink}>The maker’s free lookup</a>,
+          note: 'Freightliner, Western Star, International, Mack, and Volvo have one. For other makes, ask a dealer.',
+        },
+        {
+          id: 'history-theft',
+          name: 'Theft and insurance salvage',
+          value: <a href={SRC.nicb.href} {...ext} className={tableLink}>NICB VINCheck, free</a>,
+          note: 'Only what the insurers that belong to the NICB reported.',
+        },
+        {
+          id: 'history-title',
+          name: 'Title brands and total losses',
+          value: <Link href="/" className={tableLink}>A history report</Link>,
+          note: 'Often with gaps on a heavy truck. Our preview shows for free how many records there are, so look before you pay.',
+        },
+      ]}
+    />
+  );
+}
+
 const TABLES: Record<GuideTableName, () => ReactNode> = {
   'motorcycle-codes': MotorcycleCodes,
   'truck-places': TruckPlaces,
   'truck-codes': TruckCodes,
   'truck-key': TruckKey,
   'truck-recalls': TruckRecalls,
+  'truck-history': TruckHistory,
 };
 
 export function GuideTable({ name }: { name: GuideTableName }) {

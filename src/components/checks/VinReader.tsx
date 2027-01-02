@@ -50,6 +50,9 @@ function Maker({ vin }: { vin: string }) {
           NHTSA lists it for {listText(big.names.map((name) => name.replace(/ Trucks$/, '')))}{' '}
           <Link href={GUIDES[big.kind]} prefetch={false} className={link}>{big.kind}s</Link>
           {big.chassis && ', as a chassis that another company finishes'}.
+          {big.kind === 'truck' && (
+            <> You can also <Link href="/semi-truck-vin-check" prefetch={false} className={link}>look up its crashes and inspections</Link> for free.</>
+          )}
         </>
       ) : (
         'It isn’t among the codes of the makes we list.'

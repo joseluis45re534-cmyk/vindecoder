@@ -22,6 +22,7 @@ const CHECK_TYPES: { label: string; href: string }[] = [
   { label: "Accident check", href: "/accident-check" },
   { label: "Recall check", href: "/recalls" },
   { label: "VIN decoder", href: "/vin-decoder" },
+  { label: "Semi truck VIN check", href: "/semi-truck-vin-check" },
 ];
 
 export function SiteHeader() {

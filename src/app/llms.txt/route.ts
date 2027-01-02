@@ -16,6 +16,7 @@ import { YEARS_PATH } from '@/lib/years-to-avoid';
 import { MILEAGE_DATA_FILE, MILEAGE_MONTHS, MILEAGE_PATH } from '@/lib/mileage';
 import { MILEAGE_MODELS } from '@/lib/mileage-stats';
 import { RULES_CHECKED, TOTAL_LOSS_RULES_PATH } from '@/lib/total-loss-rules';
+import { CRASHED_IN, SEMI_CRASHED, TRUCK_CHECK_PATH } from '@/lib/truck-check';
 import { INSPECTIONS_CHECKED, VIN_INSPECTION_PATH } from '@/lib/vin-inspections';
 import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
 import { FEED_PATH } from '@/lib/seo';
@@ -82,6 +83,12 @@ ${prices}
 ## Specialty checks
 
 ${checks.map((c) => `- ${c.h1}: ${SITE_URL}/${c.slug}`).join('\n')}
+
+## Free lookups by VIN on this site
+
+- Reported crashes and roadside inspections of semi trucks, other commercial trucks, buses and trailers, from the files of the U.S. Department of Transportation: ${SITE_URL}${TRUCK_CHECK_PATH} (${SEMI_CRASHED} of the semi trucks inspected at the roadside in ${CRASHED_IN} have a crash on file)
+- Mileage of a car at each inspection in New York State in the last five years: ${SITE_URL}/odometer-check#new-york
+- What a VIN says by itself (country, maker, model year, check digit, likely typing mistakes): ${SITE_URL}/vin-decoder#read-a-vin
 
 ## How-to guides
 

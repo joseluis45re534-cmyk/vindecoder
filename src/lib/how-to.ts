@@ -21,7 +21,7 @@ export interface HowToStep {
 }
 
 /** The tables that src/app/(site)/how-to/[slug]/tables.tsx can draw. The name is the section's address too: …#truck-codes. */
-export type GuideTableName = 'motorcycle-codes' | 'truck-places' | 'truck-codes' | 'truck-key' | 'truck-recalls';
+export type GuideTableName = 'motorcycle-codes' | 'truck-places' | 'truck-codes' | 'truck-key' | 'truck-recalls' | 'truck-history';
 
 export interface HowToGuide {
   slug: string;
@@ -570,7 +570,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     slug: 'semi-truck-vin',
     title: 'Semi Truck VIN: How to Find, Read, and Check It',
     description:
-      "Where a semi truck's VIN is, what each maker's VIN starts with, how to read the axles, engine, and year, and which free recall lookup takes it.",
+      "Where a semi truck's VIN is, what each maker's VIN starts with, how to read the axles, engine, and year, and where to look up crashes and recalls.",
     keyword: 'semi truck VIN number',
     category: 'VIN basics',
     readingMinutes: 8,
@@ -582,6 +582,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       'The last six characters are the chassis number. Many trucks have it on the frame or the back of the cab too, so you can compare.',
       'The first three characters name the maker. A chassis that another company finishes often has a code of its own.',
       "On a truck over 10,000 lb, the 7th character doesn't tell you whether the year code means 1986 or 2016. The title does.",
+      'Reported crashes and roadside inspections are public, so you can look them up by VIN for free.',
       'Title records have gaps, because federal law asks for reports only on vehicles under 10,000 lb. Ask for the maintenance file and the last yearly inspection as well.',
     ],
     steps: [
@@ -592,7 +593,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { name: 'Decode the rest', text: "NHTSA's free vPIC decoder shows the model, the weight class, the driven axles, the engine, the brakes, and the plant. All of it should fit the truck in front of you." },
       { name: 'Compare the papers', text: "The label, the frame, the title, and the registration must show the same VIN. The USDOT number on the door isn't the VIN: it belongs to the trucking company." },
       { name: 'Look up recalls', text: "Enter the VIN in the free lookup of the truck's maker. The last table has the links. For a Kenworth or a Peterbilt, ask a dealer." },
-      { name: 'Check the past', text: "Search the VIN for title, theft, and lien records, and read them together with the truck's maintenance file. On a heavy truck, no record doesn't mean that nothing happened." },
+      { name: 'Check the past', text: "Look up the truck's crashes and roadside inspections in the free federal files. Then search the VIN for title, theft, and lien records, and compare everything with the maintenance file. On a heavy truck, no record doesn't mean that nothing happened." },
     ],
     sections: [
       {
@@ -648,6 +649,13 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
         ],
       },
       {
+        h2: "How do you look up a semi truck's history by VIN?",
+        body: [
+          "In several places, because no single report has everything. The best ones for a heavy truck are free: the U.S. Department of Transportation publishes the crashes that the states report, and every roadside inspection since January 2024.",
+        ],
+        table: 'truck-history',
+      },
+      {
         h2: 'What do title records show for a semi truck?',
         body: [
           'Less than for a car. States, insurers, and salvage yards have to report automobiles to NMVTIS, the federal title database, and under that law an automobile is rated at less than 10,000 lb. Some states report heavy equipment too. So a salvage record on a semi is a clear warning, but no record proves nothing.',
@@ -670,10 +678,11 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       { q: 'What does "incomplete vehicle" mean on a truck\'s label?', a: "That the truck left its maker as a chassis, and another company built the rest, such as a dump body or a box. The truck then has two labels, one from each company. The VIN is the one of the chassis and doesn't change." },
       { q: 'Does a trailer have the same VIN as the truck?', a: "No. A trailer has a VIN of its own, and behind a commercial truck it needs its own yearly inspection. Its certification label is on the front half of the left side, where you can read it from outside." },
       { q: 'Does the seller have to tell me the mileage of a semi truck?', a: 'Not under federal law: the rule about the odometer statement ends at 16,000 lb. State law can ask for more. Ask for the maintenance file, and compare the readings in it with the odometer.' },
-      { q: "Can you check a semi truck's VIN for free?", a: "Partly. NHTSA's vPIC decodes the VIN, and Freightliner, Western Star, International, Mack, and Volvo have free recall lookups. NICB's VINCheck shows thefts and salvage that its member insurers reported. Our preview shows for free how many records there are for a VIN, and only the full report costs money." },
+      { q: "Can you check a semi truck's VIN for free?", a: "Yes, for the most part. Our truck lookup shows its reported crashes and its roadside inspections since 2024 from federal files. NHTSA's vPIC decodes the VIN, and Freightliner, Western Star, International, Mack, and Volvo have free recall lookups. NICB's VINCheck shows thefts and salvage that its member insurers reported. For title records, our preview shows for free how many there are, and only the full report costs money." },
     ],
     related: ['find-motorcycle-vin', 'decode-wmi', 'check-vin-number', 'check-title-status'],
     resources: [
+      { label: 'Semi truck VIN check: free crash and inspection records', href: '/semi-truck-vin-check' },
       { label: 'Free VIN decoder', href: '/vin-decoder' },
       { label: 'Free recall lookups by car brand', href: '/recalls' },
       { label: 'Stolen vehicle check: every free lookup', href: '/stolen-vehicle-check' },
@@ -683,9 +692,10 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
       "On a semi truck, the 17-character VIN is on the certification label by the driver's door: on the edge of the door, the post it latches to, or the post it hangs on. Many trucks have the last six characters, the chassis number, on the frame or the back of the cab too. The first three name the maker: 1FU is Freightliner, 1XK Kenworth, and 1XP Peterbilt.",
     sources: [
       'certLabel', 'stageLabel', 'vinPlacement', 'vinContent', 'vpic', 'vinKeys', 'freightlinerKey', 'cascadiaManual', 'kenworthManual', 'mackManual', 'peterbiltManual',
-      'gliderDef', 'usdotMarking', 'recallLookupRule', 'recallFree', 'nmvtis', 'nmvtisInsurers', 'automobileDef', 'odoExempt', 'truckRecords', 'truckInspection', 'vinTamper', 'nicb',
+      'gliderDef', 'usdotMarking', 'recallLookupRule', 'recallFree', 'nmvtis', 'nmvtisInsurers', 'automobileDef', 'odoExempt', 'truckRecords', 'truckInspection', 'fmcsaCrashes',
+      'fmcsaInspections', 'vinTamper', 'nicb',
     ],
-    reviewed: '2027-01-01',
+    reviewed: '2027-01-02',
   },
   {
     slug: 'check-title-status',

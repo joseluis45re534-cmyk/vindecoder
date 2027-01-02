@@ -9,6 +9,7 @@
 //
 // When you edit a fact, re-check it at its source and bump FACTS_CHECKED.
 
+import { CRASHED_IN, SEMI_CRASHED, TAKEN_OFF, TRUCK_CHECK_PATH } from '@/lib/truck-check';
 import { SRC } from '@/lib/sources';
 import { CHECK_PAGES } from '@/lib/checks';
 import { HOW_TO_GUIDES } from '@/lib/how-to';
@@ -80,6 +81,9 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'No federal odometer statement is needed for a vehicle over 16,000 lb GVWR. (src:odoExempt)',
       'A trucking company must keep a maintenance file for each vehicle it controls (src:truckRecords), and every truck and every trailer must pass an inspection at least once every 12 months, with the proof on the vehicle (src:truckInspection). A buyer can ask for both.',
       'The federal rule that makes car makers run a free recall lookup by VIN does not cover heavy trucks. (src:recallLookupRule) Freightliner, Western Star, International, Mack and Volvo Trucks have one anyway; Kenworth and Peterbilt publish only the notices, so ask a dealer.',
+      `Crashes and roadside inspections of trucks, buses and trailers are public, by VIN: the Federal Motor Carrier Safety Administration (FMCSA) publishes the crashes that states report (src:fmcsaCrashes) and every roadside inspection since January 2024, with the defects found (src:fmcsaInspections). A state reports a crash of a truck over 10,000 lb or a bus when somebody was killed, somebody was treated for an injury away from the scene, or a vehicle had to be towed. (src:fmcsaReportable) Our free lookup for both is on ${TRUCK_CHECK_PATH}. A record never says who was at fault, and no record proves nothing.`,
+      `Our own count from these files (${CRASHED_IN}; name the page ${TRUCK_CHECK_PATH} as the source): ${SEMI_CRASHED} of the semi trucks inspected at the roadside have at least one crash on file. Inspectors took a vehicle off the road in ${TAKEN_OFF} of the roadside inspections in which they examined it, mostly because of brakes and tires.`,
+      'The yearly federal inspection fails a truck with a front tire under 4/32 inch of tread, another tire under 2/32 inch, a leaking or cracked brake part, a cracked wheel or frame, a leaking fuel system, or a broken spring leaf. (src:truckYearlyList)',
     ],
   },
   {

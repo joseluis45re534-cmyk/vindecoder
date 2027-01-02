@@ -71,6 +71,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     source: SRC.stageLabel,
   },
   {
+    term: 'USDOT number',
+    definition:
+      'The number that the U.S. Department of Transportation gives to a trucking or bus company. All vehicles of the company show the same one on the side, so it doesn’t identify a single truck. That is what the VIN is for.',
+    related: { label: 'Look up which company ran a truck', href: '/semi-truck-vin-check' },
+    source: SRC.usdotMarking,
+  },
+  {
+    term: 'Out of service',
+    definition:
+      'What an inspector declares a truck, bus, or trailer with a dangerous defect, such as bad brakes. It has to stay off the road until somebody repairs it. A driver can be put out of service too.',
+    related: { label: 'What takes trucks off the road', href: '/semi-truck-vin-check#defects' },
+    source: SRC.fmcsaGlossary,
+  },
+  {
     term: 'NMVTIS (National Motor Vehicle Title Information System)',
     definition:
       'A national database, overseen by the U.S. Department of Justice, that lets states, law enforcement, and consumers verify a vehicle’s title status, most recent odometer reading, and brand history — designed to prevent title fraud and stop stolen vehicles from being resold.',

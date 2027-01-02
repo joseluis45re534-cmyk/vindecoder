@@ -21,6 +21,8 @@ import { MILEAGE_ANSWER, MILEAGE_MONTHS, MILEAGE_PATH, YEARLY_MILES_ANSWER, mile
 import { MILEAGE_ALL, MILEAGE_MODELS } from '@/lib/mileage-stats';
 import { FIRST_YEAR_ANSWER, YEARS_PATH, secondYear, yearAndName } from '@/lib/years-to-avoid';
 import { RULES_CHECKED, STATE_RULES, TOTAL_LOSS_RULES_PATH, ruleText } from '@/lib/total-loss-rules';
+import { CRASH_REPORT_ANSWER } from '@/lib/crash-reports';
+import { CRASHED_ANSWER, CRASHED_BY_YEAR, DEFECTS_ANSWER, TRUCK_CHECK_PATH, TRUCK_LOOKUP_ANSWER } from '@/lib/truck-check';
 import { INSPECTIONS_CHECKED, INSPECTION_ANSWER, VIN_INSPECTION_PATH, VIN_RULES, vinRuleText } from '@/lib/vin-inspections';
 import { count } from '@/lib/wording';
 import {
@@ -163,6 +165,10 @@ ${Object.entries(TRUCK_MAKERS).map(([name, codes]) => `- ${name.replace(/ Trucks
 
 ${checks.map((c) => `### ${c.h1}\n${SITE_URL}/${c.slug}\n${c.answer}`).join('\n\n')}
 
+### Can you look up a car's crash report by VIN?
+${SITE_URL}/accident-check#crash-reports
+${CRASH_REPORT_ANSWER}
+
 ### VIN year chart: the 10th character
 ${SITE_URL}/vin-decoder#year-chart
 Each code stands for two years. On cars, and on SUVs and trucks up to 10,000 lb, a digit as the 7th character means the first one, a letter the second (49 CFR 565.15).
@@ -189,7 +195,7 @@ ${FLOOD_TITLES.map((r) => `- ${r.state}: ${r.brand}. ${r.when}`).join('\n')}
 
 ### State lookups that show a car's past mileage by VIN
 ${SITE_URL}/odometer-check#free-lookups
-No free lookup covers the whole country. Checked on ${MILEAGE_LOOKUPS_CHECKED}.
+No free lookup covers the whole country. Checked on ${MILEAGE_LOOKUPS_CHECKED}. New York's readings can be looked up on our page too: ${SITE_URL}/odometer-check#new-york
 
 ${MILEAGE_LOOKUPS.map((r) => `- ${r.state} (${r.cost}): ${r.shows} ${r.href}`).join('\n')}
 
@@ -271,6 +277,19 @@ Typical odometer reading of passenger cars at the yearly inspection in New York 
 ${[...MILEAGE_ALL].reverse().map(([year, low, middle, high]) => `- ${year}: ${miles(middle)} miles (${miles(low)} to ${miles(high)})`).join('\n')}
 
 How many miles is a car driven in a year? ${YEARLY_MILES_ANSWER}
+
+## Semi trucks, buses and trailers: crashes and roadside inspections by VIN
+
+${SITE_URL}${TRUCK_CHECK_PATH}
+${TRUCK_LOOKUP_ANSWER}
+
+A state reports a crash of a truck over 10,000 lb or a bus when somebody was killed, somebody was treated for an injury away from the scene, or a vehicle had to be towed. The file doesn't say who was at fault. Smaller crashes, repairs, titles, loans and the mileage are not in it.
+
+How many used semi trucks have been in a crash? ${CRASHED_ANSWER}
+
+${CRASHED_BY_YEAR.map((y) => `- Model year ${y.year}: ${y.percent}% of ${count(y.trucks)} trucks`).join('\n')}
+
+What takes trucks off the road? ${DEFECTS_ANSWER}
 
 ## Recalls — which cars have the most?
 

@@ -31,8 +31,9 @@ const SourceList = ({ list }: { list: ProblemPage['sources'] }) => (
   </ul>
 );
 
-/** The frame of the pages in lib/problem-pages.ts: head, quick answer and VIN field above the article (`children`), sources, FAQ and links below it. */
-export function ProblemArticlePage({ slug, children }: { slug: string; children: ReactNode }) {
+/** The frame of the pages in lib/problem-pages.ts: head, quick answer and VIN field above the article (`children`), sources, FAQ and links
+ *  below it. `tool`: a lookup of the page's own, in place of the VIN field. */
+export function ProblemArticlePage({ slug, tool, children }: { slug: string; tool?: ReactNode; children: ReactNode }) {
   const p = getProblemPage(slug);
   if (!p) notFound();
 
@@ -82,7 +83,7 @@ export function ProblemArticlePage({ slug, children }: { slug: string; children:
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <QuickAnswer updated={revised} from={p.from}>{p.answer}</QuickAnswer>
-        <VinBox className="my-8" title={p.cta.label} />
+        {tool ? <div className="my-8">{tool}</div> : <VinBox className="my-8" title={p.cta.label} />}
         {children}
         <div className="prose-content">
           <p>

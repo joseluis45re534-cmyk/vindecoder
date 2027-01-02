@@ -53,7 +53,8 @@ export default function Page() {
           That is where the maker&apos;s code is registered, not always where the car was built. Our guide shows{' '}
           <Link href="/how-to/decode-wmi">how to read the first three characters</Link>. There are also lists for{' '}
           <Link href="/how-to/find-motorcycle-vin#motorcycle-codes">{Object.keys(MOTORCYCLE_MAKERS).length} motorcycle brands</Link> and{' '}
-          <Link href="/how-to/semi-truck-vin#truck-codes">{Object.keys(TRUCK_MAKERS).length} truck makers</Link>.
+          <Link href="/how-to/semi-truck-vin#truck-codes">{Object.keys(TRUCK_MAKERS).length} truck makers</Link>. To see the crashes and
+          inspections of a truck, use our <Link href="/semi-truck-vin-check">semi truck VIN check</Link>.
         </p>
 
         <h2 id="year-chart" className="scroll-mt-24">VIN year chart, {FIRST_YEAR} to {FIRST_YEAR + 2 * CYCLE - 1}</h2>

@@ -50,6 +50,7 @@ export const HOME_GUIDES: { title: string; links: GuideLink[] }[] = [
       { href: '/blog/check-vin-for-free', label: 'What you can check for free' },
       { href: '/blog/vin-on-title-does-not-match-car', label: 'When the VIN and the title differ' },
       { href: '/vin-inspection-by-state', label: 'VIN inspection by state' },
+      { href: '/semi-truck-vin-check', label: 'Semi truck VIN check' },
     ],
   },
   {

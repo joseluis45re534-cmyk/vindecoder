@@ -55,13 +55,13 @@ const PAGE_REVISED: Record<string, string> = {
   '/most-totaled-cars': '2027-01-01',
   '/most-flooded-cars': '2027-01-01',
   '/worst-cars-to-buy': '2027-01-01',
-  '/glossary': '2027-01-01',
+  '/glossary': '2027-01-02',
   '/about': '2026-12-27',
   '/contact': '2026-12-25',
   '/report/[sample]': '2026-12-28',
   // The legal pages print these as "Last updated".
   '/terms': '2026-12-30',
-  '/privacy': '2026-12-31',
+  '/privacy': '2027-01-02',
   '/cookies': '2026-12-30',
   '/refund': '2026-12-26',
 };

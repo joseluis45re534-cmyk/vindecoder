@@ -136,6 +136,7 @@ function pageCoveredTerms(): Set<string> {
     'cars to avoid', 'cars to avoid buying', 'model years to avoid', // /worst-cars-to-buy, /years-to-avoid
     'total loss threshold', 'total loss percentage by state', 'total loss formula states', 'what percentage of damage totals a car', // /total-loss-threshold-by-state
     'average mileage per year', 'average miles per year', 'average car mileage per year', 'average mileage by year', 'average mileage on a car', 'good mileage for a used car', // /average-car-mileage
+    'semi truck vin lookup', 'truck vin check', 'commercial truck vin check', 'commercial vehicle vin lookup', 'truck accident history by vin', // /semi-truck-vin-check
     'vin inspection', 'vin verification by state', 'which states require vin inspection', 'what states require a vin inspection', // /vin-inspection-by-state
     // /vin-decoder explains each position (model year, plant, WMI) and decodes via NHTSA's vPIC
     'vin year', 'vin year chart', 'model year by vin', 'nhtsa vin decoder', 'vin specs', 'vin plant code',

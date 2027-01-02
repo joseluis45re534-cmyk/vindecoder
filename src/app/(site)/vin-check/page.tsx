@@ -110,7 +110,8 @@ export default function VinCheckHub() {
           <p>
             Motorcycles and heavy trucks have codes of their own. We list them for{' '}
             <Link href="/how-to/find-motorcycle-vin#motorcycle-codes">{Object.keys(MOTORCYCLE_MAKERS).length} motorcycle brands</Link> and{' '}
-            <Link href="/how-to/semi-truck-vin#truck-codes">{Object.keys(TRUCK_MAKERS).length} truck makers</Link>.
+            <Link href="/how-to/semi-truck-vin#truck-codes">{Object.keys(TRUCK_MAKERS).length} truck makers</Link>. For trucks, buses, and
+            trailers, there is also a <Link href="/semi-truck-vin-check">free lookup of crashes and roadside inspections</Link>.
           </p>
           <h2>Why check by brand?</h2>
           <p>

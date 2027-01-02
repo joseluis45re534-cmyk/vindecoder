@@ -21,6 +21,7 @@ import { RECALL_LOOKUP_BRANDS } from '@/lib/recall-lookups';
 import { SRC } from '@/lib/sources';
 import { statesText } from '@/lib/state-rules';
 import { FREE_PLATE_THEFT_PLACES, FREE_THEFT_PLACES, PLATE_THEFT_PLACES } from '@/lib/theft-lookups';
+import { TRUCK_CHECK_PATH } from '@/lib/truck-check';
 
 export type CheckIconKey =
   | 'salvage'
@@ -222,6 +223,7 @@ export const CHECK_PAGES: CheckPage[] = [
     faq: [
       { q: 'Will the report show every accident?', a: 'No. Our report has no police accident reports, body-shop records, or ordinary insurance claims. An accident shows up only when it led to a total loss or salvage record, a title brand, or a salvage-auction listing that names the damage, so add a physical inspection.' },
       { q: 'Does “no damage on record” mean the car was never in an accident?', a: "No. It means no title brand, total-loss or salvage record, or auction listing shows damage for that VIN, and a crash can be repaired without leaving any of those. If a report says 0 accident records, don't rely on that, either: ours has no accident reports to count, so the line can read 0 even for a totaled car. Read the title brands, the total-loss records, and the sale history, and have the car inspected." },
+      { q: 'Can I get a police accident report by VIN?', a: 'In Arkansas, yes: the State Police has a free search by VIN, and a copy costs $25. In the 17 other states whose pages we read in January 2027, the VIN alone is not enough. Most of them want a name, the date of the crash, or the number of the report, so ask the seller to order it.' },
       { q: 'Can a car with a clean title have accidents?', a: "Yes. A state brands a title only for specific events, usually an insurance total loss or damage above the state's threshold, so smaller repaired accidents can leave the title clean. That's why the inspection matters as much as the records." },
     ],
     related: ['salvage-check', 'flood-damage-check', 'odometer-check'],
@@ -250,10 +252,10 @@ export const CHECK_PAGES: CheckPage[] = [
         ],
       },
     ],
-    sources: [SRC.ftcDealer, SRC.nmvtis, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
+    sources: [SRC.ftcDealer, SRC.nmvtis, SRC.arCrashes, SRC.arCrashFees, SRC.gaCrashes, SRC.vaInquiry, SRC.fmcsaCrashes, SRC.nhtsaAirBags, SRC.nhtsaAirBagAlert],
     guides: ['read-vin-report', 'value-used-car'],
-    resources: [{ href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/total-loss-threshold-by-state", label: "Total loss threshold by state" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
-    reviewed: '2026-12-31',
+    resources: [{ href: TRUCK_CHECK_PATH, label: "Semi truck VIN check: free crash records" }, { href: "/most-totaled-cars", label: "Which cars get totaled, and when" }, { href: "/total-loss-threshold-by-state", label: "Total loss threshold by state" }, { href: "/worst-cars-to-buy#air-bags", label: "Banned replacement air bags" }, { href: "/auctions", label: "Salvage auction guide" }, { href: "/glossary", label: "Total loss and ACV defined" }],
+    reviewed: '2027-01-02',
   },
   {
     slug: 'stolen-vehicle-check',
@@ -322,7 +324,7 @@ export const CHECK_PAGES: CheckPage[] = [
       { name: 'Put all readings in order', text: 'Sort them by date. The mileage should rise from one to the next, and the wear on the car should fit the last one.' },
     ],
     faq: [
-      { q: 'Can I check a car’s mileage by VIN for free?', a: `In some states. ${FREE_MILEAGE_STATES} show past readings for free, but only from their own titles or inspections. No free lookup covers the whole country, so for a car that has moved you need a paid report and the service papers.` },
+      { q: 'Can I check a car’s mileage by VIN for free?', a: `In some states. ${FREE_MILEAGE_STATES} show past readings for free, but only from their own titles or inspections. For New York, you can do it right on this page. No free lookup covers the whole country, so for a car that has moved you need a paid report and the service papers.` },
       { q: 'Can I get a car’s odometer history from the DMV?', a: 'In some states. Georgia sells a printout with the last mileage on file for $1, Missouri a list of the mileage at every change of owner for $2.82, and Oregon a letter with every reading since 1986 for $25. Many other states give such records only to the owner or for a reason that the law allows, so ask the seller to order them.' },
       { q: 'How does an odometer check catch fraud?', a: 'It lines up the reported readings by date. A newer reading that is lower than an older one can mean a rollback. It can also be a typing mistake, a replaced odometer, or an old mileage repeated on a new title, so ask the seller to explain it and compare it with service records.' },
       { q: 'Can a digital odometer be rolled back?', a: 'Yes. Digital odometers can be reprogrammed to show fewer miles. NHTSA says that this is even harder to detect than on a mechanical one, because nothing moves that could look out of place. That makes the recorded readings all the more important.' },

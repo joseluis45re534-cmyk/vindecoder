@@ -205,5 +205,20 @@ export const SRC = {
   kenworthManual: { label: 'Kenworth — body builder manual for the T680 and T880 (2015, PDF)', href: 'https://www.kenworth.com/media/g5gi1yis/kenworth-t680-t880-body-builder-manual-2015.pdf' },
   mackManual: { label: 'Mack — body builder instructions for heavy trucks (2021, PDF)', href: 'https://www.macktrucks.com/media/files/parts-and-service/support/body-builders/manuals/heavy-duty/mack-section-0-hd.pdf' },
   peterbiltManual: { label: 'Peterbilt — maintenance manual for conventional models (2017, PDF)', href: 'https://www.peterbilt.com/static-assets/documents/resources/conventional_model_maintenance_manual.pdf' },
+  // The crash and inspection lookup (/semi-truck-vin-check). Rules and definitions read 2027-01-02. SAFER turns our connection away, so its
+  // words come from the search index of its own pages.
+  fmcsaCrashes: { label: 'FMCSA — Crash File, the reported crashes of trucks and buses (open data)', href: 'https://data.transportation.gov/Trucking-and-Motorcoaches/Crash-File/aayw-vxb3/about_data' },
+  fmcsaInspections: { label: 'FMCSA — Vehicle Inspection File, the roadside inspections since 2024 (open data)', href: 'https://data.transportation.gov/Trucking-and-Motorcoaches/Vehicle-Inspection-File/fx4q-ay7w/about_data' },
+  fmcsaViolations: { label: 'FMCSA — Vehicle Inspections and Violations, the defects they found (open data)', href: 'https://data.transportation.gov/Trucking-and-Motorcoaches/Vehicle-Inspections-and-Violations/876r-jsdb/about_data' },
+  fmcsaReportable: { label: 'FMCSA — which truck and bus crashes are reported (PDF)', href: 'https://www.fmcsa.dot.gov/sites/fmcsa.dot.gov/files/docs/Truck_and_Bus_Crashes_Reportable_to_FMCSA_508CLN.pdf' },
+  fmcsaGlossary: { label: 'FMCSA — inspection levels, “out of service” and other terms', href: 'https://www.fmcsa.dot.gov/registration/inspection-file-glossary-terms' },
+  safer: { label: 'FMCSA SAFER — the free record of a trucking company, by USDOT number', href: 'https://safer.fmcsa.dot.gov/CompanySnapshot.aspx' },
+  truckYearlyList: { label: '49 CFR 396, Appendix A — what fails a truck at its yearly inspection (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/appendix-A_to_part_396' },
+  truckLeaks: { label: '49 CFR 396.5 — no oil or grease leaks (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/49/396.5' },
+  // Crash reports (/accident-check). Georgia's address turns us away, so its words come from the search index; the others were read 2027-01-02.
+  arCrashes: { label: 'Arkansas State Police — free search for crash reports by VIN', href: 'https://crashreports.ark.org/index.php/vin' },
+  arCrashFees: { label: 'Arkansas State Police — crash records and their fees', href: 'https://dps.arkansas.gov/law-enforcement/arkansas-state-police/services-programs/crash-records/' },
+  gaCrashes: { label: 'Georgia DOT — how to buy a crash report (PDF)', href: 'https://www.dot.ga.gov/DriveSmart/Data/Documents/Crash%20Reports%20and%20Forms/HowToBuyCrashReports.pdf' },
+  vaInquiry: { label: 'Virginia DMV — Prospective Purchaser Inquiry, its records on a used car', href: 'https://www.dmv.virginia.gov/records/ppi' },
   nhtsaAirBagBan: { label: 'NHTSA — ban on the sale and import of these inflators (April 2026)', href: 'https://www.nhtsa.gov/press-releases/banning-sale-import-deadly-air-bag-inflators' },
 } as const;

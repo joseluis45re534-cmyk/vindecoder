@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CheckLandingPage, checkMetadata } from '@/components/checks/CheckLandingPage';
+import NewYorkMileage from '@/components/lookups/NewYorkMileage';
 import { NoteTable, ext, tableLink } from '@/components/problems/Table';
 import { INSPECTION_LOOKUPS, MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED, MILEAGE_RECORDS } from '@/lib/mileage-lookups';
 import { AGES, MILEAGE_PATH, allCars, miles } from '@/lib/mileage';
@@ -33,12 +34,15 @@ export default function Page() {
           id: `mileage-${stateAnchor(l)}`,
           name: <a href={l.href} {...ext} className={tableLink}>{l.state}</a>,
           value: l.cost,
-          note: l.shows,
+          note: l.state === 'New York' ? <>{l.shows} <a href="#new-york" className={tableLink}>Look it up right here</a>.</> : l.shows,
         }))}
       />
+      <div className="my-10">
+        <NewYorkMileage source={SRC.nyInspections.href} />
+      </div>
       <div className="prose-content">
         <p>
-          We checked them on {formatRevised(MILEAGE_LOOKUPS_CHECKED)}. Other states show past inspections or emissions tests by VIN, but
+          We checked the lookups in the table on {formatRevised(MILEAGE_LOOKUPS_CHECKED)}. Other states show past inspections or emissions tests by VIN, but
           their pages don&apos;t say whether the mileage is included:{' '}
           {INSPECTION_LOOKUPS.map((l, i) => (
             <span key={l.state}>
@@ -127,7 +131,7 @@ export default function Page() {
           <a href={SRC.wiTitleTerms.href} {...ext}>&ldquo;Tampered&rdquo;</a> when it learns that somebody altered the odometer.
         </p>
 
-        <h2>Is a lower reading always fraud?</h2>
+        <h2 id="lower-reading" className="scroll-mt-24">Is a lower reading always fraud?</h2>
         <p>
           No. We followed {count(CARS_AGAIN.all)} cars from one yearly inspection in New York State to the next, and about one in{' '}
           {Math.round(CARS_AGAIN.all / CARS_AGAIN.lower)} had a lower reading the second time. The{' '}

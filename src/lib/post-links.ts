@@ -71,6 +71,7 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'how-to-check-a-dirt-bike-vin', 'atv-vin-number', 'polaris-vin-lookup', 'can-am-vin-decoder',
   ],
   '/how-to/semi-truck-vin': ['freightliner-vin-breakdown', 'peterbilt-vin-number', 'trailer-vin-number-location'],
+  '/semi-truck-vin-check': ['freightliner-vin-breakdown', 'peterbilt-vin-number', 'trailer-vin-number-location', 'pre-purchase-inspection'],
   '/how-to/check-title-status': [
     'types-of-car-titles', 'branded-title-mean', 'what-is-a-bonded-title', 'electronic-car-title',
     'is-the-title-number-the-same-as-the-vin', 'names-on-car-title-and-vs-or', 'how-to-fix-a-mistake-on-a-car-title',

@@ -109,6 +109,11 @@ export default function PrivacyPage() {
             which can include the VIN.
           </li>
           <li>
+            <strong>The U.S. Department of Transportation and New York State</strong> answer two free lookups on our site: the
+            truck lookup and the mileage lookup for New York. Your browser sends the VIN you type there straight to their
+            servers, which also see your IP address. We don&apos;t receive that VIN and don&apos;t store it.
+          </li>
+          <li>
             <strong>Google</strong> provides the &ldquo;Add as a preferred source&rdquo; button in our footer. Its script
             loads from news.google.com on every page, so Google receives your IP address and browser details, and it may
             read or set its own google.com cookies under Google&apos;s privacy policy.

@@ -1,11 +1,11 @@
 // The texts around the articles on /most-totaled-cars, /total-loss-threshold-by-state, /most-flooded-cars,
-// /worst-cars-to-buy, /years-to-avoid, /vin-inspection-by-state and /average-car-mileage: title, quick answer, FAQ and sources. The articles
-// themselves are in the seven page.tsx files, their figures in ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model,
+// /worst-cars-to-buy, /years-to-avoid, /vin-inspection-by-state, /average-car-mileage and /semi-truck-vin-check: title, quick answer, FAQ and
+// sources. The articles themselves are in the eight page.tsx files, their figures in ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model,
 // so the pages about them say so and give what is on record instead (age, state, storm, warnings): never add a made-up
 // list of models. /total-loss-threshold-by-state shows every state's rule (./total-loss-rules.ts), and /years-to-avoid
 // compares the years of one model, never two models (./years-to-avoid.ts, generated figures). /vin-inspection-by-state
-// (./vin-inspections.ts) and /average-car-mileage (./mileage.ts, generated figures) are no problems but use the same frame: their `hub`s are
-// /how-to and /odometer-check. The other two lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
+// (./vin-inspections.ts), /average-car-mileage (./mileage.ts, generated figures) and /semi-truck-vin-check (./truck-check.ts, generated figures) are
+// no problems but use the same frame: their `hub`s are /how-to, /odometer-check and /vin-check. The other two lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
 
 import { AIR_BAG_DEATHS, FLOOD_STATES, TOTAL_LOSS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
@@ -24,6 +24,8 @@ import {
   FIVE_YEAR_ANSWER, GOOD_MILEAGE_ANSWER, LOT_ANSWER, LOT_FIGURE, MILEAGE_ANSWER, MILEAGE_DESCRIPTION, MILEAGE_IN, MILEAGE_PATH, OTHER_CHARTS_ANSWER, TWELVE_THOUSAND_ANSWER,
 } from '@/lib/mileage';
 import { MILEAGE_RETRIEVED } from '@/lib/mileage-stats';
+import { CRASHED_IN, TAKEN_OFF, TRAILERS_CRASHED, TRUCK_CHECK_PATH } from '@/lib/truck-check';
+import { TRUCKS_RETRIEVED } from '@/lib/truck-stats';
 import { MISSING_YEARS_ANSWER, ONE_YEAR_ANSWER, YEARS_ANSWER, YEARS_PATH, YEAR_PARTS_ANSWER, timesSecond, yearAndName } from '@/lib/years-to-avoid';
 
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
@@ -330,6 +332,56 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     ],
     sources: [SRC.nyInspections, SRC.nyInspectionRule, SRC.milesPerYear, SRC.milesPerResident, SRC.nhtsaOdometer],
     cta: { href: '/odometer-check', label: "Check a car's mileage by VIN" },
+  },
+  {
+    slug: TRUCK_CHECK_PATH.slice(1),
+    name: 'Semi truck VIN check',
+    hub: { name: 'VIN check', path: '/vin-check' },
+    h1: 'Semi truck VIN check: free crash and inspection records',
+    metaTitle: 'Semi Truck VIN Check: Free Crash & Inspection Records',
+    metaDescription:
+      "Enter a truck's VIN to see its reported crashes and its roadside inspections since 2024, from U.S. Department of Transportation files. Free, no account.",
+    intro: 'Find out if a used truck, bus, or trailer was in a reported crash, and what inspectors found wrong with it. Free, from the federal files.',
+    answer:
+      'You can check a semi truck by its VIN for free. The U.S. Department of Transportation publishes the truck and bus crashes that the states report, and every roadside inspection since January 2024. Enter the 17 characters below to see both. Smaller crashes and repairs are not in these files, so ask the seller for the maintenance records too.',
+    from: 'the federal crash and inspection files',
+    revised: TRUCKS_RETRIEVED,
+    faq: [
+      {
+        q: 'How do I find the accident history of a semi truck?',
+        a: 'Look up its VIN in the Crash File of the U.S. Department of Transportation. The lookup on this page does that for free. The file lists the truck and bus crashes that the states reported because somebody was killed, somebody was treated for an injury away from the scene, or a vehicle had to be towed. For smaller crashes, ask the seller for the repair invoices.',
+        sources: [SRC.fmcsaReportable, SRC.fmcsaCrashes],
+      },
+      {
+        q: 'Does a crash on file mean that the truck caused it?',
+        a: "No. The file lists every truck and bus in the crash, and it doesn't say who was at fault. The truck may have been standing at a red light. The police report describes what happened, so ask the seller for it.",
+        sources: [SRC.safer],
+      },
+      {
+        q: 'Why does the lookup find nothing for my truck?',
+        a: "There may be nothing to find: no reported crash, and no roadside inspection since January 2024. But somebody can also have mistyped the VIN in the report, and a new crash can take weeks to reach the file. A vehicle that was only used privately usually isn't in it at all. So an empty result is a good sign, not proof.",
+      },
+      {
+        q: 'Can I look up a trailer by its VIN?',
+        a: `Yes, but you will find less. Inspectors record each trailer under its own VIN, so you can see its inspections since January 2024. Crashes are usually filed under the VIN of the truck: of the trailers that were inspected in ${CRASHED_IN}, only ${TRAILERS_CRASHED} has a crash on file.`,
+        sources: [SRC.fmcsaInspections],
+      },
+      {
+        q: 'What does "out of service" mean for a truck?',
+        a: `The inspector found a defect that is too dangerous to drive with. The vehicle has to stay off the road until it is repaired. Since January 2024, that happened in ${TAKEN_OFF} of the roadside inspections in which the vehicle itself was examined.`,
+        sources: [SRC.fmcsaGlossary],
+      },
+      {
+        q: 'Is there a vehicle history report for semi trucks?',
+        a: "Yes, but with gaps. States, insurers, and salvage yards must report only vehicles under 10,000 lb to NMVTIS, the federal title database. A heavy truck can have been a total loss without a record there. Our preview shows for free how many records we find for a VIN. If it finds none, don't pay for a report: the free files on this page tell you more.",
+        sources: [SRC.nmvtisInsurers, SRC.automobileDef],
+      },
+    ],
+    sources: [
+      SRC.fmcsaCrashes, SRC.fmcsaInspections, SRC.fmcsaViolations, SRC.fmcsaReportable, SRC.fmcsaGlossary, SRC.safer, SRC.truckRecords, SRC.truckInspection,
+      SRC.truckYearlyList, SRC.truckLeaks, SRC.nmvtisInsurers, SRC.automobileDef,
+    ],
+    cta: { href: '/how-to/semi-truck-vin', label: "Read a semi truck's VIN" },
   },
 ];
 
