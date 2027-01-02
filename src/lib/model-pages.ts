@@ -5,6 +5,7 @@
 // Which pages are indexed is decided in ./model-index.ts (same rule, light file).
 import { MODEL_NHTSA_JSON, type ModelNhtsa, type NhtsaCampaign, type NhtsaYear, type StarRange } from '@/lib/model-nhtsa';
 import { MODEL_OLDER_JSON, type ModelOlder } from '@/lib/model-older';
+import { MODEL_MILEAGE_JSON, type ModelMileage } from '@/lib/model-mileage';
 import { qualifies } from '@/lib/model-index';
 import { comparableYears, leadingYears, thinYears } from '@/lib/model-years';
 import { FEW_REPAIRED, REPAIRS_BEFORE, STILL_NEEDED_VEHICLES } from '@/lib/recall-ranking';
@@ -21,6 +22,12 @@ export function modelNhtsa(brand: string, model: string): ModelNhtsa | null {
 export function modelOlder(brand: string, model: string): ModelOlder | null {
   const json = MODEL_OLDER_JSON[`${brand}/${model}`];
   return json ? (JSON.parse(json) as ModelOlder) : null;
+}
+
+/** How many miles its cars have, by model year (New York's inspections); null when too few were inspected. */
+export function modelMileage(brand: string, model: string): ModelMileage | null {
+  const json = MODEL_MILEAGE_JSON[`${brand}/${model}`];
+  return json ? (JSON.parse(json) as ModelMileage) : null;
 }
 
 /** "no recalls", "1 recall", "12 recalls". */

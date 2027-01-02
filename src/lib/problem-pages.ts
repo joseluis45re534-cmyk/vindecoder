@@ -1,10 +1,11 @@
 // The texts around the articles on /most-totaled-cars, /total-loss-threshold-by-state, /most-flooded-cars,
-// /worst-cars-to-buy, /years-to-avoid and /vin-inspection-by-state: title, quick answer, FAQ and sources. The articles
-// themselves are in the six page.tsx files, their figures in ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model,
+// /worst-cars-to-buy, /years-to-avoid, /vin-inspection-by-state and /average-car-mileage: title, quick answer, FAQ and sources. The articles
+// themselves are in the seven page.tsx files, their figures in ./problem-figures.ts. Nobody publishes total losses, flooded cars or defects by model,
 // so the pages about them say so and give what is on record instead (age, state, storm, warnings): never add a made-up
 // list of models. /total-loss-threshold-by-state shows every state's rule (./total-loss-rules.ts), and /years-to-avoid
 // compares the years of one model, never two models (./years-to-avoid.ts, generated figures). /vin-inspection-by-state
-// (./vin-inspections.ts) is no problem but uses the same frame: its `hub` is /how-to. The other two lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
+// (./vin-inspections.ts) and /average-car-mileage (./mileage.ts, generated figures) are no problems but use the same frame: their `hub`s are
+// /how-to and /odometer-check. The other two lists have pages of their own: /most-stolen-cars (NICB) and /most-recalled-cars (NHTSA, generated figures).
 
 import { AIR_BAG_DEATHS, FLOOD_STATES, TOTAL_LOSS } from '@/lib/problem-figures';
 import { SRC } from '@/lib/sources';
@@ -19,6 +20,10 @@ import {
   INSPECTIONS_CHECKED, INSPECTION_ANSWER, INSPECTION_FEE_ANSWER, INSPECTION_FEE_SOURCES, INSPECTION_NO_ANSWER, INSPECTION_YES, NEW_CAR_ANSWER, NEW_CAR_SOURCES,
   VIN_INSPECTION_PATH, VIN_RULE_SOURCES, vinRuleOf,
 } from '@/lib/vin-inspections';
+import {
+  FIVE_YEAR_ANSWER, GOOD_MILEAGE_ANSWER, LOT_ANSWER, LOT_FIGURE, MILEAGE_ANSWER, MILEAGE_DESCRIPTION, MILEAGE_IN, MILEAGE_PATH, OTHER_CHARTS_ANSWER, TWELVE_THOUSAND_ANSWER,
+} from '@/lib/mileage';
+import { MILEAGE_RETRIEVED } from '@/lib/mileage-stats';
 import { MISSING_YEARS_ANSWER, ONE_YEAR_ANSWER, YEARS_ANSWER, YEARS_PATH, YEAR_PARTS_ANSWER, timesSecond, yearAndName } from '@/lib/years-to-avoid';
 
 /** YYYY-MM-DD /most-stolen-cars was last re-reviewed (page "Last reviewed", dateModified, sitemap). */
@@ -299,6 +304,32 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     sources: [SRC.aamvaVin, SRC.usaDmv],
     tableSources: { title: 'The laws and agency pages of all 50 states and DC', list: VIN_RULE_SOURCES },
     cta: { href: '/vin-check', label: 'Check the VIN before you pay' },
+  },
+  {
+    slug: MILEAGE_PATH.slice(1),
+    name: 'Average car mileage',
+    hub: { name: 'Odometer check', path: '/odometer-check' },
+    h1: 'Average car mileage by year, make, and model',
+    metaTitle: `Average Car Mileage by Year, Make and Model (${MILEAGE_IN} Data)`,
+    metaDescription: MILEAGE_DESCRIPTION,
+    intro: 'How many miles cars have at each age, and how many they are driven in a year. Look up a model to see if the number on its odometer is normal.',
+    answer: MILEAGE_ANSWER,
+    from: "New York State's yearly inspections",
+    revised: MILEAGE_RETRIEVED,
+    faq: [
+      { q: 'What is the average mileage of a 5-year-old car?', a: FIVE_YEAR_ANSWER, sources: [SRC.nyInspections] },
+      { q: 'What is good mileage for a used car?', a: GOOD_MILEAGE_ANSWER },
+      { q: `Is ${LOT_FIGURE} miles a lot for a used car?`, a: LOT_ANSWER },
+      { q: 'Is 12,000 miles a year still average?', a: TWELVE_THOUSAND_ANSWER, sources: [SRC.milesPerYear, SRC.milesPerResident] },
+      {
+        q: 'Is low mileage always good?',
+        a: "No. The car may have been driven little, but somebody may also have turned the odometer back. NHTSA's advice is to compare the reading with the title, the service records, and the wear on the pedals and tires. Check the older readings on record for the VIN as well.",
+        sources: [SRC.nhtsaOdometer],
+      },
+      { q: 'Why do other charts show a higher average mileage?', a: OTHER_CHARTS_ANSWER, sources: [SRC.milesPerResident] },
+    ],
+    sources: [SRC.nyInspections, SRC.nyInspectionRule, SRC.milesPerYear, SRC.milesPerResident, SRC.nhtsaOdometer],
+    cta: { href: '/odometer-check', label: "Check a car's mileage by VIN" },
   },
 ];
 

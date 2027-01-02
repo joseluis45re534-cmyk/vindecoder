@@ -17,6 +17,7 @@ const G = {
   titles: { href: '/blog/types-of-car-titles', label: 'Types of car titles' },
   salvageOrRebuilt: { href: '/blog/reconstructed-vs-rebuilt-vs-salvage-title', label: 'Salvage vs. rebuilt title' },
   years: { href: '/years-to-avoid', label: 'Car years to avoid' },
+  mileage: { href: '/average-car-mileage', label: 'Average car mileage' },
 } satisfies Record<string, GuideLink>;
 
 /** On the home page, by the question a buyer has. */
@@ -55,6 +56,7 @@ export const HOME_GUIDES: { title: string; links: GuideLink[] }[] = [
     title: 'Models and damage',
     links: [
       G.years,
+      G.mileage,
       { href: '/most-recalled-cars', label: 'Most recalled cars' },
       { href: '/worst-cars-to-buy', label: 'Red flags on a used car' },
       { href: '/most-flooded-cars', label: 'Flood-damaged cars' },
@@ -73,6 +75,7 @@ export const FOOTER_GUIDES: readonly GuideLink[] = [
   G.titles,
   G.salvageOrRebuilt,
   G.years,
+  G.mileage,
 ];
 
 /** The posts among them. */

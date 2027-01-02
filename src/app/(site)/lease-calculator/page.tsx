@@ -4,6 +4,7 @@ import CalculatorPage from '@/components/calculators/CalculatorPage';
 import LeaseCalculator from '@/components/calculators/LeaseCalculator';
 import NumberTable from '@/components/calculators/NumberTable';
 import { LEASE_START, leasePayment, moneyFactorApr, usd0, usd2, type Lease } from '@/lib/calculators';
+import { LAST_MILEAGE_YEAR, MILEAGE_PATH, allCars, yearlyMiles } from '@/lib/mileage';
 import { pageMetadata } from '@/lib/seo';
 import { SRC } from '@/lib/sources';
 
@@ -41,6 +42,9 @@ const faq = [
 ];
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+/** What a nearly new car is driven in a year: the years people lease. */
+const young = allCars(LAST_MILEAGE_YEAR - 1);
 
 export default function LeaseCalculatorPage() {
   return (
@@ -118,7 +122,10 @@ export default function LeaseCalculatorPage() {
         <ul>
           <li>
             <strong>Extra miles.</strong> Most standard leases allow 15,000 miles a year or less. A higher limit will probably raise the
-            payment, and driving more than agreed will probably cost a fee.
+            payment, and driving more than agreed will probably cost a fee. To choose a limit, go by what you drive now. For comparison, the
+            typical {young.year} car in New York State is driven{' '}
+            <Link href={`${MILEAGE_PATH}#per-year`}>about {yearlyMiles(young.driven)} miles a year</Link>, and one in four more than{' '}
+            {yearlyMiles(young.drivenHigh)}.
           </li>
           <li>
             <strong>Wear and damage.</strong> You are responsible for excess wear and damage, and for missing equipment.

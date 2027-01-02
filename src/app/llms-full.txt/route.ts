@@ -17,6 +17,8 @@ import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stat
 import { FIRST_RATED_YEAR } from '@/lib/model-years';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { YEARS_STAND_OUT } from '@/lib/model-years-stats';
+import { MILEAGE_ANSWER, MILEAGE_MONTHS, MILEAGE_PATH, YEARLY_MILES_ANSWER, miles } from '@/lib/mileage';
+import { MILEAGE_ALL, MILEAGE_MODELS } from '@/lib/mileage-stats';
 import { FIRST_YEAR_ANSWER, YEARS_PATH, secondYear, yearAndName } from '@/lib/years-to-avoid';
 import { RULES_CHECKED, STATE_RULES, TOTAL_LOSS_RULES_PATH, ruleText } from '@/lib/total-loss-rules';
 import { INSPECTIONS_CHECKED, INSPECTION_ANSWER, VIN_INSPECTION_PATH, VIN_RULES, vinRuleText } from '@/lib/vin-inspections';
@@ -258,6 +260,17 @@ ${INSPECTION_ANSWER}
 For a used passenger car with a valid, clean title from another state. Read in each state's law or on its agency's page on ${INSPECTIONS_CHECKED}; the page links them.
 
 ${VIN_RULES.map((r) => `- ${r.state}: ${vinRuleText(r)}`).join('\n')}
+
+## Average car mileage by model year
+
+${SITE_URL}${MILEAGE_PATH}
+${MILEAGE_ANSWER}
+
+Typical odometer reading of passenger cars at the yearly inspection in New York State between ${MILEAGE_MONTHS}: half of the cars had more, half had fewer. In brackets is the range of the middle half. The page has the same figures for ${MILEAGE_MODELS} models.
+
+${[...MILEAGE_ALL].reverse().map(([year, low, middle, high]) => `- ${year}: ${miles(middle)} miles (${miles(low)} to ${miles(high)})`).join('\n')}
+
+How many miles is a car driven in a year? ${YEARLY_MILES_ANSWER}
 
 ## Recalls — which cars have the most?
 

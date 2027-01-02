@@ -13,6 +13,8 @@ import { FIRST_RATED_YEAR } from '@/lib/model-years';
 import { ALL_RECALL_YEARS, RECALL_RANKING_PATH } from '@/lib/recall-facts';
 import { YEARS_COMPARED } from '@/lib/model-years-stats';
 import { YEARS_PATH } from '@/lib/years-to-avoid';
+import { MILEAGE_DATA_FILE, MILEAGE_MONTHS, MILEAGE_PATH } from '@/lib/mileage';
+import { MILEAGE_MODELS } from '@/lib/mileage-stats';
 import { RULES_CHECKED, TOTAL_LOSS_RULES_PATH } from '@/lib/total-loss-rules';
 import { INSPECTIONS_CHECKED, VIN_INSPECTION_PATH } from '@/lib/vin-inspections';
 import { RECALL_DATA_FILE } from '@/lib/recall-ranking';
@@ -108,6 +110,7 @@ ${COMPETITORS.map((c) => `- ${c.name} alternative: ${SITE_URL}/${c.slug}-alterna
 
 - Most recalled cars (${ALL_RECALL_YEARS} model years, recalls by car company, do-not-drive warnings; NHTSA data): ${SITE_URL}${RECALL_RANKING_PATH}
 - Car years to avoid (the model year owners complained about most, compared at the same age, for ${YEARS_COMPARED.models} models; NHTSA data): ${SITE_URL}${YEARS_PATH}
+- Average car mileage by year, make and model (the typical odometer reading of ${MILEAGE_MODELS} models by model year, and the miles a car is driven in a year; counted from New York State's yearly inspections between ${MILEAGE_MONTHS}): ${SITE_URL}${MILEAGE_PATH} (as a table: ${SITE_URL}${MILEAGE_DATA_FILE})
 - Most stolen cars (NICB data): ${SITE_URL}/most-stolen-cars
 - Most totaled cars (share of insurance claims, age of totaled cars): ${SITE_URL}/most-totaled-cars
 - Total loss threshold by state (when a damaged car is a salvage vehicle, for all 50 states and DC, each with its law or agency; checked ${RULES_CHECKED}): ${SITE_URL}${TOTAL_LOSS_RULES_PATH}

@@ -118,7 +118,8 @@ export default function VinCheckHub() {
             way for a Ford or a Toyota. Our brand pages add what&apos;s specific to each make: all the manufacturer codes, the models
             with the most recalls, and what to watch for on a used one. From there, a page for each model lists its recalls, owner
             complaints, and NHTSA&apos;s <Link href="/glossary#5-star-safety-ratings">star ratings</Link> by model year. To compare
-            model years, see the <Link href="/years-to-avoid">car years to avoid</Link>, by model.
+            model years, see the <Link href="/years-to-avoid">car years to avoid</Link>, by model. To judge the number on an odometer,
+            see the <Link href="/average-car-mileage">average mileage by model and year</Link>.
           </p>
           <h2>How to run a VIN check</h2>
           <ol>

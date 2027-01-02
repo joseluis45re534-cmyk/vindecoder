@@ -84,6 +84,7 @@ const GUIDES = new Map<string, string>([
   ...PROBLEM_LISTS.map((l): [string, string] => [l.href, l.title]),
   ...HOW_TO_GUIDES.map((g): [string, string] => [`/how-to/${g.slug}`, g.title.split(/[:(]/)[0].trim()]),
   ['/vin-inspection-by-state', 'VIN inspection by state'],
+  ['/average-car-mileage', 'Average car mileage by model and year'],
   ['/compare', 'VIN check sites compared'],
   ['/glossary', 'VIN & title glossary'],
   ['/auctions', 'Salvage auction guide'],

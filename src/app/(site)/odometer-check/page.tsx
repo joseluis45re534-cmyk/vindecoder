@@ -2,13 +2,19 @@ import Link from 'next/link';
 import { CheckLandingPage, checkMetadata } from '@/components/checks/CheckLandingPage';
 import { NoteTable, ext, tableLink } from '@/components/problems/Table';
 import { INSPECTION_LOOKUPS, MILEAGE_LOOKUPS, MILEAGE_LOOKUPS_CHECKED, MILEAGE_RECORDS } from '@/lib/mileage-lookups';
+import { AGES, MILEAGE_PATH, allCars, miles } from '@/lib/mileage';
+import { CARS_AGAIN } from '@/lib/mileage-stats';
 import { ROLLED_BACK } from '@/lib/problem-figures';
 import { formatRevised } from '@/lib/site';
 import { SRC } from '@/lib/sources';
 import { stateAnchor, statesText } from '@/lib/state-rules';
+import { count } from '@/lib/wording';
 
 export const runtime = 'edge';
 export const metadata = checkMetadata('odometer-check');
+
+/** A ten-year-old car, as the example of a normal and of a very low mileage. */
+const older = allCars(AGES[1]);
 
 export default function Page() {
   return (
@@ -73,7 +79,12 @@ export default function Page() {
 
         <h2 id="signs" className="scroll-mt-24">How can you spot a rolled-back odometer on the car?</h2>
         <p>
-          The car has to look as old as its mileage. Most of these tips come from{' '}
+          First compare the reading with the <Link href={MILEAGE_PATH}>typical mileage of its model and year</Link>. Half of all {older.year} cars
+          in New York State, for example, have more than {miles(older.middle)} miles, and only one in 20 has fewer than {miles(older.rare)}. So a
+          very low number can be real, but ask for papers that prove it.
+        </p>
+        <p>
+          The car also has to look as old as its mileage. Most of these tips come from{' '}
           <a href={SRC.nhtsaOdometer.href} {...ext}>NHTSA</a>, the federal agency for road safety:
         </p>
       </div>
@@ -117,7 +128,12 @@ export default function Page() {
         </p>
 
         <h2>Is a lower reading always fraud?</h2>
-        <p>No. Look for one of these reasons before you accuse anybody:</p>
+        <p>
+          No. We followed {count(CARS_AGAIN.all)} cars from one yearly inspection in New York State to the next, and about one in{' '}
+          {Math.round(CARS_AGAIN.all / CARS_AGAIN.lower)} had a lower reading the second time. The{' '}
+          <a href={SRC.nyInspections.href} {...ext}>state&apos;s data</a> doesn&apos;t say why. Look for one of these reasons before you accuse
+          anybody:
+        </p>
         <ul>
           <li>
             <strong>A typing mistake.</strong> Somebody left out or swapped a digit. The readings before and after it show that.

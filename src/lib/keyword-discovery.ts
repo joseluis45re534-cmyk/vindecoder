@@ -135,6 +135,7 @@ function pageCoveredTerms(): Set<string> {
     'most recalled cars', 'cars with the most recalls', 'cars with most recalls', 'car brands with most recalls', // /most-recalled-cars
     'cars to avoid', 'cars to avoid buying', 'model years to avoid', // /worst-cars-to-buy, /years-to-avoid
     'total loss threshold', 'total loss percentage by state', 'total loss formula states', 'what percentage of damage totals a car', // /total-loss-threshold-by-state
+    'average mileage per year', 'average miles per year', 'average car mileage per year', 'average mileage by year', 'average mileage on a car', 'good mileage for a used car', // /average-car-mileage
     'vin inspection', 'vin verification by state', 'which states require vin inspection', 'what states require a vin inspection', // /vin-inspection-by-state
     // /vin-decoder explains each position (model year, plant, WMI) and decodes via NHTSA's vPIC
     'vin year', 'vin year chart', 'model year by vin', 'nhtsa vin decoder', 'vin specs', 'vin plant code',

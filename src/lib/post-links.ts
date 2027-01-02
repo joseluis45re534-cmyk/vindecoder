@@ -77,6 +77,10 @@ export const POSTS_FOR_PAGE: Record<string, readonly string[]> = {
     'buying-a-car-without-a-title', 'can-you-sell-a-car-without-a-title', 'how-to-replace-a-lost-car-title', 'not-actual-mileage-title',
     'registered-owner-vs-legal-owner',
   ],
+  '/average-car-mileage': [
+    'how-much-mileage-is-too-much-for-a-used-car', 'bought-a-car-with-a-rolled-back-odometer', 'not-actual-mileage-title',
+    'used-car-inspection-checklist', 'questions-to-ask-when-buying-a-used-car',
+  ],
   '/vin-inspection-by-state': [
     'what-is-vin-verification', 'vin-on-title-does-not-match-car', 'where-to-find-car-vin-number', 'how-to-sign-over-a-car-title',
     'buying-a-car-without-a-title', 'what-is-a-bonded-title', 'how-to-get-a-rebuilt-title', 'how-to-tell-if-a-vin-has-been-tampered-with',

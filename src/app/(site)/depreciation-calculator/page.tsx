@@ -68,8 +68,9 @@ export default function DepreciationCalculatorPage() {
         <ol>
           <li>Look up what the model costs new, in the trim you want.</li>
           <li>
-            Find asking prices for the same model and trim at three or five years old, with a normal mileage. Leave out cars with a
-            salvage or rebuilt title, because they sell for less.
+            Find asking prices for the same model and trim at three or five years old, with{' '}
+            <Link href="/average-car-mileage">a normal mileage</Link>. Leave out cars with a salvage or rebuilt title, because they sell
+            for less.
           </li>
           <li>
             Divide the used price by the new one. If the car costs {usd0.format(FOUND.new)} new and {usd0.format(FOUND.used)} at five

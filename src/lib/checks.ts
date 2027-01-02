@@ -338,7 +338,7 @@ export const CHECK_PAGES: CheckPage[] = [
       SRC.rollbacks, SRC.odoStudy, SRC.wiTitleTerms, ...MILEAGE_LOOKUP_SOURCES,
     ],
     guides: ['read-vin-report', 'value-used-car'],
-    resources: [{ href: "/glossary", label: "Odometer rollback defined" }],
+    resources: [{ href: '/average-car-mileage', label: 'Average car mileage by model and year' }, { href: "/glossary", label: "Odometer rollback defined" }],
     reviewed: '2027-01-02',
   },
   {

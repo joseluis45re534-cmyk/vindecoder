@@ -237,8 +237,10 @@ export function datasetLd(input: {
   url: string;
   /** Address of the CSV file. */
   file: string;
-  /** First and last model year, as "2010/2024". */
+  /** First and last model year, as "2010/2024", or the days the counts are from. */
   years: string;
+  /** When the figures are about one state only. */
+  where?: string;
   columns: string[];
   basedOn: string[];
   modified: string;
@@ -253,7 +255,7 @@ export function datasetLd(input: {
     creator: { '@id': ORG_ID },
     isBasedOn: input.basedOn,
     temporalCoverage: input.years,
-    spatialCoverage: 'United States',
+    spatialCoverage: input.where ?? 'United States',
     variableMeasured: input.columns,
     isAccessibleForFree: true,
     dateModified: input.modified,

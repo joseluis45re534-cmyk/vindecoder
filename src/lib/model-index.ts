@@ -6,6 +6,7 @@
 // Pages that don't qualify still render for visitors, as noindex,follow.
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_STATS, type ModelNhtsaStats } from '@/lib/model-nhtsa-stats';
 import { MODEL_OLDER_RETRIEVED, MODEL_OLDER_STATS, type ModelOlderStats } from '@/lib/model-older-stats';
+import { MILEAGE_RETRIEVED, MILEAGE_WITHOUT } from '@/lib/mileage-stats';
 import { MODEL_MAKES } from '@/lib/model-catalogue';
 import { getBrand } from '@/lib/brands';
 
@@ -23,9 +24,14 @@ export function qualifies(s: ModelNhtsaStats | null | undefined, older: Pick<Mod
   );
 }
 
-/** The day a model page's data was fetched: the later day when it shows older cars too. */
-export const modelPageUpdated = (brand: string, model: string): string =>
-  MODEL_OLDER_STATS[`${brand}/${model}`] && MODEL_OLDER_RETRIEVED > MODEL_NHTSA_RETRIEVED ? MODEL_OLDER_RETRIEVED : MODEL_NHTSA_RETRIEVED;
+/** The day a model page's data was fetched: the latest day when it shows older cars or the typical mileage too. */
+export function modelPageUpdated(brand: string, model: string): string {
+  const key = `${brand}/${model}`;
+  const days: string[] = [MODEL_NHTSA_RETRIEVED];
+  if (MODEL_OLDER_STATS[key]) days.push(MODEL_OLDER_RETRIEVED);
+  if (!MILEAGE_WITHOUT.includes(key)) days.push(MILEAGE_RETRIEVED);
+  return days.sort()[days.length - 1];
+}
 
 /** Model pages to index (brand page exists + enough NHTSA data). Feeds sitemap.ts and llms.txt. */
 export function indexedModelPages(): { brand: string; model: string }[] {

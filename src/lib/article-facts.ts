@@ -19,6 +19,8 @@ import { BRANDS } from '@/lib/brands';
 import { MAKER_WMIS_RETRIEVED, MOTORCYCLE_MAKERS, TRUCK_MAKERS } from '@/lib/maker-wmis';
 import { pagesForPost } from '@/lib/post-links';
 import { codesText } from '@/lib/vin-read';
+import { MILEAGE_FACT } from '@/lib/mileage';
+import { MILEAGE_MODELS } from '@/lib/mileage-stats';
 
 export const FACTS_CHECKED = '2027-01-02';
 
@@ -155,6 +157,8 @@ export const FACTS: { title: string; when: RegExp; facts: string[] }[] = [
       'When an odometer is repaired or replaced and cannot show the same mileage, it must be set to zero and the owner or their agent must attach a written notice to the left door frame with the mileage before the work and the date. (src:odoRepair)',
       'New York publishes every vehicle inspection of the last five years as open data, free and searchable by VIN, with the date and the odometer reading; some readings are wrong. (src:nyInspections) Missouri sells anybody a list of the mileage at each change of ownership in the state for $2.82, with the VIN, the year and the make. (src:moMileage) Georgia sells a printout for $1 with the odometer reading of the latest title application and the number of owners and lienholders. (src:gaPrintout)',
       'NHTSA advises comparing the odometer with the title, maintenance and inspection records, and with the wear on the pedals and tires. (src:nhtsaOdometer)',
+      `Typical mileage: ${MILEAGE_FACT} (src:nyInspections) These are middle values from one state; say so. Our page /average-car-mileage has every model year and ${MILEAGE_MODELS} models.`,
+      'In a national survey of 2017, vehicles one to five years old averaged more than 12,000 miles a year, and vehicles over nine years old 7,800. (src:milesPerYear)',
     ],
   },
   {

@@ -335,6 +335,7 @@ export const HOW_TO_GUIDES: HowToGuide[] = [
     ],
     resources: [
       { label: 'Depreciation calculator', href: '/depreciation-calculator' },
+      { label: 'Average car mileage by model and year', href: '/average-car-mileage' },
       { label: 'Salvage title check', href: '/salvage-check' },
       { label: 'Odometer check', href: '/odometer-check' },
       { label: 'What a report contains', href: '/data-sources' },

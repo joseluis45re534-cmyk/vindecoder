@@ -42,14 +42,14 @@ export const CONTENT_REVISED = '2026-11-24';
  */
 const PAGE_REVISED: Record<string, string> = {
   '/': '2027-01-01',
-  '/vin-check': '2027-01-01',
-  '/vin-check/[brand]': '2027-01-01',
+  '/vin-check': '2027-01-02',
+  '/vin-check/[brand]': '2027-01-02',
   '/pricing': '2026-12-27',
   '/how-to': '2027-01-01',
   '/window-sticker': '2026-12-31',
   '/auctions': '2026-12-31',
   '/auto-loan-calculator': '2026-12-31',
-  '/lease-calculator': '2026-12-31',
+  '/lease-calculator': '2027-01-02',
   '/depreciation-calculator': '2026-12-31',
   '/problems': '2027-01-01',
   '/most-totaled-cars': '2027-01-01',

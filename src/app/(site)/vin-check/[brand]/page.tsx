@@ -17,6 +17,7 @@ import { REPAIRS_BEFORE } from '@/lib/recall-ranking';
 import { NHTSA_RECALL_YEARS, goesBackFurther, lookupName, recallLookup } from '@/lib/recall-lookups';
 import { MODEL_YEARS_COMPARED } from '@/lib/model-years-compared';
 import { YEARS_PATH } from '@/lib/years-to-avoid';
+import { MILEAGE_PATH } from '@/lib/mileage';
 import { sampleForVehicle } from '@/lib/sample-reports';
 import { reportPriceLine } from '@/lib/pricing';
 import { testDriveTips } from '@/lib/test-drive';
@@ -517,6 +518,12 @@ export default async function BrandPage({
           <p>
             The model year matters too: on some, owners filed far more complaints than on others. See the{' '}
             <Link href={`${YEARS_PATH}#${brand.slug}`} prefetch={false}>{brand.name} years to avoid</Link>, model by model.
+          </p>
+        )}
+        {getModelMake(brand.slug) && (
+          <p>
+            Is the number on the odometer normal for the car&apos;s age? See the{' '}
+            <Link href={`${MILEAGE_PATH}#${brand.slug}`} prefetch={false}>typical mileage of {brand.name} models</Link> by model year.
           </p>
         )}
         <p>

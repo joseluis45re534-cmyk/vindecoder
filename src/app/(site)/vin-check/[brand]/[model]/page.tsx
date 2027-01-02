@@ -12,8 +12,9 @@ import { SRC } from '@/lib/sources';
 import type { ModelNhtsa, NhtsaCampaign } from '@/lib/model-nhtsa';
 import { MODEL_NHTSA_RETRIEVED, MODEL_NHTSA_YEARS } from '@/lib/model-nhtsa-stats';
 import { MODEL_OLDER_RETRIEVED } from '@/lib/model-older-stats';
+import { highMileage, highMileageAnswer, miles } from '@/lib/mileage';
 import {
-  modelNhtsa, modelOlder, isIndexed, ratedYears, shownYears, yearsText, plural, none, everyYear,
+  modelNhtsa, modelOlder, modelMileage, isIndexed, ratedYears, shownYears, yearsText, plural, none, everyYear,
   modelTitle, modelDescription, newerYears, partsByYear, partsSentence, repairsSentence, starsByYear, starsOver, stillNeeded, thePart, topYears,
   thinNote, yearsAtOneAge,
 } from '@/lib/model-pages';
@@ -23,6 +24,7 @@ import ComplaintAreas from './ComplaintAreas';
 import LookupLinks from './LookupLinks';
 import OlderModels from './OlderModels';
 import SafetyRatings from './SafetyRatings';
+import TypicalMileage from './TypicalMileage';
 import YearsCompared from './YearsCompared';
 import YearTable, { yearTableNote } from './YearTable';
 import { testDriveTips } from '@/lib/test-drive';
@@ -85,15 +87,18 @@ const recallItem = (c: NhtsaCampaign) => (
 );
 
 /** The end of the first paragraph: where the page compares the model years, or that NHTSA gave this model no stars. */
-function Comparisons({ label, compared, rated, before }: { label: string; compared: boolean; rated: boolean; before: boolean }) {
+function Comparisons({ label, compared, rated, before, mileage }: { label: string; compared: boolean; rated: boolean; before: boolean; mileage: boolean }) {
+  const parts = [
+    compared && <a key="complaints" href="#years-compared">owners&apos; complaints</a>,
+    rated && <a key="stars" href="#safety-ratings">NHTSA&apos;s star ratings</a>,
+    mileage && <a key="mileage" href="#mileage">typical mileage</a>,
+  ].filter((x) => !!x);
   return (
     <>
-      {(compared || rated) && (
+      {parts.length > 0 && (
         <>
           {' '}Further down, the model years are compared by{' '}
-          {compared && <a href="#years-compared">owners&apos; complaints</a>}
-          {compared && rated && ' and by '}
-          {rated && <a href="#safety-ratings">NHTSA&apos;s star ratings</a>}.
+          {parts.map((part, i) => [i > 0 && (i < parts.length - 1 ? ', ' : parts.length > 2 ? ', and ' : ' and '), part])}.
         </>
       )}
       {!rated && ` NHTSA's 5-Star Safety Ratings list no stars for the ${label}${before ? ` from model year ${FIRST_RATED_YEAR} on` : ''}.`}
@@ -243,6 +248,8 @@ export default async function ModelVinCheckPage({
   const thin = thinYears(years.years);
   const peak = (d?.campaigns.length ?? 0) + (older?.recalls ?? 0) > 2 ? topYears(years, 'recalls') : null;
   const olderYears = older ? yearsText(older.years.map((y) => y.year)) : '';
+  const mileage = modelMileage(brand, model);
+  const high = mileage && highMileage(mileage.years);
   // What to look at on a test drive: the parts owners name most, over all model years.
   const named = new Map<string, number>();
   for (const a of [...(d?.complaintAreas ?? []), ...(older?.complaintAreas ?? [])]) named.set(a.part, (named.get(a.part) ?? 0) + a.count);
@@ -364,13 +371,14 @@ export default async function ModelVinCheckPage({
       a: `On the driver's side of the dashboard, seen through the windshield, on the label in the driver's door opening, and on the title and registration. It has 17 characters.`,
     });
   }
+  if (high) faq.push({ q: `Is ${miles(high.figure)} miles a lot for ${an(label)} ${label}?`, a: highMileageAnswer(high, 'models') });
   faq.push({
     q: `Is the ${label} VIN check free?`,
     a: `The preview is: it confirms the year, make and model. The full report costs ${reportPriceLine('short')}.`,
   });
 
   const before = !!older && older.years[0].year < FIRST_RATED_YEAR;
-  const comparisons = <Comparisons label={label} compared={!!compared} rated={rated.length > 0} before={before} />;
+  const comparisons = <Comparisons label={label} compared={!!compared} rated={rated.length > 0} before={before} mileage={!!mileage} />;
 
   const schema = [
     {
@@ -382,10 +390,14 @@ export default async function ModelVinCheckPage({
       description: modelDescription(label, d, older),
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@type': 'Brand', name: b.name },
-      ...(hasData || older
+      ...(hasData || older || mileage
         ? {
             dateModified: modelPageUpdated(brand, model),
-            citation: [...(rated.length ? [SRC.nhtsaRatings.href] : []), SRC.nhtsaRecalls.href, SRC.nhtsaApis.href],
+            citation: [
+              ...(rated.length ? [SRC.nhtsaRatings.href] : []),
+              ...(hasData || older ? [SRC.nhtsaRecalls.href, SRC.nhtsaApis.href] : []),
+              ...(mileage ? [SRC.nyInspections.href] : []),
+            ],
           }
         : {}),
     },
@@ -441,6 +453,7 @@ export default async function ModelVinCheckPage({
         {older && <OlderModels brand={brand} label={label} o={older} alone={!hasData} thin={thin}>{!hasData && comparisons}</OlderModels>}
         {compared && <YearsCompared label={label} compared={compared} />}
         {rated.length > 0 && <SafetyRatings label={label} years={rated} before={before} />}
+        {mileage && <TypicalMileage brand={brand} label={label} mileage={mileage} />}
 
         <h2>What to check on a used {label}</h2>
         <ul>
@@ -463,6 +476,7 @@ export default async function ModelVinCheckPage({
             <a href={SRC.nmvtis.href} {...ext}>NMVTIS</a>, damage and photos from salvage auctions,{' '}
             <Link href="/odometer-check">odometer readings</Link> by date, and <Link href="/stolen-vehicle-check">theft</Link> and{' '}
             <Link href="/lien-check">lien</Link> records, when on file.
+            {mileage && <> Compare the latest reading with the <a href="#mileage">typical mileage</a> of the model year.</>}
           </li>
         </ul>
         <p>

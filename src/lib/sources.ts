@@ -170,6 +170,9 @@ export const SRC = {
   nmvtisStateData: { label: '28 CFR 25.54 — the mileage that states report to NMVTIS (Cornell LII)', href: 'https://www.law.cornell.edu/cfr/text/28/25.54' },
   // Read 2027-01-02: New York's open data of every inspection, and records that a state sells to somebody who isn't the owner.
   nyInspections: { label: 'New York State DMV — every vehicle inspection of the last five years, with the mileage (open data)', href: 'https://data.ny.gov/d/vezn-fmmk' },
+  nyInspectionRule: { label: 'New York State DMV — most vehicles need an inspection every 12 months', href: 'https://dmv.ny.gov/inspections/about-new-york-state-inspections' },
+  milesPerYear: { label: 'U.S. Department of Energy — miles a household vehicle is driven in a year, by age (survey of 2017)', href: 'https://www.energy.gov/cmei/vehicles/articles/fotw-1046-september-10-2018-average-household-vehicle-was-driven-10200-miles' },
+  milesPerResident: { label: 'Federal Highway Administration — miles driven per resident, by state (2023)', href: 'https://www.fhwa.dot.gov/policyinformation/statistics/2023/ps1.cfm' },
   gaPrintout: { label: 'Georgia Department of Revenue — the $1 printout about a vehicle', href: 'https://dor.georgia.gov/motor-vehicles/dealer-registration-business-partners/limited-consumer-information' },
   moMileage: { label: 'Missouri Department of Revenue — form 4803, for the mileage history of a vehicle (PDF)', href: 'https://dor.mo.gov/forms/4803.pdf' },
   orOdometer: { label: 'Oregon DMV — records for sale, with the odometer history', href: 'https://www.oregon.gov/odot/dmv/pages/records/available.aspx' },
